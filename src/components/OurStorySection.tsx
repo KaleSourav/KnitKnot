@@ -4,6 +4,56 @@ interface OurStorySectionProps {
   onStoryClick?: () => void;
 }
 
+interface StoryPhoto {
+  webp: string;
+  png: string;
+  alt: string;
+}
+
+const STORY_PHOTOS: Record<string, StoryPhoto> = {
+  craftBegins: {
+    webp: '/stories/artisan-1-craft-begins.webp',
+    png: '/stories/artisan-1-craft-begins.png',
+    alt: 'Indian home artisan in denim apron crocheting crimson cotton yarn by a sunlit window',
+  },
+  handsMagic: {
+    webp: '/stories/artisan-2-hands-magic.webp',
+    png: '/stories/artisan-2-hands-magic.png',
+    alt: 'Close-up of dadi hands with rings working colorful striped wool stitches',
+  },
+  creativeProcess: {
+    webp: '/stories/artisan-3-creative-process.webp',
+    png: '/stories/artisan-3-creative-process.png',
+    alt: 'Home artisan hand-crocheting warm golden-orange yarn in a bright home studio',
+  },
+  communityFamily: {
+    webp: '/stories/artisan-4-community-family.webp',
+    png: '/stories/artisan-4-community-family.png',
+    alt: 'Dadi hands crocheting vibrant handmade granny squares stitch by stitch',
+  },
+};
+
+const StoryPhotoTile: React.FC<{
+  photo: StoryPhoto;
+  className?: string;
+  imgClassName?: string;
+}> = ({ photo, className = '', imgClassName = 'object-center' }) => (
+  <div
+    className={`overflow-hidden bg-[#F2EDE4] border border-[#641623]/8 ${className}`}
+  >
+    <picture className="block w-full h-full">
+      <source srcSet={photo.webp} type="image/webp" />
+      <img
+        src={photo.png}
+        alt={photo.alt}
+        className={`w-full h-full object-cover ${imgClassName} select-none transition-transform duration-500 hover:scale-105`}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </div>
+);
+
 export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }) => {
   return (
     <section id="section-story" className="w-full bg-[#FBF8CF] pt-4 sm:pt-6 pb-16 sm:pb-24 lg:pb-28 text-[#2D2424] overflow-hidden font-['Fredoka']">
@@ -26,22 +76,46 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
 
       {/* Full-Screen Section Coverage Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-16 xl:px-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 xl:gap-20 items-start">
-          {/* Left Column: Brand Story in Our Font Language (Fredoka & Maroon #641623) */}
-          <div className="lg:col-span-5 flex flex-col justify-start lg:sticky lg:top-24 pt-2 lg:pt-6">
-            {/* Headline in Dual-Font Pairing (Fredoka + Flowing Cursive Script) */}
-            <h2 className="font-['Fredoka'] font-black text-2xl sm:text-4xl md:text-5xl lg:text-[50px] text-[#641623] leading-[1.18] tracking-tight mb-5 sm:mb-7">
-              <span>A Little </span>
-              <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2">Dream</span>,
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 xl:gap-18 items-center">
+          {/* Left Column: Brand Heading, Smiling Dadi Portrait & Story */}
+          <div className="lg:col-span-5 flex flex-col justify-start pt-2 lg:pt-4">
+            {/* Headline in Dual-Font Pairing */}
+            <h2 className="font-['Fredoka'] font-black text-3xl sm:text-4xl md:text-5xl lg:text-[48px] text-[#641623] leading-[1.15] tracking-tight mb-5 sm:mb-6">
+              <span>Handmade,</span>
               <br />
-              <span>A Lot </span>
-              <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2">of</span>
-              <span> Love </span>
-              <span className="text-[#811B2B] font-normal text-[0.9em]">♡</span>
+              <span>by </span>
+              <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2 px-0.5">
+                sweet
+              </span>{' '}
+              <span>dadis</span>
             </h2>
 
+            {/* Candid Smiling Dadi Photo right after the heading */}
+            <figure className="mb-5 sm:mb-6 w-full max-w-[400px] rounded-[22px] sm:rounded-[26px] bg-[#FFFDF8] p-2 sm:p-2.5 border border-[#641623]/12 shadow-[0_8px_24px_rgba(100,22,35,0.08)]">
+              <div className="aspect-[4/3] w-full rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#F2EDE4]">
+                <picture className="block w-full h-full">
+                  <source srcSet="/stories/smiling-dadi.webp" type="image/webp" />
+                  <img
+                    src="/stories/smiling-dadi.jpg"
+                    alt="Smiling Indian dadi holding a handmade crochet flower bouquet and soft yarn skeins at home"
+                    className="w-full h-full object-cover object-[50%_18%] select-none transition-transform duration-500 hover:scale-[1.03]"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+              <figcaption className="pt-2 pb-0.5 px-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[#641623]/80 font-semibold">
+                <span className="font-script font-normal text-[15px] sm:text-lg text-[#811B2B] whitespace-nowrap">
+                  warm smiles in every stitch
+                </span>
+                <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#641623]/60 font-bold flex-shrink-0 whitespace-nowrap">
+                  Surat · Home Artisans
+                </span>
+              </figcaption>
+            </figure>
+
             {/* Authentic Brand Story */}
-            <div className="font-['Fredoka'] font-medium text-sm sm:text-[17px] leading-[1.65] text-[#2D2424]/85 max-w-[500px] space-y-3 sm:space-y-3.5 mb-5 sm:mb-6">
+            <div className="font-['Fredoka'] font-medium text-sm sm:text-[16.5px] leading-[1.65] text-[#2D2424]/85 max-w-[500px] space-y-3 mb-5 sm:mb-6">
               <p>
                 It all began in 2019 with a 16-year-old and a big dream &mdash; to build something beautiful with crochet.
               </p>
@@ -60,140 +134,51 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             </div>
 
             {/* Welcome Tagline with Dual Font Accent */}
-            <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.5] text-[#641623] font-bold mb-6 sm:mb-8">
-              <p>Welcome to Knots &amp; Co. &mdash; <span className="font-script font-normal text-[1.25em] text-[#811B2B]">a little yarn, a lot of love.</span> ♡</p>
+            <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.5] text-[#641623] font-bold mb-6 sm:mb-7">
+              <p>
+                Welcome to Knots &amp; Co. &mdash;{' '}
+                <span className="font-script font-normal text-[1.25em] text-[#811B2B]">
+                  a little yarn, a lot of love.
+                </span>{' '}
+                ♡
+              </p>
             </div>
 
             {/* Clean Outline Pill Button in Brand Theme */}
             <div>
               <button
+                type="button"
                 onClick={onStoryClick}
-                className="inline-flex items-center justify-center min-w-[170px] sm:min-w-[220px] py-2.5 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
+                className="inline-flex items-center justify-center min-w-[170px] sm:min-w-[220px] min-h-[44px] py-2.5 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
               >
                 meet nani ♡
               </button>
             </div>
-
-            {/* Mobile-Only Editorial Image Layout (Exact match to Reference: Top 2 Squares, Center Big Hero, Bottom Circle + Square) */}
-            <div className="lg:hidden mt-8 sm:mt-10 w-full flex flex-col gap-3 sm:gap-4 max-w-lg mx-auto">
-              {/* Row 1: Two Rounded Squares Side-by-Side */}
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full">
-                {/* Top-Left Rounded Square */}
-                <div className="aspect-square rounded-[22px] overflow-hidden bg-[#F2EDE4] shadow-[0_4px_16px_rgba(100,22,35,0.06)] border border-[#641623]/8">
-                  <img
-                    src="/story/crochet_tile1.jpg"
-                    alt="Handmade crochet flower hair clips detail"
-                    className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                {/* Top-Right Rounded Square */}
-                <div className="aspect-square rounded-[22px] overflow-hidden bg-[#F2EDE4] shadow-[0_4px_16px_rgba(100,22,35,0.06)] border border-[#641623]/8">
-                  <img
-                    src="/story/crochet_tile2.jpg"
-                    alt="Handmade crochet daisy potted plant"
-                    className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Full-Width Prominent Big Hero Image */}
-              <div className="w-full aspect-[4/3.4] rounded-[28px] overflow-hidden bg-[#F2EDE4] shadow-[0_8px_24px_rgba(100,22,35,0.08)] border border-[#641623]/8">
-                <img
-                  src="/story/crochet_tile4.jpg"
-                  alt="Authentic artisan craftswoman hands crocheting flower with golden hook"
-                  className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Row 3: Circular Motif on Left + Rounded Square on Right */}
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full items-center">
-                {/* Bottom-Left Circle Image */}
-                <div className="aspect-square rounded-full overflow-hidden bg-[#F2EDE4] shadow-[0_4px_16px_rgba(100,22,35,0.06)] border border-[#641623]/8">
-                  <img
-                    src="/story/crochet_tile5.jpg"
-                    alt="Handcrafted vertical crochet tulip bouquet"
-                    className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                {/* Bottom-Right Rounded Square */}
-                <div className="aspect-square rounded-[22px] overflow-hidden bg-[#F2EDE4] shadow-[0_4px_16px_rgba(100,22,35,0.06)] border border-[#641623]/8">
-                  <img
-                    src="/story/crochet_tile3.jpg"
-                    alt="Sunflower bouquet on warm studio table"
-                    className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column (Desktop Only): Full-Section 5-Tile Razor-Sharp Crochet Photo Grid */}
-          <div className="hidden lg:flex lg:col-span-7 w-full justify-center lg:justify-end">
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-[620px] xl:max-w-[660px]">
-              {/* Tile 1: Top-Left Square (Handmade Flower Clips Detail) */}
-              <div className="aspect-square rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#F2EDE4] shadow-sm">
-                <img
-                  src="/story/crochet_tile1.jpg"
-                  alt="Handmade crochet flower hair clips detail"
-                  className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+          {/* Right Column (and stacked below copy on mobile): 4 Authentic /stories Photos */}
+          <div className="lg:col-span-7 w-full flex justify-center lg:justify-end">
+            <div className="grid grid-cols-12 gap-3 sm:gap-4 w-full max-w-[660px]">
+              {/* Top Row: Two Balanced Artisan Portraits */}
+              <StoryPhotoTile
+                photo={STORY_PHOTOS.craftBegins}
+                className="col-span-6 aspect-[4/4.3] rounded-[20px] sm:rounded-[26px] shadow-[0_6px_18px_rgba(100,22,35,0.07)]"
+              />
+              <StoryPhotoTile
+                photo={STORY_PHOTOS.handsMagic}
+                className="col-span-6 aspect-[4/4.3] rounded-[20px] sm:rounded-[26px] shadow-[0_6px_18px_rgba(100,22,35,0.07)]"
+              />
 
-              {/* Tile 2: Top-Center Square (Crochet Daisy Flower Pot) */}
-              <div className="aspect-square rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#F2EDE4] shadow-sm">
-                <img
-                  src="/story/crochet_tile2.jpg"
-                  alt="Handmade crochet daisy potted plant"
-                  className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Tile 3: Top-Right Square (Handmade Sunflower Bouquet) */}
-              <div className="aspect-square rounded-[18px] sm:rounded-[22px] overflow-hidden bg-[#F2EDE4] shadow-sm">
-                <img
-                  src="/story/crochet_tile3.jpg"
-                  alt="Sunflower bouquet on warm studio table"
-                  className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Tile 4: Bottom-Left Large Hero Square (Authentic Hands Crocheting Flower, Spans 2 Cols) */}
-              <div className="col-span-2 aspect-square rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#F2EDE4] shadow-md">
-                <img
-                  src="/story/crochet_tile4.jpg"
-                  alt="Authentic artisan craftswoman hands crocheting flower with golden hook"
-                  className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Tile 5: Bottom-Right Vertical Capsule Stadium Pill (Summer Tulips Bouquet, Spans 1 Col) */}
-              <div className="col-span-1 rounded-full overflow-hidden bg-[#F2EDE4] shadow-md h-full">
-                <img
-                  src="/story/crochet_tile5.jpg"
-                  alt="Handcrafted vertical crochet tulip bouquet"
-                  className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+              {/* Bottom Row: Hero Granny-Square Crochet Square + Vertical Capsule Stadium Pill */}
+              <StoryPhotoTile
+                photo={STORY_PHOTOS.communityFamily}
+                className="col-span-7 aspect-square rounded-[22px] sm:rounded-[30px] shadow-[0_8px_24px_rgba(100,22,35,0.09)]"
+              />
+              <StoryPhotoTile
+                photo={STORY_PHOTOS.creativeProcess}
+                className="col-span-5 rounded-full shadow-[0_8px_24px_rgba(100,22,35,0.09)] h-full min-h-[180px]"
+                imgClassName="object-[50%_28%]"
+              />
             </div>
           </div>
         </div>
