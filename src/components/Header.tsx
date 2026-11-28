@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useProducts } from '../context/ProductContext';
-import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
+import { getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -20,7 +20,26 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
   const { products } = useProducts();
+  const closeMenuBtnRef = useRef<HTMLButtonElement>(null);
+
+  const openMenuDrawer = () => {
+    setIsShopDropdownOpen(currentPage === 'shop');
+    setMobileMenuOpen(true);
+  };
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    closeMenuBtnRef.current?.focus();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   // Dynamic category counts calculated in real-time matching Shopify Collections
   const categoryCounts = useMemo(() => {
@@ -87,9 +106,10 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Left: Hamburger Menu Icon */}
         <div className="flex-1 flex items-center justify-start z-20">
           <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 sm:p-2 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 focus:outline-none cursor-pointer"
+            onClick={openMenuDrawer}
+            className="p-1.5 sm:p-2 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 cursor-pointer"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
             title="Open Menu"
           >
             <svg
@@ -347,7 +367,8 @@ export const Header: React.FC<HeaderProps> = ({
           {/* 4. More (Opens Left Side Navigation Menu Drawer) */}
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(true)}
+            onClick={openMenuDrawer}
+            aria-expanded={mobileMenuOpen}
             className="group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap"
           >
             {/* Cute 4-Petal Daisy Flower Icon that spins on hover */}
@@ -376,7 +397,12 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Left-Side Navigation Menu Drawer (Slide-Over) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          className="fixed inset-0 z-50 flex"
+        >
           {/* Backdrop Blur Overlay */}
           <div
             className="fixed inset-0 bg-[#380B12]/40 backdrop-blur-xs transition-opacity duration-300"
@@ -384,7 +410,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
 
           {/* Slide-in Menu Panel */}
-          <div className="relative w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] h-full shadow-2xl flex flex-col p-6 z-10 border-r-2 border-[#641623] animate-[slideInLeft_0.3s_ease-out]">
+          <div className="relative w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] h-[100svh] shadow-2xl flex flex-col p-6 z-10 border-r-2 border-[#641623] animate-[slideInLeft_0.3s_ease-out]">
             {/* Top Bar with Logo & Close Button */}
             <div className="flex items-center justify-between pb-4 border-b border-[#EFE4D6]">
               <a
@@ -403,8 +429,10 @@ export const Header: React.FC<HeaderProps> = ({
                 />
               </a>
               <button
+                ref={closeMenuBtnRef}
+                type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-full hover:bg-[#641623]/10 text-[#641623] transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-[#641623]/10 text-[#641623] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#811B2B]"
                 aria-label="Close menu"
               >
                 <svg
@@ -444,28 +472,120 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-xs opacity-70">→</span>
               </button>
 
-              {/* Shop All Products */}
-              <button
-                onClick={() => {
-                  onNavigate?.('shop', 'all');
-                  setMobileMenuOpen(false);
-                }}
-                className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
-                  currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
-                    ? 'bg-[#811B2B] text-white shadow-xs'
-                    : 'text-[#641623] hover:bg-[#FFF5CC]'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <svg className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <path d="M16 10a4 4 0 0 1-8 0" />
-                  </svg>
-                  <span>shop all products</span>
-                </span>
-                <span className="text-xs opacity-70">→</span>
-              </button>
+              {/* Shop All Products (Expandable Dropdown of All Categories) */}
+              <div className="rounded-xl overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={isShopDropdownOpen}
+                  onClick={() => setIsShopDropdownOpen((prev) => !prev)}
+                  className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                    currentPage === 'shop'
+                      ? 'bg-[#811B2B] text-white shadow-xs'
+                      : 'text-[#641623] hover:bg-[#FFF5CC]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <svg aria-hidden="true" className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                      <line x1="3" y1="6" x2="21" y2="6" />
+                      <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
+                    <span>shop all products</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                      currentPage === 'shop'
+                        ? 'bg-white/20 text-white border-white/30'
+                        : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
+                    }`}>
+                      {categories.length}
+                    </span>
+                    <svg
+                      aria-hidden="true"
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        isShopDropdownOpen ? 'rotate-180' : ''
+                      }`}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </span>
+                </button>
+
+                {isShopDropdownOpen && (
+                  <ul
+                    aria-label="Product categories"
+                    className="mt-1.5 ml-3 pl-3 border-l-2 border-[#641623]/15 space-y-1 py-1"
+                  >
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onNavigate?.('shop', 'all');
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 min-h-[40px] rounded-lg font-['Fredoka'] text-sm transition-all flex items-center justify-between cursor-pointer ${
+                          currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
+                            ? 'bg-[#811B2B] text-white font-bold shadow-xs'
+                            : 'text-[#641623] font-semibold hover:bg-[#FFF5CC]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className={`w-1.5 h-1.5 rounded-full ${
+                            currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
+                              ? 'bg-[#F7BE44]'
+                              : 'bg-[#811B2B]'
+                          }`} />
+                          <span>all products</span>
+                        </span>
+                        <span className={`text-xs ${
+                          currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
+                            ? 'text-white/85'
+                            : 'text-[#641623]/55'
+                        }`}>
+                          ({products.length || 270})
+                        </span>
+                      </button>
+                    </li>
+                    {categories.map((cat) => {
+                      const isCatActive =
+                        currentPage === 'shop' &&
+                        (activeCategory === cat.category || activeCategory === cat.id);
+                      return (
+                        <li key={cat.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onNavigate?.('shop', cat.category || cat.id);
+                              setMobileMenuOpen(false);
+                            }}
+                            className={`w-full text-left px-3 py-2 min-h-[40px] rounded-lg font-['Fredoka'] text-sm transition-all flex items-center justify-between cursor-pointer group ${
+                              isCatActive
+                                ? 'bg-[#811B2B] text-white font-bold shadow-xs'
+                                : 'text-[#641623] font-medium hover:bg-[#FFF5CC]'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className={`w-1.5 h-1.5 rounded-full transition-transform group-hover:scale-125 ${
+                                isCatActive ? 'bg-[#F7BE44]' : 'bg-[#811B2B]'
+                              }`} />
+                              <span className="capitalize">{cat.label}</span>
+                            </span>
+                            <span className={`text-xs ${isCatActive ? 'text-white/85' : 'text-[#641623]/55'}`}>
+                              ({cat.count})
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
 
               {/* Make Your Own Bouquet (Interactive Flower Bar) - Hidden for now per user request */}
               {/*
@@ -651,40 +771,6 @@ export const Header: React.FC<HeaderProps> = ({
                   FAQ
                 </span>
               </button>
-
-              {/* Divider & Categories Section */}
-              <div className="pt-3 pb-1 px-4 text-xs font-bold text-[#641623]/60 tracking-wider uppercase flex items-center justify-between">
-                <span>shop categories</span>
-                <span className="text-[10px] text-[#811B2B] lowercase font-semibold">8 collections</span>
-              </div>
-
-              {categories.map((cat) => {
-                const isCatActive =
-                  currentPage === 'shop' &&
-                  (activeCategory === cat.category || activeCategory === cat.id);
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      onNavigate?.('shop', cat.category || cat.id);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-2.5 rounded-xl font-['Fredoka'] font-medium text-sm transition-all flex items-center justify-between cursor-pointer group ${
-                      isCatActive
-                        ? 'bg-[#811B2B] text-white font-bold shadow-xs'
-                        : 'text-[#641623] hover:bg-[#FFF5CC]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#811B2B] group-hover:scale-125 transition-transform" />
-                      <span className="capitalize">{cat.label}</span>
-                    </span>
-                    <span className={`text-xs ${isCatActive ? 'text-white/80' : 'text-[#641623]/50'}`}>
-                      ({cat.count})
-                    </span>
-                  </button>
-                );
-              })}
             </nav>
 
             {/* Drawer Footer */}
