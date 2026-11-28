@@ -410,7 +410,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
 
           {/* Slide-in Menu Panel */}
-          <div className="relative w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] h-[100svh] shadow-2xl flex flex-col p-6 z-10 border-r-2 border-[#641623] animate-[slideInLeft_0.3s_ease-out]">
+          <div className="relative w-[90vw] max-w-[344px] sm:max-w-sm bg-[#FFFDF8] h-[100svh] shadow-2xl flex flex-col p-4 sm:p-6 z-10 border-r-2 border-[#641623] animate-[slideInLeft_0.3s_ease-out]">
             {/* Top Bar with Logo & Close Button */}
             <div className="flex items-center justify-between pb-4 border-b border-[#EFE4D6]">
               <a
@@ -456,20 +456,20 @@ export const Header: React.FC<HeaderProps> = ({
                   onNavigate?.('home');
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'home'
                     ? 'bg-[#811B2B] text-white shadow-xs'
                     : 'text-[#641623] hover:bg-[#FFF5CC]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <svg className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                     <polyline points="9 22 9 12 15 12 15 22" />
                   </svg>
-                  <span>home</span>
+                  <span className="whitespace-nowrap">home</span>
                 </span>
-                <span className="text-xs opacity-70">→</span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
 
               {/* Shop All Products (Expandable Dropdown of All Categories) */}
@@ -478,21 +478,21 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   aria-expanded={isShopDropdownOpen}
                   onClick={() => setIsShopDropdownOpen((prev) => !prev)}
-                  className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                  className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                     currentPage === 'shop'
                       ? 'bg-[#811B2B] text-white shadow-xs'
                       : 'text-[#641623] hover:bg-[#FFF5CC]'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <svg aria-hidden="true" className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                    <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                       <line x1="3" y1="6" x2="21" y2="6" />
                       <path d="M16 10a4 4 0 0 1-8 0" />
                     </svg>
-                    <span>shop all products</span>
+                    <span className="whitespace-nowrap">shop all products</span>
                   </span>
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5 flex-shrink-0">
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                       currentPage === 'shop'
                         ? 'bg-white/20 text-white border-white/30'
@@ -616,16 +616,16 @@ export const Header: React.FC<HeaderProps> = ({
                   setMobileMenuOpen(false);
                   onNavigate?.('artisans');
                 }}
-                className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'artisans'
                     ? 'bg-[#811B2B] text-white shadow-xs'
                     : 'text-[#641623] hover:bg-[#FFF5CC]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                   <svg
                     aria-hidden="true"
-                    className={`w-5 h-5 transition-transform duration-200 group-hover:scale-120 group-hover:rotate-12 ${
+                    className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-120 group-hover:rotate-12 ${
                       currentPage === 'artisans' ? 'text-white' : 'text-[#811B2B]'
                     }`}
                     viewBox="0 0 24 24"
@@ -633,23 +633,24 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                   </svg>
-                  <span>dadi</span>
+                  <span className="whitespace-nowrap">dadi</span>
                 </span>
-                <span className="text-xs text-[#811B2B] font-bold bg-[#FFF5CC] px-2 py-0.5 rounded-full border border-[#811B2B]/20">200+ ♡</span>
+                <span className="text-[11px] sm:text-xs text-[#811B2B] font-bold bg-[#FFF5CC] px-2 py-0.5 rounded-full border border-[#811B2B]/20 whitespace-nowrap flex-shrink-0">200+ ♡</span>
               </button>
 
               {/* B2B & Corporate Gifting */}
               <button
                 onClick={handleQuoteClick}
-                className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'b2b'
                     ? 'bg-[#811B2B] text-white shadow-xs'
                     : 'text-[#641623] hover:bg-[#FFF5CC]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                   <svg
-                    className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:rotate-12 ${
+                    aria-hidden="true"
+                    className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:rotate-12 ${
                       currentPage === 'b2b' ? 'text-white' : 'text-[#811B2B]'
                     }`}
                     viewBox="0 0 24 24"
@@ -665,9 +666,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <path d="M3 5h4" />
                     <path d="M17 19h4" />
                   </svg>
-                  <span>b2b &amp; corporate gifting</span>
+                  <span className="whitespace-nowrap truncate">b2b &amp; corporate</span>
                 </span>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
+                <span className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
                   currentPage === 'b2b'
                     ? 'bg-white/20 text-white border-white/30'
                     : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
@@ -682,15 +683,15 @@ export const Header: React.FC<HeaderProps> = ({
                   setMobileMenuOpen(false);
                   handleStoryClick();
                 }}
-                className="w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between text-[#641623] hover:bg-[#FFF5CC] cursor-pointer group"
+                className="w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 text-[#641623] hover:bg-[#FFF5CC] cursor-pointer group"
               >
-                <span className="flex items-center gap-2.5">
-                  <svg className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                   </svg>
-                  <span>our story</span>
+                  <span className="whitespace-nowrap">our story</span>
                 </span>
-                <span className="text-xs opacity-70">→</span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
 
               {/* Contact Us */}
@@ -699,18 +700,18 @@ export const Header: React.FC<HeaderProps> = ({
                   setMobileMenuOpen(false);
                   handleContactClick();
                 }}
-                className="w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between text-[#641623] hover:bg-[#FFF5CC] cursor-pointer group"
+                className="w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 text-[#641623] hover:bg-[#FFF5CC] cursor-pointer group"
               >
-                <span className="flex items-center gap-2.5">
-                  <svg className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     <circle cx="9" cy="10" r="1" fill="currentColor" />
                     <circle cx="12" cy="10" r="1" fill="currentColor" />
                     <circle cx="15" cy="10" r="1" fill="currentColor" />
                   </svg>
-                  <span>contact us</span>
+                  <span className="whitespace-nowrap">contact us</span>
                 </span>
-                <span className="text-xs opacity-70">→</span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
 
               {/* Customer Care: Return & Shipping Policies */}
@@ -719,22 +720,22 @@ export const Header: React.FC<HeaderProps> = ({
                   setMobileMenuOpen(false);
                   onNavigate?.('policy', 'returns');
                 }}
-                className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'policy'
                     ? 'bg-[#811B2B] text-white shadow-xs'
                     : 'text-[#641623] hover:bg-[#FFF5CC]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <svg className="w-5 h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                     <path d="M3 3v5h5" />
                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                     <path d="M16 21h5v-5" />
                   </svg>
-                  <span>shipping &amp; return policy</span>
+                  <span className="whitespace-nowrap truncate">shipping &amp; returns</span>
                 </span>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
+                <span className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
                   currentPage === 'policy'
                     ? 'bg-white/20 text-white border-white/30'
                     : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
@@ -749,21 +750,21 @@ export const Header: React.FC<HeaderProps> = ({
                   setMobileMenuOpen(false);
                   onNavigate?.('faq');
                 }}
-                className={`w-full text-left px-4 py-3 rounded-xl font-['Fredoka'] font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-['Fredoka'] font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'faq'
                     ? 'bg-[#811B2B] text-white shadow-xs'
                     : 'text-[#641623] hover:bg-[#FFF5CC]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <svg className="w-5 h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
-                  <span>frequently asked questions</span>
+                  <span className="whitespace-nowrap truncate">frequently asked questions</span>
                 </span>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
+                <span className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
                   currentPage === 'faq'
                     ? 'bg-white/20 text-white border-white/30'
                     : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
