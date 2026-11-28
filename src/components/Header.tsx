@@ -492,29 +492,20 @@ export const Header: React.FC<HeaderProps> = ({
                     </svg>
                     <span className="whitespace-nowrap">shop all products</span>
                   </span>
-                  <span className="flex items-center gap-1.5 flex-shrink-0">
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                      currentPage === 'shop'
-                        ? 'bg-white/20 text-white border-white/30'
-                        : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
-                    }`}>
-                      {categories.length}
-                    </span>
-                    <svg
-                      aria-hidden="true"
-                      className={`w-4 h-4 transition-transform duration-200 ${
-                        isShopDropdownOpen ? 'rotate-180' : ''
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${
+                      isShopDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
 
                 {isShopDropdownOpen && (
@@ -635,7 +626,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </svg>
                   <span className="whitespace-nowrap">dadi</span>
                 </span>
-                <span className="text-[11px] sm:text-xs text-[#811B2B] font-bold bg-[#FFF5CC] px-2 py-0.5 rounded-full border border-[#811B2B]/20 whitespace-nowrap flex-shrink-0">200+ ♡</span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
 
               {/* B2B & Corporate Gifting */}
@@ -666,15 +657,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <path d="M3 5h4" />
                     <path d="M17 19h4" />
                   </svg>
-                  <span className="whitespace-nowrap truncate">b2b &amp; corporate</span>
+                  <span className="whitespace-nowrap truncate">b2b &amp; corporate gifting</span>
                 </span>
-                <span className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
-                  currentPage === 'b2b'
-                    ? 'bg-white/20 text-white border-white/30'
-                    : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
-                }`}>
-                  bulk quote →
-                </span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
 
               {/* Our Story (Knotsnco Brand Story on Homepage) */}
@@ -733,15 +718,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                     <path d="M16 21h5v-5" />
                   </svg>
-                  <span className="whitespace-nowrap truncate">shipping &amp; returns</span>
+                  <span className="whitespace-nowrap truncate">shipping &amp; return policy</span>
                 </span>
-                <span className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
-                  currentPage === 'policy'
-                    ? 'bg-white/20 text-white border-white/30'
-                    : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
-                }`}>
-                  policies ♡
-                </span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
 
               {/* Frequently Asked Questions */}
@@ -764,13 +743,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </svg>
                   <span className="whitespace-nowrap truncate">frequently asked questions</span>
                 </span>
-                <span className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full border whitespace-nowrap flex-shrink-0 ${
-                  currentPage === 'faq'
-                    ? 'bg-white/20 text-white border-white/30'
-                    : 'text-[#811B2B] bg-[#FFF5CC] border-[#811B2B]/20'
-                }`}>
-                  FAQ
-                </span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
             </nav>
 
