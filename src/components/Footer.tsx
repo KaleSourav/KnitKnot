@@ -350,7 +350,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                       onClick={() => onNavigate?.('artisans')}
                       className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
                     >
-                      nani (200+)
+                      dadi (200+)
                     </button>
                   </li>
                   <li>

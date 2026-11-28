@@ -149,7 +149,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
                 onClick={onStoryClick}
                 className="inline-flex items-center justify-center min-w-[170px] sm:min-w-[220px] min-h-[44px] py-2.5 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
               >
-                meet nani ♡
+                meet dadi ♡
               </button>
             </div>
           </div>

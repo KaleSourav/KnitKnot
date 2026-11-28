@@ -51,7 +51,7 @@ function AppInner() {
       if (hash.startsWith('#order-confirmation') || hash.startsWith('#/order-confirmation')) return 'order-confirmation';
       if (hash.startsWith('#product') || hash.startsWith('#/product')) return 'product';
       if (hash.startsWith('#shop') || hash.startsWith('#/shop')) return 'shop';
-      if (hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) return 'artisans';
+      if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) return 'artisans';
       if (hash.startsWith('#b2b') || hash.startsWith('#/b2b') || hash.startsWith('#corporate-gifting') || hash.startsWith('#/corporate-gifting')) return 'b2b';
       if (hash.startsWith('#faq') || hash.startsWith('#/faq')) return 'faq';
       if (hash.startsWith('#shipping') || hash.startsWith('#/shipping') || hash.startsWith('#return') || hash.startsWith('#/return') || hash.startsWith('#policy') || hash.startsWith('#/policy')) return 'policy';
@@ -125,7 +125,7 @@ function AppInner() {
         } else {
           setSelectedCategory('all');
         }
-      } else if (hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) {
+      } else if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) {
         setCurrentPage('artisans');
         setSelectedProductId(null);
       } else if (hash.startsWith('#b2b') || hash.startsWith('#/b2b') || hash.startsWith('#corporate-gifting') || hash.startsWith('#/corporate-gifting')) {
@@ -164,7 +164,7 @@ function AppInner() {
       home: 'Knotsnco - Everything Crochet',
       shop: 'Shop Collection | Knotsnco',
       product: 'Product Details | Knotsnco',
-      artisans: 'Meet Nani — Artisan Story | Knotsnco',
+      artisans: 'Meet Dadi — Artisan Story | Knotsnco',
       'bouquet-builder': 'Build Your Bouquet | Knotsnco',
       b2b: 'B2B & Corporate Gifting | Knotsnco',
       policy: 'Shipping & Return Policy | Knotsnco',
@@ -199,7 +199,7 @@ function AppInner() {
       window.location.hash = `/product?id=${encodeURIComponent(param)}`;
     } else if (page === 'artisans') {
       setSelectedProductId(null);
-      window.location.hash = '/nani';
+      window.location.hash = '/dadi';
     } else if (page === 'b2b') {
       setSelectedProductId(null);
       window.location.hash = '/b2b';
@@ -378,8 +378,8 @@ function AppInner() {
           />
         ) : currentPage === 'artisans' ? (
           /* =========================================================================
-             DEDICATED NANI PAGE VIEW
-             Celebrating Nanis, Daadis, Aunties & Artisans ("Every stitch has a story.")
+             DEDICATED DADI PAGE VIEW
+             Celebrating Daadis, Nanis, Aunties & Artisans ("Every stitch has a story.")
              ========================================================================= */
           <BehindTheStitchesPage
             onNavigateHome={() => navigateTo('home')}

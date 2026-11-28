@@ -96,7 +96,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     hoursSpent: '3–4 hrs crafted',
     stitchEstimate: '680+ loops',
     beforeImage: '/stories/artisan-3-creative-process.webp',
-    beforeAlt: 'Nani seated at home crocheting marigold yellow wool',
+    beforeAlt: 'Dadi seated at home crocheting marigold yellow wool',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/zpc9P5wW_ZNM0MJ7TRS_2026-09-29_1.jpg?v=1793949872',
     afterAlt: 'Actual Knots & Co Bouquet Full Of Sunshine with crocheted sunflowers and daisies',
     stages: {
@@ -112,7 +112,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     hoursSpent: '2.5 hrs crafted',
     stitchEstimate: '520+ knots',
     beforeImage: '/stories/artisan-1-craft-begins.webp',
-    beforeAlt: 'Nani wearing glasses crocheting cotton yarn by sunlit window',
+    beforeAlt: 'Dadi wearing glasses crocheting cotton yarn by sunlit window',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_HlaGdz4d_1791261152985_uvfj3vvo6fyywq7.jpg?v=1793949877',
     afterAlt: 'Actual Knots & Co Golden Glow sunflower bouquet photographed outdoors',
     stages: {
@@ -128,7 +128,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     hoursSpent: '3 hrs crafted',
     stitchEstimate: '610+ rows',
     beforeImage: '/stories/artisan-2-hands-magic.webp',
-    beforeAlt: 'Close-up of Nani hands wearing an emerald ring guiding cotton yarn',
+    beforeAlt: 'Close-up of Dadi hands wearing an emerald ring guiding cotton yarn',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_refTGTSD_1791261172997_ip1i5z5roefp22w.jpg?v=1793949970',
     afterAlt: 'Actual Knots & Co Mini Crochet Tulip Valley bouquet in blush paper wrap',
     stages: {
@@ -153,7 +153,7 @@ const ALBUM_FRAMES: AlbumFrame[] = [
     whisper: 'Crafted at home under daylight, never factory lights.',
     imagePng: '/stories/artisan-1-craft-begins.png',
     imageWebp: '/stories/artisan-1-craft-begins.webp',
-    alt: 'Nani wearing glasses crocheting red yarn with a blue crochet hook near a bright window',
+    alt: 'Dadi wearing glasses crocheting red yarn with a blue crochet hook near a bright window',
     tiltClass: '-rotate-1',
     hotspots: [
       {
@@ -161,7 +161,7 @@ const ALBUM_FRAMES: AlbumFrame[] = [
         xPercent: 61,
         yPercent: 60,
         label: '3mm Aluminum Hook',
-        detail: 'Lightweight enough for long afternoons without wrist strain — most nanis guard one favourite hook for decades.',
+        detail: 'Lightweight enough for long afternoons without wrist strain — most dadis guard one favourite hook for decades.',
       },
       {
         id: 'sunlight',
@@ -185,7 +185,7 @@ const ALBUM_FRAMES: AlbumFrame[] = [
     whisper: 'Minor stitch curves are proof a real person shaped it.',
     imagePng: '/stories/artisan-2-hands-magic.png',
     imageWebp: '/stories/artisan-2-hands-magic.webp',
-    alt: 'Close-up of Nani hands wearing an emerald ring guiding lilac yarn cleanly',
+    alt: 'Close-up of Dadi hands wearing an emerald ring guiding lilac yarn cleanly',
     tiltClass: 'rotate-1',
     hotspots: [
       {
@@ -211,13 +211,13 @@ const ALBUM_FRAMES: AlbumFrame[] = [
     title: 'Zero Shifts. Full Dignity.',
     subtitle: 'Made beside cushions, rugs, and family laughter in Surat.',
     story: [
-      'Since 2019, instead of renting warehouse floors, we deliver raw yarn and patterns directly to nanis’ doorsteps across Surat.',
+      'Since 2019, instead of renting warehouse floors, we deliver raw yarn and patterns directly to dadis’ doorsteps across Surat.',
       'Each woman chooses how much work fits her week — resting freely during family visits and festivals.',
     ],
     whisper: 'Every order funds independent home earnings.',
     imagePng: '/stories/artisan-3-creative-process.png',
     imageWebp: '/stories/artisan-3-creative-process.webp',
-    alt: 'Nani sitting comfortably at home crafting marigold crochet',
+    alt: 'Dadi sitting comfortably at home crafting marigold crochet',
     tiltClass: '-rotate-1',
     hotspots: [
       {
@@ -241,7 +241,7 @@ const ALBUM_FRAMES: AlbumFrame[] = [
     frameNo: '04 / 04',
     timeStamp: 'Sundown · Sharing Patterns',
     title: '200+ Homes, One Sisterhood',
-    subtitle: 'Neighbourhood nanis mentoring younger women stitch by stitch.',
+    subtitle: 'Neighbourhood dadis mentoring younger women stitch by stitch.',
     story: [
       'Notice the purple yarn coiled softly around her left forefinger — subtle craft techniques pass person-to-person across streets in Surat.',
       'What began with one conversation now sustains more than two hundred women crafting everyday gifts.',
@@ -249,7 +249,7 @@ const ALBUM_FRAMES: AlbumFrame[] = [
     whisper: 'Passing heirloom needlecraft to the next generation.',
     imagePng: '/stories/artisan-4-community-family.png',
     imageWebp: '/stories/artisan-4-community-family.webp',
-    alt: 'Nani hands crocheting vibrant rainbow granny squares with lilac thread coiled around her finger',
+    alt: 'Dadi hands crocheting vibrant rainbow granny squares with lilac thread coiled around her finger',
     tiltClass: 'rotate-1',
     hotspots: [
       {
@@ -272,14 +272,14 @@ const ALBUM_FRAMES: AlbumFrame[] = [
 
 const PERSPECTIVE_VOICES: PerspectiveVoice[] = [
   {
-    id: 'nani',
-    tab: "From Nani's Room",
+    id: 'dadi',
+    tab: "From Dadi's Room",
     salutation: '“I used to stitch only for grandchildren’s winters.”',
     paragraphs: [
       'Nobody imagines a grandmother’s afternoon hobby belongs inside modern apartments — until a young team brought fresh yellow cotton yarn to my door.',
       'Buying Diwali gifts for my grandkids with money I earned right next to my tea tray feels lighter and prouder than anything else.',
     ],
-    signOff: '— One of 200+ Nanis in Surat',
+    signOff: '— One of 200+ Dadis in Surat',
   },
   {
     id: 'family',
@@ -303,7 +303,7 @@ const PERSPECTIVE_VOICES: PerspectiveVoice[] = [
   },
 ];
 
-const NANI_FAQ_IDS = [
+const DADI_FAQ_IDS = [
   'delivery-timeline',
   'look-like-photo',
   'do-flowers-last',
@@ -311,7 +311,7 @@ const NANI_FAQ_IDS = [
   'custom-bouquet',
 ] as const;
 
-const PRACTICAL_FAQS: PracticalFaqItem[] = NANI_FAQ_IDS.map((faqId) => {
+const PRACTICAL_FAQS: PracticalFaqItem[] = DADI_FAQ_IDS.map((faqId) => {
   const match = ALL_FAQ_ITEMS.find((item) => item.id === faqId);
   return {
     id: faqId,
@@ -509,7 +509,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
 
           {/* Horizontal scrollable section jump strip (mobile-friendly quick access) */}
           <nav
-            aria-label="Nani page sections"
+            aria-label="Dadi page sections"
             className="flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar"
           >
             {[
@@ -538,7 +538,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           {/* Editorial Intro */}
           <div className="lg:col-span-6 text-left space-y-4">
             <p className="font-script text-lg sm:text-2xl text-[#811B2B] -rotate-1 inline-block">
-              handmade by 200+ nanis in Surat
+              handmade by 200+ dadis in Surat
             </p>
 
             <h1
@@ -547,7 +547,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             >
               <span>Stitched in </span>
               <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2 px-1">
-                Nani&apos;s
+                Dadi&apos;s
               </span>
               <span> living room.</span>
             </h1>
@@ -579,7 +579,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[#811B2B] text-white font-bold text-sm sm:text-base shadow-sm hover:bg-[#641623] active:scale-97 transition-all cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                <span>Shop Nani&apos;s Crafts</span>
+                <span>Shop Dadi&apos;s Crafts</span>
               </button>
 
               <button
@@ -614,7 +614,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                   <source srcSet="/stories/artisan-2-hands-magic.webp" type="image/webp" />
                   <img
                     src="/stories/artisan-2-hands-magic.png"
-                    alt="Macro portrait of Nani hands wearing an emerald ring guiding lilac yarn"
+                    alt="Macro portrait of Dadi hands wearing an emerald ring guiding lilac yarn"
                     loading="eager"
                     className="w-full h-full object-cover"
                   />
@@ -690,7 +690,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
               loading="lazy"
             />
 
-            {/* Overlayer: Nani Crafting Yarn */}
+            {/* Overlayer: Dadi Crafting Yarn */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{ clipPath: `inset(0 ${100 - sliderPercent}% 0 0)` }}
@@ -705,7 +705,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
 
             {/* Side Badges */}
             <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 rounded-full bg-[#2D2424]/80 text-[#FBF8CF] text-[10px] sm:text-xs font-bold pointer-events-none">
-              In Nani&apos;s Hands
+              In Dadi&apos;s Hands
             </div>
             <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 px-2.5 sm:px-3 py-1 rounded-full bg-[#FFFDF8]/92 text-[#641623] text-[10px] sm:text-xs font-bold pointer-events-none shadow-2xs">
               In Your Room
@@ -730,11 +730,11 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
 
           {/* Native Dedicated Range Scrubber (Clean, Accessible, Zero Scroll Hijack) */}
           <div className="mt-3 px-1">
-            <label htmlFor="nani-craft-scrubber" className="sr-only">
-              Slide between Nani crafting yarn and finished {currentPair.label} bouquet
+            <label htmlFor="dadi-craft-scrubber" className="sr-only">
+              Slide between Dadi crafting yarn and finished {currentPair.label} bouquet
             </label>
             <input
-              id="nani-craft-scrubber"
+              id="dadi-craft-scrubber"
               type="range"
               min={6}
               max={94}
@@ -839,7 +839,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
 
             <div
               role="tablist"
-              aria-label="Nani Photo Album Moments"
+              aria-label="Dadi Photo Album Moments"
               onKeyDown={handleAlbumTabKeyDown}
               className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
             >
@@ -1165,7 +1165,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           ===================================================================== */}
       <dialog
         ref={dialogRef}
-        aria-labelledby="nani-photo-modal-title"
+        aria-labelledby="dadi-photo-modal-title"
         onClose={() => setLightboxFrame(null)}
         onClick={(e) => {
           if (e.target === dialogRef.current) setLightboxFrame(null);
@@ -1179,7 +1179,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 <p className="text-[11px] font-bold uppercase tracking-widest text-[#811B2B]">
                   {lightboxFrame.frameNo} · {lightboxFrame.timeStamp}
                 </p>
-                <h2 id="nani-photo-modal-title" className="font-black text-lg sm:text-xl text-[#641623]">
+                <h2 id="dadi-photo-modal-title" className="font-black text-lg sm:text-xl text-[#641623]">
                   {lightboxFrame.title}
                 </h2>
               </div>
