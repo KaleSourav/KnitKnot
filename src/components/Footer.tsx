@@ -183,7 +183,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 handmade crochet gifts, accessories and little joys for a brighter, kinder everyday.
               </p>
 
-              {/* Social Media Outline Icons (Instagram, Pinterest, YouTube, WhatsApp) */}
+              {/* Social Media Outline Icons (Instagram, YouTube, WhatsApp) */}
               <div className="flex items-center gap-3 mt-6">
                 {/* Instagram */}
                 <a
@@ -205,27 +205,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                  </svg>
-                </a>
-
-                {/* Pinterest */}
-                <a
-                  href="#"
-                  aria-label="Pinterest"
-                  className="w-9 h-9 rounded-lg border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-[#641623] hover:border-white transition-all duration-200 hover:scale-105"
-                >
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="12" y1="9" x2="12" y2="21" />
-                    <path d="M12 9a4 4 0 1 1 4-4c0 2.21-1.79 4-4 4z" />
-                    <path d="M8 12c.5 2 2 4 4 4" />
                   </svg>
                 </a>
 
