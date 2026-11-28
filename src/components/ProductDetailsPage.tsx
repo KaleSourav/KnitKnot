@@ -2165,54 +2165,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             </svg>
           </div>
 
-          {/* Floating Spark Doodles on Left and Right */}
-          <div className="absolute top-6 left-6 sm:left-14 md:left-20 text-[#641623] pointer-events-none select-none hidden sm:block">
-            <svg
-              className="w-6 h-6 sm:w-7 sm:h-7 opacity-85"
-              viewBox="0 0 32 32"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            >
-              <line x1="8" y1="18" x2="3" y2="24" />
-              <line x1="16" y1="14" x2="16" y2="6" />
-              <line x1="24" y1="18" x2="29" y2="24" />
-            </svg>
-          </div>
-          <div className="absolute top-6 right-6 sm:right-14 md:right-20 text-[#641623] pointer-events-none select-none hidden sm:block">
-            <svg
-              className="w-6 h-6 sm:w-7 sm:h-7 opacity-85"
-              viewBox="0 0 32 32"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            >
-              <line x1="8" y1="18" x2="3" y2="24" />
-              <line x1="16" y1="14" x2="16" y2="6" />
-              <line x1="24" y1="18" x2="29" y2="24" />
-            </svg>
-          </div>
-
-          {/* Section Heading with Left Stitch & Right Spark Rays */}
-          <div className="flex items-center justify-center gap-2 sm:gap-3.5 mb-8 sm:mb-12 text-[#641623]">
-            <span className="text-xl sm:text-2xl font-bold select-none leading-none">-</span>
+          {/* Section Heading */}
+          <div className="flex items-center justify-center mb-8 sm:mb-12 text-[#641623] text-center">
             <h2 className="font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-[#641623]">
               The Design Details
             </h2>
-            <svg
-              className="w-5 h-5 sm:w-6 sm:h-6 text-[#641623] flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            >
-              <line x1="8" y1="16" x2="3" y2="21" />
-              <line x1="12" y1="14" x2="12" y2="5" />
-              <line x1="16" y1="16" x2="21" y2="21" />
-            </svg>
           </div>
 
           {/* 4 Feature Cards: 2-Col on Mobile, 4-Col on Desktop */}
