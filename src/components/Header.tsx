@@ -316,7 +316,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={handleStoryClick}
             className="group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap"
-            title="Knots & Co. Brand Story"
+            title="Knotsnco Brand Story"
           >
             <span>Story</span>
           </button>
@@ -556,7 +556,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </button>
 
-              {/* Our Story (Knots & Co Brand Story on Homepage) */}
+              {/* Our Story (Knotsnco Brand Story on Homepage) */}
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);

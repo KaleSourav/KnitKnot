@@ -1,5 +1,5 @@
 /**
- * Central Frequently Asked Questions dataset for Knots & Co.
+ * Central Frequently Asked Questions dataset for Knotsnco.
  * Single source of truth used across Homepage FAQ, dedicated FAQ page (#/faq),
  * Product Details, Policies, B2B Gifting, and Nani story pages.
  */
@@ -35,27 +35,27 @@ export const FAQ_HEADER = {
   subtitle:
     'A little more about what we make, how we make it, and how your order gets to you.',
   welcomeNote:
-    'Welcome to Knots & Co. If you have a question before placing an order, we hope you find the answer here. And if you need a little more help, our team is happy to hear from you.',
+    'Welcome to Knotsnco. If you have a question before placing an order, we hope you find the answer here. And if you need a little more help, our team is happy to hear from you.',
 };
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'about',
-    title: 'About Knots & Co',
+    title: 'About Knotsnco',
     shortLabel: 'About Us',
     description: 'Who makes our crochet pieces, where they come from, and the materials behind every stitch.',
     items: [
       {
         id: 'what-is-knotsnco',
-        question: 'What is Knots & Co?',
+        question: 'What is Knotsnco?',
         answer:
-          'Knots & Co is a handmade gifting brand creating crochet flowers, bouquets, plushies, accessories and thoughtful gifts for everyday moments and special occasions. We believe a gift should feel personal—and that the best ones are made to be kept.',
+          'Knotsnco is a handmade gifting brand creating crochet flowers, bouquets, plushies, accessories and thoughtful gifts for everyday moments and special occasions. We believe a gift should feel personal—and that the best ones are made to be kept.',
       },
       {
         id: 'where-made',
-        question: 'Where are Knots & Co products made?',
+        question: 'Where are Knotsnco products made?',
         answer:
-          'Our products are handmade in India by our network of women artisans. Each piece is crafted with care and brought together by the Knots & Co team before it makes its way to you.',
+          'Our products are handmade in India by our network of women artisans. Each piece is crafted with care and brought together by the Knotsnco team before it makes its way to you.',
       },
       {
         id: 'who-makes',

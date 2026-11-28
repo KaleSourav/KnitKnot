@@ -296,7 +296,7 @@ function AppInner() {
             </ScrollReveal>
             */}
 
-            {/* Storytelling Section: Original Knots & Co Brand Story ("A Little Dream, A Lot of Love ♡") */}
+            {/* Storytelling Section: Original Knotsnco Brand Story ("Handmade, by sweet dadis") */}
             <ScrollReveal id="section-story" yOffset={24} duration={0.45}>
               <OurStorySection onStoryClick={() => navigateTo('artisans')} />
             </ScrollReveal>
@@ -313,7 +313,7 @@ function AppInner() {
               <ReelsSection />
             </ScrollReveal>
 
-            {/* Why Choose Knots & Co Section (Interactive Blue & Yellow Cards, Tilting & 3D Flip) */}
+            {/* Why Choose Knotsnco Section (Interactive Blue & Yellow Cards, Tilting & 3D Flip) */}
             <ScrollReveal id="section-why-choose" yOffset={24} duration={0.45}>
               <WhyChooseSection />
             </ScrollReveal>
@@ -408,7 +408,7 @@ function AppInner() {
           /* =========================================================================
              DEDICATED PRODUCT DETAILS PAGE VIEW
              Exact Match to Reference: Gallery with Arrows & Wishlist, Stepper, Actions & Accordions
-             Followed by Reels Section & Why Choose Knots & Co cards right above Footer.
+             Followed by Reels Section & Why Choose Knotsnco cards right above Footer.
              ========================================================================= */
           <div className="relative w-full">
             <ProductDetailsPage
@@ -445,7 +445,7 @@ function AppInner() {
               <ReelsSection />
             </ScrollReveal>
 
-            {/* Why Choose Knots & Co Section (Interactive Blue & Yellow Cards, Tilting & 3D Flip) */}
+            {/* Why Choose Knotsnco Section (Interactive Blue & Yellow Cards, Tilting & 3D Flip) */}
             <ScrollReveal id="section-product-why-choose" yOffset={24} duration={0.45}>
               <WhyChooseSection />
             </ScrollReveal>

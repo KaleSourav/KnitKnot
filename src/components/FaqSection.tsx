@@ -56,7 +56,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
       className="w-full bg-[#FBF8CF] pt-6 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6 lg:px-8 font-['Fredoka']"
     >
       <div className="max-w-5xl mx-auto">
-        {/* Top Dashed Stitch Separator matching Knots & Co. storefront */}
+        {/* Top Dashed Stitch Separator matching Knotsnco storefront */}
         <div className="w-full overflow-hidden flex justify-center mb-8 sm:mb-12" aria-hidden="true">
           <svg viewBox="0 0 1200 24" fill="none" preserveAspectRatio="none" className="w-full max-w-4xl h-4 text-[#641623]/30">
             <path

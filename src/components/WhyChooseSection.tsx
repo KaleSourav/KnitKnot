@@ -161,7 +161,7 @@ export const WhyChooseSection: React.FC = () => {
             <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] text-[#641623] tracking-tight">
               <span>why </span>
               <span className="font-script text-[1.22em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">choose</span>
-              <span> knots &amp; co</span>
+              <span> knotsnco</span>
             </h2>
 
             <svg

@@ -94,7 +94,7 @@ const CHAPTERS: StoryChapter[] = [
     quote: '"More than a workshop — a sisterhood woven across hundreds of homes."',
     body: [
       'What began as a quiet conversation has united nanis across Surat and beyond. They share patterns, celebrate each other\'s milestones, and pour their collective spirit into every piece.',
-      'When you hold a Knots & Co piece, you are holding a real nani\'s time, skill, artistry, and love.',
+      'When you hold a Knotsnco piece, you are holding a real nani\'s time, skill, artistry, and love.',
     ],
     caption: 'Different colours. Different hands. One beautiful handmade family.',
     imagePng: '/stories/artisan-4-community-family.png',
@@ -552,7 +552,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
               <div className="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center">
                 <img
                   src="/knotsnco_mascot_transparent.gif"
-                  alt="Official Knots & Co yarn ball mascot"
+                  alt="Official Knotsnco yarn ball mascot"
                   className="w-full h-full object-contain select-none drop-shadow-md"
                   loading="lazy"
                 />

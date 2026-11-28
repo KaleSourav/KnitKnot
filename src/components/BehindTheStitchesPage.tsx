@@ -98,7 +98,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     beforeImage: '/stories/artisan-3-creative-process.webp',
     beforeAlt: 'Dadi seated at home crocheting marigold yellow wool',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/zpc9P5wW_ZNM0MJ7TRS_2026-09-29_1.jpg?v=1793949872',
-    afterAlt: 'Actual Knots & Co Bouquet Full Of Sunshine with crocheted sunflowers and daisies',
+    afterAlt: 'Actual Knotsnco Bouquet Full Of Sunshine with crocheted sunflowers and daisies',
     stages: {
       early: 'Hour 01 — Soft milk cotton sits across her lap as she forms each brown center spiral by hand.',
       middle: 'Hour 02 — Afternoon tea beside her; 18 golden petals and white daisies shaped cleanly by touch.',
@@ -114,7 +114,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     beforeImage: '/stories/artisan-1-craft-begins.webp',
     beforeAlt: 'Dadi wearing glasses crocheting cotton yarn by sunlit window',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_HlaGdz4d_1791261152985_uvfj3vvo6fyywq7.jpg?v=1793949877',
-    afterAlt: 'Actual Knots & Co Golden Glow sunflower bouquet photographed outdoors',
+    afterAlt: 'Actual Knotsnco Golden Glow sunflower bouquet photographed outdoors',
     stages: {
       early: 'Hour 01 — Using her light 3mm crochet hook in morning window light.',
       middle: 'Hour 02 — Fine leaf veins and chamomile buds stitched tight enough to hold their curl.',
@@ -130,7 +130,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     beforeImage: '/stories/artisan-2-hands-magic.webp',
     beforeAlt: 'Close-up of Dadi hands wearing an emerald ring guiding cotton yarn',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_refTGTSD_1791261172997_ip1i5z5roefp22w.jpg?v=1793949970',
-    afterAlt: 'Actual Knots & Co Mini Crochet Tulip Valley bouquet in blush paper wrap',
+    afterAlt: 'Actual Knotsnco Mini Crochet Tulip Valley bouquet in blush paper wrap',
     stages: {
       early: 'Hour 01 — Strand looped twice around her finger so every tulip petal stays plump and uniform.',
       middle: 'Hour 02 — Stuffed softly with fibre-fill and sealed smoothly without visible knots.',
@@ -289,17 +289,17 @@ const PERSPECTIVE_VOICES: PerspectiveVoice[] = [
       'For thirty years she repaired sweaters and knitted booties for the building without ever counting the hours.',
       'Now when a customer orders a bouquet, she sets her spectacles carefully and asks which city her flowers are travelling to today.',
     ],
-    signOff: '— Family of a Knots & Co. Artisan',
+    signOff: '— Family of a Knotsnco Artisan',
   },
   {
     id: 'knots',
-    tab: 'From Knots & Co.',
+    tab: 'From Knotsnco',
     salutation: '“No factory assembly line — just doorstep deliveries.”',
     paragraphs: [
-      'Started in 2019 at age sixteen, Knots & Co. delivers soft cotton wool, stuffing, and brass hooks directly to women working from home.',
+      'Started in 2019 at age sixteen, Knotsnco delivers soft cotton wool, stuffing, and brass hooks directly to women working from home.',
       'Every piece passes inspection for clean finishes while preserving genuine handmade character.',
     ],
-    signOff: '— Team Knots & Co., Surat',
+    signOff: '— Team Knotsnco, Surat',
   },
 ];
 
@@ -1106,7 +1106,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
               </div>
               <img
                 src="/knotsnco_mascot_transparent.gif"
-                alt="Knots & Co mascot"
+                alt="Knotsnco mascot"
                 className="w-12 h-12 object-contain flex-shrink-0"
                 loading="lazy"
               />

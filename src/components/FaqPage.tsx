@@ -141,7 +141,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
         >
           <span>Everything about </span>
           <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
-            Knots &amp; Co.
+            Knotsnco
           </span>
         </h1>
 

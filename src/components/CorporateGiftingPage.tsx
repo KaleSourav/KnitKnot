@@ -333,7 +333,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
         </h1>
 
         <p className="font-['Fredoka'] text-[#2D2424]/80 text-base sm:text-xl max-w-3xl mx-auto font-normal leading-relaxed mb-6">
-          Say goodbye to generic plastic swag and throwaway hampers. Knots &amp; Co. partners with companies, HR leaders, and event curators to handcraft everlasting crochet desk flowers, laptop bag charms, and custom collectibles — each made with patience by 200+ artisan daadis and aunties across India.
+          Say goodbye to generic plastic swag and throwaway hampers. Knotsnco partners with companies, HR leaders, and event curators to handcraft everlasting crochet desk flowers, laptop bag charms, and custom collectibles — each made with patience by 200+ artisan daadis and aunties across India.
         </p>
 
         {/* 4 Trust Highlights Chips */}
@@ -857,7 +857,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 onClick={onNavigateFaq}
                 className="text-xs sm:text-sm font-bold text-[#811B2B] hover:text-[#641623] underline underline-offset-4 cursor-pointer"
               >
-                Explore all Knots &amp; Co. store FAQs →
+                Explore all Knotsnco store FAQs →
               </button>
             </div>
           )}

@@ -1,6 +1,6 @@
 /**
  * Bouquet Builder Configuration & Data
- * Real individual crochet flower stems, wrapping papers, ribbons, and gift card styles for Knots & Co.
+ * Real individual crochet flower stems, wrapping papers, ribbons, and gift card styles for Knotsnco.
  */
 
 import rawStems from './curatedBouquetStems.json';

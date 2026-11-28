@@ -1544,7 +1544,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                         </div>
                         <div className="p-2.5 rounded-xl bg-[#FCF7D1]/70 border border-[#C99814]/30">
                           <p className="font-bold text-[#8C6B0D] text-[11px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                            <DaisyIcon className="w-3.5 h-3.5 flex-shrink-0" /> Knots & Co Keepsake
+                            <DaisyIcon className="w-3.5 h-3.5 flex-shrink-0" /> Knotsnco Keepsake
                           </p>
                           <p className="text-[#2D2424]/90 text-[11px] leading-snug">
                             Stays vibrant for 5+ years, 100% dust-resistant, zero watering, treasured forever!
@@ -1589,10 +1589,10 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                         </h4>
                       </div>
                       <p className="text-xs text-[#2D2424]/85 leading-relaxed">
-                        Knots & Co was founded to give elderly grandmothers and homemakers in Surat a platform to earn fair, independent incomes from the comfort of their homes. Your purchase directly supports their families and keeps traditional crochet alive.
+                        Knotsnco was founded to give elderly grandmothers and homemakers in Surat a platform to earn fair, independent incomes from the comfort of their homes. Your purchase directly supports their families and keeps traditional crochet alive.
                       </p>
                       <p className="text-[11px] italic text-[#641623] mt-2 font-medium">
-                        "When you receive Knots & Co, you hold a grandmother's blessings in your hands ♡"
+                        "When you receive Knotsnco, you hold a grandmother's blessings in your hands ♡"
                       </p>
                     </div>
                   )}
@@ -2272,7 +2272,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
           Matches BestsellersSection & ShopTheOccasionSection card scale:
           Big, bold, tall aspect-[3/4] sm:aspect-[4/5.1] cards, 72vw on mobile with
           peeking second card, crisp border, scalloped badge, quick add to cart, and
-          heartwarming Knots & Co vector decorations.
+          heartwarming Knotsnco vector decorations.
          ========================================================================= */}
       <section className="relative w-full max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-10 pt-8 sm:pt-12 pb-16 sm:pb-24 overflow-x-clip">
         {/* Section Heading: ♥ You might also like ♥ */}

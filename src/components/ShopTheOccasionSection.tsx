@@ -240,7 +240,7 @@ export const ShopTheOccasionSection: React.FC<ShopTheOccasionSectionProps> = ({
                   onMouseLeave={() => setHoveredCard(null)}
                   className="group w-[72vw] max-w-[310px] flex-shrink-0 sm:w-auto sm:flex-1 sm:min-w-[210px] md:min-w-[230px] lg:min-w-[240px] cursor-pointer flex flex-col snap-start sm:snap-center rounded-[24px] sm:rounded-[28px] bg-[#FAF2E8]/90 hover:bg-[#FAF2E8] border-[2px] border-[#641623]/15 hover:border-[#641623]/35 shadow-[0_4px_16px_rgba(100,22,35,0.06)] hover:shadow-[0_12px_28px_rgba(100,22,35,0.14)] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden select-none"
                 >
-                  {/* Image Container with Real Knots & Co Product Images */}
+                  {/* Image Container with Real Knotsnco Product Images */}
                   <div className="relative w-full aspect-[3/3.8] sm:aspect-[4/4.8] lg:aspect-[4/5] overflow-hidden rounded-t-[22px] sm:rounded-t-[26px] bg-white">
                     {/* Default Primary Real Product Image */}
                     <img

@@ -56,7 +56,7 @@ const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
   {
     id: 'mob-1',
     src: '/banners-mobile/banner-mobile-1.jpg',
-    alt: 'Handmade crochet treasures - 100% handcrafted with love by Knots & Co',
+    alt: 'Handmade crochet treasures - 100% handcrafted with love by Knotsnco',
     category: 'all',
   },
   {
@@ -92,7 +92,7 @@ const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
   {
     id: 'mob-7',
     src: '/banners-mobile/banner-mobile-7.jpg',
-    alt: 'Knots & Co artisan collection',
+    alt: 'Knotsnco artisan collection',
     category: 'all',
   },
   {
@@ -116,7 +116,7 @@ const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
   {
     id: 'mob-11',
     src: '/banners-mobile/banner-mobile-11.jpg',
-    alt: 'Made by hand, made with love - Knots & Co',
+    alt: 'Made by hand, made with love - Knotsnco',
     category: 'all',
   },
 ];

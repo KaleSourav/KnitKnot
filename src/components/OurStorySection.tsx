@@ -134,7 +134,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             {/* Welcome Tagline with Dual Font Accent */}
             <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.5] text-[#641623] font-bold mb-6 sm:mb-7">
               <p>
-                Welcome to Knots &amp; Co. &mdash;{' '}
+                Welcome to Knotsnco &mdash;{' '}
                 <span className="font-script font-normal text-[1.25em] text-[#811B2B]">
                   a little yarn, a lot of love.
                 </span>{' '}
