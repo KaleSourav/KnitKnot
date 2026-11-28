@@ -1,4 +1,5 @@
 import React from 'react';
+import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
 
 interface OurStorySectionProps {
   onStoryClick?: () => void;
@@ -77,42 +78,39 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
       {/* Full-Screen Section Coverage Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-16 xl:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 xl:gap-18 items-center">
-          {/* Left Column: Brand Heading, Smiling Dadi Portrait & Story */}
+          {/* Left Column: Brand Heading, Illustrated Dadi Doodle & Story */}
           <div className="lg:col-span-5 flex flex-col justify-start pt-2 lg:pt-4">
-            {/* Headline in Dual-Font Pairing */}
-            <h2 className="font-['Fredoka'] font-black text-3xl sm:text-4xl md:text-5xl lg:text-[48px] text-[#641623] leading-[1.15] tracking-tight mb-5 sm:mb-6">
-              <span>Handmade,</span>
-              <br />
-              <span>by </span>
-              <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2 px-0.5">
-                sweet
-              </span>{' '}
-              <span>dadis</span>
-            </h2>
+            {/* Headline + Cute Crocheting Dadi Sticker Lockup */}
+            <div className="flex items-center justify-between gap-3 sm:gap-5 max-w-[490px] mb-5 sm:mb-7">
+              <h2 className="font-['Fredoka'] font-black text-[28px] sm:text-4xl md:text-5xl lg:text-[48px] text-[#641623] leading-[1.15] tracking-tight">
+                <span>Handmade,</span>
+                <br />
+                <span>by </span>
+                <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2 px-0.5">
+                  sweet
+                </span>{' '}
+                <span>dadis</span>
+              </h2>
 
-            {/* Candid Smiling Dadi Photo right after the heading */}
-            <figure className="mb-5 sm:mb-6 w-full max-w-[400px] rounded-[22px] sm:rounded-[26px] bg-[#FFFDF8] p-2 sm:p-2.5 border border-[#641623]/12 shadow-[0_8px_24px_rgba(100,22,35,0.08)]">
-              <div className="aspect-[4/3] w-full rounded-[16px] sm:rounded-[20px] overflow-hidden bg-[#F2EDE4]">
-                <picture className="block w-full h-full">
-                  <source srcSet="/stories/smiling-dadi.webp" type="image/webp" />
+              {/* Illustrated Smiling Dadi Crocheting Doodle right after the heading */}
+              <div className="relative flex-shrink-0 pr-2 sm:pr-3">
+                <span aria-hidden="true" className="contents">
+                  <SparkleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute -top-1 left-0 text-[#F7BE44] -rotate-12 pointer-events-none" />
+                  <DaisyIcon className="w-4 h-4 sm:w-5 sm:h-5 absolute top-8 -right-1 sm:-right-2 rotate-12 pointer-events-none" />
+                  <SparkleIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 absolute bottom-4 -left-2 text-[#F7BE44] rotate-12 pointer-events-none" />
+                </span>
+                <picture className="block">
+                  <source srcSet="/stories/dadi-doodle.webp" type="image/webp" />
                   <img
-                    src="/stories/smiling-dadi.jpg"
-                    alt="Smiling Indian dadi holding a handmade crochet flower bouquet and soft yarn skeins at home"
-                    className="w-full h-full object-cover object-[50%_18%] select-none transition-transform duration-500 hover:scale-[1.03]"
-                    loading="lazy"
+                    src="/stories/dadi-doodle.png"
+                    alt="Illustrated smiling dadi crocheting with a ball of yarn"
+                    className="h-32 sm:h-40 lg:h-44 w-auto object-contain select-none drop-shadow-[0_6px_14px_rgba(100,22,35,0.12)] transition-transform duration-300 hover:scale-[1.04]"
+                    loading="eager"
                     decoding="async"
                   />
                 </picture>
               </div>
-              <figcaption className="pt-2 pb-0.5 px-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[#641623]/80 font-semibold">
-                <span className="font-script font-normal text-[15px] sm:text-lg text-[#811B2B] whitespace-nowrap">
-                  warm smiles in every stitch
-                </span>
-                <span className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#641623]/60 font-bold flex-shrink-0 whitespace-nowrap">
-                  Surat · Home Artisans
-                </span>
-              </figcaption>
-            </figure>
+            </div>
 
             {/* Authentic Brand Story */}
             <div className="font-['Fredoka'] font-medium text-sm sm:text-[16.5px] leading-[1.65] text-[#2D2424]/85 max-w-[500px] space-y-3 mb-5 sm:mb-6">
