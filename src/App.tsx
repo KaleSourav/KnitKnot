@@ -296,16 +296,16 @@ function AppInner() {
             </ScrollReveal>
             */}
 
-            {/* Storytelling Section: Original Knotsnco Brand Story ("Handmade, by sweet dadis") */}
-            <ScrollReveal id="section-story" yOffset={24} duration={0.45}>
-              <OurStorySection onStoryClick={() => navigateTo('artisans')} />
-            </ScrollReveal>
-
-            {/* Shop The Occasion Section (Top Stitch with Smiling Flower, 5 Occasion Cards with Hover Crossfade, Bottom Golden Wave) */}
+            {/* Shop The Occasion Section (Top Stitch with Smiling Flower, 5 Occasion Cards with Hover Crossfade) */}
             <ScrollReveal id="section-occasions" yOffset={24} duration={0.45}>
               <ShopTheOccasionSection
                 onOccasionClick={() => navigateTo('shop', 'all')}
               />
+            </ScrollReveal>
+
+            {/* Storytelling Section: Handmade, by sweet dadis */}
+            <ScrollReveal id="section-story" yOffset={24} duration={0.45}>
+              <OurStorySection onStoryClick={() => navigateTo('artisans')} />
             </ScrollReveal>
 
             {/* Reels / Community Section ("from our community ♡" + Instagram Link + Autoplaying 9:16 Video Cards) */}
