@@ -192,8 +192,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
       showToast('Your custom bouquet was added to your cart! 🎉');
     } catch (err) {
       console.error('Error adding bouquet to cart:', err);
-      setIsReviewDrawerOpen(false);
-      openCart();
+      showToast('Could not add one or more flowers to your cart. Please review your stems and try again.');
     }
   };
 

@@ -327,7 +327,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   onNavigateFaq,
 }) => {
   const { products } = useProducts();
-  const { addToShopifyCart, incrementCount, openCart } = useCart();
+  const { addToShopifyCart, openCart } = useCart();
   const prefersReduced = useReducedMotion();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -393,19 +393,23 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   const handleQuickAdd = useCallback(
     async (item: { id: string; variantId?: string }, e?: React.MouseEvent) => {
       e?.stopPropagation();
-      setAddedIds((prev) => ({ ...prev, [item.id]: true }));
-      setTimeout(() => {
-        setAddedIds((prev) => ({ ...prev, [item.id]: false }));
-      }, 1500);
-
-      if (item.variantId) {
-        await addToShopifyCart(item.variantId, 1);
-      } else {
-        incrementCount(1);
+      if (!item.variantId) {
+        console.warn('[BehindTheStitchesPage] Missing variantId for quick add:', item.id);
+        return;
       }
-      openCart();
+
+      try {
+        await addToShopifyCart(item.variantId, 1);
+        setAddedIds((prev) => ({ ...prev, [item.id]: true }));
+        setTimeout(() => {
+          setAddedIds((prev) => ({ ...prev, [item.id]: false }));
+        }, 1500);
+        openCart();
+      } catch (err) {
+        console.error('[BehindTheStitchesPage] Failed to add item to Shopify cart:', err);
+      }
     },
-    [addToShopifyCart, incrementCount, openCart]
+    [addToShopifyCart, openCart]
   );
 
   // Scoped horizontal comparison slider drag handler (does NOT hijack vertical touch scrolling)

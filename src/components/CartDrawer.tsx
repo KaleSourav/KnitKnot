@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { DaisyIcon, SparkleIcon, DeliveryTruckIcon, YarnBallIcon } from './ArtisanIcons';
+import { computeItemsSubtotal, parsePositivePrice } from '../utils/priceResolution';
 
 interface CartDrawerProps {
   onNavigateShop?: (category?: string) => void;
@@ -53,7 +54,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigateShop }) => {
 
   // Free shipping threshold (₹1,999)
   const FREE_SHIPPING_THRESHOLD = 1999;
-  const currentSubtotal = cost.subtotal;
+  const computedSubtotal = computeItemsSubtotal(items);
+  const shopifySubtotal = parsePositivePrice(cost.subtotal);
+  const currentSubtotal = shopifySubtotal > 0 ? shopifySubtotal : computedSubtotal;
+  const hasInvalidItemPrice = items.some((it) => parsePositivePrice(it.price) <= 0);
   const amountNeeded = Math.max(0, FREE_SHIPPING_THRESHOLD - currentSubtotal);
   const freeShippingProgress = Math.min(100, Math.round((currentSubtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
@@ -245,9 +249,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigateShop }) => {
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#2D2424]/75 font-medium">Subtotal</span>
               <span className="font-bold text-lg text-[#641623]">
-                ₹{cost.subtotal.toLocaleString('en-IN')}
+                ₹{currentSubtotal.toLocaleString('en-IN')}
               </span>
             </div>
+
+            {hasInvalidItemPrice && (
+              <p className="text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                We couldn&apos;t load the price for an item in your bag. Please remove it and re-add it from the shop.
+              </p>
+            )}
 
             <p className="text-[11px] text-[#2D2424]/60">
               Taxes and free shipping discounts calculated at checkout.
@@ -257,7 +267,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigateShop }) => {
             <button
               onClick={proceedToCheckout}
               type="button"
-              disabled={isLoading}
+              disabled={isLoading || currentSubtotal <= 0 || hasInvalidItemPrice}
               className="w-full py-3.5 rounded-full bg-[#641623] hover:bg-[#52121c] active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(100,22,35,0.2)] transition-all cursor-pointer disabled:opacity-70"
             >
               <span>Proceed to Checkout</span>

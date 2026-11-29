@@ -41,15 +41,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : null;
   const hasSecondaryImage = Boolean(secondaryImage);
 
-  // Quick Add click handler with instant visual feedback
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  // Quick Add click handler with instant visual feedback only when cart mutation succeeds
+  const handleQuickAdd = async (e: React.MouseEvent) => {
     e.stopPropagation(); // Avoid card click navigation
     if (onAddToCart) {
-      onAddToCart(product);
-      setIsJustAdded(true);
-      setTimeout(() => {
-        setIsJustAdded(false);
-      }, 1600);
+      try {
+        await onAddToCart(product);
+        setIsJustAdded(true);
+        setTimeout(() => {
+          setIsJustAdded(false);
+        }, 1600);
+      } catch (err) {
+        console.error('[ProductCard] Failed to add item to cart:', err);
+      }
     }
   };
 

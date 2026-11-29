@@ -112,12 +112,16 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
     });
   }, [products]);
 
-  const handleAddToCart = (e: React.MouseEvent, id: string) => {
+  const handleAddToCart = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    setAddedId(id);
-    setTimeout(() => setAddedId(null), 1800);
-    onAddToCart?.(id);
-    onNotifyClick?.(id);
+    try {
+      await onAddToCart?.(id);
+      setAddedId(id);
+      setTimeout(() => setAddedId(null), 1800);
+      onNotifyClick?.(id);
+    } catch (err) {
+      console.error('[BestsellersSection] Failed to add item to cart:', err);
+    }
   };
 
   const toggleWishlist = (id: string, e: React.MouseEvent) => {

@@ -68,7 +68,14 @@ export interface CustomBouquetState {
 }
 
 // ─── 1. REAL FLOWER STEMS (From Shopify Catalog) ─────────────────────────────
-export const FLOWER_STEMS: FlowerStem[] = rawStems as FlowerStem[];
+// Exclude variants no longer published on the live Shopify storefront so bouquet adds stay valid.
+const REMOVED_SHOPIFY_STEM_VARIANTS = new Set([
+  'gid://shopify/ProductVariant/44407714480191', // Purple Rose Stick (archived)
+]);
+
+export const FLOWER_STEMS: FlowerStem[] = (rawStems as FlowerStem[]).filter(
+  (stem) => !REMOVED_SHOPIFY_STEM_VARIANTS.has(stem.variantId)
+);
 
 export const STEM_CATEGORIES = [
   'All Blooms',

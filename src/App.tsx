@@ -40,7 +40,7 @@ const CATEGORY_MAP: Record<string, string> = {
 };
 
 function AppInner() {
-  const { cartCount, addToShopifyCart, buyNow, incrementCount, openCart } = useCart();
+  const { cartCount, addToShopifyCart, buyNow, openCart } = useCart();
   const { products } = useProducts();
 
   // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation'
@@ -280,11 +280,10 @@ function AppInner() {
                 onShopAllClick={() => navigateTo('shop', 'all')}
                 onAddToCart={async (productId) => {
                   const p = products.find((item) => item.id === productId || item.shopifyId === productId);
-                  if (p?.variantId) {
-                    await addToShopifyCart(p.variantId, 1);
-                  } else {
-                    incrementCount(1);
+                  if (!p?.variantId) {
+                    throw new Error('This handcrafted item is currently unavailable.');
                   }
+                  await addToShopifyCart(p.variantId, 1);
                 }}
               />
             </ScrollReveal>
@@ -368,11 +367,10 @@ function AppInner() {
             initialCategory={selectedCategory}
             onProductClick={(id) => navigateTo('product', id)}
             onAddToCart={async (product) => {
-              if (product.variantId) {
-                await addToShopifyCart(product.variantId, 1);
-              } else {
-                incrementCount(1);
+              if (!product.variantId) {
+                throw new Error('This handcrafted item is currently unavailable.');
               }
+              await addToShopifyCart(product.variantId, 1);
             }}
             onNavigateHome={() => navigateTo('home')}
           />
@@ -419,11 +417,10 @@ function AppInner() {
               onNavigatePolicy={(tab) => navigateTo('policy', tab)}
               onNavigateFaq={() => navigateTo('faq')}
               onAddToCart={async (product, qty) => {
-                if (product.variantId) {
-                  await addToShopifyCart(product.variantId, qty);
-                } else {
-                  incrementCount(qty);
+                if (!product.variantId) {
+                  throw new Error('This handcrafted item is currently unavailable.');
                 }
+                await addToShopifyCart(product.variantId, qty);
               }}
               onBuyNow={async (product, qty) => {
                 if (product.variantId) {
@@ -432,6 +429,7 @@ function AppInner() {
                     subtitle: product.category,
                     price: product.price,
                     image: product.image,
+                    handle: product.handle,
                   });
                 } else {
                   // Fallback: open Shopify store in new tab if no variantId

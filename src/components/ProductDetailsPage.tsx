@@ -253,6 +253,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [quantity, setQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<boolean>(false);
+  const [cartActionError, setCartActionError] = useState<string | null>(null);
   const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
   const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -394,10 +395,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     }
   };
 
-  // Reset gallery and quantity when product changes
+  // Reset gallery, error state, and quantity when product changes
   useEffect(() => {
     setActiveImageIndex(0);
     setQuantity(1);
+    setCartActionError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product.id, product.handle]);
 
@@ -532,17 +534,17 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const handleAddToCartClick = async () => {
     if (isAddingToCart) return;
     setIsAddingToCart(true);
+    setCartActionError(null);
     try {
       await onAddToCart?.(product, quantity);
       setAddedToast(true);
       if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
       toastTimeoutRef.current = setTimeout(() => setAddedToast(false), 2400);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Add to cart failed:', err);
-      // Still show toast — count was updated optimistically
-      setAddedToast(true);
-      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
-      toastTimeoutRef.current = setTimeout(() => setAddedToast(false), 2400);
+      setCartActionError(
+        err?.message || 'This handcrafted item could not be added right now. Please try another piece.'
+      );
     } finally {
       setIsAddingToCart(false);
     }
@@ -551,10 +553,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const handleBuyNow = async () => {
     if (isBuyingNow) return;
     setIsBuyingNow(true);
+    setCartActionError(null);
     try {
       await onBuyNow?.(product, quantity);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Buy Now failed:', err);
+      setCartActionError(
+        err?.message || 'Unable to start checkout for this item right now. Please try again.'
+      );
     } finally {
       setIsBuyingNow(false);
     }
@@ -1243,6 +1249,15 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   </>
                 )}
               </button>
+
+              {cartActionError && (
+                <div
+                  role="alert"
+                  className="px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium text-center"
+                >
+                  {cartActionError}
+                </div>
+              )}
 
               {/* 3. Add to Wishlist — subtle text link below */}
               <button
@@ -2384,11 +2399,15 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     <div className="absolute bottom-3 sm:bottom-3.5 left-0 right-0 z-20 flex items-center justify-center px-4">
                       <button
                         type="button"
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation();
-                          onAddToCart?.(item, 1);
-                          setAddedRecommendedId(item.id);
-                          setTimeout(() => setAddedRecommendedId(null), 1800);
+                          try {
+                            await onAddToCart?.(item, 1);
+                            setAddedRecommendedId(item.id);
+                            setTimeout(() => setAddedRecommendedId(null), 1800);
+                          } catch (err) {
+                            console.error('Failed to add recommended item:', err);
+                          }
                         }}
                         className={`w-full py-2.5 px-4 font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wider uppercase rounded-full shadow-lg transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
                           addedRecommendedId === item.id
@@ -2435,11 +2454,15 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     {/* Mobile Quick Add to Cart Button */}
                     <button
                       type="button"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation();
-                        onAddToCart?.(item, 1);
-                        setAddedRecommendedId(item.id);
-                        setTimeout(() => setAddedRecommendedId(null), 1800);
+                        try {
+                          await onAddToCart?.(item, 1);
+                          setAddedRecommendedId(item.id);
+                          setTimeout(() => setAddedRecommendedId(null), 1800);
+                        } catch (err) {
+                          console.error('Failed to add recommended item:', err);
+                        }
                       }}
                       className={`sm:hidden w-full mt-2.5 py-2 px-4 font-['Fredoka'] font-bold text-xs tracking-wider uppercase rounded-full border border-[#2D2424] shadow-2xs active:scale-95 transition-all cursor-pointer text-center ${
                         addedRecommendedId === item.id

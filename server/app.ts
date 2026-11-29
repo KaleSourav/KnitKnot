@@ -92,30 +92,72 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     const orderReference = `KNOTS-${Date.now()}-${randomSuffix}`;
 
-    // Calculate totals securely on the backend
+    // Calculate totals cleanly, falling back to Shopify Storefront variant price if client sent <= 0
     let subtotal = 0;
-    const sanitizedItems: OrderItem[] = items.map((it: any) => {
-      const unitPrice = Math.max(0, Number(it.unitPrice || it.price || 0));
-      const quantity = Math.max(1, Math.floor(Number(it.quantity || 1)));
-      const lineTotal = unitPrice * quantity;
-      subtotal += lineTotal;
+    const sanitizedItems: OrderItem[] = await Promise.all(
+      items.map(async (it: any) => {
+        let unitPrice = Math.max(0, Number(it.unitPrice ?? it.price ?? 0));
+        const quantity = Math.max(1, Math.floor(Number(it.quantity || 1)));
+        const variantId = String(it.variantId || '');
 
-      return {
-        productId: String(it.productId || ''),
-        variantId: String(it.variantId || ''),
-        title: String(it.title || 'Handcrafted Crochet Item'),
-        subtitle: it.subtitle ? String(it.subtitle) : undefined,
-        image: String(it.image || ''),
-        unitPrice,
-        quantity,
-        lineTotal,
-      };
-    });
+        if ((!Number.isFinite(unitPrice) || unitPrice <= 0) && variantId.startsWith('gid://shopify/ProductVariant/')) {
+          try {
+            const storeDomain =
+              process.env.SHOPIFY_STORE_DOMAIN ||
+              process.env.VITE_SHOPIFY_STORE_DOMAIN ||
+              '04wv6h-ut.myshopify.com';
+            const sfToken =
+              process.env.VITE_SHOPIFY_STOREFRONT_TOKEN ||
+              '0c626353bdea1d2a4c8f32890eb14565';
+            const sfVersion = process.env.VITE_SHOPIFY_API_VERSION || '2026-10';
+            const sfRes = await fetch(`https://${storeDomain}/api/${sfVersion}/graphql.json`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Shopify-Storefront-Access-Token': sfToken,
+              },
+              body: JSON.stringify({
+                query: `query($id: ID!) @inContext(country: IN) { node(id: $id) { ... on ProductVariant { price { amount } } } }`,
+                variables: { id: variantId },
+              }),
+            });
+            const sfJson = (await sfRes.json()) as { data?: { node?: { price?: { amount?: string } } } };
+            const resolved = parseFloat(sfJson?.data?.node?.price?.amount || '0');
+            if (Number.isFinite(resolved) && resolved > 0) {
+              unitPrice = resolved;
+            }
+          } catch {
+            // Keep existing unitPrice; zero-price guard below rejects invalid orders
+          }
+        }
+
+        const lineTotal = unitPrice * quantity;
+        subtotal += lineTotal;
+
+        return {
+          productId: String(it.productId || ''),
+          variantId,
+          title: String(it.title || 'Handcrafted Crochet Item'),
+          subtitle: it.subtitle ? String(it.subtitle) : undefined,
+          image: String(it.image || ''),
+          unitPrice,
+          quantity,
+          lineTotal,
+        };
+      })
+    );
+
+    if (subtotal <= 0 || sanitizedItems.some((it) => !Number.isFinite(it.unitPrice) || it.unitPrice <= 0)) {
+      res.status(400).json({
+        error: 'Unable to verify pricing for one or more items in your cart. Please remove ₹0 items and re-add them before paying.',
+      });
+      return;
+    }
 
     const shippingCharge = subtotal >= 1999 ? 0 : 0; // Standard free delivery across India
     const discount = 0;
     const taxes = 0; // Prices are all-inclusive of taxes
-    const finalAmount = Math.max(1, subtotal + shippingCharge - discount);
+    const finalAmount = subtotal + shippingCharge - discount;
     const amountInPaise = Math.round(finalAmount * 100);
 
     const fullShippingAddress: AddressDetails = {

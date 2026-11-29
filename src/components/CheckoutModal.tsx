@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
+import { computeItemsSubtotal, parsePositivePrice } from '../utils/priceResolution';
 
 interface AddressFormState {
   name: string;
@@ -26,9 +27,10 @@ export const CheckoutModal: React.FC = () => {
   const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
 
   // Subtotal calculation
-  const subtotal = activeItems.reduce((acc, it) => acc + (it.price * it.quantity), 0);
+  const subtotal = computeItemsSubtotal(activeItems);
   const shippingCharge = 0; // Free Standard Delivery
   const total = subtotal + shippingCharge;
+  const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
 
   const [formData, setFormData] = useState<AddressFormState>(() => {
     // Try to restore saved customer address from local storage for convenience
@@ -72,6 +74,11 @@ export const CheckoutModal: React.FC = () => {
   };
 
   const handleStartPayment = async () => {
+    if (activeItems.length === 0 || total <= 0 || hasInvalidPriceItem) {
+      setErrorMessage('We could not verify pricing for one or more items in your order. Please remove ₹0 items and re-add them before paying.');
+      return;
+    }
+
     const error = validateForm();
     if (error) {
       setErrorMessage(error);
@@ -420,6 +427,12 @@ export const CheckoutModal: React.FC = () => {
                   Order Summary ({activeItems.reduce((acc, it) => acc + it.quantity, 0)} items)
                 </h3>
 
+                {(activeItems.length === 0 || total <= 0 || activeItems.some((it) => !Number.isFinite(it.price) || it.price <= 0)) && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                    We couldn&apos;t verify the price for one or more items. Please remove ₹0 items from your bag and re-add them before paying.
+                  </div>
+                )}
+
                 {/* Items List */}
                 <div className="max-h-52 overflow-y-auto space-y-3 pr-1">
                   {activeItems.map((item, idx) => (
@@ -465,7 +478,12 @@ export const CheckoutModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleStartPayment}
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting ||
+                    activeItems.length === 0 ||
+                    total <= 0 ||
+                    activeItems.some((it) => !Number.isFinite(it.price) || it.price <= 0)
+                  }
                   className="w-full py-4 rounded-2xl bg-[#641623] hover:bg-[#52121c] active:scale-[0.99] text-white font-bold text-base shadow-[0_6px_20px_rgba(100,22,35,0.25)] flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (

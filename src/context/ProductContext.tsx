@@ -186,14 +186,24 @@ function transformShopifyNode(
   existingMap: Map<string, ShopProduct>
 ): ShopProduct {
   const existing = existingMap.get(node.id) || existingMap.get(node.handle);
-  const firstVariant = node.variants?.edges?.[0]?.node;
+  const variantEdges = node.variants?.edges || [];
+  const firstVariant =
+    variantEdges.find((e) => e.node.availableForSale && parseFloat(e.node.price.amount) > 0)?.node ||
+    variantEdges.find((e) => parseFloat(e.node.price.amount) > 0)?.node ||
+    variantEdges[0]?.node;
 
   const imageUrls = (node.images?.edges || [])
     .map((e) => e.node.url)
     .filter(Boolean);
   const mainImage = imageUrls[0] || existing?.image || '';
 
-  const price = firstVariant ? parseFloat(firstVariant.price.amount) : existing?.price || 499;
+  const parsedPrice = firstVariant ? parseFloat(firstVariant.price.amount) : NaN;
+  const price =
+    Number.isFinite(parsedPrice) && parsedPrice > 0
+      ? parsedPrice
+      : existing?.price && existing.price > 0
+      ? existing.price
+      : 499;
   const compareAt = firstVariant?.compareAtPrice ? parseFloat(firstVariant.compareAtPrice.amount) : null;
   const originalPrice = compareAt && compareAt > price ? compareAt : existing?.originalPrice || null;
 

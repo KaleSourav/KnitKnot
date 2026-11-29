@@ -3,8 +3,14 @@
  * Manages live cart lines, subtotal, totalQuantity, checkoutUrl, and slide-over drawer visibility.
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { shopifyFetch } from '../services/shopify';
+import {
+  computeItemsSubtotal,
+  fetchVariantPriceFromShopify,
+  lookupCatalogPrice,
+  parsePositivePrice,
+} from '../utils/priceResolution';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -61,15 +67,22 @@ const CART_FIELDS = `
   id
   checkoutUrl
   totalQuantity
+  buyerIdentity {
+    countryCode
+  }
   cost {
     subtotalAmount { amount currencyCode }
     totalAmount { amount currencyCode }
   }
-  lines(first: 30) {
+  lines(first: 100) {
     edges {
       node {
         id
         quantity
+        cost {
+          amountPerQuantity { amount currencyCode }
+          totalAmount { amount currencyCode }
+        }
         merchandise {
           ... on ProductVariant {
             id
@@ -89,8 +102,8 @@ const CART_FIELDS = `
 `;
 
 const CART_CREATE_MUTATION = `
-  mutation cartCreate($lines: [CartLineInput!]) {
-    cartCreate(input: { lines: $lines }) {
+  mutation cartCreate($lines: [CartLineInput!], $buyerIdentity: CartBuyerIdentityInput) @inContext(country: IN) {
+    cartCreate(input: { lines: $lines, buyerIdentity: $buyerIdentity }) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
     }
@@ -98,7 +111,7 @@ const CART_CREATE_MUTATION = `
 `;
 
 const CART_LINES_ADD_MUTATION = `
-  mutation cartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
+  mutation cartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) @inContext(country: IN) {
     cartLinesAdd(cartId: $cartId, lines: $lines) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -107,7 +120,7 @@ const CART_LINES_ADD_MUTATION = `
 `;
 
 const CART_LINES_UPDATE_MUTATION = `
-  mutation cartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+  mutation cartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) @inContext(country: IN) {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -116,7 +129,7 @@ const CART_LINES_UPDATE_MUTATION = `
 `;
 
 const CART_LINES_REMOVE_MUTATION = `
-  mutation cartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+  mutation cartLinesRemove($cartId: ID!, $lineIds: [ID!]!) @inContext(country: IN) {
     cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
       cart { ${CART_FIELDS} }
       userErrors { field message }
@@ -125,7 +138,7 @@ const CART_LINES_REMOVE_MUTATION = `
 `;
 
 const GET_CART_QUERY = `
-  query getCart($id: ID!) {
+  query getCart($id: ID!) @inContext(country: IN) {
     cart(id: $id) {
       ${CART_FIELDS}
     }
@@ -138,6 +151,9 @@ interface RawShopifyCart {
   id: string;
   checkoutUrl: string;
   totalQuantity: number;
+  buyerIdentity?: {
+    countryCode?: string | null;
+  } | null;
   cost: {
     subtotalAmount: { amount: string; currencyCode: string };
     totalAmount: { amount: string; currencyCode: string };
@@ -147,6 +163,10 @@ interface RawShopifyCart {
       node: {
         id: string;
         quantity: number;
+        cost?: {
+          amountPerQuantity?: { amount: string; currencyCode: string };
+          totalAmount?: { amount: string; currencyCode: string };
+        };
         merchandise: {
           id: string;
           title: string;
@@ -180,25 +200,54 @@ function parseShopifyCart(raw: RawShopifyCart): {
     const node = edge.node;
     const merch = node.merchandise;
     const product = merch.product;
+    const quantity = Math.max(1, Number(node.quantity) || 1);
+
+    const directPrice = parsePositivePrice(merch?.price?.amount);
+    const linePerUnitPrice = parsePositivePrice(node.cost?.amountPerQuantity?.amount);
+    const lineDerivedPrice = parsePositivePrice(node.cost?.totalAmount?.amount) / quantity;
+    const catalogPrice = lookupCatalogPrice({
+      variantId: merch?.id,
+      productId: product?.id,
+      handle: product?.handle,
+    });
+
+    const price =
+      directPrice > 0
+        ? directPrice
+        : linePerUnitPrice > 0
+        ? linePerUnitPrice
+        : lineDerivedPrice > 0
+        ? lineDerivedPrice
+        : catalogPrice;
+
     return {
       lineId: node.id,
       variantId: merch.id,
       title: product?.title || 'Crochet Artisan Item',
       subtitle: merch.title && merch.title !== 'Default Title' ? merch.title : undefined,
-      price: parseFloat(merch.price.amount) || 0,
-      quantity: node.quantity,
+      price,
+      quantity,
       image: product?.featuredImage?.url || '',
       handle: product?.handle,
     };
   });
 
+  const computedSubtotal = computeItemsSubtotal(items);
+  const rawSubtotal = parsePositivePrice(raw.cost?.subtotalAmount?.amount);
+  const rawTotal = parsePositivePrice(raw.cost?.totalAmount?.amount);
+  const subtotal = rawSubtotal > 0 ? rawSubtotal : computedSubtotal;
+  const total = rawTotal > 0 ? rawTotal : subtotal;
+
   const cost: CartCost = {
-    subtotal: parseFloat(raw.cost?.subtotalAmount?.amount) || 0,
-    total: parseFloat(raw.cost?.totalAmount?.amount) || 0,
+    subtotal,
+    total,
     currencyCode: raw.cost?.totalAmount?.currencyCode || 'INR',
   };
 
-  return { items, cost, totalQuantity: raw.totalQuantity || 0 };
+  const derivedQty = items.reduce((sum, it) => sum + it.quantity, 0);
+  const totalQuantity = raw.totalQuantity > 0 ? raw.totalQuantity : derivedQty;
+
+  return { items, cost, totalQuantity };
 }
 
 // ─── Context ─────────────────────────────────────────────────────────────────
@@ -237,31 +286,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [checkoutItems, setCheckoutItems] = useState<CartItemDetails[]>([]);
 
+  // Ref keeps latest cartId across queued/rapid mutations; mutex prevents duplicate cartCreate races.
+  const cartIdRef = useRef<string | null>(cartId);
+  const mutationQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const enqueueCartMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = mutationQueueRef.current.then(task, task);
+    mutationQueueRef.current = run.catch(() => undefined);
+    return run;
+  }, []);
+
+  const hydrateItemPrices = useCallback((candidateItems: CartItemDetails[]): CartItemDetails[] => {
+    return candidateItems.map((item) => {
+      const existingPrice = parsePositivePrice(item.price);
+      if (existingPrice > 0) return { ...item, price: existingPrice };
+      const fallbackPrice = lookupCatalogPrice({
+        variantId: item.variantId,
+        handle: item.handle,
+      });
+      return { ...item, price: fallbackPrice };
+    });
+  }, []);
+
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   const openCheckout = useCallback(
     (customItems?: CartItemDetails[]) => {
       setIsCartOpen(false);
-      if (customItems && customItems.length > 0) {
-        setCheckoutItems(customItems);
-      } else {
-        setCheckoutItems(items);
-      }
+      const source = customItems && customItems.length > 0 ? customItems : items;
+      setCheckoutItems(hydrateItemPrices(source));
       setIsCheckoutOpen(true);
     },
-    [items]
+    [items, hydrateItemPrices]
   );
 
   const closeCheckout = useCallback(() => {
     setIsCheckoutOpen(false);
+    setCheckoutItems([]);
   }, []);
 
-  const saveCartToStorage = useCallback((raw: RawShopifyCart) => {
+  const saveCartToStorage = useCallback((raw: RawShopifyCart, effectiveTotalQty: number) => {
     try {
       localStorage.setItem(LS_CART_ID, raw.id);
       localStorage.setItem(LS_CART_URL, raw.checkoutUrl);
-      localStorage.setItem(LS_CART_QTY, String(raw.totalQuantity));
+      localStorage.setItem(LS_CART_QTY, String(effectiveTotalQty));
     } catch {}
   }, []);
 
@@ -271,6 +339,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(LS_CART_URL);
       localStorage.removeItem(LS_CART_QTY);
     } catch {}
+    cartIdRef.current = null;
     setCartId(null);
     setCheckoutUrl(null);
     setCartCount(0);
@@ -279,30 +348,66 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const applyCart = useCallback(
-    (raw: RawShopifyCart) => {
+    (raw: RawShopifyCart): number => {
+      const parsed = parseShopifyCart(raw);
+      cartIdRef.current = raw.id;
       setCartId(raw.id);
       setCheckoutUrl(raw.checkoutUrl);
-      setCartCount(raw.totalQuantity);
-      saveCartToStorage(raw);
-
-      const parsed = parseShopifyCart(raw);
+      setCartCount(parsed.totalQuantity);
+      saveCartToStorage(raw, parsed.totalQuantity);
       setItems(parsed.items);
       setCost(parsed.cost);
+      return parsed.totalQuantity;
     },
     [saveCartToStorage]
   );
 
-  // Sync with Shopify Cart on initial load
+  // Recreates a Shopify cart locked to India/INR if an existing persisted cart had a non-IN market (which returns ₹0 subtotal).
+  const healNonIndiaCart = useCallback(async (raw: RawShopifyCart): Promise<RawShopifyCart> => {
+    const rawCountry = raw.buyerIdentity?.countryCode;
+    const rawSubtotal = parsePositivePrice(raw.cost?.subtotalAmount?.amount);
+    const lineCount = raw.lines?.edges?.length || 0;
+    const needsRebuild =
+      lineCount > 0 && ((rawCountry && rawCountry !== 'IN') || rawSubtotal <= 0);
+
+    if (!needsRebuild) return raw;
+
+    const rebuildLines = raw.lines.edges.map((e) => ({
+      merchandiseId: e.node.merchandise.id,
+      quantity: Math.max(1, Number(e.node.quantity) || 1),
+    }));
+
+    try {
+      const rebuilt = await shopifyFetch<{
+        cartCreate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
+      }>(CART_CREATE_MUTATION, {
+        lines: rebuildLines,
+        buyerIdentity: { countryCode: 'IN' },
+      });
+      if (rebuilt.cartCreate?.cart && !rebuilt.cartCreate.userErrors?.length) {
+        return rebuilt.cartCreate.cart;
+      }
+    } catch {
+      // Keep original cart if recreation fails; parseShopifyCart still computes fallback subtotal
+    }
+    return raw;
+  }, []);
+
+  // Hydrate persisted Shopify cart once on initial mount (avoid re-fetching on every cartCreate)
   useEffect(() => {
-    if (!cartId) return;
+    const initialCartId = cartIdRef.current;
+    if (!initialCartId) return;
 
     let isMounted = true;
     async function loadCart() {
       try {
-        const data = await shopifyFetch<{ cart: RawShopifyCart | null }>(GET_CART_QUERY, { id: cartId });
+        const data = await shopifyFetch<{ cart: RawShopifyCart | null }>(GET_CART_QUERY, {
+          id: initialCartId,
+        });
         if (!isMounted) return;
         if (data.cart) {
-          applyCart(data.cart);
+          const healthyCart = await healNonIndiaCart(data.cart);
+          if (isMounted) applyCart(healthyCart);
         } else {
           // Cart likely expired on Shopify side
           clearCartFromStorage();
@@ -316,49 +421,87 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       isMounted = false;
     };
-  }, [cartId, applyCart, clearCartFromStorage]);
+  }, [applyCart, clearCartFromStorage, healNonIndiaCart]);
+
+  /** Shared serialized helper for adding one or more cart lines and self-healing stale/non-IN carts */
+  const upsertCartLines = useCallback(
+    async (
+      lines: Array<{
+        merchandiseId: string;
+        quantity: number;
+        attributes?: Array<{ key: string; value: string }>;
+      }>
+    ): Promise<number> => {
+      return enqueueCartMutation(async () => {
+        setIsLoading(true);
+        try {
+          let activeCart: RawShopifyCart | null = null;
+          const existingCartId = cartIdRef.current;
+
+          if (existingCartId) {
+            try {
+              const res = await shopifyFetch<{
+                cartLinesAdd: { cart: RawShopifyCart | null; userErrors: Array<{ field?: string[]; message: string }> };
+              }>(CART_LINES_ADD_MUTATION, { cartId: existingCartId, lines });
+
+              const errs = res.cartLinesAdd?.userErrors || [];
+              const isMissingCartErr = errs.some(
+                (e) => e.field?.includes('cartId') || e.message.toLowerCase().includes('cart does not exist')
+              );
+
+              if (isMissingCartErr) {
+                cartIdRef.current = null;
+              } else if (errs.length > 0) {
+                throw new Error(errs[0].message);
+              } else if (res.cartLinesAdd?.cart) {
+                activeCart = res.cartLinesAdd.cart;
+              }
+            } catch (err: any) {
+              // If Shopify explicitly rejected a line/merchandise, propagate instead of retrying with the same bad variant.
+              if (err?.message && !err.message.toLowerCase().includes('cart')) {
+                throw err;
+              }
+              cartIdRef.current = null;
+            }
+          }
+
+          if (!activeCart) {
+            const res = await shopifyFetch<{
+              cartCreate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
+            }>(CART_CREATE_MUTATION, {
+              lines,
+              buyerIdentity: { countryCode: 'IN' },
+            });
+
+            if (res.cartCreate?.userErrors?.length) {
+              throw new Error(res.cartCreate.userErrors[0].message);
+            }
+            activeCart = res.cartCreate?.cart || null;
+          }
+
+          if (!activeCart) {
+            throw new Error('Failed to update Shopify cart');
+          }
+
+          const healthyCart = await healNonIndiaCart(activeCart);
+          return applyCart(healthyCart);
+        } finally {
+          setIsLoading(false);
+        }
+      });
+    },
+    [enqueueCartMutation, applyCart, healNonIndiaCart]
+  );
 
   /** Add item to Shopify Cart */
   const addToShopifyCart = useCallback(
     async (variantId: string, quantity: number): Promise<number> => {
-      setIsLoading(true);
-      try {
-        const lines = [{ merchandiseId: variantId, quantity }];
-        let activeCart: RawShopifyCart | null = null;
-
-        if (cartId) {
-          try {
-            const res = await shopifyFetch<{
-              cartLinesAdd: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-            }>(CART_LINES_ADD_MUTATION, { cartId, lines });
-
-            if (res.cartLinesAdd?.cart) {
-              activeCart = res.cartLinesAdd.cart;
-            }
-          } catch {
-            // Cart might have expired, will create fresh cart below
-          }
-        }
-
-        if (!activeCart) {
-          const res = await shopifyFetch<{
-            cartCreate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-          }>(CART_CREATE_MUTATION, { lines });
-
-          activeCart = res.cartCreate?.cart || null;
-        }
-
-        if (!activeCart) {
-          throw new Error('Failed to update Shopify cart');
-        }
-
-        applyCart(activeCart);
-        return activeCart.totalQuantity;
-      } finally {
-        setIsLoading(false);
+      if (!variantId) {
+        throw new Error('Missing product variant ID');
       }
+      return upsertCartLines([{ merchandiseId: variantId, quantity: Math.max(1, quantity) }]);
     },
-    [cartId, applyCart]
+    [upsertCartLines]
   );
 
   /** Add an entire custom bouquet bundle with multiple flower lines and custom attributes */
@@ -370,114 +513,106 @@ export function CartProvider({ children }: { children: ReactNode }) {
         attributes?: Array<{ key: string; value: string }>;
       }>
     ): Promise<number> => {
-      setIsLoading(true);
-      try {
-        const formattedLines = lines.map((l) => ({
-          merchandiseId: l.variantId,
-          quantity: l.quantity,
-          attributes: l.attributes || [],
-        }));
-
-        let activeCart: RawShopifyCart | null = null;
-
-        if (cartId) {
-          try {
-            const res = await shopifyFetch<{
-              cartLinesAdd: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-            }>(CART_LINES_ADD_MUTATION, { cartId, lines: formattedLines });
-
-            if (res.cartLinesAdd?.cart) {
-              activeCart = res.cartLinesAdd.cart;
-            }
-          } catch {
-            // Cart might have expired on Shopify, fallback to fresh cart creation
-          }
-        }
-
-        if (!activeCart) {
-          const res = await shopifyFetch<{
-            cartCreate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-          }>(CART_CREATE_MUTATION, { lines: formattedLines });
-
-          activeCart = res.cartCreate?.cart || null;
-        }
-
-        if (!activeCart) {
-          throw new Error('Failed to add custom bouquet to Shopify cart');
-        }
-
-        applyCart(activeCart);
-        return activeCart.totalQuantity;
-      } finally {
-        setIsLoading(false);
-      }
+      const formattedLines = lines.map((l) => ({
+        merchandiseId: l.variantId,
+        quantity: Math.max(1, l.quantity),
+        attributes: l.attributes || [],
+      }));
+      return upsertCartLines(formattedLines);
     },
-    [cartId, applyCart]
+    [upsertCartLines]
   );
 
   /** Update quantity of an existing line item */
   const updateLineQuantity = useCallback(
     async (lineId: string, quantity: number) => {
-      if (!cartId) return;
-      setIsLoading(true);
-      try {
-        if (quantity <= 0) {
-          const res = await shopifyFetch<{
-            cartLinesRemove: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-          }>(CART_LINES_REMOVE_MUTATION, { cartId, lineIds: [lineId] });
-          if (res.cartLinesRemove?.cart) {
-            applyCart(res.cartLinesRemove.cart);
+      return enqueueCartMutation(async () => {
+        const currentCartId = cartIdRef.current;
+        if (!currentCartId) return;
+        setIsLoading(true);
+        try {
+          if (quantity <= 0) {
+            const res = await shopifyFetch<{
+              cartLinesRemove: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
+            }>(CART_LINES_REMOVE_MUTATION, { cartId: currentCartId, lineIds: [lineId] });
+            if (res.cartLinesRemove?.cart) {
+              const healthyCart = await healNonIndiaCart(res.cartLinesRemove.cart);
+              applyCart(healthyCart);
+            }
+          } else {
+            const res = await shopifyFetch<{
+              cartLinesUpdate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
+            }>(CART_LINES_UPDATE_MUTATION, {
+              cartId: currentCartId,
+              lines: [{ id: lineId, quantity }],
+            });
+            if (res.cartLinesUpdate?.cart) {
+              const healthyCart = await healNonIndiaCart(res.cartLinesUpdate.cart);
+              applyCart(healthyCart);
+            }
           }
-        } else {
-          const res = await shopifyFetch<{
-            cartLinesUpdate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-          }>(CART_LINES_UPDATE_MUTATION, {
-            cartId,
-            lines: [{ id: lineId, quantity }],
-          });
-          if (res.cartLinesUpdate?.cart) {
-            applyCart(res.cartLinesUpdate.cart);
-          }
+        } finally {
+          setIsLoading(false);
         }
-      } finally {
-        setIsLoading(false);
-      }
+      });
     },
-    [cartId, applyCart]
+    [enqueueCartMutation, applyCart, healNonIndiaCart]
   );
 
   /** Remove line item completely */
   const removeLine = useCallback(
     async (lineId: string) => {
-      if (!cartId) return;
-      setIsLoading(true);
-      try {
-        const res = await shopifyFetch<{
-          cartLinesRemove: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
-        }>(CART_LINES_REMOVE_MUTATION, { cartId, lineIds: [lineId] });
-        if (res.cartLinesRemove?.cart) {
-          applyCart(res.cartLinesRemove.cart);
+      return enqueueCartMutation(async () => {
+        const currentCartId = cartIdRef.current;
+        if (!currentCartId) return;
+        setIsLoading(true);
+        try {
+          const res = await shopifyFetch<{
+            cartLinesRemove: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
+          }>(CART_LINES_REMOVE_MUTATION, { cartId: currentCartId, lineIds: [lineId] });
+          if (res.cartLinesRemove?.cart) {
+            const healthyCart = await healNonIndiaCart(res.cartLinesRemove.cart);
+            applyCart(healthyCart);
+          }
+        } finally {
+          setIsLoading(false);
         }
-      } finally {
-        setIsLoading(false);
-      }
+      });
     },
-    [cartId, applyCart]
+    [enqueueCartMutation, applyCart, healNonIndiaCart]
   );
 
-  /** Buy Now: opens checkout modal immediately for the single item */
+  /** Buy Now: resolves verified positive INR price before opening checkout modal */
   const buyNow = useCallback(
     async (variantId: string, quantity: number, details?: Partial<CartItemDetails>) => {
+      if (!variantId) {
+        throw new Error('This handcrafted item is currently unavailable.');
+      }
       setIsLoading(true);
       try {
+        let resolvedPrice = parsePositivePrice(details?.price);
+        if (resolvedPrice <= 0) {
+          resolvedPrice = lookupCatalogPrice({
+            variantId,
+            handle: details?.handle,
+          });
+        }
+        if (resolvedPrice <= 0) {
+          resolvedPrice = await fetchVariantPriceFromShopify(variantId);
+        }
+        if (resolvedPrice <= 0) {
+          throw new Error('Unable to verify item price for checkout. Please try adding to cart.');
+        }
+
         const buyItem: CartItemDetails = {
           lineId: `line_${Date.now()}`,
           variantId,
           title: details?.title || 'Handcrafted Crochet Item',
           subtitle: details?.subtitle,
-          price: details?.price || 0,
-          quantity,
+          price: resolvedPrice,
+          quantity: Math.max(1, quantity),
           image: details?.image || '',
+          handle: details?.handle,
         };
         openCheckout([buyItem]);
       } finally {
