@@ -1,0 +1,185 @@
+import React, { useState } from 'react';
+import { CRAFT_OFFERS, calculateCartRewards } from '../../shared/rewardTiers';
+import { useCart } from '../context/CartContext';
+
+interface CartOffersBoxProps {
+  subtotal: number;
+  compact?: boolean;
+}
+
+/**
+ * Interactive Coupon Code Input + Expandable Craft Voucher Offers Sheet.
+ */
+export const CartOffersBox: React.FC<CartOffersBoxProps> = ({ subtotal, compact = false }) => {
+  const { appliedPromoCode, applyPromoCode, clearPromoCode } = useCart();
+  const [couponInput, setCouponInput] = useState('');
+  const [isInputOpen, setIsInputOpen] = useState(false);
+  const [isOffersOpen, setIsOffersOpen] = useState(false);
+
+  const rewards = calculateCartRewards(subtotal, appliedPromoCode);
+
+  const handleApplySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    applyPromoCode(couponInput.trim());
+    setIsInputOpen(true);
+  };
+
+  return (
+    <div
+      className={`rounded-2xl bg-white border border-[#641623]/15 shadow-2xs overflow-hidden ${
+        compact ? 'text-xs' : 'text-xs sm:text-sm'
+      }`}
+    >
+      {/* 1. Collapsible Enter Coupon Code Trigger */}
+      <div className="p-3">
+        <button
+          type="button"
+          onClick={() => setIsInputOpen((prev) => !prev)}
+          className="w-full flex items-center justify-between text-left font-bold text-[#811B2B] cursor-pointer"
+        >
+          <span className="flex items-center gap-1.5 text-xs">
+            <span>Enter coupon code</span>
+            {rewards.discountCode && (
+              <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold">
+                {rewards.discountCode} ACTIVE
+              </span>
+            )}
+          </span>
+          <span className="text-[11px] text-[#641623]/70">{isInputOpen ? '▲' : '▼'}</span>
+        </button>
+
+        {(isInputOpen || appliedPromoCode) && (
+          <form onSubmit={handleApplySubmit} className="mt-2.5 flex items-center gap-2">
+            <input
+              type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+              placeholder="Try WELCOME5 or DADILOVE"
+              aria-label="Enter coupon code"
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#641623]/20 bg-[#FFFDF6] text-xs font-semibold text-[#2D2424] placeholder:text-[#2D2424]/40 focus:outline-none focus:border-[#641623]"
+            />
+            <button
+              type="submit"
+              disabled={!couponInput.trim()}
+              className="px-3.5 py-2 rounded-xl bg-[#641623] hover:bg-[#52121c] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 shrink-0"
+            >
+              Apply
+            </button>
+            {appliedPromoCode && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearPromoCode();
+                  setCouponInput('');
+                }}
+                aria-label="Remove coupon code"
+                className="px-2.5 py-2 rounded-xl border border-[#641623]/20 text-[11px] font-bold text-[#641623] hover:bg-[#FCE2EB]/60 cursor-pointer shrink-0"
+              >
+                Clear
+              </button>
+            )}
+          </form>
+        )}
+
+        {rewards.promoFeedback && (
+          <p
+            className={`mt-2 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg ${
+              rewards.promoFeedback.status === 'applied' ||
+              rewards.promoFeedback.status === 'superseded_by_tier'
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : 'bg-rose-50 text-rose-700 border border-rose-200'
+            }`}
+          >
+            {rewards.promoFeedback.message}
+          </p>
+        )}
+      </div>
+
+      {/* 2. View All Craft Offers Trigger & Inline Drawer */}
+      <div className="border-t border-[#641623]/10 bg-[#FFFBF7]">
+        <button
+          type="button"
+          onClick={() => setIsOffersOpen((prev) => !prev)}
+          className="w-full px-3 py-2.5 flex items-center justify-between hover:bg-[#FFF5CC]/50 transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-7 h-7 rounded-xl bg-[#FCE2EB] text-[#641623] flex items-center justify-center text-xs font-bold shrink-0">
+              🎁
+            </span>
+            <div className="text-left min-w-0">
+              <p className="text-xs font-bold text-[#2D2424] leading-tight">View all Craft Offers</p>
+              <p className="text-[10px] text-[#2D2424]/60 truncate">
+                Stitched Tier Rewards &amp; Coupon Passes
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="w-5 h-5 rounded-full bg-[#811B2B] text-white text-[10px] font-bold flex items-center justify-center">
+              {CRAFT_OFFERS.length}
+            </span>
+            <span className="text-xs font-bold text-[#641623]">{isOffersOpen ? '⌄' : '›'}</span>
+          </div>
+        </button>
+
+        {isOffersOpen && (
+          <div className="px-3 pb-3 space-y-2 border-t border-[#641623]/10 pt-2.5 bg-[#FFFDF6]">
+            {CRAFT_OFFERS.map((offer) => {
+              const isUnlocked = subtotal >= offer.minSubtotal;
+              const isCurrentlyActive = rewards.discountCode === offer.code;
+              const gap = Math.max(0, Math.ceil(offer.minSubtotal - subtotal));
+
+              return (
+                <div
+                  key={offer.code}
+                  className={`p-2.5 rounded-xl border border-dashed flex items-center justify-between gap-2 ${
+                    isCurrentlyActive
+                      ? 'bg-emerald-50/70 border-emerald-400'
+                      : 'bg-white border-[#641623]/25'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFF5CC] border border-[#641623]/20 text-[10px] font-black text-[#641623] tracking-wider">
+                        {offer.code}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded-md bg-[#FCE2EB] text-[10px] font-bold text-[#811B2B]">
+                        {offer.badgeText}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-bold text-[#2D2424] mt-1 leading-snug">
+                      {offer.title}
+                    </p>
+                    <p className="text-[10px] text-[#2D2424]/65 leading-tight">
+                      {isUnlocked ? offer.description : `Add ₹${gap.toLocaleString('en-IN')} more to unlock`}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isCurrentlyActive}
+                    onClick={() => {
+                      setCouponInput(offer.code);
+                      applyPromoCode(offer.code);
+                      setIsInputOpen(true);
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-all cursor-pointer ${
+                      isCurrentlyActive
+                        ? 'bg-emerald-600 text-white cursor-default'
+                        : isUnlocked
+                        ? 'bg-[#641623] text-white hover:bg-[#52121c]'
+                        : 'bg-[#FFFDF6] border border-[#641623]/25 text-[#641623] hover:bg-[#FFF5CC]'
+                    }`}
+                  >
+                    {isCurrentlyActive ? 'Applied ✓' : 'Apply'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

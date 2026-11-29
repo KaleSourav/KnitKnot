@@ -3,6 +3,7 @@ import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
+import { CartOffersBox } from './CartOffersBox';
 import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
 import {
   computeItemsSubtotal,
@@ -28,6 +29,7 @@ export const CheckoutModal: React.FC = () => {
     closeCheckout,
     checkoutItems,
     items,
+    appliedPromoCode,
     addQuickItemToCheckout,
     clearCart,
   } = useCart();
@@ -39,10 +41,19 @@ export const CheckoutModal: React.FC = () => {
 
   // Subtotal and automatic gamified tier reward calculation
   const subtotal = computeItemsSubtotal(activeItems);
-  const rewards = calculateCartRewards(subtotal);
+  const rewards = calculateCartRewards(subtotal, appliedPromoCode);
   const shippingCharge = 0; // Free Standard Delivery (Express unlocked at ₹999+)
   const total = rewards.finalTotal + shippingCharge;
   const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
+  const compareAtSavings = useMemo(
+    () =>
+      activeItems.reduce((sum, it) => {
+        const orig = parsePositivePrice(it.originalPrice);
+        return orig > it.price ? sum + (orig - it.price) * it.quantity : sum;
+      }, 0),
+    [activeItems]
+  );
+  const totalCombinedSavings = compareAtSavings + rewards.discountAmount;
 
   const checkoutUpsells = useMemo(
     () => getCartRecommendations(activeItems, products, subtotal, { maxResults: 2, maxPrice: 800 }),
@@ -125,6 +136,7 @@ export const CheckoutModal: React.FC = () => {
             unitPrice: it.price,
             quantity: it.quantity,
           })),
+          promoCode: appliedPromoCode || undefined,
           customer: {
             name: formData.name.trim(),
             email: formData.email.trim().toLowerCase(),
@@ -445,7 +457,13 @@ export const CheckoutModal: React.FC = () => {
                 </h3>
 
                 {/* Gamified Milestone Progress & Rewards inside Checkout */}
-                <RewardMilestoneBar subtotal={subtotal} compact />
+                <RewardMilestoneBar subtotal={subtotal} promoCode={appliedPromoCode} compact />
+
+                {totalCombinedSavings > 0 && (
+                  <div className="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold text-center shadow-xs">
+                    ✨ ₹{totalCombinedSavings.toLocaleString('en-IN')} Saved so far on this order!
+                  </div>
+                )}
 
                 {(activeItems.length === 0 || total <= 0 || activeItems.some((it) => !Number.isFinite(it.price) || it.price <= 0)) && (
                   <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
@@ -471,12 +489,22 @@ export const CheckoutModal: React.FC = () => {
                           Qty: <span className="font-bold">{item.quantity}</span> × ₹{item.price.toLocaleString('en-IN')}
                         </div>
                       </div>
-                      <div className="text-xs font-bold text-[#641623]">
-                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                      <div className="text-right shrink-0">
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <span className="text-[10px] text-[#2D2424]/45 line-through block leading-none">
+                            ₹{(item.originalPrice * item.quantity).toLocaleString('en-IN')}
+                          </span>
+                        )}
+                        <div className="text-xs font-bold text-[#641623]">
+                          ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                        </div>
                       </div>
                     </div>
                   ))}
                 </div>
+
+                {/* Coupon Code & Craft Offers in Checkout */}
+                <CartOffersBox subtotal={subtotal} compact />
 
                 {/* Compact Add-On Upsells right before Pricing Totals */}
                 {checkoutUpsells.length > 0 && (

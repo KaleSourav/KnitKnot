@@ -8,6 +8,7 @@ import { shopifyFetch } from '../services/shopify';
 import {
   computeItemsSubtotal,
   fetchVariantPriceFromShopify,
+  lookupCatalogOriginalPrice,
   lookupCatalogPrice,
   parsePositivePrice,
 } from '../utils/priceResolution';
@@ -20,6 +21,7 @@ export interface CartItemDetails {
   title: string;
   subtitle?: string;
   price: number;
+  originalPrice?: number;
   quantity: number;
   image: string;
   handle?: string;
@@ -37,6 +39,9 @@ interface CartContextValue {
   checkoutUrl: string | null;
   items: CartItemDetails[];
   cost: CartCost;
+  appliedPromoCode: string | null;
+  applyPromoCode: (code: string) => void;
+  clearPromoCode: () => void;
   isLoading: boolean;
   isCartOpen: boolean;
   isCheckoutOpen: boolean;
@@ -89,6 +94,7 @@ const CART_FIELDS = `
             id
             title
             price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
             product {
               id
               title
@@ -172,6 +178,7 @@ interface RawShopifyCart {
           id: string;
           title: string;
           price: { amount: string; currencyCode: string };
+          compareAtPrice?: { amount: string; currencyCode: string } | null;
           product: {
             id: string;
             title: string;
@@ -189,6 +196,7 @@ interface RawShopifyCart {
 const LS_CART_ID = 'knotsnco_cart_id';
 const LS_CART_URL = 'knotsnco_cart_url';
 const LS_CART_QTY = 'knotsnco_cart_qty';
+const LS_PROMO_CODE = 'knotsnco_promo_code';
 
 // ─── Parser Helper ───────────────────────────────────────────────────────────
 
@@ -221,12 +229,27 @@ function parseShopifyCart(raw: RawShopifyCart): {
         ? lineDerivedPrice
         : catalogPrice;
 
+    const shopifyCompareAt = parsePositivePrice(merch?.compareAtPrice?.amount);
+    const catalogOrig = lookupCatalogOriginalPrice({
+      variantId: merch?.id,
+      productId: product?.id,
+      handle: product?.handle,
+      sellingPrice: price,
+    });
+    const originalPrice =
+      shopifyCompareAt > price
+        ? shopifyCompareAt
+        : catalogOrig > price
+        ? catalogOrig
+        : undefined;
+
     return {
       lineId: node.id,
       variantId: merch.id,
       title: product?.title || 'Crochet Artisan Item',
       subtitle: merch.title && merch.title !== 'Default Title' ? merch.title : undefined,
       price,
+      originalPrice,
       quantity,
       image: product?.featuredImage?.url || '',
       handle: product?.handle,
@@ -282,10 +305,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const [items, setItems] = useState<CartItemDetails[]>([]);
   const [cost, setCost] = useState<CartCost>({ subtotal: 0, total: 0, currencyCode: 'INR' });
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(LS_PROMO_CODE);
+    } catch {
+      return null;
+    }
+  });
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [checkoutItems, setCheckoutItems] = useState<CartItemDetails[]>([]);
+
+  const applyPromoCode = useCallback((code: string) => {
+    const cleaned = code.trim().toUpperCase();
+    if (!cleaned) return;
+    setAppliedPromoCode(cleaned);
+    try {
+      localStorage.setItem(LS_PROMO_CODE, cleaned);
+    } catch {}
+  }, []);
+
+  const clearPromoCode = useCallback(() => {
+    setAppliedPromoCode(null);
+    try {
+      localStorage.removeItem(LS_PROMO_CODE);
+    } catch {}
+  }, []);
 
   // Ref keeps latest cartId across queued/rapid mutations; mutex prevents duplicate cartCreate races.
   const cartIdRef = useRef<string | null>(cartId);
@@ -299,12 +345,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const hydrateItemPrices = useCallback((candidateItems: CartItemDetails[]): CartItemDetails[] => {
     return candidateItems.map((item) => {
       const existingPrice = parsePositivePrice(item.price);
-      if (existingPrice > 0) return { ...item, price: existingPrice };
-      const fallbackPrice = lookupCatalogPrice({
-        variantId: item.variantId,
-        handle: item.handle,
-      });
-      return { ...item, price: fallbackPrice };
+      const price =
+        existingPrice > 0
+          ? existingPrice
+          : lookupCatalogPrice({
+              variantId: item.variantId,
+              handle: item.handle,
+            });
+      const existingOrig = parsePositivePrice(item.originalPrice);
+      const originalPrice =
+        existingOrig > price
+          ? existingOrig
+          : lookupCatalogOriginalPrice({
+              variantId: item.variantId,
+              handle: item.handle,
+              sellingPrice: price,
+            }) || undefined;
+      return { ...item, price, originalPrice };
     });
   }, []);
 
@@ -343,12 +400,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(LS_CART_ID);
       localStorage.removeItem(LS_CART_URL);
       localStorage.removeItem(LS_CART_QTY);
+      localStorage.removeItem(LS_PROMO_CODE);
     } catch {}
     cartIdRef.current = null;
     setCartId(null);
     setCheckoutUrl(null);
     setCartCount(0);
     setItems([]);
+    setAppliedPromoCode(null);
     setCost({ subtotal: 0, total: 0, currencyCode: 'INR' });
   }, []);
 
@@ -615,6 +674,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
           title: details?.title || 'Handcrafted Crochet Item',
           subtitle: details?.subtitle,
           price: resolvedPrice,
+          originalPrice:
+            parsePositivePrice(details?.originalPrice) > resolvedPrice
+              ? parsePositivePrice(details?.originalPrice)
+              : lookupCatalogOriginalPrice({
+                  variantId,
+                  handle: details?.handle,
+                  sellingPrice: resolvedPrice,
+                }) || undefined,
           quantity: Math.max(1, quantity),
           image: details?.image || '',
           handle: details?.handle,
@@ -696,6 +763,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         checkoutUrl,
         items,
         cost,
+        appliedPromoCode,
+        applyPromoCode,
+        clearPromoCode,
         isLoading,
         isCartOpen,
         isCheckoutOpen,

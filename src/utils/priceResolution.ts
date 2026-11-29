@@ -19,6 +19,9 @@ interface CatalogPriceIndex {
   byVariantId: Map<string, number>;
   byProductId: Map<string, number>;
   byHandle: Map<string, number>;
+  origByVariantId: Map<string, number>;
+  origByProductId: Map<string, number>;
+  origByHandle: Map<string, number>;
 }
 
 let staticIndexCache: CatalogPriceIndex | null = null;
@@ -57,6 +60,9 @@ function getStaticPriceIndex(): CatalogPriceIndex {
   const byVariantId = new Map<string, number>();
   const byProductId = new Map<string, number>();
   const byHandle = new Map<string, number>();
+  const origByVariantId = new Map<string, number>();
+  const origByProductId = new Map<string, number>();
+  const origByHandle = new Map<string, number>();
 
   for (const stem of FLOWER_STEMS) {
     const p = parsePositivePrice(stem.price);
@@ -67,15 +73,73 @@ function getStaticPriceIndex(): CatalogPriceIndex {
 
   for (const product of ALL_PRODUCTS) {
     const p = parsePositivePrice(product.price);
-    if (p <= 0) continue;
-    if (product.variantId) byVariantId.set(product.variantId, p);
-    if (product.id) byProductId.set(product.id, p);
-    if (product.shopifyId) byProductId.set(product.shopifyId, p);
-    if (product.handle) byHandle.set(product.handle.toLowerCase(), p);
+    if (p > 0) {
+      if (product.variantId) byVariantId.set(product.variantId, p);
+      if (product.id) byProductId.set(product.id, p);
+      if (product.shopifyId) byProductId.set(product.shopifyId, p);
+      if (product.handle) byHandle.set(product.handle.toLowerCase(), p);
+    }
+    const orig = parsePositivePrice(product.originalPrice);
+    if (orig > p) {
+      if (product.variantId) origByVariantId.set(product.variantId, orig);
+      if (product.id) origByProductId.set(product.id, orig);
+      if (product.shopifyId) origByProductId.set(product.shopifyId, orig);
+      if (product.handle) origByHandle.set(product.handle.toLowerCase(), orig);
+    }
   }
 
-  staticIndexCache = { byVariantId, byProductId, byHandle };
+  staticIndexCache = {
+    byVariantId,
+    byProductId,
+    byHandle,
+    origByVariantId,
+    origByProductId,
+    origByHandle,
+  };
   return staticIndexCache;
+}
+
+/**
+ * Resolves compare-at / MRP originalPrice from cached live catalog or static catalog when higher than price.
+ */
+export function lookupCatalogOriginalPrice(refs: {
+  variantId?: string;
+  productId?: string;
+  handle?: string;
+  sellingPrice?: number;
+}): number {
+  const { variantId, productId, handle, sellingPrice = 0 } = refs;
+  const normalizedHandle = handle?.trim().toLowerCase();
+
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(LS_CATALOG_KEY);
+      if (raw) {
+        const liveCatalog = JSON.parse(raw) as ShopProduct[];
+        if (Array.isArray(liveCatalog)) {
+          const match = liveCatalog.find(
+            (p) =>
+              (variantId && p.variantId === variantId) ||
+              (productId && (p.id === productId || p.shopifyId === productId)) ||
+              (normalizedHandle && p.handle?.toLowerCase() === normalizedHandle)
+          );
+          const orig = parsePositivePrice(match?.originalPrice);
+          if (orig > sellingPrice) return orig;
+        }
+      }
+    } catch {
+      // Ignore malformed cache
+    }
+  }
+
+  const index = getStaticPriceIndex();
+  const staticOrig =
+    (variantId && index.origByVariantId.get(variantId)) ||
+    (productId && index.origByProductId.get(productId)) ||
+    (normalizedHandle && index.origByHandle.get(normalizedHandle)) ||
+    0;
+
+  return staticOrig > sellingPrice ? staticOrig : 0;
 }
 
 /**

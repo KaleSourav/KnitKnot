@@ -72,7 +72,7 @@ apiRouter.get('/health', async (_req: Request, res: Response) => {
 
 apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { items, customer, shippingAddress, billingAddress, mode = 'standard' } = req.body;
+    const { items, customer, shippingAddress, billingAddress, mode = 'standard', promoCode } = req.body;
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       res.status(400).json({ error: 'Order must contain at least one item.' });
@@ -155,7 +155,7 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
       return;
     }
 
-    const rewards = calculateCartRewards(subtotal);
+    const rewards = calculateCartRewards(subtotal, promoCode);
     const shippingCharge = 0; // Standard free delivery across India; priority unlocked at ₹999+
     const discount = rewards.discountAmount;
     const taxes = 0; // Prices are all-inclusive of taxes

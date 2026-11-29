@@ -7282,6 +7282,44 @@ var REWARD_TIERS = [
     stationPercent: 83.33
   }
 ];
+var CRAFT_OFFERS = [
+  {
+    code: "WELCOME5",
+    title: "5% Off Artisan Welcome Gift",
+    description: "Save 5% on starter orders from \u20B9299+",
+    minSubtotal: 299,
+    type: "percent",
+    value: 5,
+    badgeText: "5% OFF"
+  },
+  {
+    code: "DADILOVE",
+    title: "\u20B975 Off Handmade Blessing",
+    description: "Flat \u20B975 instant discount on carts \u20B9699+",
+    minSubtotal: 699,
+    type: "flat",
+    value: 75,
+    badgeText: "\u20B975 OFF"
+  },
+  {
+    code: "KNOTS10",
+    title: "10% Off Milestone Tier",
+    description: "Auto-unlocks on handmade bags \u20B91,499+",
+    minSubtotal: 1499,
+    type: "percent",
+    value: 10,
+    badgeText: "10% OFF"
+  },
+  {
+    code: "KNOTS20",
+    title: "20% Off Collectors Reward",
+    description: "Auto-unlocks our highest tier at \u20B92,499+",
+    minSubtotal: 2499,
+    type: "percent",
+    value: 20,
+    badgeText: "20% OFF"
+  }
+];
 function computeMilestoneProgressPercent(subtotal) {
   if (subtotal <= 0) return 0;
   const [tier1, tier2, tier3] = REWARD_TIERS;
@@ -7296,13 +7334,55 @@ function computeMilestoneProgressPercent(subtotal) {
   }
   return 100;
 }
-function calculateCartRewards(rawSubtotal) {
+function calculateCartRewards(rawSubtotal, rawPromoCode) {
   const subtotal = Math.max(0, Number.isFinite(rawSubtotal) ? Math.round(rawSubtotal * 100) / 100 : 0);
   const unlockedTiers = REWARD_TIERS.filter((tier) => subtotal >= tier.threshold);
   const highestDiscountTier = [...unlockedTiers].reverse().find((tier) => tier.discountPercent > 0);
-  const discountPercent = highestDiscountTier?.discountPercent ?? 0;
-  const discountCode = highestDiscountTier?.discountCode ?? null;
-  const discountAmount = discountPercent > 0 ? Math.round(subtotal * discountPercent / 100) : 0;
+  const tierPercent = highestDiscountTier?.discountPercent ?? 0;
+  const tierCode = highestDiscountTier?.discountCode ?? null;
+  const tierAmount = tierPercent > 0 ? Math.round(subtotal * tierPercent / 100) : 0;
+  let discountPercent = tierPercent;
+  let discountCode = tierCode;
+  let discountSource = tierAmount > 0 ? "tier" : null;
+  let discountAmount = tierAmount;
+  let promoFeedback = null;
+  const normalizedPromo = rawPromoCode?.trim().toUpperCase();
+  if (normalizedPromo) {
+    const offer = CRAFT_OFFERS.find((o) => o.code === normalizedPromo);
+    if (!offer) {
+      promoFeedback = {
+        code: normalizedPromo,
+        status: "invalid",
+        message: `"${normalizedPromo}" isn't a valid craft offer code.`
+      };
+    } else if (subtotal < offer.minSubtotal) {
+      const gap = Math.ceil(offer.minSubtotal - subtotal);
+      promoFeedback = {
+        code: offer.code,
+        status: "min_not_met",
+        message: `Add \u20B9${gap.toLocaleString("en-IN")} more to activate ${offer.code}.`
+      };
+    } else {
+      const couponSavings = offer.type === "percent" ? Math.round(subtotal * offer.value / 100) : offer.type === "flat" ? Math.min(offer.value, Math.max(0, subtotal - 1)) : 0;
+      if (couponSavings > tierAmount) {
+        discountAmount = couponSavings;
+        discountCode = offer.code;
+        discountPercent = offer.type === "percent" ? offer.value : subtotal > 0 ? Math.round(couponSavings / subtotal * 100) : 0;
+        discountSource = "coupon";
+        promoFeedback = {
+          code: offer.code,
+          status: "applied",
+          message: `${offer.code} applied \u2014 saving \u20B9${couponSavings.toLocaleString("en-IN")}!`
+        };
+      } else {
+        promoFeedback = {
+          code: offer.code,
+          status: "superseded_by_tier",
+          message: `${tierCode} already gives you a bigger reward (\u20B9${tierAmount.toLocaleString("en-IN")} off)!`
+        };
+      }
+    }
+  }
   const finalTotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
   const nextTier = REWARD_TIERS.find((tier) => subtotal < tier.threshold) || null;
   const amountToNextTier = nextTier ? Math.max(0, Math.ceil(nextTier.threshold - subtotal)) : 0;
@@ -7311,12 +7391,14 @@ function calculateCartRewards(rawSubtotal) {
     freeShippingUnlocked: subtotal >= REWARD_TIERS[0].threshold,
     discountPercent,
     discountCode,
+    discountSource,
     discountAmount,
     finalTotal,
     nextTier,
     amountToNextTier,
     progressPercent: Math.round(computeMilestoneProgressPercent(subtotal) * 10) / 10,
-    unlockedTierIds: unlockedTiers.map((t) => t.id)
+    unlockedTierIds: unlockedTiers.map((t) => t.id),
+    promoFeedback
   };
 }
 
@@ -7363,7 +7445,7 @@ apiRouter.get("/health", async (_req, res) => {
 });
 apiRouter.post("/checkout/create-order", async (req, res) => {
   try {
-    const { items, customer, shippingAddress, billingAddress, mode = "standard" } = req.body;
+    const { items, customer, shippingAddress, billingAddress, mode = "standard", promoCode } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
       res.status(400).json({ error: "Order must contain at least one item." });
       return;
@@ -7428,7 +7510,7 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
       });
       return;
     }
-    const rewards = calculateCartRewards(subtotal);
+    const rewards = calculateCartRewards(subtotal, promoCode);
     const shippingCharge = 0;
     const discount = rewards.discountAmount;
     const taxes = 0;

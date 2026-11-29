@@ -284,6 +284,7 @@ function AppInner() {
                     throw new Error('This handcrafted item is currently unavailable.');
                   }
                   await addToShopifyCart(p.variantId, 1);
+                  openCart();
                 }}
               />
             </ScrollReveal>
@@ -371,6 +372,7 @@ function AppInner() {
                 throw new Error('This handcrafted item is currently unavailable.');
               }
               await addToShopifyCart(product.variantId, 1);
+              openCart();
             }}
             onNavigateHome={() => navigateTo('home')}
           />
@@ -421,6 +423,7 @@ function AppInner() {
                   throw new Error('This handcrafted item is currently unavailable.');
                 }
                 await addToShopifyCart(product.variantId, qty);
+                openCart();
               }}
               onBuyNow={async (product, qty) => {
                 if (product.variantId) {
@@ -428,6 +431,7 @@ function AppInner() {
                     title: product.name,
                     subtitle: product.category,
                     price: product.price,
+                    originalPrice: product.originalPrice ?? undefined,
                     image: product.image,
                     handle: product.handle,
                   });

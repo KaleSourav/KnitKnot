@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
-import { calculateCartRewards } from '../../shared/rewardTiers';
+import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
+import { CartOffersBox } from './CartOffersBox';
 import { DaisyIcon, YarnBallIcon } from './ArtisanIcons';
 import {
   computeItemsSubtotal,
@@ -28,6 +29,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     closeCart,
     items,
     cost,
+    appliedPromoCode,
     isLoading,
     addToShopifyCart,
     updateLineQuantity,
@@ -62,12 +64,30 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     };
   }, [isCartOpen]);
 
-  // Gamified 3-tier milestone calculation (₹999 Free Shipping, ₹1,499 10% Off, ₹2,499 20% Off)
+  // Gamified 3-tier milestone & combined savings calculation
   const computedSubtotal = computeItemsSubtotal(items);
   const shopifySubtotal = parsePositivePrice(cost.subtotal);
   const currentSubtotal = shopifySubtotal > 0 ? shopifySubtotal : computedSubtotal;
   const hasInvalidItemPrice = items.some((it) => parsePositivePrice(it.price) <= 0);
-  const rewards = useMemo(() => calculateCartRewards(currentSubtotal), [currentSubtotal]);
+  const rewards = useMemo(
+    () => calculateCartRewards(currentSubtotal, appliedPromoCode),
+    [currentSubtotal, appliedPromoCode]
+  );
+
+  const compareAtSavings = useMemo(
+    () =>
+      items.reduce((sum, it) => {
+        const orig = parsePositivePrice(it.originalPrice);
+        return orig > it.price ? sum + (orig - it.price) * it.quantity : sum;
+      }, 0),
+    [items]
+  );
+  const totalCombinedSavings = compareAtSavings + rewards.discountAmount;
+  const originalBagTotal = currentSubtotal + compareAtSavings;
+  const effectiveSavingsPct =
+    originalBagTotal > 0 && totalCombinedSavings > 0
+      ? Math.round((totalCombinedSavings / originalBagTotal) * 100)
+      : 0;
 
   // Affinity + tier-aware product recommendations ("You May Also Pick" & "Pairs With Your Bag")
   const recommendations = useMemo(
@@ -164,8 +184,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </div>
         </div>
 
-        {/* Gamified 3-Tier Progress Milestone Bar */}
-        <RewardMilestoneBar subtotal={currentSubtotal} />
+        {/* Gamified 3-Tier Stitch & Bloom Trail */}
+        <RewardMilestoneBar subtotal={currentSubtotal} promoCode={appliedPromoCode} />
 
         {/* Cart Items List + Smart Mobile-First Recommendations */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-5 space-y-3.5">
@@ -250,11 +270,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </button>
                     </div>
 
+                    {/* Variant / Category Tag */}
                     {item.subtitle && (
-                      <p className="text-[11px] text-[#2D2424]/60 truncate mt-0.5">{item.subtitle}</p>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#FCE2EB]/80 text-[10px] font-semibold text-[#641623] truncate max-w-full">
+                        {item.subtitle}
+                      </span>
                     )}
 
-                    <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center justify-between gap-2 mt-2">
                       {/* Stepper */}
                       <div className="inline-flex items-center h-7 px-2 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-xs font-bold text-[#641623]">
                         <button
@@ -278,10 +301,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         </button>
                       </div>
 
-                      {/* Price */}
-                      <span className="font-bold text-sm text-[#641623]">
-                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                      </span>
+                      {/* Price + Compare-At Savings */}
+                      <div className="text-right">
+                        <div className="flex items-baseline justify-end gap-1.5">
+                          {item.originalPrice && item.originalPrice > item.price && (
+                            <span className="text-[11px] text-[#2D2424]/45 line-through">
+                              ₹{(item.originalPrice * item.quantity).toLocaleString('en-IN')}
+                            </span>
+                          )}
+                          <span className="font-bold text-sm text-[#641623]">
+                            ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <span className="text-[10px] font-bold text-emerald-700 block leading-none mt-0.5">
+                            ({Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF)
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -294,11 +331,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   closeCart();
                   onNavigateShop?.('all');
                 }}
-                className="w-full py-2.5 px-4 rounded-2xl border border-dashed border-[#641623]/30 bg-white/70 hover:bg-white text-xs font-bold text-[#641623] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-2xl border border-dashed border-[#641623]/30 bg-white/75 hover:bg-white text-xs font-bold text-[#641623] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <span>+ Add more crochet items to your bag</span>
                 <span aria-hidden="true">→</span>
               </button>
+
+              {/* Coupon Input + View All Craft Offers */}
+              <CartOffersBox subtotal={currentSubtotal} />
             </>
           )}
 
@@ -343,7 +383,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 ref={upsellScrollRef}
                 className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1.5 no-scrollbar"
               >
-                {recommendations.map(({ product: rec, reason, unlocksNextTier }) => {
+                {recommendations.map(({ product: rec, reason, unlocksNextTier }, idx) => {
                   const isUpsellAdding = addingUpsellId === rec.id;
                   const isUpsellAdded = addedUpsellId === rec.id;
                   return (
@@ -352,7 +392,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       className="w-[148px] sm:w-[158px] shrink-0 snap-start p-2 rounded-2xl bg-white border border-[#641623]/12 shadow-2xs flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10">
+                        <div className="relative h-24 w-full rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10">
                           <button
                             type="button"
                             onClick={() => {
@@ -365,14 +405,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               src={optimizeShopifyImageUrl(rec.image, 220)}
                               alt={rec.name}
                               className="w-full h-full object-cover"
-                              loading="lazy"
+                              loading={idx < 3 ? 'eager' : 'lazy'}
                             />
                           </button>
                           <span
-                            className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${unlocksNextTier
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-[#FFF5CC]/95 text-[#641623] border border-[#641623]/15'
-                              }`}
+                            className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${
+                              unlocksNextTier
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-[#FFF5CC]/95 text-[#641623] border border-[#641623]/15'
+                            }`}
                           >
                             {reason}
                           </span>
@@ -394,16 +435,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                       <div className="mt-2 pt-1.5 border-t border-[#641623]/10 space-y-1.5">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-extrabold text-[#641623]">
-                            ₹{rec.price.toLocaleString('en-IN')}
-                          </span>
+                          <div className="flex items-baseline gap-1 min-w-0">
+                            <span className="text-xs font-extrabold text-[#641623]">
+                              ₹{rec.price.toLocaleString('en-IN')}
+                            </span>
+                            {rec.originalPrice && rec.originalPrice > rec.price && (
+                              <span className="text-[10px] text-[#2D2424]/45 line-through truncate">
+                                ₹{rec.originalPrice.toLocaleString('en-IN')}
+                              </span>
+                            )}
+                          </div>
                           <button
                             type="button"
                             onClick={() => {
                               closeCart();
                               onNavigateProduct?.(rec.handle || rec.id);
                             }}
-                            className="text-[10px] font-semibold text-[#811B2B] underline underline-offset-2 cursor-pointer"
+                            className="text-[10px] font-semibold text-[#811B2B] underline underline-offset-2 cursor-pointer shrink-0"
                           >
                             Details
                           </button>
@@ -456,30 +504,52 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
 
-        {/* Bottom Checkout Footer */}
+        {/* Bottom Checkout Footer with Floating Savings Ribbon */}
         {items.length > 0 && (
-          <div className="p-4 sm:p-5 border-t border-[#641623]/15 bg-white space-y-2.5">
-            {/* Subtotal / Discount Savings Breakdown */}
-            <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span className="text-[#2D2424]/75 font-medium">Subtotal</span>
-              <span className="font-bold text-[#2D2424]">
-                ₹{currentSubtotal.toLocaleString('en-IN')}
-              </span>
-            </div>
-
-            {rewards.discountAmount > 0 && (
-              <div className="flex items-center justify-between text-xs sm:text-sm">
-                <span className="font-bold text-emerald-700 flex items-center gap-1">
-                  <span>Savings</span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10px]">
-                    {rewards.discountPercent}% OFF
-                  </span>
-                </span>
-                <span className="font-extrabold text-emerald-700">
-                  -₹{rewards.discountAmount.toLocaleString('en-IN')}
-                </span>
+          <div className="relative p-4 sm:p-5 border-t border-[#641623]/15 bg-white space-y-2.5 shadow-[0_-8px_24px_rgba(100,22,35,0.06)]">
+            {totalCombinedSavings > 0 && (
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold shadow-md whitespace-nowrap flex items-center gap-1">
+                <span>✨</span>
+                <span>₹{totalCombinedSavings.toLocaleString('en-IN')} Saved so far!</span>
               </div>
             )}
+
+            {/* Estimated Total + Reward Breakdown */}
+            <div className={`flex items-start justify-between gap-2 ${totalCombinedSavings > 0 ? 'pt-1.5' : ''}`}>
+              <div>
+                <div className="flex items-center gap-1.5 text-sm font-bold text-[#2D2424]">
+                  <span className="w-5 h-5 rounded-md bg-[#641623] text-[#FBF8CF] text-[10px] font-black flex items-center justify-center">
+                    ₹
+                  </span>
+                  <span>Estimated Total</span>
+                </div>
+                <p className="text-[11px] text-[#2D2424]/60 mt-0.5">
+                  {rewards.discountAmount > 0 && rewards.discountCode
+                    ? `${rewards.discountCode} (-₹${rewards.discountAmount.toLocaleString('en-IN')}) applied`
+                    : rewards.freeShippingUnlocked
+                    ? 'Free Express Shipping unlocked'
+                    : `Add ₹${Math.max(0, REWARD_TIERS[0].threshold - currentSubtotal).toLocaleString('en-IN')} for Free Shipping`}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <div className="flex items-baseline justify-end gap-1.5">
+                  {originalBagTotal > rewards.finalTotal && (
+                    <span className="text-xs text-[#2D2424]/45 line-through">
+                      ₹{originalBagTotal.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                  <span className="font-extrabold text-lg text-[#641623]">
+                    ₹{rewards.finalTotal.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                {effectiveSavingsPct > 0 && (
+                  <span className="text-[11px] font-extrabold text-emerald-700 block leading-none">
+                    ({effectiveSavingsPct}% OFF TOTAL)
+                  </span>
+                )}
+              </div>
+            </div>
 
             {hasInvalidItemPrice && (
               <p className="text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
@@ -487,51 +557,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </p>
             )}
 
-            <p className="text-[11px] text-[#2D2424]/60">
-              {rewards.freeShippingUnlocked
-                ? 'Free Express Shipping applied • Extra tier discounts apply automatically.'
-                : 'Taxes and tier rewards calculated automatically at checkout.'}
-            </p>
-
-            {/* Direct Checkout CTA Button */}
+            {/* Direct Checkout CTA Button with UPI/Cards Quick Badges */}
             <button
               onClick={proceedToCheckout}
               type="button"
               disabled={isLoading || rewards.finalTotal <= 0 || hasInvalidItemPrice}
-              className="w-full py-3.5 rounded-full bg-[#641623] hover:bg-[#52121c] active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(100,22,35,0.2)] transition-all cursor-pointer disabled:opacity-70"
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#811B2B] to-[#641623] hover:brightness-105 active:scale-[0.99] text-white font-bold text-sm sm:text-base flex items-center justify-between gap-2 shadow-[0_6px_18px_rgba(100,22,35,0.24)] transition-all cursor-pointer disabled:opacity-70"
             >
-              <span>Checkout • ₹{rewards.finalTotal.toLocaleString('en-IN')}</span>
-              {rewards.discountAmount > 0 && (
-                <span className="text-xs font-normal text-white/75 line-through">
-                  ₹{currentSubtotal.toLocaleString('en-IN')}
-                </span>
-              )}
-              <svg
-                className="w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
+              <span className="flex items-center gap-2 tracking-wide">
+                <span>CHECKOUT • ₹{rewards.finalTotal.toLocaleString('en-IN')}</span>
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </span>
+
+              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-[#FBF8CF] whitespace-nowrap">
+                <span>UPI</span>
+                <span>•</span>
+                <span>GPay</span>
+                <span>•</span>
+                <span>Cards</span>
+              </span>
             </button>
 
-            {/* Secure Payment Trust Badge */}
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#641623]/70 font-medium">
-              <svg className="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
-              </svg>
-              <span>Secure Checkout powered by Shopify • UPI & Cards accepted</span>
-            </div>
-
-            {/* Handmade Craft & 24h Return Reassurance */}
-            <div className="pt-1.5 border-t border-[#641623]/10 text-center">
-              <span className="text-[10px] text-[#641623]/75 font-medium leading-tight block">
-                ✦ 7–10 days handmade production • 24-hr return on transit defects with unboxing video
-              </span>
+            {/* Handmade Craft & Security Trust Caption */}
+            <div className="flex items-center justify-center gap-1.5 text-[10.5px] text-[#641623]/75 font-medium pt-0.5 text-center">
+              <span>✦ Handcrafted in Surat • 7–10 days dispatch • Secured by Razorpay &amp; Shopify</span>
             </div>
           </div>
         )}
