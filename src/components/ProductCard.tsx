@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, Check, Heart } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, Check, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ShopProduct } from '../data/allProductsData';
 
 export interface ProductCardProps {
@@ -29,17 +29,60 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const [isJustAdded, setIsJustAdded] = useState(false);
   const [isHeartPopping, setIsHeartPopping] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const lastSwipeAtRef = useRef<number>(0);
 
-  // Identify primary and secondary images
-  const primaryImage = product.image || (product.images && product.images[0]) || '';
-  const secondaryImage =
-    product.images &&
-    product.images.length > 1 &&
-    product.images[1] &&
-    product.images[1] !== primaryImage
-      ? product.images[1]
-      : null;
-  const hasSecondaryImage = Boolean(secondaryImage);
+  // Deduplicated gallery images for direct card carousel (up to 6 slides cleanly)
+  const cardImages = useMemo(() => {
+    const raw = [product.image, ...(product.images || [])].filter(
+      (u): u is string => typeof u === 'string' && u.trim().length > 0
+    );
+    return Array.from(new Set(raw)).slice(0, 6);
+  }, [product.image, product.images]);
+
+  useEffect(() => {
+    setSlideIndex(0);
+  }, [product.id]);
+
+  const safeSlideIndex = slideIndex < cardImages.length ? slideIndex : 0;
+
+  const goToPrevSlide = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (cardImages.length <= 1) return;
+    setSlideIndex((prev) => (prev === 0 ? cardImages.length - 1 : prev - 1));
+  };
+
+  const goToNextSlide = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (cardImages.length <= 1) return;
+    setSlideIndex((prev) => (prev + 1) % cardImages.length);
+  };
+
+  const handleImageTouchStart = (e: React.TouchEvent) => {
+    if (cardImages.length <= 1) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleImageTouchEnd = (e: React.TouchEvent) => {
+    if (cardImages.length <= 1 || touchStartX.current === null || touchStartY.current === null) {
+      return;
+    }
+    const dx = touchStartX.current - e.changedTouches[0].clientX;
+    const dy = touchStartY.current - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
+      lastSwipeAtRef.current = Date.now();
+      if (dx > 0) {
+        goToNextSlide();
+      } else {
+        goToPrevSlide();
+      }
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   // Quick Add click handler with instant visual feedback only when cart mutation succeeds
   const handleQuickAdd = async (e: React.MouseEvent) => {
@@ -71,7 +114,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div
       role="button"
       tabIndex={0}
-      onClick={() => onProductClick?.(product.id)}
+      onClick={() => {
+        if (Date.now() - lastSwipeAtRef.current < 250) {
+          return;
+        }
+        onProductClick?.(product.id);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -93,8 +141,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Cute Knotsnco Decorative Pop-in Element on Hover (Tiny Crochet Flower) */}
         <div
-          className={`absolute z-15 pointer-events-none transition-all duration-300 ease-out transform scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-hover:rotate-12 ${
-            product.badge ? 'bottom-2.5 left-2.5 sm:bottom-3 sm:left-3' : 'top-2.5 left-2.5 sm:top-3 sm:left-3'
+          className={`hidden sm:block absolute z-15 pointer-events-none transition-all duration-300 ease-out transform scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-hover:rotate-12 ${
+            product.badge ? 'top-11 left-3' : 'top-3 left-3'
           }`}
           aria-hidden="true"
         >
@@ -131,42 +179,91 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         </button>
 
-        {/* Animated Product Image Container: Smooth 1.04 Scale, Lift Upwards, and 2-deg Rotation */}
-        <div className="w-full h-full relative transition-transform duration-500 ease-out group-hover:scale-[1.04] group-hover:-translate-y-1.5 group-hover:rotate-[2deg] motion-reduce:transform-none">
-          {primaryImage ? (
-            <>
-              {/* Primary Image */}
-              <img
-                src={optimizeShopifyUrl(primaryImage, 450)}
-                alt={product.name}
-                loading="lazy"
-                decoding="async"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-                className={`w-full h-full object-cover select-none absolute inset-0 block transition-opacity duration-300 ease-in-out ${
-                  hasSecondaryImage ? 'group-hover:opacity-0' : ''
-                }`}
-              />
-
-              {/* Secondary Product Image (Smooth 300ms Fade-in on Hover) */}
-              {hasSecondaryImage && (
-                <img
-                  src={optimizeShopifyUrl(secondaryImage!, 450)}
-                  alt={`${product.name} alternate view`}
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                  className="w-full h-full object-cover select-none absolute inset-0 block opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
-                />
-              )}
-            </>
+        {/* Swipeable / Slideable Product Image Track */}
+        <div
+          className="w-full h-full relative overflow-hidden touch-pan-y"
+          onTouchStart={handleImageTouchStart}
+          onTouchEnd={handleImageTouchEnd}
+        >
+          {cardImages.length > 0 ? (
+            <div
+              className="flex w-full h-full transition-transform duration-300 ease-out will-change-transform"
+              style={{ transform: `translate3d(-${safeSlideIndex * 100}%, 0, 0)` }}
+            >
+              {cardImages.map((imgUrl, idx) => (
+                <div
+                  key={`${imgUrl}-${idx}`}
+                  className="w-full h-full shrink-0 relative transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                >
+                  <img
+                    src={optimizeShopifyUrl(imgUrl, 450)}
+                    alt={idx === 0 ? product.name : `${product.name} view ${idx + 1}`}
+                    loading={idx > 0 && idx === safeSlideIndex ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable={false}
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                    className="w-full h-full object-cover select-none block"
+                  />
+                </div>
+              ))}
+            </div>
           ) : (
             <div className="w-full h-full bg-[#FBF8CF]" />
           )}
         </div>
+
+        {/* Desktop Prev/Next Slide Arrows on Hover (when product has > 1 image) */}
+        {cardImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goToPrevSlide}
+              aria-label={`Previous image for ${product.name}`}
+              className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/85 hover:bg-white text-[#641623] border border-[#641623]/15 shadow-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer active:scale-90"
+            >
+              <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+            </button>
+            <button
+              type="button"
+              onClick={goToNextSlide}
+              aria-label={`Next image for ${product.name}`}
+              className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/85 hover:bg-white text-[#641623] border border-[#641623]/15 shadow-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer active:scale-90"
+            >
+              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          </>
+        )}
+
+        {/* Small Image Slide Dots (interactive, no overlap with mobile + Quick Add) */}
+        {cardImages.length > 1 && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-2.5 left-2.5 sm:left-1/2 sm:-translate-x-1/2 sm:bottom-3 sm:group-hover:bottom-13 z-20 flex items-center gap-1 px-1.5 py-1 rounded-full bg-white/85 backdrop-blur-xs border border-[#641623]/12 shadow-2xs transition-all duration-200"
+          >
+            {cardImages.map((_, idx) => {
+              const isActive = idx === safeSlideIndex;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSlideIndex(idx);
+                  }}
+                  aria-label={`View image ${idx + 1} of ${cardImages.length}`}
+                  aria-current={isActive ? 'true' : 'false'}
+                  className={`rounded-full transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? 'w-3 h-1.5 bg-[#811B2B]'
+                      : 'w-1.5 h-1.5 bg-[#641623]/30 hover:bg-[#641623]/60'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
 
         {/* Desktop Quick Add Button: Slides smoothly upwards into bottom of image */}
         <div className="hidden sm:block absolute bottom-3 left-3 right-3 z-20 pointer-events-none">
@@ -225,19 +322,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <p className="text-[11px] sm:text-xs text-[#811B2B]/70 font-normal mt-0.5 line-clamp-1">
             {product.subtitle}
           </p>
-
-          {/* Color Swatch Dots */}
-          {product.colorSwatches && product.colorSwatches.length > 0 && (
-            <div className="flex items-center gap-1.5 my-2">
-              {product.colorSwatches.map((color, idx) => (
-                <span
-                  key={idx}
-                  className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-black/15 shadow-2xs"
-                  style={{ backgroundColor: color }}
-                />
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Price Row */}

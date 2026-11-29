@@ -2,6 +2,11 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { ShopProduct } from '../data/allProductsData';
+import {
+  extractBaseAndColor,
+  getColorSiblings,
+  resolveColorHex,
+} from '../utils/colorOptions';
 import { ALL_FAQ_ITEMS } from '../data/faqData';
 import {
   SparkleIcon,
@@ -244,18 +249,77 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     }
   }, [productId, productHandle, fetchSingleProduct]);
 
-  // Gallery Images from Shopify CDN only
-  const images = useMemo(() => {
-    if (product.images && product.images.length > 0) {
-      return product.images.filter((img) => typeof img === 'string' && img.trim().length > 0);
-    }
-    if (product.image && product.image.trim().length > 0) {
-      return [product.image];
-    }
-    return [];
-  }, [product]);
-
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+
+  const variantsList = useMemo(
+    () =>
+      (product.variants || []).filter(
+        (v) => v.title && v.title.trim().toLowerCase() !== 'default title'
+      ),
+    [product.variants]
+  );
+
+  const activeVariant = useMemo(() => {
+    if (!variantsList.length) return null;
+    if (selectedVariantId) {
+      const matched = variantsList.find((v) => v.id === selectedVariantId);
+      if (matched) return matched;
+    }
+    return (
+      variantsList.find((v) => v.id === product.variantId) ||
+      variantsList.find((v) => v.availableForSale) ||
+      variantsList[0]
+    );
+  }, [variantsList, selectedVariantId, product.variantId]);
+
+  const variantedProduct = useMemo<ShopProduct>(() => {
+    if (!activeVariant) return product;
+    const colorOption =
+      activeVariant.selectedOptions?.find((o) => /colou?r/i.test(o.name))?.value ||
+      activeVariant.title;
+    return {
+      ...product,
+      variantId: activeVariant.id,
+      price: activeVariant.price > 0 ? activeVariant.price : product.price,
+      originalPrice:
+        activeVariant.originalPrice &&
+        activeVariant.originalPrice > (activeVariant.price > 0 ? activeVariant.price : product.price)
+          ? activeVariant.originalPrice
+          : product.originalPrice,
+      image: activeVariant.image || product.image,
+      inStock: activeVariant.availableForSale,
+      color: colorOption || product.color,
+    };
+  }, [product, activeVariant]);
+
+  const colorSiblings = useMemo(
+    () => getColorSiblings(product, products),
+    [product, products]
+  );
+
+  const extractedColorInfo = useMemo(
+    () => extractBaseAndColor(product.name),
+    [product.name]
+  );
+
+  // Gallery Images from Shopify CDN only (include active variant image if distinct)
+  const images = useMemo(() => {
+    const base =
+      product.images && product.images.length > 0
+        ? product.images.filter((img) => typeof img === 'string' && img.trim().length > 0)
+        : product.image && product.image.trim().length > 0
+          ? [product.image]
+          : [];
+    if (activeVariant?.image) {
+      const normalize = (url: string) => url.split('?')[0];
+      const variantBase = normalize(activeVariant.image);
+      if (!base.some((u) => normalize(u) === variantBase)) {
+        return [activeVariant.image, ...base];
+      }
+    }
+    return base;
+  }, [product, activeVariant]);
   const [quantity, setQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<boolean>(false);
   const [cartActionError, setCartActionError] = useState<string | null>(null);
@@ -400,8 +464,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     }
   };
 
-  // Reset gallery, error state, and quantity when product changes (scroll is managed centrally by App history)
+  // Reset gallery, selected variant, error state, and quantity when product changes (scroll is managed centrally by App history)
   useEffect(() => {
+    setSelectedVariantId(null);
     setActiveImageIndex(0);
     setQuantity(1);
     setCartActionError(null);
@@ -540,7 +605,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     setIsAddingToCart(true);
     setCartActionError(null);
     try {
-      await onAddToCart?.(product, quantity);
+      await onAddToCart?.(variantedProduct, quantity);
       setAddedToast(true);
       if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
       toastTimeoutRef.current = setTimeout(() => setAddedToast(false), 2400);
@@ -559,7 +624,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     setIsBuyingNow(true);
     setCartActionError(null);
     try {
-      await onBuyNow?.(product, quantity);
+      await onBuyNow?.(variantedProduct, quantity);
     } catch (err: any) {
       console.error('Buy Now failed:', err);
       setCartActionError(
@@ -579,8 +644,8 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   }, []);
 
   // Pricing & Discount calculation
-  const currentPrice = product.price;
-  const originalPrice = product.originalPrice;
+  const currentPrice = variantedProduct.price;
+  const originalPrice = variantedProduct.originalPrice;
   const savings =
     originalPrice && originalPrice > currentPrice
       ? originalPrice - currentPrice
@@ -863,13 +928,13 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
           2. MAIN PRODUCT SECTION: Left Gallery (50%) + Right Details (50%)
          ========================================================================= */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-7 lg:gap-14 items-start">
           {/* =====================================================================
               A. LEFT COLUMN: IMAGE CAROUSEL & THUMBNAILS
              ===================================================================== */}
           <div className="w-full flex flex-col items-center">
             {/* Main Image Box */}
-            <div className="relative aspect-square w-full rounded-[28px] sm:rounded-[32px] overflow-hidden bg-white/70 border border-[#641623]/10 shadow-[0_8px_28px_rgba(100,22,35,0.06)] group">
+            <div className="relative aspect-[4/3.5] sm:aspect-square max-h-[305px] sm:max-h-none w-full rounded-[24px] sm:rounded-[32px] overflow-hidden bg-white/70 border border-[#641623]/10 shadow-[0_8px_28px_rgba(100,22,35,0.06)] group">
               {/* Overlaid Handmade Badge (Top Left) */}
               <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-20 px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-[#641623]/15 text-[#641623] shadow-xs flex items-center gap-1.5 font-bold text-[11px] sm:text-xs">
                 <SparkleIcon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -971,7 +1036,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
             {/* Thumbnail Row Underneath (Only if > 1 image, matching Reference) */}
             {images.length > 1 && (
-              <div className="flex items-center gap-2.5 sm:gap-3.5 overflow-x-auto max-w-full pb-2 pt-4 no-scrollbar">
+              <div className="flex items-center gap-2 sm:gap-3.5 overflow-x-auto max-w-full pb-1 sm:pb-2 pt-2.5 sm:pt-4 no-scrollbar">
                 {images.map((imgUrl, idx) => {
                   const isActive = idx === safeImageIndex;
                   return (
@@ -980,7 +1045,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       onClick={() => setActiveImageIndex(idx)}
                       type="button"
                       aria-label={`View photo ${idx + 1}`}
-                      className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer flex-shrink-0 transition-all duration-200 ${
+                      className={`relative w-12 h-12 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer flex-shrink-0 transition-all duration-200 ${
                         isActive
                           ? 'border-[2.5px] border-[#641623] shadow-xs scale-102'
                           : 'border border-[#641623]/15 opacity-70 hover:opacity-100 hover:scale-102'
@@ -1075,6 +1140,136 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 (Inclusive of all taxes)
               </span>
             </div>
+
+            {/* Prominent Color Options Section (First-fold Priority) */}
+            {(() => {
+              const hasVariants = variantsList.length > 1;
+              const hasSiblings = !hasVariants && colorSiblings.length > 1;
+              const activeVariantLabel =
+                activeVariant?.selectedOptions?.find((o) => /colou?r/i.test(o.name))?.value ||
+                activeVariant?.title ||
+                '';
+              const activeSiblingLabel =
+                colorSiblings.find((s) => s.isCurrent)?.label || '';
+              const singleShadeLabel =
+                extractedColorInfo.colorLabel ||
+                (product.color && product.color.toLowerCase() !== 'multi'
+                  ? product.color
+                  : 'Original Handcrafted Shade');
+              const selectedColorLabel = hasVariants
+                ? activeVariantLabel
+                : hasSiblings
+                  ? activeSiblingLabel
+                  : singleShadeLabel;
+
+              return (
+                <div
+                  data-testid="pdp-color-options"
+                  className="mt-3 sm:mt-4 p-3 sm:p-3.5 rounded-2xl bg-[#FFFDF2] border border-[#641623]/14 shadow-[0_2px_10px_rgba(100,22,35,0.04)]"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-1.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#641623]">
+                      <span className="uppercase tracking-wide text-[11px] sm:text-xs text-[#641623]/75">
+                        Color Option{hasVariants || hasSiblings ? 's' : ''}:
+                      </span>
+                      <span className="text-[#641623] font-bold">
+                        {selectedColorLabel}
+                      </span>
+                    </div>
+                    {(hasVariants || hasSiblings) && (
+                      <span className="text-[11px] font-['Fredoka'] font-semibold px-2 py-0.5 rounded-full bg-[#FDEAB5] text-[#641623]">
+                        {hasVariants ? `${variantsList.length} shades` : `${colorSiblings.length} shades`}
+                      </span>
+                    )}
+                  </div>
+
+                  {hasVariants ? (
+                    <div className="flex flex-wrap gap-2">
+                      {variantsList.map((variant) => {
+                        const isSelected = activeVariant?.id === variant.id;
+                        const label =
+                          variant.selectedOptions?.find((o) => /colou?r/i.test(o.name))?.value ||
+                          variant.title;
+                        const hex = resolveColorHex(label, product.colorSwatches?.[0] || '#C96A7D');
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            disabled={!variant.availableForSale}
+                            onClick={() => {
+                              setSelectedVariantId(variant.id);
+                              if (variant.image) {
+                                const targetBase = variant.image.split('?')[0];
+                                const foundIdx = images.findIndex(
+                                  (u) => u.split('?')[0] === targetBase
+                                );
+                                setActiveImageIndex(foundIdx >= 0 ? foundIdx : 0);
+                              }
+                            }}
+                            aria-pressed={isSelected}
+                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-['Fredoka'] font-semibold border transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
+                                : 'bg-white text-[#641623] border-[#641623]/20 hover:border-[#641623]/60 hover:bg-[#FFF8DF]'
+                            } ${!variant.availableForSale ? 'opacity-45 line-through cursor-not-allowed' : ''}`}
+                          >
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-black/20 flex-shrink-0"
+                              style={{ backgroundColor: hex }}
+                            />
+                            <span>{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : hasSiblings ? (
+                    <div className="flex flex-wrap gap-2">
+                      {colorSiblings.map((sib) => (
+                        <button
+                          key={sib.product.id}
+                          type="button"
+                          onClick={() => {
+                            if (!sib.isCurrent) {
+                              onNavigateProduct?.(sib.product.handle || sib.product.id);
+                            }
+                          }}
+                          aria-pressed={sib.isCurrent}
+                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-['Fredoka'] font-semibold border transition-all cursor-pointer ${
+                            sib.isCurrent
+                              ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
+                              : 'bg-white text-[#641623] border-[#641623]/20 hover:border-[#641623]/60 hover:bg-[#FFF8DF]'
+                          }`}
+                        >
+                          <span
+                            className="w-3.5 h-3.5 rounded-full border border-black/20 flex-shrink-0"
+                            style={{ backgroundColor: sib.hex }}
+                          />
+                          <span>{sib.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#641623] text-[#FBF8CF] text-xs sm:text-sm font-['Fredoka'] font-semibold">
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
+                          style={{
+                            backgroundColor: resolveColorHex(
+                              singleShadeLabel,
+                              product.colorSwatches?.[0] || '#C96A7D'
+                            ),
+                          }}
+                        />
+                        <span>{singleShadeLabel}</span>
+                      </div>
+                      <span className="text-[11px] sm:text-xs font-medium text-[#641623]/70">
+                        Custom shade request available in cart note
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Rating Stars Row: ★★★★★ 4.8 (126 reviews) */}
             <div className="flex items-center gap-2 mt-2 sm:mt-2.5 text-sm">

@@ -11,7 +11,7 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
-import { ALL_PRODUCTS, ShopProduct } from '../data/allProductsData';
+import { ALL_PRODUCTS, ProductVariantOption, ShopProduct } from '../data/allProductsData';
 import { shopifyFetch } from '../services/shopify';
 import { mapToMainCategory } from '../data/categories';
 
@@ -68,7 +68,7 @@ const GET_PRODUCTS_BATCH_QUERY = `
               }
             }
           }
-          variants(first: 10) {
+          variants(first: 20) {
             edges {
               node {
                 id
@@ -82,6 +82,14 @@ const GET_PRODUCTS_BATCH_QUERY = `
                   currencyCode
                 }
                 availableForSale
+                image {
+                  url
+                  altText
+                }
+                selectedOptions {
+                  name
+                  value
+                }
               }
             }
           }
@@ -109,7 +117,7 @@ const GET_SINGLE_PRODUCT_BY_ID_QUERY = `
           }
         }
       }
-      variants(first: 10) {
+      variants(first: 20) {
         edges {
           node {
             id
@@ -117,6 +125,8 @@ const GET_SINGLE_PRODUCT_BY_ID_QUERY = `
             price { amount currencyCode }
             compareAtPrice { amount currencyCode }
             availableForSale
+            image { url altText }
+            selectedOptions { name value }
           }
         }
       }
@@ -142,7 +152,7 @@ const GET_SINGLE_PRODUCT_BY_HANDLE_QUERY = `
           }
         }
       }
-      variants(first: 10) {
+      variants(first: 20) {
         edges {
           node {
             id
@@ -150,6 +160,8 @@ const GET_SINGLE_PRODUCT_BY_HANDLE_QUERY = `
             price { amount currencyCode }
             compareAtPrice { amount currencyCode }
             availableForSale
+            image { url altText }
+            selectedOptions { name value }
           }
         }
       }
@@ -174,6 +186,8 @@ interface RawShopifyProductNode {
         price: { amount: string; currencyCode: string };
         compareAtPrice?: { amount: string; currencyCode: string } | null;
         availableForSale: boolean;
+        image?: { url: string; altText?: string | null } | null;
+        selectedOptions?: Array<{ name: string; value: string }>;
       };
     }>;
   };
@@ -187,6 +201,24 @@ function transformShopifyNode(
 ): ShopProduct {
   const existing = existingMap.get(node.id) || existingMap.get(node.handle);
   const variantEdges = node.variants?.edges || [];
+  const mappedVariants: ProductVariantOption[] = variantEdges
+    .map((edge) => {
+      const v = edge.node;
+      const vPrice = Math.round(parseFloat(v.price?.amount || '0')) || 0;
+      const vCompare = v.compareAtPrice
+        ? Math.round(parseFloat(v.compareAtPrice.amount))
+        : undefined;
+      return {
+        id: v.id,
+        title: v.title,
+        price: vPrice,
+        originalPrice: vCompare && vCompare > vPrice ? vCompare : vPrice,
+        availableForSale: v.availableForSale !== false,
+        image: v.image?.url || undefined,
+        selectedOptions: v.selectedOptions || [],
+      };
+    })
+    .filter((v) => Boolean(v.id));
   const firstVariant =
     variantEdges.find((e) => e.node.availableForSale && parseFloat(e.node.price.amount) > 0)?.node ||
     variantEdges.find((e) => parseFloat(e.node.price.amount) > 0)?.node ||
@@ -223,6 +255,7 @@ function transformShopifyNode(
     id: node.id,
     shopifyId: node.id,
     variantId: firstVariant?.id || existing?.variantId || undefined,
+    variants: mappedVariants.length > 0 ? mappedVariants : existing?.variants,
     handle: node.handle,
     name: node.title,
     subtitle: node.productType ? `Handmade Crochet ${node.productType}` : (existing?.subtitle || 'Handmade Crochet Creation'),

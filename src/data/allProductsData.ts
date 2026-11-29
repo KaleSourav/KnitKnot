@@ -1,9 +1,20 @@
 import allProductsRaw from './allProductsData.json';
 
+export interface ProductVariantOption {
+  id: string;
+  title: string;
+  price: number;
+  originalPrice?: number | null;
+  image?: string;
+  availableForSale: boolean;
+  selectedOptions?: Array<{ name: string; value: string }>;
+}
+
 export interface ShopProduct {
   id: string;
   shopifyId?: string;
   variantId?: string;
+  variants?: ProductVariantOption[];
   handle?: string;
   name: string;
   subtitle: string;
