@@ -1,23 +1,23 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { DaisyIcon, YarnBallIcon } from './ArtisanIcons';
-import { computeItemsSubtotal, parsePositivePrice } from '../utils/priceResolution';
+import {
+  computeItemsSubtotal,
+  optimizeShopifyImageUrl,
+  parsePositivePrice,
+} from '../utils/priceResolution';
+import {
+  getCartRecommendations,
+  getSuggestedBrowseCategories,
+} from '../utils/cartRecommendations';
 
 interface CartDrawerProps {
   onNavigateShop?: (category?: string) => void;
   onNavigateProduct?: (productId: string) => void;
 }
-
-const optimizeShopifyUrl = (url?: string, width = 200) => {
-  if (!url) return '';
-  if (url.includes('cdn.shopify.com') && !url.includes('&width=')) {
-    return `${url}&width=${width}&format=webp`;
-  }
-  return url;
-};
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   onNavigateShop,
@@ -37,6 +37,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const { products } = useProducts();
   const [addingUpsellId, setAddingUpsellId] = useState<string | null>(null);
   const [addedUpsellId, setAddedUpsellId] = useState<string | null>(null);
+  const upsellScrollRef = useRef<HTMLDivElement>(null);
 
   // Close on ESC key
   useEffect(() => {
@@ -68,31 +69,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const hasInvalidItemPrice = items.some((it) => parsePositivePrice(it.price) <= 0);
   const rewards = useMemo(() => calculateCartRewards(currentSubtotal), [currentSubtotal]);
 
-  // Frequently Bought Together upsells tailored to help unlock the next reward tier
-  const upsellProducts = useMemo(() => {
-    if (items.length === 0 || products.length === 0) return [];
-    const cartVariantIds = new Set(items.map((it) => it.variantId));
-    const cartHandles = new Set(items.map((it) => it.handle).filter(Boolean));
-    const candidates = products.filter(
-      (p) =>
-        p.inStock &&
-        Boolean(p.variantId) &&
-        parsePositivePrice(p.price) > 0 &&
-        Boolean(p.image) &&
-        !cartVariantIds.has(p.variantId!) &&
-        !(p.handle && cartHandles.has(p.handle))
-    );
+  // Affinity + tier-aware product recommendations ("You May Also Pick" & "Pairs With Your Bag")
+  const recommendations = useMemo(
+    () => getCartRecommendations(items, products, currentSubtotal, { maxResults: 6 }),
+    [items, products, currentSubtotal]
+  );
 
-    const targetGap = rewards.amountToNextTier > 0 ? rewards.amountToNextTier : 350;
-    const sorted = [...candidates].sort((a, b) => {
-      const aReaches = a.price >= targetGap && a.price <= targetGap + 450 ? 0 : 1;
-      const bReaches = b.price >= targetGap && b.price <= targetGap + 450 ? 0 : 1;
-      if (aReaches !== bReaches) return aReaches - bReaches;
-      return Math.abs(a.price - Math.min(targetGap, 650)) - Math.abs(b.price - Math.min(targetGap, 650));
+  const browseCategories = useMemo(
+    () => getSuggestedBrowseCategories(items, products),
+    [items, products]
+  );
+
+  const scrollUpsells = (dir: 'left' | 'right') => {
+    upsellScrollRef.current?.scrollBy({
+      left: dir === 'left' ? -170 : 170,
+      behavior: 'smooth',
     });
-
-    return sorted.slice(0, 3);
-  }, [items, products, rewards.amountToNextTier]);
+  };
 
   const handleUpsellAdd = async (variantId: string, productId: string) => {
     setAddingUpsellId(productId);
@@ -137,38 +130,52 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </span>
           </div>
 
-          <button
-            onClick={closeCart}
-            type="button"
-            className="w-8 h-8 rounded-full border border-[#641623]/20 flex items-center justify-center text-[#641623] hover:bg-[#641623]/10 active:scale-95 transition-all cursor-pointer"
-            aria-label="Close cart drawer"
-          >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
+          <div className="flex items-center gap-2">
+            {items.length > 0 && (
+              <button
+                onClick={() => {
+                  closeCart();
+                  onNavigateShop?.('all');
+                }}
+                type="button"
+                className="px-2.5 py-1 rounded-full bg-[#FFF5CC] hover:bg-[#FFE999] border border-[#641623]/20 text-[11px] font-bold text-[#641623] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                + Add More
+              </button>
+            )}
+            <button
+              onClick={closeCart}
+              type="button"
+              className="w-8 h-8 rounded-full border border-[#641623]/20 flex items-center justify-center text-[#641623] hover:bg-[#641623]/10 active:scale-95 transition-all cursor-pointer"
+              aria-label="Close cart drawer"
             >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         {/* Gamified 3-Tier Progress Milestone Bar */}
         <RewardMilestoneBar subtotal={currentSubtotal} />
 
-        {/* Cart Items List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
+        {/* Cart Items List + Smart Mobile-First Recommendations */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-5 space-y-3.5">
           {items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#641623]">
-              <div className="w-20 h-20 rounded-full bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center mb-4">
-                <YarnBallIcon className="w-10 h-10 text-[#641623]/70" />
+            <div className="py-4 flex flex-col items-center justify-center text-center text-[#641623]">
+              <div className="w-16 h-16 rounded-full bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center mb-3">
+                <YarnBallIcon className="w-8 h-8 text-[#641623]/70" />
               </div>
-              <h3 className="font-bold text-lg mb-1">Your bag is empty</h3>
-              <p className="text-xs text-[#2D2424]/70 max-w-xs mb-6">
+              <h3 className="font-bold text-base sm:text-lg mb-1">Your bag is empty</h3>
+              <p className="text-xs text-[#2D2424]/70 max-w-xs mb-4">
                 Fill it with everlasting handmade bouquets, keychains, and adorable plushies!
               </p>
               <button
@@ -183,169 +190,269 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </button>
             </div>
           ) : (
-            items.map((item) => (
-              <div
-                key={item.lineId}
-                className="relative p-3 rounded-2xl bg-white border border-[#641623]/12 shadow-xs flex gap-3.5 items-center"
+            <>
+              {items.map((item) => (
+                <div
+                  key={item.lineId}
+                  className="relative p-3 rounded-2xl bg-white border border-[#641623]/12 shadow-xs flex gap-3 items-center"
+                >
+                  {/* Product Image */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (item.handle) {
+                        closeCart();
+                        onNavigateProduct?.(item.handle);
+                      }
+                    }}
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-[#641623]/10 flex-shrink-0 cursor-pointer"
+                  >
+                    {item.image ? (
+                      <img
+                        src={optimizeShopifyImageUrl(item.image, 160)}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#641623]/40">
+                        <DaisyIcon className="w-8 h-8" />
+                      </div>
+                    )}
+                  </button>
+
+                  {/* Details */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-bold text-sm text-[#641623] truncate leading-tight">
+                        {item.title}
+                      </h4>
+                      <button
+                        onClick={() => removeLine(item.lineId)}
+                        type="button"
+                        disabled={isLoading}
+                        aria-label={`Remove ${item.title}`}
+                        className="text-[#641623]/40 hover:text-[#641623] p-1 -mt-1 -mr-1 transition-colors cursor-pointer"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        >
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6" />
+                          <path d="M14 11v6" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    {item.subtitle && (
+                      <p className="text-[11px] text-[#2D2424]/60 truncate mt-0.5">{item.subtitle}</p>
+                    )}
+
+                    <div className="flex items-center justify-between mt-2">
+                      {/* Stepper */}
+                      <div className="inline-flex items-center h-7 px-2 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-xs font-bold text-[#641623]">
+                        <button
+                          onClick={() => updateLineQuantity(item.lineId, item.quantity - 1)}
+                          type="button"
+                          disabled={isLoading}
+                          aria-label="Decrease quantity"
+                          className="px-1.5 hover:opacity-70 disabled:opacity-30 cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="px-2 select-none">{item.quantity}</span>
+                        <button
+                          onClick={() => updateLineQuantity(item.lineId, item.quantity + 1)}
+                          type="button"
+                          disabled={isLoading}
+                          aria-label="Increase quantity"
+                          className="px-1.5 hover:opacity-70 disabled:opacity-30 cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      {/* Price */}
+                      <span className="font-bold text-sm text-[#641623]">
+                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Option inside Cart to Keep Adding More Products */}
+              <button
+                type="button"
+                onClick={() => {
+                  closeCart();
+                  onNavigateShop?.('all');
+                }}
+                className="w-full py-2.5 px-4 rounded-2xl border border-dashed border-[#641623]/30 bg-white/70 hover:bg-white text-xs font-bold text-[#641623] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                {/* Product Image */}
-                <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-[#641623]/10 flex-shrink-0">
-                  {item.image ? (
-                    <img
-                      src={optimizeShopifyUrl(item.image, 160)}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#641623]/40">
-                      <DaisyIcon className="w-8 h-8" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Details */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-bold text-sm text-[#641623] truncate leading-tight">
-                      {item.title}
-                    </h4>
-                    <button
-                      onClick={() => removeLine(item.lineId)}
-                      type="button"
-                      disabled={isLoading}
-                      aria-label={`Remove ${item.title}`}
-                      className="text-[#641623]/40 hover:text-[#641623] p-1 -mt-1 -mr-1 transition-colors cursor-pointer"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      >
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                        <path d="M10 11v6" />
-                        <path d="M14 11v6" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  {item.subtitle && (
-                    <p className="text-[11px] text-[#2D2424]/60 truncate mt-0.5">{item.subtitle}</p>
-                  )}
-
-                  <div className="flex items-center justify-between mt-2.5">
-                    {/* Stepper */}
-                    <div className="inline-flex items-center h-7 px-2 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-xs font-bold text-[#641623]">
-                      <button
-                        onClick={() => updateLineQuantity(item.lineId, item.quantity - 1)}
-                        type="button"
-                        disabled={isLoading}
-                        aria-label="Decrease quantity"
-                        className="px-1.5 hover:opacity-70 disabled:opacity-30 cursor-pointer"
-                      >
-                        −
-                      </button>
-                      <span className="px-2 select-none">{item.quantity}</span>
-                      <button
-                        onClick={() => updateLineQuantity(item.lineId, item.quantity + 1)}
-                        type="button"
-                        disabled={isLoading}
-                        aria-label="Increase quantity"
-                        className="px-1.5 hover:opacity-70 disabled:opacity-30 cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    {/* Price */}
-                    <span className="font-bold text-sm text-[#641623]">
-                      ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))
+                <span>+ Add more crochet items to your bag</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </>
           )}
 
-          {/* Frequently Bought Together Upsell Section */}
-          {items.length > 0 && upsellProducts.length > 0 && (
-            <div className="pt-2 space-y-3">
-              {/* Divider & Pill Header */}
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#641623]/15" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#641623]/70">
-                  or pair it with
-                </span>
-                <div className="h-px flex-1 bg-[#641623]/15" />
+          {/* Personalized Upsell & "You May Also Pick" Swipe Deck (Mobile-First) */}
+          {recommendations.length > 0 && (
+            <div className="pt-2 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#641623] text-[#FBF8CF] text-[10px] font-bold uppercase tracking-[0.12em] whitespace-nowrap">
+                    {items.length > 0 ? 'Pairs With Your Bag' : 'Popular Picks'}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#641623]/75 truncate">
+                    {rewards.nextTier
+                      ? `Reach ₹${rewards.nextTier.threshold.toLocaleString('en-IN')}`
+                      : 'You may also pick'}
+                  </span>
+                </div>
+
+                {/* Desktop quick-scroll arrows */}
+                <div className="hidden sm:flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => scrollUpsells('left')}
+                    aria-label="Previous recommendations"
+                    className="w-6 h-6 rounded-full bg-white border border-[#641623]/20 text-[#641623] text-xs font-bold flex items-center justify-center hover:bg-[#FFF5CC] cursor-pointer"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollUpsells('right')}
+                    aria-label="Next recommendations"
+                    className="w-6 h-6 rounded-full bg-white border border-[#641623]/20 text-[#641623] text-xs font-bold flex items-center justify-center hover:bg-[#FFF5CC] cursor-pointer"
+                  >
+                    ›
+                  </button>
+                </div>
               </div>
 
-              <div className="w-full py-2 px-3 rounded-xl bg-[#641623] text-[#FBF8CF] text-center text-[11px] font-bold uppercase tracking-[0.14em] shadow-xs">
-                Frequently Bought Together
-              </div>
-
-              <div className="space-y-2.5">
-                {upsellProducts.map((upsell) => {
-                  const isUpsellAdding = addingUpsellId === upsell.id;
-                  const isUpsellAdded = addedUpsellId === upsell.id;
+              {/* Horizontal Snap Card Strip (Fits 2+ cards cleanly on Mobile 390px) */}
+              <div
+                ref={upsellScrollRef}
+                className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1.5 no-scrollbar"
+              >
+                {recommendations.map(({ product: rec, reason, unlocksNextTier }, idx) => {
+                  const isUpsellAdding = addingUpsellId === rec.id;
+                  const isUpsellAdded = addedUpsellId === rec.id;
                   return (
                     <div
-                      key={upsell.id}
-                      className="p-2.5 rounded-2xl bg-white border border-[#641623]/12 shadow-2xs flex items-center gap-3"
+                      key={rec.id}
+                      className="w-[148px] sm:w-[158px] shrink-0 snap-start p-2 rounded-2xl bg-white border border-[#641623]/12 shadow-2xs flex flex-col justify-between"
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeCart();
-                          onNavigateProduct?.(upsell.handle || upsell.id);
-                        }}
-                        className="w-13 h-13 rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10 flex-shrink-0 cursor-pointer"
-                      >
-                        <img
-                          src={optimizeShopifyUrl(upsell.image, 140)}
-                          alt={upsell.name}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                      </button>
+                      <div>
+                        <div className="relative h-24 w-full rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              closeCart();
+                              onNavigateProduct?.(rec.handle || rec.id);
+                            }}
+                            className="w-full h-full block cursor-pointer"
+                          >
+                            <img
+                              src={optimizeShopifyImageUrl(rec.image, 220)}
+                              alt={rec.name}
+                              className="w-full h-full object-cover"
+                              loading={idx < 3 ? 'eager' : 'lazy'}
+                            />
+                          </button>
+                          <span
+                            className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${
+                              unlocksNextTier
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-[#FFF5CC]/95 text-[#641623] border border-[#641623]/15'
+                            }`}
+                          >
+                            {reason}
+                          </span>
+                        </div>
 
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-xs text-[#2D2424] truncate">
-                          {upsell.name}
-                        </h4>
-                        <p className="text-xs font-extrabold text-[#641623] mt-0.5">
-                          ₹{upsell.price.toLocaleString('en-IN')}
-                        </p>
                         <button
                           type="button"
                           onClick={() => {
                             closeCart();
-                            onNavigateProduct?.(upsell.handle || upsell.id);
+                            onNavigateProduct?.(rec.handle || rec.id);
                           }}
-                          className="text-[11px] font-semibold text-[#811B2B] underline underline-offset-2 hover:text-[#641623] mt-0.5 cursor-pointer"
+                          className="text-left w-full mt-2 cursor-pointer"
                         >
-                          Show Details
+                          <h4 className="font-bold text-xs text-[#2D2424] line-clamp-2 leading-tight hover:text-[#641623] min-h-[2rem]">
+                            {rec.name}
+                          </h4>
                         </button>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={isLoading || isUpsellAdding || !upsell.variantId}
-                        onClick={() => upsell.variantId && handleUpsellAdd(upsell.variantId, upsell.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shrink-0 active:scale-95 disabled:opacity-60 ${
-                          isUpsellAdded
-                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'bg-[#FFFDF6] border-[#641623]/30 text-[#641623] hover:bg-[#641623] hover:text-white'
-                        }`}
-                      >
-                        {isUpsellAdding ? 'Adding...' : isUpsellAdded ? 'Added ✓' : 'Add To Cart'}
-                      </button>
+                      <div className="mt-2 pt-1.5 border-t border-[#641623]/10 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-extrabold text-[#641623]">
+                            ₹{rec.price.toLocaleString('en-IN')}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              closeCart();
+                              onNavigateProduct?.(rec.handle || rec.id);
+                            }}
+                            className="text-[10px] font-semibold text-[#811B2B] underline underline-offset-2 cursor-pointer"
+                          >
+                            Details
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={isLoading || isUpsellAdding || !rec.variantId}
+                          onClick={() => rec.variantId && handleUpsellAdd(rec.variantId, rec.id)}
+                          className={`w-full min-h-[32px] py-1 px-2.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer active:scale-95 disabled:opacity-60 ${
+                            isUpsellAdded
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              : 'bg-[#FFFDF6] border-[#641623]/30 text-[#641623] hover:bg-[#641623] hover:text-white'
+                          }`}
+                        >
+                          {isUpsellAdding ? 'Adding...' : isUpsellAdded ? 'Added ✓' : '+ Add To Bag'}
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Quick Category Pills to Add More Products */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                {browseCategories.map((cat) => (
+                  <button
+                    key={cat.categoryId}
+                    type="button"
+                    onClick={() => {
+                      closeCart();
+                      onNavigateShop?.(cat.categoryId);
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-white border border-[#641623]/20 hover:bg-[#FFF5CC] text-[11px] font-semibold text-[#641623] whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    + {cat.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeCart();
+                    onNavigateShop?.('all');
+                  }}
+                  className="px-2.5 py-1 rounded-full bg-[#FCE2EB] border border-[#641623]/20 hover:bg-[#641623] hover:text-white text-[11px] font-bold text-[#641623] whitespace-nowrap cursor-pointer transition-colors"
+                >
+                  Shop All →
+                </button>
               </div>
             </div>
           )}

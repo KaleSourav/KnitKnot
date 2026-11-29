@@ -45,6 +45,7 @@ interface CartContextValue {
   closeCart: () => void;
   openCheckout: (customItems?: CartItemDetails[]) => void;
   closeCheckout: () => void;
+  addQuickItemToCheckout: (item: Omit<CartItemDetails, 'lineId'>) => Promise<void>;
   clearCart: () => void;
   addToShopifyCart: (variantId: string, quantity: number) => Promise<number>;
   addBouquetToShopifyCart: (
@@ -313,11 +314,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCheckout = useCallback(
     (customItems?: CartItemDetails[]) => {
       setIsCartOpen(false);
-      const source = customItems && customItems.length > 0 ? customItems : items;
-      setCheckoutItems(hydrateItemPrices(source));
+      // Leave checkoutItems empty for cart-backed checkouts so live cart upsells reflect immediately
+      if (customItems && customItems.length > 0) {
+        setCheckoutItems(hydrateItemPrices(customItems));
+      } else {
+        setCheckoutItems([]);
+      }
       setIsCheckoutOpen(true);
     },
-    [items, hydrateItemPrices]
+    [hydrateItemPrices]
   );
 
   const closeCheckout = useCallback(() => {
@@ -625,9 +630,47 @@ export function CartProvider({ children }: { children: ReactNode }) {
   /** Open checkout modal for current active cart items */
   const proceedToCheckout = useCallback(() => {
     if (items.length > 0) {
-      openCheckout(items);
+      openCheckout();
     }
-  }, [items, openCheckout]);
+  }, [items.length, openCheckout]);
+
+  /** Adds a recommended add-on either directly into live Shopify Cart or Buy Now checkout state */
+  const addQuickItemToCheckout = useCallback(
+    async (item: Omit<CartItemDetails, 'lineId'>) => {
+      if (checkoutItems.length > 0) {
+        const resolvedPrice =
+          parsePositivePrice(item.price) ||
+          lookupCatalogPrice({ variantId: item.variantId, handle: item.handle });
+        if (resolvedPrice <= 0) {
+          throw new Error('Unable to verify item price.');
+        }
+        setCheckoutItems((prev) => {
+          const idx = prev.findIndex((it) => it.variantId === item.variantId);
+          if (idx !== -1) {
+            const next = [...prev];
+            next[idx] = {
+              ...next[idx],
+              quantity: next[idx].quantity + Math.max(1, item.quantity),
+            };
+            return next;
+          }
+          return [
+            ...prev,
+            {
+              ...item,
+              lineId: `checkout_${Date.now()}`,
+              price: resolvedPrice,
+              quantity: Math.max(1, item.quantity),
+            },
+          ];
+        });
+        return;
+      }
+
+      await addToShopifyCart(item.variantId, Math.max(1, item.quantity));
+    },
+    [checkoutItems.length, addToShopifyCart]
+  );
 
   /** Clear entire cart after successful payment */
   const clearCart = useCallback(() => {
@@ -661,6 +704,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         closeCart,
         openCheckout,
         closeCheckout,
+        addQuickItemToCheckout,
         clearCart,
         addToShopifyCart,
         addBouquetToShopifyCart,

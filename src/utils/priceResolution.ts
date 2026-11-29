@@ -4,6 +4,17 @@ import { shopifyFetch } from '../services/shopify';
 
 const LS_CATALOG_KEY = 'knotsnco_live_catalog';
 
+/**
+ * Requests a compact WebP width on Shopify CDN images without altering external URLs.
+ */
+export function optimizeShopifyImageUrl(url?: string, width = 200): string {
+  if (!url) return '';
+  if (url.includes('cdn.shopify.com') && !url.includes('&width=')) {
+    return `${url}&width=${width}&format=webp`;
+  }
+  return url;
+}
+
 interface CatalogPriceIndex {
   byVariantId: Map<string, number>;
   byProductId: Map<string, number>;

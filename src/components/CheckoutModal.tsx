@@ -1,9 +1,15 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { useProducts } from '../context/ProductContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
-import { computeItemsSubtotal, parsePositivePrice } from '../utils/priceResolution';
+import {
+  computeItemsSubtotal,
+  optimizeShopifyImageUrl,
+  parsePositivePrice,
+} from '../utils/priceResolution';
+import { getCartRecommendations } from '../utils/cartRecommendations';
 
 interface AddressFormState {
   name: string;
@@ -22,8 +28,11 @@ export const CheckoutModal: React.FC = () => {
     closeCheckout,
     checkoutItems,
     items,
+    addQuickItemToCheckout,
     clearCart,
   } = useCart();
+  const { products } = useProducts();
+  const [addingAddonId, setAddingAddonId] = useState<string | null>(null);
 
   // Prefer checkoutItems if passed (e.g. for Buy Now), otherwise use cart items
   const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
@@ -34,6 +43,11 @@ export const CheckoutModal: React.FC = () => {
   const shippingCharge = 0; // Free Standard Delivery (Express unlocked at ₹999+)
   const total = rewards.finalTotal + shippingCharge;
   const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
+
+  const checkoutUpsells = useMemo(
+    () => getCartRecommendations(activeItems, products, subtotal, { maxResults: 2, maxPrice: 800 }),
+    [activeItems, products, subtotal]
+  );
 
   const [formData, setFormData] = useState<AddressFormState>(() => {
     // Try to restore saved customer address from local storage for convenience
@@ -463,6 +477,83 @@ export const CheckoutModal: React.FC = () => {
                     </div>
                   ))}
                 </div>
+
+                {/* Compact Add-On Upsells right before Pricing Totals */}
+                {checkoutUpsells.length > 0 && (
+                  <div className="border-t border-[#641623]/10 pt-3 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#641623]">
+                      <span className="uppercase tracking-wider">
+                        {rewards.nextTier ? `Add To Unlock ${rewards.nextTier.label}` : 'You May Also Add'}
+                      </span>
+                      <span className="text-[#811B2B]/80 font-semibold">1-tap add</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                      {checkoutUpsells.map(({ product: rec, reason, unlocksNextTier }) => {
+                        const isAddingThis = addingAddonId === rec.id;
+                        return (
+                          <div
+                            key={rec.id}
+                            className="p-2 rounded-xl bg-[#FFFDF6] border border-[#641623]/12 flex items-center gap-2.5"
+                          >
+                            <img
+                              src={optimizeShopifyImageUrl(rec.image, 120)}
+                              alt={rec.name}
+                              className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#641623]/10"
+                              loading="eager"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1">
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold leading-none ${
+                                    unlocksNextTier
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-[#FFF5CC] text-[#641623]'
+                                  }`}
+                                >
+                                  {reason}
+                                </span>
+                              </div>
+                              <p className="text-[11px] font-bold text-[#2D2424] truncate mt-0.5">
+                                {rec.name}
+                              </p>
+                              <p className="text-[11px] font-extrabold text-[#641623]">
+                                ₹{rec.price.toLocaleString('en-IN')}
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={isSubmitting || isAddingThis || !rec.variantId}
+                              onClick={async () => {
+                                if (!rec.variantId) return;
+                                setAddingAddonId(rec.id);
+                                try {
+                                  await addQuickItemToCheckout({
+                                    variantId: rec.variantId,
+                                    title: rec.name,
+                                    subtitle: rec.category,
+                                    price: rec.price,
+                                    quantity: 1,
+                                    image: rec.image,
+                                    handle: rec.handle,
+                                  });
+                                } catch (err) {
+                                  console.error('[CheckoutModal] Add-on failed:', err);
+                                } finally {
+                                  setAddingAddonId(null);
+                                }
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#641623]/30 text-[11px] font-bold text-[#641623] hover:bg-[#641623] hover:text-white active:scale-95 transition-all cursor-pointer shrink-0 disabled:opacity-50"
+                            >
+                              {isAddingThis ? '...' : '+ Add'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Pricing Totals */}
                 <div className="border-t border-[#641623]/10 pt-3 space-y-2 text-xs">
