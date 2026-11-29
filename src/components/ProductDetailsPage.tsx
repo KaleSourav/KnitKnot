@@ -20,6 +20,11 @@ import {
   SunIcon,
   WiltedFlowerIcon,
   CheckCircleIcon,
+  CheckStrokeIcon,
+  CloseXIcon,
+  CrochetHeartIcon,
+  PenStitchIcon,
+  VideoReelIcon,
 } from './ArtisanIcons';
 
 const optimizeShopifyUrl = (url?: string, width = 600) => {
@@ -1089,8 +1094,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 4.8 (126 reviews)
               </span>
               <span className="text-[#641623]/40">•</span>
-              <span className="text-xs text-[#641623] font-semibold">
-                Verified Handmade ♡
+              <span className="text-xs text-[#641623] font-semibold inline-flex items-center gap-1">
+                <span>Verified Handmade</span>
+                <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
               </span>
             </div>
 
@@ -1276,7 +1282,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 >
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                 </svg>
-                <span>{isWishlist ? '♡ In Wishlist' : '♡ Add to Wishlist'}</span>
+                <span>{isWishlist ? 'In Wishlist' : 'Add to Wishlist'}</span>
               </button>
             </div>
 
@@ -1313,8 +1319,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 <span className="font-['Fredoka'] font-bold text-xs uppercase tracking-wider text-[#641623]/80">
                   OUR ARTISAN PROMISE
                 </span>
-                <span className="text-[11px] font-medium text-[#641623]/60">
-                  Tap any badge to explore story ♡
+                <span className="text-[11px] font-medium text-[#641623]/60 inline-flex items-center gap-1">
+                  <span>Tap any badge to explore story</span>
+                  <CrochetHeartIcon className="w-3 h-3 text-[#641623]/70" />
                 </span>
               </div>
 
@@ -1510,7 +1517,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#641623]/5 hover:bg-[#641623]/10 text-[#641623] flex items-center justify-center text-xs font-bold cursor-pointer"
                     aria-label="Close story drawer"
                   >
-                    ✕
+                    <CloseXIcon className="w-3.5 h-3.5" />
                   </button>
 
                   {/* Story 0: Handmade with Love */}
@@ -1606,8 +1613,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       <p className="text-xs text-[#2D2424]/85 leading-relaxed">
                         Knotsnco was founded to give elderly grandmothers and homemakers in Surat a platform to earn fair, independent incomes from the comfort of their homes. Your purchase directly supports their families and keeps traditional crochet alive.
                       </p>
-                      <p className="text-[11px] italic text-[#641623] mt-2 font-medium">
-                        "When you receive Knotsnco, you hold a grandmother's blessings in your hands ♡"
+                      <p className="text-[11px] italic text-[#641623] mt-2 font-medium inline-flex items-center gap-1 flex-wrap">
+                        <span>&ldquo;When you receive Knotsnco, you hold a grandmother&apos;s blessings in your hands&rdquo;</span>
+                        <CrochetHeartIcon className="w-3 h-3 text-[#811B2B]" />
                       </p>
                     </div>
                   )}
@@ -1634,9 +1642,21 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsGiftNoteOpen(!isGiftNoteOpen)}
-                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-['Fredoka'] font-bold text-xs cursor-pointer border border-[#641623]/15 shadow-2xs transition-all"
+                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-['Fredoka'] font-bold text-xs cursor-pointer border border-[#641623]/15 shadow-2xs transition-all inline-flex items-center gap-1"
                 >
-                  {isGiftNoteOpen ? 'Close Note ✕' : giftRecipient || giftMessage ? 'Edit Note ✎' : '+ Add Note'}
+                  {isGiftNoteOpen ? (
+                    <>
+                      <span>Close Note</span>
+                      <CloseXIcon className="w-3 h-3" />
+                    </>
+                  ) : giftRecipient || giftMessage ? (
+                    <>
+                      <span>Edit Note</span>
+                      <PenStitchIcon className="w-3 h-3" />
+                    </>
+                  ) : (
+                    '+ Add Note'
+                  )}
                 </button>
               </div>
 
@@ -1649,10 +1669,10 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       Quick ideas:
                     </span>
                     {[
-                      'Happy Birthday! ♡',
-                      'Forever grateful for you ♡',
-                      'Happy Anniversary! ♡',
-                      'You make every day brighter ♡',
+                      'Happy Birthday!',
+                      'Forever grateful for you',
+                      'Happy Anniversary!',
+                      'You make every day brighter',
                     ].map((chip, idx) => (
                       <button
                         key={idx}
@@ -1698,7 +1718,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="e.g. Wishing you a year as everlasting and beautiful as these flowers! Lots of love ♡"
+                      placeholder="e.g. Wishing you a year as everlasting and beautiful as these flowers! Lots of love"
                       value={giftMessage}
                       onChange={(e) => setGiftMessage(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl bg-white border border-[#641623]/20 text-[#641623] placeholder-[#641623]/40 focus:outline-none focus:ring-1 focus:ring-[#641623] text-xs resize-none"
@@ -1733,9 +1753,19 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     <button
                       type="button"
                       onClick={handleSaveGiftNote}
-                      className="px-4 py-1.5 rounded-full bg-[#641623] hover:bg-[#7D1D2E] text-[#FFFDF9] font-['Fredoka'] font-bold text-xs cursor-pointer active:scale-95 transition-all shadow-2xs"
+                      className="px-4 py-1.5 rounded-full bg-[#641623] hover:bg-[#7D1D2E] text-[#FFFDF9] font-['Fredoka'] font-bold text-xs cursor-pointer active:scale-95 transition-all shadow-2xs inline-flex items-center gap-1.5"
                     >
-                      {giftNoteSaved ? '✓ Card Saved!' : 'Save Note ♡'}
+                      {giftNoteSaved ? (
+                        <>
+                          <CheckStrokeIcon className="w-3 h-3" />
+                          <span>Card Saved!</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Save Note</span>
+                          <CrochetHeartIcon className="w-3 h-3" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -2049,7 +2079,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 {openAccordions.returns && (
                   <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-[13px] text-[#2D2424]/85 leading-relaxed space-y-2.5 border-t border-[#641623]/10">
                     <div className="p-2.5 rounded-xl bg-[#FFF9DA] border border-[#F7BE44]/40 text-[#641623] font-semibold text-xs flex items-start gap-2">
-                      <span className="text-[#811B2B] font-bold text-sm leading-none">📹</span>
+                      <VideoReelIcon className="w-4 h-4 text-[#811B2B] shrink-0 mt-0.5" />
                       <span>
                         <strong>Mandatory Unboxing Video:</strong> Continuous video showing parcel seal being opened is strictly required for any damaged/defective claims.
                       </span>
@@ -2415,7 +2445,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                             : 'bg-[#2D2424] text-white hover:bg-[#641623]'
                         } opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto`}
                       >
-                        {addedRecommendedId === item.id ? 'ADDED! ♡' : 'ADD TO CART'}
+                        {addedRecommendedId === item.id ? (
+                          <span className="inline-flex items-center justify-center gap-1.5">
+                            <span>ADDED!</span>
+                            <CrochetHeartIcon className="w-3.5 h-3.5" filled />
+                          </span>
+                        ) : (
+                          'ADD TO CART'
+                        )}
                       </button>
                     </div>
                   </div>
@@ -2470,7 +2507,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                           : 'bg-[#2D2424] text-white'
                       }`}
                     >
-                      {addedRecommendedId === item.id ? 'ADDED! ♡' : 'ADD TO CART'}
+                      {addedRecommendedId === item.id ? (
+                        <span className="inline-flex items-center justify-center gap-1.5">
+                          <span>ADDED!</span>
+                          <CrochetHeartIcon className="w-3.5 h-3.5" filled />
+                        </span>
+                      ) : (
+                        'ADD TO CART'
+                      )}
                     </button>
                   </div>
                 </div>

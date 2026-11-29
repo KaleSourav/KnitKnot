@@ -24,6 +24,7 @@ import {
   Loader2,
   Check,
 } from 'lucide-react';
+import { CrochetHeartIcon } from './ArtisanIcons';
 
 interface QuoteFormData {
   name: string;
@@ -330,8 +331,9 @@ export const CorporateGiftingSection: React.FC = () => {
             </svg>
           </div>
 
-          <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/80 mt-1.5 max-w-xl leading-relaxed">
-            say goodbye to generic hampers. Gift everlasting handmade crochet treasures crafted with patience and love by 200+ daadis ♡
+          <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/80 mt-1.5 max-w-xl leading-relaxed inline-flex items-center justify-center gap-1.5 flex-wrap">
+            <span>say goodbye to generic hampers. Gift everlasting handmade crochet treasures crafted with patience and love by 200+ daadis</span>
+            <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
           </p>
         </div>
 
@@ -570,8 +572,9 @@ export const CorporateGiftingSection: React.FC = () => {
                 <div className="w-16 h-16 rounded-full bg-[#DEEEF5] border-2 border-[#811B2B] flex items-center justify-center text-[#811B2B] mb-4 shadow-sm animate-bounce">
                   <Check className="w-8 h-8 stroke-[3]" />
                 </div>
-                <h4 className="font-['Fredoka'] font-black text-2xl text-[#641623]">
-                  Request Sent Successfully! ♡
+                <h4 className="font-['Fredoka'] font-black text-2xl text-[#641623] inline-flex items-center gap-2">
+                  <span>Request Sent Successfully!</span>
+                  <CrochetHeartIcon className="w-5 h-5 text-[#811B2B]" filled />
                 </h4>
                 <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/80 mt-2 max-w-md leading-relaxed font-medium">
                   Thank you, <span className="font-bold text-[#811B2B]">{formData.name}</span>! Your quote details have been sent directly to our corporate team at{' '}

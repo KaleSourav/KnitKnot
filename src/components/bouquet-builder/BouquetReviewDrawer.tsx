@@ -6,6 +6,7 @@ import {
   CustomBouquetState,
 } from '../../data/bouquetFlowers';
 import { X, Loader2, Sparkles, Heart } from 'lucide-react';
+import { CrochetHeartIcon, LoveLetterIcon } from '../ArtisanIcons';
 
 interface BouquetReviewDrawerProps {
   isOpen: boolean;
@@ -167,7 +168,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
                     "{note.message}"
                   </p>
                   <div className="flex items-center justify-between text-[7px] text-[#811B2B]/70 font-mono mt-0.5">
-                    <span>💌</span>
+                    <LoveLetterIcon className="w-2.5 h-2.5 shrink-0" />
                     <span>{note.recipient || 'Dear'}</span>
                   </div>
                 </div>
@@ -237,8 +238,9 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
             <h3 className="font-['Fredoka'] font-black text-2xl sm:text-[26px] text-[#641623] tracking-tight leading-tight">
               Where’s the love going?
             </h3>
-            <p className="font-['Fredoka'] text-xs text-[#641623]/70 mt-0.5">
-              Handmade with patience by 200+ artisan daadis in India ♡
+            <p className="font-['Fredoka'] text-xs text-[#641623]/70 mt-0.5 inline-flex items-center gap-1 flex-wrap">
+              <span>Handmade with patience by 200+ artisan daadis in India</span>
+              <CrochetHeartIcon className="w-3 h-3 text-[#811B2B]" />
             </p>
 
             {/* Form Fields */}

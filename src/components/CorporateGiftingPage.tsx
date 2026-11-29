@@ -27,6 +27,7 @@ import {
   HelpCircle,
   ChevronDown,
 } from 'lucide-react';
+import { CrochetHeartIcon, StitchAsteriskIcon } from './ArtisanIcons';
 
 interface CorporateGiftingPageProps {
   onNavigateHome: () => void;
@@ -329,7 +330,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
           <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
             desks forever
           </span>
-          <span> ♡</span>
+          <CrochetHeartIcon className="w-7 h-7 sm:w-9 sm:h-9 inline-block ml-2 text-[#811B2B] -mt-1" />
         </h1>
 
         <p className="font-['Fredoka'] text-[#2D2424]/80 text-base sm:text-xl max-w-3xl mx-auto font-normal leading-relaxed mb-6">
@@ -515,9 +516,10 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   {activeOccasion.curatedItems.map((item, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] text-xs font-semibold"
+                      className="px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] text-xs font-semibold inline-flex items-center gap-1.5"
                     >
-                      ✦ {item}
+                      <StitchAsteriskIcon className="w-2.5 h-2.5 text-[#811B2B] shrink-0" />
+                      <span>{item}</span>
                     </span>
                   ))}
                 </div>

@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { CrochetHeartIcon } from './ArtisanIcons';
 
 interface ReasonCard {
   number: string;
@@ -177,8 +178,9 @@ export const WhyChooseSection: React.FC = () => {
               <line x1="18" y1="23" x2="26" y2="27" />
             </svg>
           </div>
-          <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/75 mt-1.5 max-w-md">
-            a little yarn, a lot of love, and a forever keepsake for you ♡
+          <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/75 mt-1.5 max-w-md inline-flex items-center justify-center gap-1.5 flex-wrap">
+            <span>a little yarn, a lot of love, and a forever keepsake for you</span>
+            <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
           </p>
         </div>
 

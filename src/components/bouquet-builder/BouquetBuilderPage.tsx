@@ -20,6 +20,7 @@ import {
   ShoppingBag,
   ChevronRight,
 } from 'lucide-react';
+import { CloseXIcon, CrochetHeartIcon, DaisyIcon } from '../ArtisanIcons';
 
 interface BouquetBuilderPageProps {
   onNavigateHome: () => void;
@@ -71,7 +72,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
         },
       };
     });
-    showToast(`Added ${flower.name} to bouquet! ♡`);
+    showToast(`Added ${flower.name} to bouquet!`);
   };
 
   const handleRemoveFlower = (variantId: string) => {
@@ -99,7 +100,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
       note: { ...prev.note, isTucked: false },
     }));
     setHasRibbonChosen(false);
-    showToast('Cleared your bouquet. Start fresh! 🌸');
+    showToast('Cleared your bouquet. Start fresh!');
   };
 
   // ── Wrapping & Ribbon ────────────────────────────────────────────────────────
@@ -111,7 +112,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
   const handleSelectRibbon = (ribbon: RibbonOption) => {
     setBouquet((prev) => ({ ...prev, ribbon }));
     setHasRibbonChosen(true);
-    showToast(`Tied ${ribbon.name} around your bouquet! 🎀`);
+    showToast(`Tied ${ribbon.name} around your bouquet!`);
   };
 
   const handleUndoRibbon = () => {
@@ -123,7 +124,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
   const handleSaveNote = (note: CustomBouquetState['note']) => {
     setBouquet((prev) => ({ ...prev, note }));
     if (note.isTucked) {
-      showToast('Handwritten card tucked into your flowers! 💌');
+      showToast('Handwritten card tucked into your flowers!');
     }
   };
 
@@ -189,7 +190,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
       await addBouquetToShopifyCart(lines);
       setIsReviewDrawerOpen(false);
       openCart();
-      showToast('Your custom bouquet was added to your cart! 🎉');
+      showToast('Your custom bouquet was added to your cart!');
     } catch (err) {
       console.error('Error adding bouquet to cart:', err);
       showToast('Could not add one or more flowers to your cart. Please review your stems and try again.');
@@ -207,7 +208,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
           className="fixed top-14 left-1/2 -translate-x-1/2 z-50 text-white px-5 py-2 rounded-full font-bold text-xs shadow-lg flex items-center gap-2"
           style={{ background: '#811B2B', animation: 'fadeInDown 0.3s ease' }}
         >
-          <span>🌸</span>
+          <DaisyIcon className="w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -231,8 +232,9 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
             />
             <span className="hidden sm:inline text-white/70 font-normal">| Back to Shop</span>
           </button>
-          <span className="hidden md:block font-['Satisfy'] text-sm sm:text-base text-[#FFF5CC]">
-            "A little something, made by you." ♡
+          <span className="hidden md:flex items-center gap-1.5 font-['Satisfy'] text-sm sm:text-base text-[#FFF5CC]">
+            <span>&ldquo;A little something, made by you.&rdquo;</span>
+            <CrochetHeartIcon className="w-3.5 h-3.5 text-[#FFF5CC]" />
           </span>
           <button
             type="button"
@@ -431,8 +433,9 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
               type="button"
               onClick={() => setShowHowItWorks(false)}
               className="absolute top-4 right-4 w-7 h-7 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center justify-center font-bold text-xs cursor-pointer"
+              aria-label="Close instructions"
             >
-              ✕
+              <CloseXIcon className="w-3.5 h-3.5" />
             </button>
             <div className="flex items-center gap-2 mb-2">
               <img
@@ -484,10 +487,11 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
             <button
               type="button"
               onClick={() => setShowHowItWorks(false)}
-              className="w-full mt-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider text-white cursor-pointer shadow-sm"
+              className="w-full mt-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider text-white cursor-pointer shadow-sm inline-flex items-center justify-center gap-2"
               style={{ background: '#811B2B' }}
             >
-              Got it, let's bloom! 🌸
+              <span>Got it, let&apos;s bloom!</span>
+              <DaisyIcon className="w-4 h-4" />
             </button>
           </div>
         </div>

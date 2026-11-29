@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { CrochetHeartIcon } from '../ArtisanIcons';
 
 interface VintageCashRegisterProps {
   totalPrice: number;
@@ -77,7 +78,10 @@ export const VintageCashRegister: React.FC<VintageCashRegisterProps> = ({
       {/* ── Subtitle Status ── */}
       <div className="mt-2 text-center text-xs font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] font-['Fredoka']">
         {stemCount === 0 ? (
-          <span className="italic text-white/95">Pick blooms from shelf to start ♡</span>
+          <span className="italic text-white/95 inline-flex items-center gap-1">
+            <span>Pick blooms from shelf to start</span>
+            <CrochetHeartIcon className="w-3 h-3 text-white" />
+          </span>
         ) : (
           <span className="bg-[#811B2B] text-[#FFF5CC] px-3.5 py-1 rounded-full shadow-sm border border-[#FFF5CC]/30">
             {stemCount} {stemCount === 1 ? 'stem' : 'stems'} ready to wrap

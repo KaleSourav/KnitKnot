@@ -4,7 +4,14 @@ import { useProducts } from '../context/ProductContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { CartOffersBox } from './CartOffersBox';
-import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
+import {
+  AlertTriangleIcon,
+  CloseXIcon,
+  CrochetHeartIcon,
+  DaisyIcon,
+  SavingsGlowIcon,
+  SparkleIcon,
+} from './ArtisanIcons';
 import {
   computeItemsSubtotal,
   optimizeShopifyImageUrl,
@@ -275,8 +282,8 @@ export const CheckoutModal: React.FC = () => {
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#641623] flex items-center gap-2">
-                <span>Where's the love going?</span>
-                <span className="text-base text-[#641623]/70">♡</span>
+                <span>Where&apos;s the love going?</span>
+                <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]/80" />
               </h2>
               <p className="text-xs text-[#2D2424]/70 font-medium">
                 Handmade with love & patience by 200+ artisan women in India
@@ -290,7 +297,7 @@ export const CheckoutModal: React.FC = () => {
             className="w-9 h-9 rounded-full border border-[#641623]/20 flex items-center justify-center text-[#641623] hover:bg-[#641623]/10 active:scale-95 transition-all cursor-pointer"
             aria-label="Close checkout"
           >
-            ✕
+            <CloseXIcon className="w-4 h-4" />
           </button>
         </div>
 
@@ -298,7 +305,7 @@ export const CheckoutModal: React.FC = () => {
         <div className="p-5 sm:p-8 overflow-y-auto space-y-6">
           {errorMessage && (
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
-              <span className="text-base">⚠️</span>
+              <AlertTriangleIcon className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <p className="font-medium">{errorMessage}</p>
             </div>
           )}
@@ -460,8 +467,9 @@ export const CheckoutModal: React.FC = () => {
                 <RewardMilestoneBar subtotal={subtotal} promoCode={appliedPromoCode} compact />
 
                 {totalCombinedSavings > 0 && (
-                  <div className="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold text-center shadow-xs">
-                    ✨ ₹{totalCombinedSavings.toLocaleString('en-IN')} Saved so far on this order!
+                  <div className="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold text-center shadow-xs inline-flex w-full items-center justify-center gap-1.5">
+                    <SavingsGlowIcon className="w-3.5 h-3.5 text-[#FFF5CC] shrink-0" />
+                    <span>₹{totalCombinedSavings.toLocaleString('en-IN')} Saved so far on this order!</span>
                   </div>
                 )}
 

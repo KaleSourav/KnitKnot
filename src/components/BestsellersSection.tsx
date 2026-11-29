@@ -1,5 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { useProducts } from '../context/ProductContext';
+import { CrochetHeartIcon } from './ArtisanIcons';
 
 interface BestsellerBadge {
   line1: string;
@@ -388,7 +389,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                             : 'opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto'
                         }`}
                       >
-                        {addedId === item.id ? 'ADDED! ♡' : 'ADD TO CART'}
+                        {addedId === item.id ? (
+                          <span className="inline-flex items-center justify-center gap-1.5">
+                            <span>ADDED!</span>
+                            <CrochetHeartIcon className="w-3.5 h-3.5" filled />
+                          </span>
+                        ) : (
+                          'ADD TO CART'
+                        )}
                       </button>
                     </div>
                   </div>

@@ -1,5 +1,31 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { motion, useScroll, useSpring, useTransform, useReducedMotion, AnimatePresence } from 'motion/react';
+import {
+  CottageHomeIcon,
+  CrochetHeartIcon,
+  DaadiIcon,
+  DaisyIcon,
+  GoldenStitchHeartIcon,
+  StitchAsteriskIcon,
+  YarnSpoolIcon,
+} from './ArtisanIcons';
+
+type StoryIconKind = 'yarn' | 'heart' | 'home' | 'daisy' | 'daadi';
+
+function StoryChapterIcon({ kind, className = 'w-5 h-5' }: { kind: StoryIconKind; className?: string }) {
+  switch (kind) {
+    case 'yarn':
+      return <YarnSpoolIcon className={className} />;
+    case 'heart':
+      return <GoldenStitchHeartIcon className={className} />;
+    case 'home':
+      return <CottageHomeIcon className={className} />;
+    case 'daisy':
+      return <DaisyIcon className={className} />;
+    case 'daadi':
+      return <DaadiIcon className={className} />;
+  }
+}
 
 interface TheHandsBehindEveryStitchSectionProps {
   onStoryClick?: () => void;
@@ -9,7 +35,7 @@ interface StoryChapter {
   id: string;
   step: string;
   badge: string;
-  emoji: string;
+  icon: StoryIconKind;
   title: string;
   headline: string;
   quote: string;
@@ -28,7 +54,7 @@ const CHAPTERS: StoryChapter[] = [
     id: 'craft-begins',
     step: '01',
     badge: 'The Beginning',
-    emoji: '🧶',
+    icon: 'yarn',
     title: 'Where It All Started',
     headline: 'Every beautiful thing begins with a single stitch.',
     quote: '"In 2019, a 16-year-old with a dream met a nani with golden hands."',
@@ -48,7 +74,7 @@ const CHAPTERS: StoryChapter[] = [
     id: 'hands-magic',
     step: '02',
     badge: 'Nani\'s Magic',
-    emoji: '💛',
+    icon: 'heart',
     title: 'Nani\'s Hands, Nani\'s Heart',
     headline: 'Years of skill, patience and creativity in every loop.',
     quote: '"Behind every loop is an intuition passed down through generations — from her nani, to her, to us."',
@@ -68,7 +94,7 @@ const CHAPTERS: StoryChapter[] = [
     id: 'creative-process',
     step: '03',
     badge: 'Work With Dignity',
-    emoji: '🏡',
+    icon: 'home',
     title: 'Creating at Her Own Pace',
     headline: 'Turning simple yarn into something extraordinary.',
     quote: '"She works surrounded by her grandchildren — a cup of chai at her side, joy in every stitch."',
@@ -88,7 +114,7 @@ const CHAPTERS: StoryChapter[] = [
     id: 'community-creativity',
     step: '04',
     badge: 'One Family',
-    emoji: '🌸',
+    icon: 'daisy',
     title: 'A Sisterhood of Stitches',
     headline: 'Different colours. Different hands. One beautiful handmade family.',
     quote: '"More than a workshop — a sisterhood woven across hundreds of homes."',
@@ -106,11 +132,11 @@ const CHAPTERS: StoryChapter[] = [
   },
 ];
 
-const STATS = [
-  { number: '200+', label: 'Nani Artisans', emoji: '👵' },
-  { number: '2019', label: 'Founded', emoji: '🧶' },
-  { number: '351+', label: 'Products', emoji: '🌸' },
-  { number: '100%', label: 'Handmade', emoji: '💛' },
+const STATS: { number: string; label: string; icon: StoryIconKind }[] = [
+  { number: '200+', label: 'Nani Artisans', icon: 'daadi' },
+  { number: '2019', label: 'Founded', icon: 'yarn' },
+  { number: '351+', label: 'Products', icon: 'daisy' },
+  { number: '100%', label: 'Handmade', icon: 'heart' },
 ];
 
 // Floating heart burst on click
@@ -118,14 +144,14 @@ function HeartBurst({ x, y, id, onDone }: { x: number; y: number; id: number; on
   return (
     <motion.div
       key={id}
-      className="fixed pointer-events-none z-50 text-xl select-none"
+      className="fixed pointer-events-none z-50 text-[#811B2B] select-none"
       style={{ left: x - 12, top: y - 12 }}
       initial={{ opacity: 1, scale: 0.5, y: 0 }}
       animate={{ opacity: 0, scale: 1.6, y: -55 }}
       transition={{ duration: 0.75, ease: 'easeOut' }}
       onAnimationComplete={() => onDone(id)}
     >
-      ♡
+      <CrochetHeartIcon className="w-5 h-5" filled />
     </motion.div>
   );
 }
@@ -194,9 +220,9 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] text-xs sm:text-sm font-bold tracking-wider uppercase mb-3.5 shadow-sm"
         >
-          <span>👵</span>
+          <DaadiIcon className="w-4 h-4 shrink-0" />
           <span>MEET NANI</span>
-          <span>🧶</span>
+          <YarnSpoolIcon className="w-4 h-4 shrink-0" />
         </motion.div>
 
         <motion.h2
@@ -228,9 +254,10 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.6 }}
-          className="mt-3 text-[11px] sm:hidden text-[#811B2B]/60 font-medium"
+          className="mt-3 text-[11px] sm:hidden text-[#811B2B]/60 font-medium inline-flex items-center justify-center gap-1"
         >
-          tap the photos to send love ♡
+          <span>tap the photos to send love</span>
+          <CrochetHeartIcon className="w-3 h-3" />
         </motion.p>
       </motion.div>
 
@@ -252,7 +279,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
               transition={{ delay: i * 0.08, duration: 0.4 }}
               className="flex flex-col items-center gap-0.5 sm:gap-1 text-center"
             >
-              <span className="text-lg sm:text-2xl">{s.emoji}</span>
+              <StoryChapterIcon kind={s.icon} className="w-5 h-5 sm:w-7 sm:h-7 mb-0.5" />
               <span className="font-black text-lg sm:text-3xl text-[#811B2B] leading-none">{s.number}</span>
               <span className="text-[9px] sm:text-xs font-semibold text-[#641623]/70 uppercase tracking-wider leading-tight">{s.label}</span>
             </motion.div>
@@ -292,7 +319,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
                     : 'bg-white/70 text-[#641623] border-[#811B2B]/25 hover:border-[#641623]'
                 }`}
               >
-                <span>{c.emoji}</span>
+                <span><StoryChapterIcon kind={c.icon} className="w-4 h-4" /></span>
                 <span>{c.badge}</span>
               </button>
             ))}
@@ -343,13 +370,13 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
                     <span className="font-bold text-xs text-[#641623]">{chapter.step} · {chapter.badge}</span>
                   </div>
                   {/* Tap-love overlay hint */}
-                  <div className="absolute bottom-3 right-3 opacity-0 group-active:opacity-100 transition-opacity duration-100 text-white text-lg drop-shadow">
-                    ♡
+                  <div className="absolute bottom-3 right-3 opacity-0 group-active:opacity-100 transition-opacity duration-100 text-white drop-shadow">
+                    <CrochetHeartIcon className="w-5 h-5" />
                   </div>
                 </div>
                 {/* Caption */}
                 <div className="mt-2 px-1 flex items-start gap-2">
-                  <span className="text-[#811B2B] text-xs mt-0.5">♡</span>
+                  <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B] mt-0.5 shrink-0" />
                   <p className="text-xs font-semibold text-[#641623]/80 italic leading-snug">&ldquo;{chapter.caption}&rdquo;</p>
                 </div>
               </div>
@@ -468,7 +495,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
                       </div>
                       {/* Hover heart overlay */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                        <span className="text-5xl text-white/80 drop-shadow-lg">♡</span>
+                        <CrochetHeartIcon className="w-12 h-12 text-white/85 drop-shadow-lg" />
                       </div>
                     </div>
                     {/* Caption */}
@@ -490,7 +517,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
                   className="w-[44%] flex flex-col justify-center text-left"
                 >
                   <div className="flex items-center gap-2 mb-2.5">
-                    <span className="text-xl">{item.emoji}</span>
+                    <StoryChapterIcon kind={item.icon} className="w-5 h-5 shrink-0" />
                     <span className="font-bold text-sm text-[#811B2B] uppercase tracking-wider">Chapter {item.step}</span>
                     <span className="flex-1 h-px bg-[#811B2B]/30" />
                   </div>
@@ -536,7 +563,9 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/70 border border-[#811B2B]/20 text-[#811B2B] text-xs sm:text-sm font-bold tracking-wide uppercase mb-3 sm:mb-4">
-                <span>✦ Since 2019, made with love ✦</span>
+                <StitchAsteriskIcon className="w-3 h-3 shrink-0" />
+                <span>Since 2019, made with love</span>
+                <StitchAsteriskIcon className="w-3 h-3 shrink-0" />
               </div>
               <div className="font-black text-6xl sm:text-8xl text-[#811B2B] tracking-tight leading-none mb-2">
                 200+
@@ -585,10 +614,10 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
             When you choose handmade, you&apos;re celebrating her skills and becoming a little part of her story.
           </p>
           <div className="pt-2">
-            <p className="text-lg sm:text-2xl font-bold text-[#811B2B]">
+            <p className="text-lg sm:text-2xl font-bold text-[#811B2B] inline-flex items-center justify-center gap-1.5 flex-wrap">
               <span>A little yarn. A lot of </span>
-              <span className="font-script font-normal text-[1.25em]">love</span>
-              <span>. ♡</span>
+              <span className="font-script font-normal text-[1.25em]">love.</span>
+              <CrochetHeartIcon className="w-5 h-5" />
             </p>
           </div>
 

@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { DaisyIcon, SparkleIcon, DeliveryTruckIcon } from './ArtisanIcons';
+import {
+  AlertTriangleIcon,
+  DaisyIcon,
+  DeliveryTruckIcon,
+  SavingsGlowIcon,
+  SparkleIcon,
+  StitchAsteriskIcon,
+} from './ArtisanIcons';
 
 interface OrderData {
   orderReference: string;
@@ -128,7 +135,10 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-['Fredoka'] text-center">
         <div className="w-16 h-16 rounded-full border-4 border-[#641623]/20 border-t-[#641623] animate-spin mb-4" />
-        <h2 className="text-2xl font-bold text-[#641623]">Confirming your order... 🌸</h2>
+        <h2 className="text-2xl font-bold text-[#641623] flex items-center justify-center gap-2">
+          <span>Confirming your order...</span>
+          <DaisyIcon className="w-6 h-6" />
+        </h2>
         <p className="text-sm text-[#2D2424]/70 mt-2 max-w-md">
           Please wait while we verify your Razorpay payment and prepare your order for our artisan dadas and dadis!
         </p>
@@ -139,8 +149,8 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
   if (errorMessage || !order) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-['Fredoka'] text-center">
-        <div className="w-16 h-16 rounded-3xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mb-4">
-          ⚠️
+        <div className="w-16 h-16 rounded-3xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+          <AlertTriangleIcon className="w-8 h-8" />
         </div>
         <h2 className="text-2xl font-bold text-[#641623]">Order Not Found</h2>
         <p className="text-sm text-[#2D2424]/70 mt-2 max-w-md">
@@ -165,8 +175,8 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
         {/* Top Celebration Hero Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border-2 border-[#641623]/15 shadow-[0_15px_40px_rgba(100,22,35,0.08)] text-center space-y-4 relative overflow-hidden">
           {/* Decorative Corner Flowers */}
-          <div className="absolute top-3 left-4 text-[#641623]/15 text-2xl select-none">🌸</div>
-          <div className="absolute top-4 right-5 text-[#641623]/15 text-2xl select-none">✨</div>
+          <DaisyIcon className="w-7 h-7 opacity-25 absolute top-3 left-4 pointer-events-none" />
+          <SavingsGlowIcon className="w-6 h-6 text-[#641623]/20 absolute top-4 right-5 pointer-events-none" />
 
           <div className="w-20 h-20 mx-auto rounded-full bg-[#FCE2EB] text-[#641623] flex items-center justify-center shadow-inner">
             <DaisyIcon className="w-12 h-12" />
@@ -177,8 +187,9 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               {isPaid ? 'Payment Confirmed' : order.status}
             </span>
-            <h1 className="text-2xl sm:text-4xl font-bold text-[#641623] pt-2">
-              Yay! Your little bundle of happiness is on its way. 🌸
+            <h1 className="text-2xl sm:text-4xl font-bold text-[#641623] pt-2 inline-flex flex-wrap items-center justify-center gap-2">
+              <span>Yay! Your little bundle of happiness is on its way.</span>
+              <DaisyIcon className="w-7 h-7 inline-block" />
             </h1>
             <p className="text-sm sm:text-base text-[#2D2424]/75 max-w-lg mx-auto leading-relaxed pt-1">
               Thank you for supporting 200+ artisan women across India. Your order has been placed successfully.
@@ -213,8 +224,9 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-sm text-[#641623]">Expected Delivery Timeline</h3>
-              <p className="text-xs text-[#2D2424]/75">
-                ✦ 7–10 days handmade artisan production • 10–15 days door delivery
+              <p className="text-xs text-[#2D2424]/75 flex items-center gap-1.5">
+                <StitchAsteriskIcon className="w-3 h-3 text-[#811B2B] shrink-0" />
+                <span>7–10 days handmade artisan production • 10–15 days door delivery</span>
               </p>
             </div>
           </div>
@@ -352,9 +364,10 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
           <button
             onClick={onNavigateShop}
             type="button"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-bold text-sm shadow-[0_4px_16px_rgba(100,22,35,0.2)] transition-all cursor-pointer"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-bold text-sm shadow-[0_4px_16px_rgba(100,22,35,0.2)] transition-all cursor-pointer inline-flex items-center justify-center gap-2"
           >
-            Continue Shopping 🌸
+            <span>Continue Shopping</span>
+            <DaisyIcon className="w-4 h-4" />
           </button>
           <button
             onClick={onNavigateHome}

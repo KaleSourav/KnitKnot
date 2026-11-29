@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CARD_STYLES } from '../../data/bouquetFlowers';
 import { X } from 'lucide-react';
+import { CrochetHeartIcon, LoveLetterIcon } from '../ArtisanIcons';
 
 interface GiftNoteModalProps {
   isOpen: boolean;
@@ -113,10 +114,17 @@ export const GiftNoteModal: React.FC<GiftNoteModalProps> = ({
 
           {/* Top recipient greeting */}
           <div className="relative z-10 flex justify-between items-center text-xs">
-            <span className="font-['Fredoka'] font-bold text-[#811B2B]">
-              {recipient ? `For: ${recipient}` : 'For someone special ♡'}
+            <span className="font-['Fredoka'] font-bold text-[#811B2B] inline-flex items-center gap-1">
+              {recipient ? (
+                `For: ${recipient}`
+              ) : (
+                <>
+                  <span>For someone special</span>
+                  <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
+                </>
+              )}
             </span>
-            <span className="text-xs text-[#F43F5E]">💌</span>
+            <LoveLetterIcon className="w-4 h-4 shrink-0" />
           </div>
 
           {/* Customer's handwritten message */}

@@ -3,6 +3,7 @@ import { ShopProduct } from '../data/allProductsData';
 import { useProducts } from '../context/ProductContext';
 import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
 import { ProductCard } from './ProductCard';
+import { CloseXIcon } from './ArtisanIcons';
 
 interface AllProductsShopSectionProps {
   initialCategory?: string;
@@ -806,7 +807,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                 aria-label="Close filters"
                 className="w-8 h-8 rounded-full bg-white/80 border border-[#641623]/20 flex items-center justify-center text-[#641623] cursor-pointer hover:bg-white"
               >
-                ✕
+                <CloseXIcon className="w-4 h-4" />
               </button>
             </div>
 

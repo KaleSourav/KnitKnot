@@ -1,6 +1,6 @@
 import React from 'react';
 import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
-import { DeliveryTruckIcon, DaisyIcon, SparkleIcon, YarnBallIcon } from './ArtisanIcons';
+import { DeliveryTruckIcon, DaisyIcon, SparkleIcon, YarnSpoolIcon, CheckStrokeIcon } from './ArtisanIcons';
 
 interface RewardMilestoneBarProps {
   subtotal: number;
@@ -68,7 +68,7 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
         }`}
       >
         {rewards.nextTier ? (
-          <YarnBallIcon className="w-4 h-4 text-[#811B2B] shrink-0" />
+          <YarnSpoolIcon className="w-4 h-4 text-[#811B2B] shrink-0" />
         ) : (
           <SparkleIcon className="w-4 h-4 text-emerald-600 shrink-0" />
         )}
@@ -136,9 +136,9 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
                   {isUnlocked && (
                     <span
                       aria-label={`${tier.label} unlocked`}
-                      className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white text-[8px] font-black flex items-center justify-center shadow-xs"
+                      className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs"
                     >
-                      ✓
+                      <CheckStrokeIcon className="w-2.5 h-2.5" />
                     </span>
                   )}
                 </div>

@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { CRAFT_OFFERS, calculateCartRewards } from '../../shared/rewardTiers';
 import { useCart } from '../context/CartContext';
+import {
+  CheckStrokeIcon,
+  ChevronIcon,
+  CouponTagIcon,
+  CraftOfferTicketIcon,
+} from './ArtisanIcons';
 
 interface CartOffersBoxProps {
   subtotal: number;
@@ -39,6 +45,7 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({ subtotal, compact 
           className="w-full flex items-center justify-between text-left font-bold text-[#811B2B] cursor-pointer"
         >
           <span className="flex items-center gap-1.5 text-xs">
+            <CouponTagIcon className="w-3.5 h-3.5 text-[#811B2B] shrink-0" />
             <span>Enter coupon code</span>
             {rewards.discountCode && (
               <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold">
@@ -46,7 +53,10 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({ subtotal, compact 
               </span>
             )}
           </span>
-          <span className="text-[11px] text-[#641623]/70">{isInputOpen ? '▲' : '▼'}</span>
+          <ChevronIcon
+            direction={isInputOpen ? 'up' : 'down'}
+            className="w-3.5 h-3.5 text-[#641623]/75 shrink-0"
+          />
         </button>
 
         {(isInputOpen || appliedPromoCode) && (
@@ -104,8 +114,8 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({ subtotal, compact 
           className="w-full px-3 py-2.5 flex items-center justify-between hover:bg-[#FFF5CC]/50 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-xl bg-[#FCE2EB] text-[#641623] flex items-center justify-center text-xs font-bold shrink-0">
-              🎁
+            <span className="w-7 h-7 rounded-xl bg-[#FCE2EB] text-[#641623] flex items-center justify-center shrink-0">
+              <CraftOfferTicketIcon className="w-4 h-4" />
             </span>
             <div className="text-left min-w-0">
               <p className="text-xs font-bold text-[#2D2424] leading-tight">View all Craft Offers</p>
@@ -119,7 +129,10 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({ subtotal, compact 
             <span className="w-5 h-5 rounded-full bg-[#811B2B] text-white text-[10px] font-bold flex items-center justify-center">
               {CRAFT_OFFERS.length}
             </span>
-            <span className="text-xs font-bold text-[#641623]">{isOffersOpen ? '⌄' : '›'}</span>
+            <ChevronIcon
+              direction={isOffersOpen ? 'down' : 'right'}
+              className="w-3.5 h-3.5 text-[#641623]"
+            />
           </div>
         </button>
 
@@ -172,7 +185,14 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({ subtotal, compact 
                         : 'bg-[#FFFDF6] border border-[#641623]/25 text-[#641623] hover:bg-[#FFF5CC]'
                     }`}
                   >
-                    {isCurrentlyActive ? 'Applied ✓' : 'Apply'}
+                    {isCurrentlyActive ? (
+                      <span className="inline-flex items-center gap-1">
+                        <span>Applied</span>
+                        <CheckStrokeIcon className="w-2.5 h-2.5" />
+                      </span>
+                    ) : (
+                      'Apply'
+                    )}
                   </button>
                 </div>
               );

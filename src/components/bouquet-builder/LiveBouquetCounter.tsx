@@ -6,6 +6,7 @@ import {
   WRAPPING_OPTIONS,
 } from '../../data/bouquetFlowers';
 import { Trash2, RotateCcw } from 'lucide-react';
+import { CrochetHeartIcon, LoveLetterIcon } from '../ArtisanIcons';
 
 interface LiveBouquetCounterProps {
   selectedFlowers: Record<string, { flower: FlowerStem; quantity: number }>;
@@ -163,8 +164,9 @@ export const LiveBouquetCounter: React.FC<LiveBouquetCounterProps> = ({
 
             {/* Instruction Bubble */}
             <div className="absolute -bottom-2 inset-x-0 flex justify-center pointer-events-none z-20">
-              <span className="font-['Fredoka'] font-bold text-xs text-[#811B2B] bg-white/95 px-4 py-1.5 rounded-full shadow-md border border-[#811B2B]/20">
-                Pick flowers from the shelf above to build your bouquet ♡
+              <span className="font-['Fredoka'] font-bold text-xs text-[#811B2B] bg-white/95 px-4 py-1.5 rounded-full shadow-md border border-[#811B2B]/20 inline-flex items-center gap-1.5">
+                <span>Pick flowers from the shelf above to build your bouquet</span>
+                <CrochetHeartIcon className="w-3.5 h-3.5" />
               </span>
             </div>
           </div>
@@ -389,7 +391,7 @@ export const LiveBouquetCounter: React.FC<LiveBouquetCounterProps> = ({
                     "{note.message}"
                   </span>
                   <div className="flex items-center justify-between text-[7px] text-[#811B2B]/70 font-mono">
-                    <span>💌</span>
+                    <LoveLetterIcon className="w-2.5 h-2.5 shrink-0" />
                     <span>{note.recipient || 'Dear'}</span>
                   </div>
                 </div>

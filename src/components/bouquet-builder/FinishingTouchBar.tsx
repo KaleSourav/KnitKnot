@@ -1,6 +1,7 @@
 import React from 'react';
 import { RibbonOption, RIBBON_OPTIONS } from '../../data/bouquetFlowers';
 import { Sparkles, Edit3 } from 'lucide-react';
+import { CrochetHeartIcon, DaisyIcon, LoveLetterIcon } from '../ArtisanIcons';
 
 interface FinishingTouchBarProps {
   selectedRibbon: RibbonOption;
@@ -104,8 +105,9 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
             })}
           </div>
 
-          <p className="font-['Fredoka'] text-[11px] text-[#811B2B]/75 font-semibold mt-2.5 italic drop-shadow-xs">
-            Click a ribbon to cinch &amp; tie your bouquet ♡
+          <p className="font-['Fredoka'] text-[11px] text-[#811B2B]/75 font-semibold mt-2.5 italic drop-shadow-xs inline-flex items-center gap-1">
+            <span>Click a ribbon to cinch &amp; tie your bouquet</span>
+            <CrochetHeartIcon className="w-3 h-3" />
           </p>
         </div>
       ) : (
@@ -139,11 +141,18 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
                   className="w-full h-full border border-dashed rounded-[3px] p-1.5 flex flex-col justify-between"
                   style={{ borderColor: '#F43F5E' }}
                 >
-                  <span className="text-[9px] font-['Satisfy'] text-[#811B2B] leading-tight">
-                    {hasNote ? 'Tucked ♡' : 'With love'}
+                  <span className="text-[9px] font-['Satisfy'] text-[#811B2B] leading-tight inline-flex items-center gap-1">
+                    {hasNote ? (
+                      <>
+                        <span>Tucked</span>
+                        <CrochetHeartIcon className="w-2.5 h-2.5" />
+                      </>
+                    ) : (
+                      'With love'
+                    )}
                   </span>
                   <div className="w-3.5 h-3.5 rounded-full bg-[#F43F5E]/20 self-end flex items-center justify-center">
-                    <span className="text-[8px] text-[#F43F5E]">💌</span>
+                    <LoveLetterIcon className="w-2.5 h-2.5" />
                   </div>
                 </div>
               </div>
@@ -192,7 +201,7 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
                   <span className="text-[9px] font-['Satisfy'] text-[#9D174D] leading-tight">
                     {hasNote ? 'Personal note' : 'For you'}
                   </span>
-                  <span className="text-[8px] self-end">🌸</span>
+                  <DaisyIcon className="w-3 h-3 self-end" />
                 </div>
               </div>
               <span className="font-['Fredoka'] text-[10px] font-bold text-[#811B2B] mt-1.5">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles, ArrowRight, Heart, Gift } from 'lucide-react';
+import { CrochetHeartIcon } from './ArtisanIcons';
 
 interface MakeYourOwnBouquetBannerProps {
   onStartBuilding: () => void;
@@ -71,8 +72,9 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
               </h2>
 
               {/* Tagline */}
-              <p className="font-script text-xl sm:text-2xl text-[#811B2B] mt-1.5">
-                &ldquo;A little something, made by you.&rdquo; ♡
+              <p className="font-script text-xl sm:text-2xl text-[#811B2B] mt-1.5 inline-flex items-center gap-1.5">
+                <span>&ldquo;A little something, made by you.&rdquo;</span>
+                <CrochetHeartIcon className="w-4 h-4" />
               </p>
 
               {/* Supporting Text */}
@@ -138,8 +140,9 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
                       • Flower Boutique
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#641623]/70 font-semibold font-['Fredoka']">
-                    100% Handmade ♡
+                  <span className="text-[10px] text-[#641623]/70 font-semibold font-['Fredoka'] inline-flex items-center gap-1">
+                    <span>100% Handmade</span>
+                    <CrochetHeartIcon className="w-2.5 h-2.5 text-[#811B2B]" />
                   </span>
                 </div>
 

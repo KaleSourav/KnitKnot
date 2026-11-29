@@ -16,6 +16,7 @@ import {
   Sparkles,
   Calendar,
 } from 'lucide-react';
+import { CrochetHeartIcon, StitchAsteriskIcon } from './ArtisanIcons';
 
 interface PolicyPageProps {
   initialTab?: 'returns' | 'shipping';
@@ -89,7 +90,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
             care
           </span>
-          <span> ♡</span>
+          <CrochetHeartIcon className="w-7 h-7 sm:w-9 sm:h-9 inline-block ml-2 text-[#811B2B] -mt-1" />
         </h1>
 
         <p className="font-['Fredoka'] text-[#2D2424]/80 text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed mb-6">
@@ -150,8 +151,9 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   All our products are handcrafted by talented women artisans, including traditional craftswomen, aunties, and dadis across India. Since every product is handmade, each piece is unique and may have slight variations in its shape, size, colour, weave, or stitching.
                 </p>
                 <div className="p-3.5 rounded-2xl bg-[#FFF9DA] border border-[#F7BE44]/40 text-[#641623]">
-                  <p className="font-semibold">
-                    ✦ Minor irregularities or variations in handmade products should not be considered defects. Unlike machine-made products, our crochet creations are not expected to have perfectly uniform shapes or stitches. These little differences are what make every Knotsnco product special.
+                  <p className="font-semibold flex items-start gap-2">
+                    <StitchAsteriskIcon className="w-3.5 h-3.5 text-[#811B2B] shrink-0 mt-1" />
+                    <span>Minor irregularities or variations in handmade products should not be considered defects. Unlike machine-made products, our crochet creations are not expected to have perfectly uniform shapes or stitches. These little differences are what make every Knotsnco product special.</span>
                   </p>
                 </div>
                 <p>
@@ -310,8 +312,9 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
             {/* Thank You Note */}
             <div className="text-center pt-4">
-              <p className="text-sm font-script text-2xl text-[#811B2B]">
-                Thank you for supporting handmade products and the incredible women behind every Knotsnco creation! ♡
+              <p className="text-sm font-script text-2xl text-[#811B2B] inline-flex items-center justify-center gap-2 flex-wrap">
+                <span>Thank you for supporting handmade products and the incredible women behind every Knotsnco creation!</span>
+                <CrochetHeartIcon className="w-5 h-5" />
               </p>
             </div>
           </div>
@@ -479,8 +482,9 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               <p className="text-xs sm:text-sm text-[#2D2424]/80 italic">
                 We appreciate your patience and support. Every Knotsnco product takes time, effort, and love to create, and we promise to make it worth the wait!
               </p>
-              <p className="font-script text-2xl sm:text-3xl text-[#811B2B] mt-2">
-                Thank you for choosing handmade. ❤️
+              <p className="font-script text-2xl sm:text-3xl text-[#811B2B] mt-2 inline-flex items-center justify-center gap-2">
+                <span>Thank you for choosing handmade.</span>
+                <CrochetHeartIcon className="w-5 h-5" filled />
               </p>
             </div>
           </div>

@@ -366,7 +366,7 @@ export const SignatureYarnThread: React.FC = () => {
     e.stopPropagation();
     setBallSpin((prev) => prev + 360);
     setTooltipPos({ x: xStart, y: yStart });
-    setActiveTooltip('Yarn unspooling! ♡');
+    setActiveTooltip('Yarn unspooling!');
     setTimeout(() => setActiveTooltip(null), 2000);
   };
 
@@ -374,7 +374,7 @@ export const SignatureYarnThread: React.FC = () => {
     e.stopPropagation();
     setFlowerSpin(true);
     setTooltipPos({ x: xFlower, y: yFlower });
-    setActiveTooltip('Handmade with love ✿');
+    setActiveTooltip('Handmade with love');
     setTimeout(() => setFlowerSpin(false), 900);
     setTimeout(() => setActiveTooltip(null), 2000);
   };
@@ -383,7 +383,7 @@ export const SignatureYarnThread: React.FC = () => {
     e.stopPropagation();
     setBowBounce(true);
     setTooltipPos({ x: xBow, y: yBow });
-    setActiveTooltip('Tied with love 🎀');
+    setActiveTooltip('Tied with love');
     setTimeout(() => setBowBounce(false), 700);
     setTimeout(() => setActiveTooltip(null), 2000);
   };
@@ -422,7 +422,7 @@ export const SignatureYarnThread: React.FC = () => {
         filter="url(#chunkyYarnShadow)"
         className="pointer-events-auto cursor-pointer group"
         onClick={handleBallClick}
-        onMouseEnter={() => setActiveTooltip('Click to spin! 🧶')}
+        onMouseEnter={() => setActiveTooltip('Click to spin!')}
         onMouseLeave={() => setActiveTooltip(null)}
         role="button"
         tabIndex={0}
@@ -490,7 +490,7 @@ export const SignatureYarnThread: React.FC = () => {
         className="pointer-events-auto cursor-pointer"
         style={{ display: 'none', transformOrigin: '0 0' }}
         onClick={() => {
-          setActiveTooltip('Magic Crochet Hook ✨');
+          setActiveTooltip('Magic Crochet Hook');
           setTimeout(() => setActiveTooltip(null), 1800);
         }}
         role="button"
@@ -517,7 +517,7 @@ export const SignatureYarnThread: React.FC = () => {
         filter="url(#motifShadow)"
         className="pointer-events-auto cursor-pointer group"
         onClick={handleFlowerClick}
-        onMouseEnter={() => setActiveTooltip('Click me! ✿')}
+        onMouseEnter={() => setActiveTooltip('Click me!')}
         onMouseLeave={() => setActiveTooltip(null)}
         role="button"
         tabIndex={0}
@@ -554,7 +554,7 @@ export const SignatureYarnThread: React.FC = () => {
         filter="url(#motifShadow)"
         className="pointer-events-auto cursor-pointer group"
         onClick={handleBowClick}
-        onMouseEnter={() => setActiveTooltip('Tied with love 🎀')}
+        onMouseEnter={() => setActiveTooltip('Tied with love')}
         onMouseLeave={() => setActiveTooltip(null)}
         role="button"
         tabIndex={0}

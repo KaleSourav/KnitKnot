@@ -1,5 +1,5 @@
 import React from 'react';
-import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
+import { SparkleIcon, DaisyIcon, CrochetHeartIcon } from './ArtisanIcons';
 
 interface OurStorySectionProps {
   onStoryClick?: () => void;
@@ -133,12 +133,12 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
 
             {/* Welcome Tagline with Dual Font Accent */}
             <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.5] text-[#641623] font-bold mb-6 sm:mb-7">
-              <p>
-                Welcome to Knotsnco &mdash;{' '}
+              <p className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>Welcome to Knotsnco &mdash;{' '}</span>
                 <span className="font-script font-normal text-[1.25em] text-[#811B2B]">
                   a little yarn, a lot of love.
-                </span>{' '}
-                ♡
+                </span>
+                <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]" />
               </p>
             </div>
 
@@ -147,9 +147,10 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
               <button
                 type="button"
                 onClick={onStoryClick}
-                className="inline-flex items-center justify-center min-w-[170px] sm:min-w-[220px] min-h-[44px] py-2.5 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
+                className="inline-flex items-center justify-center gap-2 min-w-[170px] sm:min-w-[220px] min-h-[44px] py-2.5 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
               >
-                meet dadi ♡
+                <span>meet dadi</span>
+                <CrochetHeartIcon className="w-4 h-4" />
               </button>
             </div>
           </div>

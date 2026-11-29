@@ -4,7 +4,14 @@ import { useProducts } from '../context/ProductContext';
 import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { CartOffersBox } from './CartOffersBox';
-import { DaisyIcon, YarnBallIcon } from './ArtisanIcons';
+import {
+  CheckStrokeIcon,
+  CrochetHeartIcon,
+  DaisyIcon,
+  SavingsGlowIcon,
+  StitchAsteriskIcon,
+  YarnSpoolIcon,
+} from './ArtisanIcons';
 import {
   computeItemsSubtotal,
   optimizeShopifyImageUrl,
@@ -143,7 +150,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="flex items-center gap-2">
             <h2 className="font-bold text-lg sm:text-xl text-[#641623] flex items-center gap-2">
               <span>Your Crochet Bag</span>
-              <span className="text-sm font-normal text-[#641623]/70">♡</span>
+              <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]/80" />
             </h2>
             <span className="px-2.5 py-0.5 rounded-full bg-[#FCE2EB] text-[#641623] text-xs font-bold">
               {items.reduce((acc, it) => acc + it.quantity, 0)}
@@ -192,7 +199,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {items.length === 0 ? (
             <div className="py-4 flex flex-col items-center justify-center text-center text-[#641623]">
               <div className="w-16 h-16 rounded-full bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center mb-3">
-                <YarnBallIcon className="w-8 h-8 text-[#641623]/70" />
+                <YarnSpoolIcon className="w-8 h-8 text-[#641623]/75" />
               </div>
               <h3 className="font-bold text-base sm:text-lg mb-1">Your bag is empty</h3>
               <p className="text-xs text-[#2D2424]/70 max-w-xs mb-4">
@@ -466,7 +473,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             : 'bg-[#FFFDF6] border-[#641623]/30 text-[#641623] hover:bg-[#641623] hover:text-white'
                             }`}
                         >
-                          {isUpsellAdding ? 'Adding...' : isUpsellAdded ? 'Added ✓' : '+ Add To Bag'}
+                          {isUpsellAdding ? (
+                            'Adding...'
+                          ) : isUpsellAdded ? (
+                            <span className="inline-flex items-center justify-center gap-1">
+                              <span>Added</span>
+                              <CheckStrokeIcon className="w-3 h-3" />
+                            </span>
+                          ) : (
+                            '+ Add To Bag'
+                          )}
                         </button>
                       </div>
                     </div>
@@ -508,8 +524,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {items.length > 0 && (
           <div className="relative p-4 sm:p-5 border-t border-[#641623]/15 bg-white space-y-2.5 shadow-[0_-8px_24px_rgba(100,22,35,0.06)]">
             {totalCombinedSavings > 0 && (
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold shadow-md whitespace-nowrap flex items-center gap-1">
-                <span>✨</span>
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold shadow-md whitespace-nowrap flex items-center gap-1.5">
+                <SavingsGlowIcon className="w-3.5 h-3.5 text-[#FFF5CC] shrink-0" />
                 <span>₹{totalCombinedSavings.toLocaleString('en-IN')} Saved so far!</span>
               </div>
             )}
@@ -589,9 +605,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </button>
 
             {/* Handmade Craft & Security Trust Caption */}
-            <div className="flex items-center justify-center gap-1.5 text-[10.5px] text-[#641623]/75 font-medium pt-0.5 text-center">
-              <span>✦ Handcrafted in Surat • 7–10 days dispatch • Secured by Razorpay &amp; Shopify</span>
-            </div>
+            <p className="text-[10.5px] text-[#641623]/75 font-medium pt-0.5 text-center leading-snug">
+              <StitchAsteriskIcon className="w-2.5 h-2.5 text-[#811B2B]/80 inline-block mr-1 -mt-0.5" />
+              <span>Handcrafted in Surat • 7–10 days dispatch • Secured by Razorpay &amp; Shopify</span>
+            </p>
           </div>
         )}
       </aside>
