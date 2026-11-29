@@ -343,7 +343,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 ref={upsellScrollRef}
                 className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1.5 no-scrollbar"
               >
-                {recommendations.map(({ product: rec, reason, unlocksNextTier }, idx) => {
+                {recommendations.map(({ product: rec, reason, unlocksNextTier }) => {
                   const isUpsellAdding = addingUpsellId === rec.id;
                   const isUpsellAdded = addedUpsellId === rec.id;
                   return (
@@ -352,7 +352,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       className="w-[148px] sm:w-[158px] shrink-0 snap-start p-2 rounded-2xl bg-white border border-[#641623]/12 shadow-2xs flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative h-24 w-full rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10">
+                        <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10">
                           <button
                             type="button"
                             onClick={() => {
@@ -365,15 +365,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               src={optimizeShopifyImageUrl(rec.image, 220)}
                               alt={rec.name}
                               className="w-full h-full object-cover"
-                              loading={idx < 3 ? 'eager' : 'lazy'}
+                              loading="lazy"
                             />
                           </button>
                           <span
-                            className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${
-                              unlocksNextTier
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-[#FFF5CC]/95 text-[#641623] border border-[#641623]/15'
-                            }`}
+                            className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${unlocksNextTier
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-[#FFF5CC]/95 text-[#641623] border border-[#641623]/15'
+                              }`}
                           >
                             {reason}
                           </span>
@@ -414,11 +413,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           type="button"
                           disabled={isLoading || isUpsellAdding || !rec.variantId}
                           onClick={() => rec.variantId && handleUpsellAdd(rec.variantId, rec.id)}
-                          className={`w-full min-h-[32px] py-1 px-2.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer active:scale-95 disabled:opacity-60 ${
-                            isUpsellAdded
-                              ? 'bg-emerald-600 border-emerald-600 text-white'
-                              : 'bg-[#FFFDF6] border-[#641623]/30 text-[#641623] hover:bg-[#641623] hover:text-white'
-                          }`}
+                          className={`w-full min-h-[32px] py-1 px-2.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer active:scale-95 disabled:opacity-60 ${isUpsellAdded
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                            : 'bg-[#FFFDF6] border-[#641623]/30 text-[#641623] hover:bg-[#641623] hover:text-white'
+                            }`}
                         >
                           {isUpsellAdding ? 'Adding...' : isUpsellAdded ? 'Added ✓' : '+ Add To Bag'}
                         </button>

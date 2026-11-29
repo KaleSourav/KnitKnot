@@ -178,18 +178,18 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
 
     const fullBillingAddress: AddressDetails = billingAddress
       ? {
-          address1: billingAddress.address1 || fullShippingAddress.address1,
-          address2: billingAddress.address2 || fullShippingAddress.address2,
-          city: billingAddress.city || fullShippingAddress.city,
-          province: billingAddress.province || fullShippingAddress.province,
-          state: billingAddress.state || fullShippingAddress.state,
-          zip: billingAddress.zip || fullShippingAddress.zip,
-          country: billingAddress.country || 'India',
-          countryCode: billingAddress.countryCode || 'IN',
-          firstName: billingAddress.firstName || fullShippingAddress.firstName,
-          lastName: billingAddress.lastName || fullShippingAddress.lastName,
-          phone: billingAddress.phone || fullShippingAddress.phone,
-        }
+        address1: billingAddress.address1 || fullShippingAddress.address1,
+        address2: billingAddress.address2 || fullShippingAddress.address2,
+        city: billingAddress.city || fullShippingAddress.city,
+        province: billingAddress.province || fullShippingAddress.province,
+        state: billingAddress.state || fullShippingAddress.state,
+        zip: billingAddress.zip || fullShippingAddress.zip,
+        country: billingAddress.country || 'India',
+        countryCode: billingAddress.countryCode || 'IN',
+        firstName: billingAddress.firstName || fullShippingAddress.firstName,
+        lastName: billingAddress.lastName || fullShippingAddress.lastName,
+        phone: billingAddress.phone || fullShippingAddress.phone,
+      }
       : { ...fullShippingAddress };
 
     // Initial pending order
@@ -428,8 +428,8 @@ apiRouter.get('/checkout/callback', async (req: Request, res: Response): Promise
     const order = referenceId
       ? await db.getOrderByReference(referenceId)
       : linkId
-      ? await db.getOrderByPaymentLinkId(linkId)
-      : undefined;
+        ? await db.getOrderByPaymentLinkId(linkId)
+        : undefined;
 
     const frontendBaseUrl =
       process.env.FRONTEND_URL ||

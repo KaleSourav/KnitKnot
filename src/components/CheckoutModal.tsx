@@ -54,7 +54,7 @@ export const CheckoutModal: React.FC = () => {
     try {
       const saved = localStorage.getItem('knotsnco_customer_address');
       if (saved) return JSON.parse(saved);
-    } catch {}
+    } catch { }
     return {
       name: '',
       email: '',
@@ -108,7 +108,7 @@ export const CheckoutModal: React.FC = () => {
     // Save address for user convenience
     try {
       localStorage.setItem('knotsnco_customer_address', JSON.stringify(formData));
-    } catch {}
+    } catch { }
 
     try {
       // 1. Create Internal Pending Order & Razorpay Order on backend
@@ -214,7 +214,7 @@ export const CheckoutModal: React.FC = () => {
       } else {
         // Fallback or Test Mode (when Razorpay credentials are test/unconfigured on backend)
         console.log('[Checkout] Using Test/Dev Mode payment simulation for Order Ref:', orderReference);
-        
+
         // Simulate successful test payment verification
         const mockPaymentId = `pay_mock_${Date.now()}`;
         const verifyRes = await fetch('/api/checkout/verify-payment', {
@@ -500,16 +500,15 @@ export const CheckoutModal: React.FC = () => {
                               src={optimizeShopifyImageUrl(rec.image, 120)}
                               alt={rec.name}
                               className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#641623]/10"
-                              loading="eager"
+                              loading="lazy"
                             />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold leading-none ${
-                                    unlocksNextTier
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-[#FFF5CC] text-[#641623]'
-                                  }`}
+                                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold leading-none ${unlocksNextTier
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-[#FFF5CC] text-[#641623]'
+                                    }`}
                                 >
                                   {reason}
                                 </span>
