@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { calculateCartRewards } from '../../shared/rewardTiers';
+import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { SparkleIcon, DaisyIcon } from './ArtisanIcons';
 import { computeItemsSubtotal, parsePositivePrice } from '../utils/priceResolution';
 
@@ -26,10 +28,11 @@ export const CheckoutModal: React.FC = () => {
   // Prefer checkoutItems if passed (e.g. for Buy Now), otherwise use cart items
   const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
 
-  // Subtotal calculation
+  // Subtotal and automatic gamified tier reward calculation
   const subtotal = computeItemsSubtotal(activeItems);
-  const shippingCharge = 0; // Free Standard Delivery
-  const total = subtotal + shippingCharge;
+  const rewards = calculateCartRewards(subtotal);
+  const shippingCharge = 0; // Free Standard Delivery (Express unlocked at ₹999+)
+  const total = rewards.finalTotal + shippingCharge;
   const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
 
   const [formData, setFormData] = useState<AddressFormState>(() => {
@@ -427,6 +430,9 @@ export const CheckoutModal: React.FC = () => {
                   Order Summary ({activeItems.reduce((acc, it) => acc + it.quantity, 0)} items)
                 </h3>
 
+                {/* Gamified Milestone Progress & Rewards inside Checkout */}
+                <RewardMilestoneBar subtotal={subtotal} compact />
+
                 {(activeItems.length === 0 || total <= 0 || activeItems.some((it) => !Number.isFinite(it.price) || it.price <= 0)) && (
                   <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
                     We couldn&apos;t verify the price for one or more items. Please remove ₹0 items from your bag and re-add them before paying.
@@ -464,13 +470,30 @@ export const CheckoutModal: React.FC = () => {
                     <span>Subtotal</span>
                     <span className="font-semibold text-[#2D2424]">₹{subtotal.toLocaleString('en-IN')}</span>
                   </div>
-                  <div className="flex justify-between text-[#2D2424]/70">
-                    <span>Handcrafted Production & Insured Delivery</span>
-                    <span className="font-bold text-emerald-700">FREE</span>
+                  {rewards.discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-bold">
+                      <span>
+                        Reward Discount ({rewards.discountPercent}% Off • {rewards.discountCode})
+                      </span>
+                      <span>-₹{rewards.discountAmount.toLocaleString('en-IN')}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-2 text-[#2D2424]/70">
+                    <span>Handcrafted Insured Delivery</span>
+                    <span className="font-bold text-emerald-700 whitespace-nowrap">
+                      {rewards.freeShippingUnlocked ? 'FREE EXPRESS' : 'FREE'}
+                    </span>
                   </div>
                   <div className="border-t border-[#641623]/15 pt-2 flex justify-between items-center text-sm">
                     <span className="font-bold text-[#641623]">Total Payable</span>
-                    <span className="font-bold text-lg text-[#641623]">₹{total.toLocaleString('en-IN')}</span>
+                    <div className="flex items-baseline gap-2">
+                      {rewards.discountAmount > 0 && (
+                        <span className="text-xs text-[#2D2424]/45 line-through">
+                          ₹{subtotal.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                      <span className="font-bold text-lg text-[#641623]">₹{total.toLocaleString('en-IN')}</span>
+                    </div>
                   </div>
                 </div>
 

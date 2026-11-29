@@ -459,7 +459,10 @@ function AppInner() {
       )}
 
       {/* 5. Slide-Over Shopify Cart Drawer */}
-      <CartDrawer onNavigateShop={(cat) => navigateTo('shop', cat || 'all')} />
+      <CartDrawer
+        onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
+        onNavigateProduct={(productId) => navigateTo('product', productId)}
+      />
 
       {/* 6. Knotsnco Razorpay Checkout Modal */}
       <CheckoutModal />

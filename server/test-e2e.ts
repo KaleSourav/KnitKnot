@@ -88,11 +88,15 @@ async function runTests() {
       throw new Error(`Order creation failed: ${JSON.stringify(createData)}`);
     }
 
-    const expectedSubtotal = 1299 * 2 + 249; // 2598 + 249 = 2847
-    const expectedPaise = 2847 * 100; // 284700
+    const expectedSubtotal = 1299 * 2 + 249; // 2847 -> unlocks 20% off tier (KNOTS20)
+    const expectedDiscount = Math.round((expectedSubtotal * 20) / 100); // 569
+    const expectedTotal = expectedSubtotal - expectedDiscount; // 2278
+    const expectedPaise = expectedTotal * 100; // 227800
 
-    if (createData.amountInPaise !== expectedPaise) {
-      throw new Error(`Expected amountInPaise ${expectedPaise}, got ${createData.amountInPaise}`);
+    if (createData.amountInPaise !== expectedPaise || createData.discount !== expectedDiscount) {
+      throw new Error(
+        `Expected amountInPaise ${expectedPaise} (discount ${expectedDiscount}), got ${createData.amountInPaise} (discount ${createData.discount})`
+      );
     }
 
     const { orderReference, razorpayOrderId } = createData;
@@ -401,6 +405,28 @@ async function runTests() {
     console.log('✅ sendReceipt correctly placed inside OrderCreateOptionsInput (and removed from order input).');
     console.log('✅ inventoryBehaviour: DECREMENT_OBEYING_POLICY confirmed in OrderCreateOptionsInput.');
     console.log('✅ ORDER_CREATE_MUTATION signature verified matching Shopify Admin API 2026-10.');
+
+    // Verify discounted order payload includes itemFixedDiscountCode matching INR discount
+    const discountedOrder = {
+      ...dummyOrder,
+      pricing: {
+        subtotal: 1500,
+        discount: 150,
+        discountPercent: 10,
+        discountCode: 'KNOTS10',
+        shippingCharge: 0,
+        taxes: 0,
+        finalAmount: 1350,
+        amountInPaise: 135000,
+        currency: 'INR' as const,
+      },
+    };
+    const builtDiscounted = buildShopifyOrderCreatePayload(discountedOrder, 'pay_mock_discount');
+    if (builtDiscounted.order.discountCode?.itemFixedDiscountCode?.code !== 'KNOTS10' ||
+        builtDiscounted.order.discountCode?.itemFixedDiscountCode?.amountSet?.shopMoney?.amount !== '150.00') {
+      throw new Error(`Expected KNOTS10 fixed discount code 150.00, got: ${JSON.stringify(builtDiscounted.order.discountCode)}`);
+    }
+    console.log('✅ Discounted Shopify payload verified with itemFixedDiscountCode (KNOTS10 - ₹150.00).');
 
     // ─── Test 11: Shopify Admin API OAuth & Concurrency ──────────────────────────
     console.log('\nTest 11: Shopify Admin API OAuth Token Caching & Concurrency Safeguard');

@@ -11,6 +11,7 @@ import {
 } from './services/razorpay';
 import { createShopifyAdminOrder } from './services/shopifyAdmin';
 import { InternalOrder, OrderItem, AddressDetails } from './types';
+import { calculateCartRewards } from '../shared/rewardTiers';
 
 // Extended Express Request type to include rawBody captured for webhook verification
 export interface ExtendedRequest extends Request {
@@ -154,10 +155,11 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
       return;
     }
 
-    const shippingCharge = subtotal >= 1999 ? 0 : 0; // Standard free delivery across India
-    const discount = 0;
+    const rewards = calculateCartRewards(subtotal);
+    const shippingCharge = 0; // Standard free delivery across India; priority unlocked at ₹999+
+    const discount = rewards.discountAmount;
     const taxes = 0; // Prices are all-inclusive of taxes
-    const finalAmount = subtotal + shippingCharge - discount;
+    const finalAmount = Math.max(1, rewards.finalTotal + shippingCharge);
     const amountInPaise = Math.round(finalAmount * 100);
 
     const fullShippingAddress: AddressDetails = {
@@ -200,6 +202,8 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
       pricing: {
         subtotal,
         discount,
+        discountPercent: rewards.discountPercent,
+        discountCode: rewards.discountCode,
         shippingCharge,
         taxes,
         finalAmount,
@@ -262,6 +266,10 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
       razorpayOrderId: pendingOrder.razorpay.orderId,
       paymentLinkId: pendingOrder.razorpay.paymentLinkId,
       paymentLinkUrl: pendingOrder.razorpay.paymentLinkUrl,
+      subtotal: pendingOrder.pricing.subtotal,
+      discount: pendingOrder.pricing.discount,
+      discountPercent: pendingOrder.pricing.discountPercent,
+      discountCode: pendingOrder.pricing.discountCode,
       amount: pendingOrder.pricing.finalAmount,
       amountInPaise: pendingOrder.pricing.amountInPaise,
       currency: 'INR',

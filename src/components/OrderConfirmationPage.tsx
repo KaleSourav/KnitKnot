@@ -18,6 +18,8 @@ interface OrderData {
   pricing: {
     subtotal: number;
     discount: number;
+    discountPercent?: number;
+    discountCode?: string | null;
     shippingCharge: number;
     taxes: number;
     finalAmount: number;
@@ -266,6 +268,15 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
                 ₹{order.pricing.subtotal.toLocaleString('en-IN')}
               </span>
             </div>
+            {order.pricing.discount > 0 && (
+              <div className="flex justify-between text-emerald-700 font-bold">
+                <span>
+                  Reward Savings
+                  {order.pricing.discountPercent ? ` (${order.pricing.discountPercent}% Off)` : ''}
+                </span>
+                <span>-₹{order.pricing.discount.toLocaleString('en-IN')}</span>
+              </div>
+            )}
             <div className="flex justify-between text-[#2D2424]/75">
               <span>Handmade Insured Shipping</span>
               <span className="font-bold text-emerald-700">FREE</span>

@@ -7158,6 +7158,22 @@ function buildShopifyOrderCreatePayload(order, razorpayPaymentId) {
       { key: "razorpay_payment_id", value: razorpayPaymentId }
     ]
   };
+  if (Number(order.pricing.discount) > 0) {
+    orderInput.discountCode = {
+      itemFixedDiscountCode: {
+        code: order.pricing.discountCode || "KNOTSREWARD",
+        amountSet: {
+          shopMoney: {
+            amount: Number(order.pricing.discount).toFixed(2),
+            currencyCode: "INR"
+          }
+        }
+      }
+    };
+    if (order.pricing.discountCode) {
+      orderInput.tags.push(`Reward:${order.pricing.discountCode}`);
+    }
+  }
   const optionsInput = {
     inventoryBehaviour: "DECREMENT_OBEYING_POLICY",
     sendReceipt: true
@@ -7233,6 +7249,74 @@ async function createShopifyAdminOrder(order, razorpayPaymentId) {
     orderNumber: orderData.name,
     financialStatus: orderData.displayFinancialStatus || "PAID",
     createdAt: orderData.createdAt
+  };
+}
+
+// shared/rewardTiers.ts
+var REWARD_TIERS = [
+  {
+    id: "free-shipping",
+    threshold: 999,
+    label: "Free Shipping",
+    shortLabel: "Free shipping",
+    discountPercent: 0,
+    discountCode: null,
+    stationPercent: 16.67
+  },
+  {
+    id: "discount-10",
+    threshold: 1499,
+    label: "10% Off",
+    shortLabel: "10% Off",
+    discountPercent: 10,
+    discountCode: "KNOTS10",
+    stationPercent: 50
+  },
+  {
+    id: "discount-20",
+    threshold: 2499,
+    label: "20% Off",
+    shortLabel: "20% Off",
+    discountPercent: 20,
+    discountCode: "KNOTS20",
+    stationPercent: 83.33
+  }
+];
+function computeMilestoneProgressPercent(subtotal) {
+  if (subtotal <= 0) return 0;
+  const [tier1, tier2, tier3] = REWARD_TIERS;
+  if (subtotal < tier1.threshold) {
+    return subtotal / tier1.threshold * tier1.stationPercent;
+  }
+  if (subtotal < tier2.threshold) {
+    return tier1.stationPercent + (subtotal - tier1.threshold) / (tier2.threshold - tier1.threshold) * (tier2.stationPercent - tier1.stationPercent);
+  }
+  if (subtotal < tier3.threshold) {
+    return tier2.stationPercent + (subtotal - tier2.threshold) / (tier3.threshold - tier2.threshold) * (tier3.stationPercent - tier2.stationPercent);
+  }
+  return 100;
+}
+function calculateCartRewards(rawSubtotal) {
+  const subtotal = Math.max(0, Number.isFinite(rawSubtotal) ? Math.round(rawSubtotal * 100) / 100 : 0);
+  const unlockedTiers = REWARD_TIERS.filter((tier) => subtotal >= tier.threshold);
+  const highestDiscountTier = [...unlockedTiers].reverse().find((tier) => tier.discountPercent > 0);
+  const discountPercent = highestDiscountTier?.discountPercent ?? 0;
+  const discountCode = highestDiscountTier?.discountCode ?? null;
+  const discountAmount = discountPercent > 0 ? Math.round(subtotal * discountPercent / 100) : 0;
+  const finalTotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
+  const nextTier = REWARD_TIERS.find((tier) => subtotal < tier.threshold) || null;
+  const amountToNextTier = nextTier ? Math.max(0, Math.ceil(nextTier.threshold - subtotal)) : 0;
+  return {
+    subtotal,
+    freeShippingUnlocked: subtotal >= REWARD_TIERS[0].threshold,
+    discountPercent,
+    discountCode,
+    discountAmount,
+    finalTotal,
+    nextTier,
+    amountToNextTier,
+    progressPercent: Math.round(computeMilestoneProgressPercent(subtotal) * 10) / 10,
+    unlockedTierIds: unlockedTiers.map((t) => t.id)
   };
 }
 
@@ -7344,10 +7428,11 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
       });
       return;
     }
-    const shippingCharge = subtotal >= 1999 ? 0 : 0;
-    const discount = 0;
+    const rewards = calculateCartRewards(subtotal);
+    const shippingCharge = 0;
+    const discount = rewards.discountAmount;
     const taxes = 0;
-    const finalAmount = subtotal + shippingCharge - discount;
+    const finalAmount = Math.max(1, rewards.finalTotal + shippingCharge);
     const amountInPaise = Math.round(finalAmount * 100);
     const fullShippingAddress = {
       address1: shippingAddress.address1,
@@ -7384,6 +7469,8 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
       pricing: {
         subtotal,
         discount,
+        discountPercent: rewards.discountPercent,
+        discountCode: rewards.discountCode,
         shippingCharge,
         taxes,
         finalAmount,
@@ -7432,6 +7519,10 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
       razorpayOrderId: pendingOrder.razorpay.orderId,
       paymentLinkId: pendingOrder.razorpay.paymentLinkId,
       paymentLinkUrl: pendingOrder.razorpay.paymentLinkUrl,
+      subtotal: pendingOrder.pricing.subtotal,
+      discount: pendingOrder.pricing.discount,
+      discountPercent: pendingOrder.pricing.discountPercent,
+      discountCode: pendingOrder.pricing.discountCode,
       amount: pendingOrder.pricing.finalAmount,
       amountInPaise: pendingOrder.pricing.amountInPaise,
       currency: "INR",

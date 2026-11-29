@@ -312,6 +312,23 @@ export function buildShopifyOrderCreatePayload(
     ],
   };
 
+  if (Number(order.pricing.discount) > 0) {
+    orderInput.discountCode = {
+      itemFixedDiscountCode: {
+        code: order.pricing.discountCode || 'KNOTSREWARD',
+        amountSet: {
+          shopMoney: {
+            amount: Number(order.pricing.discount).toFixed(2),
+            currencyCode: 'INR',
+          },
+        },
+      },
+    };
+    if (order.pricing.discountCode) {
+      orderInput.tags.push(`Reward:${order.pricing.discountCode}`);
+    }
+  }
+
   const optionsInput = {
     inventoryBehaviour: 'DECREMENT_OBEYING_POLICY',
     sendReceipt: true, // Triggers Shopify's automated order confirmation email to the customer

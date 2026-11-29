@@ -49,6 +49,8 @@ export interface InternalOrder {
   pricing: {
     subtotal: number;
     discount: number;
+    discountPercent?: number;
+    discountCode?: string | null;
     shippingCharge: number;
     taxes: number;
     finalAmount: number; // in INR e.g. 1000
