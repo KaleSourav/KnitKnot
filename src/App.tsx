@@ -1,4 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  createHistoryKey,
+  getSavedScrollY,
+  saveScrollY,
+  scheduleScrollRestore,
+} from './utils/scrollHistory';
 import { ProductProvider, useProducts } from './context/ProductContext';
 import { CartProvider, useCart } from './context/CartContext';
 import { CartDrawer } from './components/CartDrawer';
@@ -99,9 +105,58 @@ function AppInner() {
     return 'all';
   });
 
-  // Sync with browser back/forward and URL hash changes
+  // ─── Deterministic Scroll Restoration across Forward & Back Navigation ───
+  const [historyEntryKey, setHistoryEntryKey] = useState<string>(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.history.state &&
+      typeof window.history.state.__scrollKey === 'string'
+    ) {
+      return window.history.state.__scrollKey;
+    }
+    return createHistoryKey();
+  });
+  const currentHistoryKeyRef = useRef<string>(historyEntryKey);
+  const isRestoringScrollRef = useRef<boolean>(false);
+  const cancelRestoreRef = useRef<(() => void) | null>(null);
+  const pendingNavScrollRef = useRef<{ mode: 'push' | 'restore'; targetY: number } | null>(null);
+  const lastHandledMarkerRef = useRef<string>('');
+
+  // Disable racing browser auto-restoration and anchor initial history entry key
   useEffect(() => {
-    const handleHashChange = () => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const curState = window.history.state || {};
+    if (curState.__scrollKey !== currentHistoryKeyRef.current) {
+      window.history.replaceState(
+        { ...curState, __scrollKey: currentHistoryKeyRef.current },
+        ''
+      );
+    }
+    lastHandledMarkerRef.current = `${window.location.hash}::${currentHistoryKeyRef.current}`;
+
+    const handleScroll = () => {
+      if (isRestoringScrollRef.current) return;
+      saveScrollY(currentHistoryKeyRef.current, window.scrollY, false);
+    };
+
+    const handlePageHide = () => {
+      if (isRestoringScrollRef.current) return;
+      saveScrollY(currentHistoryKeyRef.current, window.scrollY, true);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, []);
+
+  // Sync with browser Back/Forward (popstate) and hash URL changes
+  useEffect(() => {
+    const applyHashRouteState = () => {
       const hash = window.location.hash.toLowerCase();
       if (hash.startsWith('#product') || hash.startsWith('#/product')) {
         setCurrentPage('product');
@@ -154,8 +209,55 @@ function AppInner() {
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const handleHistoryOrHashChange = (event: PopStateEvent | HashChangeEvent) => {
+      const stateObj =
+        'state' in event && event.state !== undefined ? event.state : window.history.state;
+      const incomingKey =
+        stateObj && typeof stateObj.__scrollKey === 'string'
+          ? stateObj.__scrollKey
+          : null;
+      const marker = `${window.location.hash}::${incomingKey || 'no-key'}`;
+
+      // Deduplicate paired popstate + hashchange firing for the exact same history step
+      if (marker === lastHandledMarkerRef.current) {
+        return;
+      }
+
+      cancelRestoreRef.current?.();
+      cancelRestoreRef.current = null;
+
+      if (incomingKey) {
+        const savedY = getSavedScrollY(incomingKey, stateObj?.__scrollY) ?? 0;
+        isRestoringScrollRef.current = true;
+        currentHistoryKeyRef.current = incomingKey;
+        setHistoryEntryKey(incomingKey);
+        lastHandledMarkerRef.current = `${window.location.hash}::${incomingKey}`;
+        pendingNavScrollRef.current = { mode: 'restore', targetY: savedY };
+      } else {
+        // Fresh external hash navigation without prior state
+        saveScrollY(currentHistoryKeyRef.current, window.scrollY, true);
+        const freshKey = createHistoryKey();
+        isRestoringScrollRef.current = false;
+        currentHistoryKeyRef.current = freshKey;
+        setHistoryEntryKey(freshKey);
+        window.history.replaceState(
+          { ...(window.history.state || {}), __scrollKey: freshKey, __scrollY: 0 },
+          ''
+        );
+        lastHandledMarkerRef.current = `${window.location.hash}::${freshKey}`;
+        pendingNavScrollRef.current = { mode: 'push', targetY: 0 };
+      }
+
+      applyHashRouteState();
+    };
+
+    window.addEventListener('popstate', handleHistoryOrHashChange);
+    window.addEventListener('hashchange', handleHistoryOrHashChange);
+    return () => {
+      window.removeEventListener('popstate', handleHistoryOrHashChange);
+      window.removeEventListener('hashchange', handleHistoryOrHashChange);
+      cancelRestoreRef.current?.();
+    };
   }, []);
 
   // Keep document title synchronized with the active page view
@@ -174,50 +276,91 @@ function AppInner() {
     document.title = titles[currentPage] || 'Knotsnco - Everything Crochet';
   }, [currentPage]);
 
+  // Apply scroll restoration or reset synchronously after React commits the view
+  useLayoutEffect(() => {
+    const pending = pendingNavScrollRef.current;
+    if (!pending) return;
+    pendingNavScrollRef.current = null;
+
+    cancelRestoreRef.current?.();
+    cancelRestoreRef.current = null;
+
+    if (pending.mode === 'push') {
+      isRestoringScrollRef.current = false;
+      window.scrollTo({ top: pending.targetY, behavior: 'auto' });
+      return;
+    }
+
+    isRestoringScrollRef.current = true;
+    cancelRestoreRef.current = scheduleScrollRestore(pending.targetY, () => {
+      isRestoringScrollRef.current = false;
+      cancelRestoreRef.current = null;
+    });
+  }, [currentPage, selectedProductId, selectedCategory, policyTab, historyEntryKey]);
+
   // Central page navigator
   const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', param: string = 'all') => {
-    setCurrentPage(page);
+    cancelRestoreRef.current?.();
+    cancelRestoreRef.current = null;
+    isRestoringScrollRef.current = false;
 
+    // Persist departing page's exact scroll before changing route
+    const departingKey = currentHistoryKeyRef.current;
+    const departingY = window.scrollY;
+    saveScrollY(departingKey, departingY, true);
+    window.history.replaceState(
+      { ...(window.history.state || {}), __scrollKey: departingKey, __scrollY: departingY },
+      ''
+    );
+
+    let nextHash = '';
     if (page === 'home') {
       setSelectedCategory('all');
       setSelectedProductId(null);
-      if (window.location.hash) {
-        window.history.pushState(null, '', window.location.pathname);
-      }
+      nextHash = '';
     } else if (page === 'order-confirmation') {
-      window.location.hash = param ? `/order-confirmation?orderRef=${encodeURIComponent(param)}` : '/order-confirmation';
+      nextHash = param ? `#/order-confirmation?orderRef=${encodeURIComponent(param)}` : '#/order-confirmation';
     } else if (page === 'shop') {
       setSelectedCategory(param || 'all');
       setSelectedProductId(null);
-      if (param && param !== 'all') {
-        window.location.hash = `/shop?category=${encodeURIComponent(param)}`;
-      } else {
-        window.location.hash = '/shop';
-      }
+      nextHash = param && param !== 'all' ? `#/shop?category=${encodeURIComponent(param)}` : '#/shop';
     } else if (page === 'product') {
       setSelectedProductId(param);
-      window.location.hash = `/product?id=${encodeURIComponent(param)}`;
+      nextHash = `#/product?id=${encodeURIComponent(param)}`;
     } else if (page === 'artisans') {
       setSelectedProductId(null);
-      window.location.hash = '/dadi';
+      nextHash = '#/dadi';
     } else if (page === 'b2b') {
       setSelectedProductId(null);
-      window.location.hash = '/b2b';
+      nextHash = '#/b2b';
     } else if (page === 'policy') {
       setSelectedProductId(null);
       const tab = param === 'shipping' ? 'shipping' : 'returns';
       setPolicyTab(tab);
-      window.location.hash = tab === 'shipping' ? '/shipping-policy' : '/return-policy';
+      nextHash = tab === 'shipping' ? '#/shipping-policy' : '#/return-policy';
     } else if (page === 'faq') {
       setSelectedProductId(null);
-      window.location.hash = '/faq';
+      nextHash = '#/faq';
     } else if (page === 'bouquet-builder') {
       setSelectedProductId(null);
-      window.location.hash = '/build-your-bouquet';
+      nextHash = '#/build-your-bouquet';
     }
 
-    // Scroll smoothly to top on page change
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const currentNormalizedHash = window.location.hash || '';
+    if (nextHash !== currentNormalizedHash) {
+      const nextKey = createHistoryKey();
+      const targetUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+      window.history.pushState({ __scrollKey: nextKey, __scrollY: 0 }, '', targetUrl);
+      currentHistoryKeyRef.current = nextKey;
+      setHistoryEntryKey(nextKey);
+      lastHandledMarkerRef.current = `${window.location.hash}::${nextKey}`;
+      saveScrollY(nextKey, 0, true);
+      pendingNavScrollRef.current = { mode: 'push', targetY: 0 };
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    setCurrentPage(page);
   };
 
   const handleSearchClick = () => {
@@ -368,6 +511,8 @@ function AppInner() {
              Exact Match to Reference: 3-Col Desktop with Filters & 2-Col Mobile with Drawer
              ========================================================================= */
           <AllProductsShopSection
+            key={historyEntryKey}
+            persistenceKey={historyEntryKey}
             initialCategory={selectedCategory}
             onProductClick={(id) => navigateTo('product', id)}
             onAddToCart={async (product) => {

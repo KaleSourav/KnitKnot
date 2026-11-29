@@ -32,10 +32,6 @@ export const FaqPage: React.FC<FaqPageProps> = ({
   });
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
-
   const filteredCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return FAQ_CATEGORIES.filter(

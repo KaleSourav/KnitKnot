@@ -400,12 +400,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     }
   };
 
-  // Reset gallery, error state, and quantity when product changes
+  // Reset gallery, error state, and quantity when product changes (scroll is managed centrally by App history)
   useEffect(() => {
     setActiveImageIndex(0);
     setQuantity(1);
     setCartActionError(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product.id, product.handle]);
 
   // Keyboard navigation for image carousel (Left & Right arrows)
@@ -2331,8 +2330,8 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       onNavigateProduct(item.handle || item.id);
                     } else {
                       window.location.hash = `/product?id=${encodeURIComponent(item.handle || item.id)}`;
+                      window.scrollTo({ top: 0, behavior: 'auto' });
                     }
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className="group w-[72vw] max-w-[310px] sm:max-w-none flex-shrink-0 sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] cursor-pointer flex flex-col items-start justify-between snap-start relative z-10"
                 >

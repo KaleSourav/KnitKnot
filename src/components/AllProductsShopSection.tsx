@@ -1,12 +1,14 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ShopProduct } from '../data/allProductsData';
 import { useProducts } from '../context/ProductContext';
 import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
 import { ProductCard } from './ProductCard';
 import { CloseXIcon } from './ArtisanIcons';
+import { getSavedShopFilters, saveShopFilters } from '../utils/scrollHistory';
 
 interface AllProductsShopSectionProps {
   initialCategory?: string;
+  persistenceKey?: string;
   onProductClick?: (productId: string) => void;
   onAddToCart?: (product: ShopProduct) => void;
   onNavigateHome?: () => void;
@@ -43,20 +45,64 @@ const COLOR_SWATCHES = [
 
 export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   initialCategory = 'all',
+  persistenceKey,
   onProductClick,
   onAddToCart,
   onNavigateHome,
 }) => {
-  // Filter States
+  const initialRestoredFiltersRef = useRef(
+    persistenceKey ? getSavedShopFilters(persistenceKey) : null
+  );
+  const skipInitialCategorySyncRef = useRef<boolean>(!!initialRestoredFiltersRef.current);
+
+  // Filter States (restored seamlessly on Back/Forward navigation)
   const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
+    if (initialRestoredFiltersRef.current) {
+      return initialRestoredFiltersRef.current.selectedCategories;
+    }
     return initialCategory && initialCategory !== 'all' ? [initialCategory] : [];
   });
-  const [activeCategoryPill, setActiveCategoryPill] = useState<string>(initialCategory || 'all');
-  const [maxPrice, setMaxPrice] = useState<number>(5000);
-  const [selectedAvailability, setSelectedAvailability] = useState<string[]>([]);
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
-  const [selectedOccasions, setSelectedOccasions] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState<string>('featured');
+  const [activeCategoryPill, setActiveCategoryPill] = useState<string>(
+    () => initialRestoredFiltersRef.current?.activeCategoryPill ?? (initialCategory || 'all')
+  );
+  const [maxPrice, setMaxPrice] = useState<number>(
+    () => initialRestoredFiltersRef.current?.maxPrice ?? 5000
+  );
+  const [selectedAvailability, setSelectedAvailability] = useState<string[]>(
+    () => initialRestoredFiltersRef.current?.selectedAvailability ?? []
+  );
+  const [selectedColors, setSelectedColors] = useState<string[]>(
+    () => initialRestoredFiltersRef.current?.selectedColors ?? []
+  );
+  const [selectedOccasions, setSelectedOccasions] = useState<string[]>(
+    () => initialRestoredFiltersRef.current?.selectedOccasions ?? []
+  );
+  const [sortBy, setSortBy] = useState<string>(
+    () => initialRestoredFiltersRef.current?.sortBy ?? 'featured'
+  );
+
+  // Save filter selections against the active history entry so Back restores exact view
+  useEffect(() => {
+    if (!persistenceKey) return;
+    saveShopFilters(persistenceKey, {
+      selectedCategories,
+      activeCategoryPill,
+      maxPrice,
+      selectedAvailability,
+      selectedColors,
+      selectedOccasions,
+      sortBy,
+    });
+  }, [
+    persistenceKey,
+    selectedCategories,
+    activeCategoryPill,
+    maxPrice,
+    selectedAvailability,
+    selectedColors,
+    selectedOccasions,
+    sortBy,
+  ]);
 
   // Live products automatically synced from Shopify Storefront API
   const { products, isSyncing, refreshProducts } = useProducts();
@@ -78,6 +124,10 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
   // Sync when initialCategory prop changes from outside (e.g. navbar click)
   useEffect(() => {
+    if (skipInitialCategorySyncRef.current) {
+      skipInitialCategorySyncRef.current = false;
+      return;
+    }
     if (initialCategory && initialCategory !== 'all') {
       setSelectedCategories([initialCategory]);
       setActiveCategoryPill(initialCategory);

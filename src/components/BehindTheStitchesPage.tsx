@@ -375,10 +375,6 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   const currentVoice = PERSPECTIVE_VOICES[activeVoiceIndex];
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
-
-  useEffect(() => {
     setActiveHotspotId(ALBUM_FRAMES[activeFrameIndex].hotspots[0].id);
   }, [activeFrameIndex]);
 
