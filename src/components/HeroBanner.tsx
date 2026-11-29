@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface HeroBannerProps {
   onShopClick?: (category?: string) => void;
+  onProductClick?: (productId: string) => void;
 }
 
 interface BannerSlide {
@@ -18,6 +19,7 @@ interface MobileBannerSlide {
   src: string;
   alt: string;
   category: string;
+  productId?: string;
 }
 
 const BANNER_SLIDES: BannerSlide[] = [
@@ -52,79 +54,81 @@ const BANNER_SLIDES: BannerSlide[] = [
 ];
 
 // Exact 11-slide sequence requested for mobile landing page
+// 1,3,6,9,11 -> Bouquets | 2,4,7 -> Plushies | 5,8 -> Bags | 10 -> Cloud Plushie ("momo cushion" slide) product
 const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
   {
     id: 'mob-1',
     src: '/banners-mobile/banner-mobile-1.jpg',
-    alt: 'Handmade crochet treasures - 100% handcrafted with love by Knotsnco',
-    category: 'all',
+    alt: 'Sunflower Valley handmade crochet bouquet with plushie',
+    category: 'Bouquets',
   },
   {
     id: 'mob-2',
     src: '/banners-mobile/banner-mobile-2.jpg',
-    alt: 'Handcrafted crochet flower bouquets and gifts',
-    category: 'Bouquets',
+    alt: 'French baker handmade crochet plushie',
+    category: 'Plushies',
   },
   {
     id: 'mob-3',
     src: '/banners-mobile/banner-mobile-3.jpg',
-    alt: 'Handmade crochet plushies and accessories',
-    category: 'Plushies',
+    alt: 'Cutu Penguin handmade crochet bouquet',
+    category: 'Bouquets',
   },
   {
     id: 'mob-4',
     src: '/banners-mobile/banner-mobile-4.jpg',
-    alt: 'Everlasting crochet blooms collection',
-    category: 'Flowers',
+    alt: 'Birthday cake handmade crochet plushie',
+    category: 'Plushies',
   },
   {
     id: 'mob-5',
     src: '/banners-mobile/banner-mobile-5.jpg',
-    alt: 'Crochet desk decor and flower pots',
-    category: 'Flower Pots',
+    alt: 'Handmade crochet sunflower granny square tote bag',
+    category: 'Bags',
   },
   {
     id: 'mob-6',
     src: '/banners-mobile/banner-mobile-6.jpg',
-    alt: 'Adorable handmade crochet bag charms and keychains',
-    category: 'Keychains',
+    alt: 'Blush bunny handmade crochet bouquet',
+    category: 'Bouquets',
   },
   {
     id: 'mob-7',
     src: '/banners-mobile/banner-mobile-7.jpg',
-    alt: 'Knotsnco artisan collection',
-    category: 'all',
+    alt: 'Handcrafted superhero crochet plushies collection',
+    category: 'Plushies',
   },
   {
     id: 'mob-8',
     src: '/banners-mobile/banner-mobile-8.jpg',
-    alt: 'Handmade crochet gifts for loved ones',
-    category: 'all',
+    alt: 'Handmade pastel daisy granny square crochet bag',
+    category: 'Bags',
   },
   {
     id: 'mob-9',
     src: '/banners-mobile/banner-mobile-9.jpg',
-    alt: 'Crafted with premium soft combed cotton yarn',
-    category: 'all',
+    alt: 'Burgundy and cream handmade crochet lily bouquet',
+    category: 'Bouquets',
   },
   {
     id: 'mob-10',
     src: '/banners-mobile/banner-mobile-10.jpg',
-    alt: 'Special handcrafted crochet occasions gifts',
-    category: 'all',
+    alt: 'Cloud Plushie handmade crochet cushion',
+    category: 'Plushies',
+    productId: 'plushies-cloud-plushie',
   },
   {
     id: 'mob-11',
     src: '/banners-mobile/banner-mobile-11.jpg',
-    alt: 'Made by hand, made with love - Knotsnco',
-    category: 'all',
+    alt: 'Lavender and cream handmade crochet lily bouquet',
+    category: 'Bouquets',
   },
 ];
 
 const SLIDE_DURATION_MS = 5000; // Desktop: 5-second rotation
 const MOBILE_SLIDE_DURATION_MS = 4500; // Mobile: 4.5-second rotation
 
-export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick }) => {
+export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick, onProductClick }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
@@ -154,7 +158,18 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick }) => {
     return () => clearInterval(timer);
   }, [currentIndex, goToNext]);
 
-  // Mobile automatic slideshow loop: 4.5 seconds with crossfade
+  const handleMobileSlideActivate = useCallback(
+    (slide: MobileBannerSlide) => {
+      if (slide.productId && onProductClick) {
+        onProductClick(slide.productId);
+        return;
+      }
+      onShopClick?.(slide.category || 'all');
+    },
+    [onProductClick, onShopClick]
+  );
+
+  // Stacked Mobile Slides container uses handleMobileSlideActivate
   const goToNextMobile = useCallback(() => {
     setMobileIndex((prev) => (prev + 1) % MOBILE_BANNER_SLIDES.length);
   }, []);
@@ -240,7 +255,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick }) => {
               }`}
               onClick={() => {
                 if (!mobileHasSwiped.current) {
-                  onShopClick?.(slide.category || 'all');
+                  handleMobileSlideActivate(slide);
                 }
               }}
               aria-hidden={!isActive}
@@ -250,7 +265,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick }) => {
               onKeyDown={(e) => {
                 if (isActive && (e.key === 'Enter' || e.key === ' ')) {
                   e.preventDefault();
-                  onShopClick?.(slide.category || 'all');
+                  handleMobileSlideActivate(slide);
                 }
               }}
             >

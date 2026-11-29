@@ -260,7 +260,10 @@ function AppInner() {
 
             {/* Hero Landing Banner (Flush with announcement bar, instant LCP render) */}
             <div id="section-hero">
-              <HeroBanner onShopClick={(cat) => navigateTo('shop', cat || 'all')} />
+              <HeroBanner
+                onShopClick={(cat) => navigateTo('shop', cat || 'all')}
+                onProductClick={(id) => navigateTo('product', id)}
+              />
             </div>
 
             {/* Shop by Category (Scalloped Cloud Container, 3 Top, 3 Below) */}
