@@ -1,11 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-interface Particle {
+interface PetalParticle {
   x: number;
   y: number;
+  vx: number;
+  vy: number;
+  gravity: number;
+  drag: number;
+  terminalVy: number;
   size: number;
-  speedY: number;
-  speedX: number;
   swaySpeed: number;
   swayAmplitude: number;
   swayOffset: number;
@@ -13,132 +16,145 @@ interface Particle {
   rotationSpeed: number;
   flipAngle: number;
   flipSpeed: number;
-  opacity: number;
   baseOpacity: number;
-  type: 'petal-pink' | 'petal-peach' | 'daisy' | 'sparkle' | 'heart' | 'lavender';
-  depth: number; // 0.6 (far) to 1.2 (near)
+  opacity: number;
+  palette: [string, string];
+  kind: 'petal' | 'blossom';
 }
 
-export const DynamicScrollBackground: React.FC = () => {
+interface DynamicScrollBackgroundProps {
+  triggerKey?: number | string;
+}
+
+const TOTAL_DURATION_SEC = 2.8;
+const FADE_IN_SEC = 0.2;
+const FADE_OUT_START_SEC = 1.85;
+
+const PETAL_PALETTES: Array<[string, string]> = [
+  ['#F472B6', '#FDA4AF'], // Rose pink
+  ['#FB7185', '#FECDD3'], // Soft blush
+  ['#FBBF24', '#FDE68A'], // Marigold honey
+  ['#F59E0B', '#FED7AA'], // Warm peach
+  ['#F9A8D4', '#FCE7F3'], // Pastel peony
+];
+
+/**
+ * Welcoming petal shower triggered briefly on page entry, then stops cleanly.
+ * Static soft ambient glows remain underneath at zero ongoing animation cost.
+ */
+export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = ({
+  triggerKey = 1,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isBurstActive, setIsBurstActive] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    return true;
+  });
+
+  // Activate a welcoming burst each time triggerKey increments (page open)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setIsBurstActive(false);
+        return;
+      }
+    }
+    setIsBurstActive(true);
+  }, [triggerKey]);
 
   useEffect(() => {
+    if (!isBurstActive) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let animationFrameId = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = width < 768
+      ? Math.min(window.devicePixelRatio || 1, 1.5)
+      : Math.min(window.devicePixelRatio || 1, 2);
 
-    // Track scroll velocity for natural parallax breeze
-    let lastScrollY = window.scrollY;
-    let scrollVelocity = 0;
-
-    // Track mouse position for gentle petal wafting
-    let mouseX = -1000;
-    let mouseY = -1000;
-
-    // Handle high DPI (balanced for crisp aesthetics and silky smooth performance)
-    const isMobile = width < 768;
-    const dpr = isMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
-
-    const handleResize = () => {
+    const sizeCanvas = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const isMob = width < 768;
-      const currentDpr = isMob ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width * currentDpr;
-      canvas.height = height * currentDpr;
-      ctx.scale(currentDpr, currentDpr);
+      dpr = width < 768
+        ? Math.min(window.devicePixelRatio || 1, 1.5)
+        : Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const delta = currentScrollY - lastScrollY;
-      scrollVelocity = Math.max(-15, Math.min(15, delta * 0.15));
-      lastScrollY = currentScrollY;
-    };
+    sizeCanvas();
+    window.addEventListener('resize', sizeCanvas);
 
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    };
+    const isMobile = width < 768;
+    const petalCount = isMobile ? 24 : 38;
+    const petals: PetalParticle[] = [];
 
-    const handleMouseLeave = () => {
-      mouseX = -1000;
-      mouseY = -1000;
-    };
+    for (let i = 0; i < petalCount; i++) {
+      // Three balanced launch groups: left corner toss, right corner toss, and upper crown drift
+      const originRoll = i % 3;
+      let startX = 0;
+      let startY = 0;
+      let vx = 0;
+      let vy = 0;
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    document.addEventListener('mouseleave', handleMouseLeave);
+      if (originRoll === 0) {
+        // Left welcoming handful tossed softly right & up-to-down
+        startX = -10 + Math.random() * (width * 0.22);
+        startY = height * (0.04 + Math.random() * 0.18);
+        vx = (isMobile ? 2.1 : 3.2) + Math.random() * (isMobile ? 2.2 : 3.8);
+        vy = -2.2 + Math.random() * 2.0;
+      } else if (originRoll === 1) {
+        // Right welcoming handful tossed softly left & up-to-down
+        startX = width + 10 - Math.random() * (width * 0.22);
+        startY = height * (0.04 + Math.random() * 0.18);
+        vx = -((isMobile ? 2.1 : 3.2) + Math.random() * (isMobile ? 2.2 : 3.8));
+        vy = -2.2 + Math.random() * 2.0;
+      } else {
+        // Top crown gentle greeting sprinkle
+        startX = width * (0.12 + Math.random() * 0.76);
+        startY = -12 - Math.random() * 24;
+        vx = (Math.random() - 0.5) * 2.2;
+        vy = 0.8 + Math.random() * 1.8;
+      }
 
-    // Balanced particle types pool: petals, stars, hearts, daisies & lavender
-    const types: Particle['type'][] = [
-      'petal-pink',
-      'sparkle', // fairy star/sparkle
-      'heart',   // cute crochet heart
-      'petal-peach',
-      'daisy',   // mini daisy flower
-      'sparkle', // twinkle star
-      'petal-pink',
-      'heart',
-      'lavender',
-    ];
-
-    // Perfectly balanced particle count: cozy and lively without cluttering
-    const particleCount = isMobile ? 15 : 34;
-    const particles: Particle[] = [];
-
-    for (let i = 0; i < particleCount; i++) {
-      const depth = 0.6 + Math.random() * 0.6;
-      const type = types[Math.floor(Math.random() * types.length)];
-      const baseOpacity =
-        type === 'sparkle'
-          ? 0.5 + Math.random() * 0.4
-          : 0.35 + Math.random() * 0.35;
-
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: (type === 'daisy' ? 14 : type === 'sparkle' ? 9 : 12) * depth,
-        speedY: (0.4 + Math.random() * 0.6) * depth,
-        speedX: (Math.random() - 0.5) * 0.3,
-        swaySpeed: 0.015 + Math.random() * 0.02,
-        swayAmplitude: 0.8 + Math.random() * 1.4,
+      const depth = 0.72 + Math.random() * 0.52;
+      const isBlossom = i % 6 === 0;
+      petals.push({
+        x: startX,
+        y: startY,
+        vx,
+        vy,
+        gravity: 0.048 + Math.random() * 0.032,
+        drag: 0.985,
+        terminalVy: (1.7 + Math.random() * 1.4) * depth,
+        size: (isBlossom ? 9.5 : 10.5) * depth,
+        swaySpeed: 1.8 + Math.random() * 1.8,
+        swayAmplitude: 0.35 + Math.random() * 0.65,
         swayOffset: Math.random() * Math.PI * 2,
         rotation: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.02,
+        rotationSpeed: (Math.random() - 0.5) * 0.06,
         flipAngle: Math.random() * Math.PI,
-        flipSpeed: 0.01 + Math.random() * 0.02,
-        opacity: baseOpacity,
-        baseOpacity,
-        type,
-        depth,
+        flipSpeed: 0.03 + Math.random() * 0.04,
+        baseOpacity: 0.62 + Math.random() * 0.28,
+        opacity: 0,
+        palette: PETAL_PALETTES[Math.floor(Math.random() * PETAL_PALETTES.length)],
+        kind: isBlossom ? 'blossom' : 'petal',
       });
     }
 
-    let time = 0;
-
-    // Drawing helpers for pure vector-like artisanal rendering
-    const drawPetal = (
-      c: CanvasRenderingContext2D,
-      p: Particle,
-      color1: string,
-      color2: string
-    ) => {
+    const drawPetal = (c: CanvasRenderingContext2D, p: PetalParticle) => {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.rotation);
-      // 3D flip effect
       const scaleY = Math.cos(p.flipAngle);
-      c.scale(1, Math.abs(scaleY) < 0.1 ? 0.1 : scaleY);
+      c.scale(1, Math.abs(scaleY) < 0.14 ? 0.14 : scaleY);
 
       c.beginPath();
       c.moveTo(0, -p.size);
@@ -146,222 +162,133 @@ export const DynamicScrollBackground: React.FC = () => {
       c.bezierCurveTo(-p.size * 0.8, p.size * 0.5, -p.size * 0.8, -p.size * 0.4, 0, -p.size);
 
       const grad = c.createLinearGradient(0, -p.size, 0, p.size);
-      grad.addColorStop(0, color1);
-      grad.addColorStop(1, color2);
+      grad.addColorStop(0, p.palette[0]);
+      grad.addColorStop(1, p.palette[1]);
       c.fillStyle = grad;
       c.globalAlpha = p.opacity;
       c.fill();
 
-      // Subtle delicate center rib
       c.beginPath();
-      c.moveTo(0, -p.size * 0.7);
-      c.lineTo(0, p.size * 0.6);
-      c.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-      c.lineWidth = 1;
+      c.moveTo(0, -p.size * 0.65);
+      c.lineTo(0, p.size * 0.55);
+      c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      c.lineWidth = 0.9;
       c.stroke();
-
       c.restore();
     };
 
-    const drawDaisy = (c: CanvasRenderingContext2D, p: Particle) => {
+    const drawBlossom = (c: CanvasRenderingContext2D, p: PetalParticle) => {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.rotation);
       c.globalAlpha = p.opacity;
 
-      const r = p.size * 0.5;
-      const petalR = r * 0.65;
-
-      // 5 soft rounded petals
+      const r = p.size * 0.52;
+      const petalR = r * 0.62;
       for (let i = 0; i < 5; i++) {
         const angle = (i * Math.PI * 2) / 5;
-        const px = Math.cos(angle) * r;
-        const py = Math.sin(angle) * r;
         c.beginPath();
-        c.arc(px, py, petalR, 0, Math.PI * 2);
+        c.arc(Math.cos(angle) * r, Math.sin(angle) * r, petalR, 0, Math.PI * 2);
         c.fillStyle = '#FFFDF8';
         c.fill();
-        c.strokeStyle = 'rgba(100, 22, 35, 0.15)';
-        c.lineWidth = 0.8;
+        c.strokeStyle = 'rgba(100, 22, 35, 0.14)';
+        c.lineWidth = 0.75;
         c.stroke();
       }
 
-      // Golden center
       c.beginPath();
-      c.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+      c.arc(0, 0, r * 0.5, 0, Math.PI * 2);
       c.fillStyle = '#FBBF24';
       c.fill();
-
       c.restore();
     };
 
-    const drawSparkle = (c: CanvasRenderingContext2D, p: Particle) => {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(p.rotation);
-      // Soft breathing twinkle pulse
-      const twinkle = 0.7 + Math.sin(time * 3 + p.swayOffset) * 0.3;
-      c.globalAlpha = p.opacity * twinkle;
+    const startTime = performance.now();
+    let prevTime = startTime;
 
-      const s = p.size;
-      c.beginPath();
-      c.moveTo(0, -s);
-      c.quadraticCurveTo(s * 0.15, -s * 0.15, s, 0);
-      c.quadraticCurveTo(s * 0.15, s * 0.15, 0, s);
-      c.quadraticCurveTo(-s * 0.15, s * 0.15, -s, 0);
-      c.quadraticCurveTo(-s * 0.15, -s * 0.15, 0, -s);
-      c.closePath();
-
-      c.fillStyle = '#F59E0B';
-      c.fill();
-
-      // Soft white central highlight
-      c.beginPath();
-      c.arc(0, 0, s * 0.22, 0, Math.PI * 2);
-      c.fillStyle = '#FFFBEB';
-      c.fill();
-
-      c.restore();
-    };
-
-    const drawHeart = (c: CanvasRenderingContext2D, p: Particle) => {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(p.rotation);
-      c.globalAlpha = p.opacity;
-
-      const s = p.size * 0.8;
-      c.beginPath();
-      c.moveTo(0, s * 0.4);
-      c.bezierCurveTo(-s * 0.6, -s * 0.2, -s, -s * 0.8, -s * 0.4, -s * 1.1);
-      c.bezierCurveTo(0, -s * 1.2, 0, -s * 0.6, 0, -s * 0.4);
-      c.bezierCurveTo(0, -s * 0.6, 0, -s * 1.2, s * 0.4, -s * 1.1);
-      c.bezierCurveTo(s, -s * 0.8, s * 0.6, -s * 0.2, 0, s * 0.4);
-      c.fillStyle = '#F472B6';
-      c.fill();
-
-      c.restore();
-    };
-
-    const drawLavender = (c: CanvasRenderingContext2D, p: Particle) => {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(p.rotation);
-      c.globalAlpha = p.opacity;
-
-      const s = p.size * 0.6;
-      c.beginPath();
-      c.ellipse(0, 0, s * 0.5, s, 0, 0, Math.PI * 2);
-      c.fillStyle = '#C084FC';
-      c.fill();
-
-      c.beginPath();
-      c.ellipse(0, -s * 0.8, s * 0.4, s * 0.7, 0, 0, Math.PI * 2);
-      c.fillStyle = '#D8B4FE';
-      c.fill();
-
-      c.restore();
-    };
-
-    const render = () => {
-      time += 0.016;
+    const render = (now: number) => {
+      const elapsedSec = (now - startTime) / 1000;
+      // 60fps-normalized step so petal speed matches across 60Hz and 120Hz displays
+      const frameScale = Math.min(2.5, Math.max(0.25, ((now - prevTime) / 1000) * 60));
+      prevTime = now;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Damp scroll velocity gradually
-      scrollVelocity *= 0.92;
+      const enterFactor = Math.min(1, 0.12 + elapsedSec / FADE_IN_SEC);
+      const exitFactor =
+        elapsedSec <= FADE_OUT_START_SEC
+          ? 1
+          : Math.max(
+              0,
+              1 - (elapsedSec - FADE_OUT_START_SEC) / (TOTAL_DURATION_SEC - FADE_OUT_START_SEC)
+            );
+      const lifeFactor = enterFactor * exitFactor;
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+      let anyInViewport = false;
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        p.vx *= Math.pow(p.drag, frameScale);
+        p.vy = Math.min(p.terminalVy, p.vy + p.gravity * frameScale);
 
-        // Horizontal sinusoidal swaying breeze
-        const sway = Math.sin(time * p.swaySpeed * 60 + p.swayOffset) * p.swayAmplitude;
+        const sway = Math.sin(elapsedSec * p.swaySpeed + p.swayOffset) * p.swayAmplitude;
+        p.x += (p.vx + sway) * frameScale;
+        p.y += p.vy * frameScale;
+        p.rotation += p.rotationSpeed * frameScale;
+        p.flipAngle += p.flipSpeed * frameScale;
+        p.opacity = p.baseOpacity * lifeFactor;
 
-        // Downward drift + scroll parallax boost
-        p.y += p.speedY + scrollVelocity * p.depth;
-        p.x += p.speedX + sway * 0.4;
-
-        // Subtle 3D tumbling rotation
-        p.rotation += p.rotationSpeed;
-        p.flipAngle += p.flipSpeed;
-
-        // Gentle interactive mouse wafting
-        const dx = p.x - mouseX;
-        const dy = p.y - mouseY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120 && dist > 0) {
-          const force = (1 - dist / 120) * 1.8;
-          p.x += (dx / dist) * force;
-          p.y += (dy / dist) * force;
+        if (p.y < height + 40 && p.x > -60 && p.x < width + 60) {
+          anyInViewport = true;
+          if (p.opacity > 0.01) {
+            if (p.kind === 'blossom') {
+              drawBlossom(ctx, p);
+            } else {
+              drawPetal(ctx, p);
+            }
+          }
         }
+      }
 
-        // Wrap around boundaries smoothly
-        if (p.y > height + 40) {
-          p.y = -30;
-          p.x = Math.random() * width;
-        } else if (p.y < -40) {
-          p.y = height + 30;
-          p.x = Math.random() * width;
-        }
-
-        if (p.x > width + 40) {
-          p.x = -30;
-        } else if (p.x < -40) {
-          p.x = width + 30;
-        }
-
-        // Render particle according to type
-        if (p.type === 'petal-pink') {
-          drawPetal(ctx, p, '#F472B6', '#FDA4AF');
-        } else if (p.type === 'petal-peach') {
-          drawPetal(ctx, p, '#FBBF24', '#FED7AA');
-        } else if (p.type === 'daisy') {
-          drawDaisy(ctx, p);
-        } else if (p.type === 'sparkle') {
-          drawSparkle(ctx, p);
-        } else if (p.type === 'heart') {
-          drawHeart(ctx, p);
-        } else if (p.type === 'lavender') {
-          drawLavender(ctx, p);
-        }
+      if (elapsedSec >= TOTAL_DURATION_SEC || (elapsedSec > FADE_IN_SEC && !anyInViewport)) {
+        ctx.clearRect(0, 0, width, height);
+        setIsBurstActive(false);
+        return;
       }
 
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('resize', sizeCanvas);
     };
-  }, []);
+  }, [isBurstActive, triggerKey]);
 
   return (
     <>
-      {/* 1. Background Ambient Pastel Breathing Aura Blobs (z-0, GPU-composited) */}
+      {/* 1. Background Ambient Pastel Glows (static z-0 layer, zero distractors) */}
       <div
         className="fixed inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
         aria-hidden="true"
       >
-        <div className="absolute top-[5%] -left-[10%] w-[320px] sm:w-[600px] h-[320px] sm:h-[600px] rounded-full bg-[#FCE8ED]/40 blur-[40px] sm:blur-[90px] sm:animate-pulse duration-[9000ms] transform-gpu" />
-        <div className="absolute top-[35%] -right-[12%] w-[300px] sm:w-[580px] h-[300px] sm:h-[580px] rounded-full bg-[#FEF9C3]/35 blur-[40px] sm:blur-[100px] sm:animate-pulse duration-[11000ms] transform-gpu" />
-        <div className="absolute top-[65%] -left-[8%] w-[320px] sm:w-[620px] h-[320px] sm:h-[620px] rounded-full bg-[#F3E8FF]/30 blur-[40px] sm:blur-[95px] sm:animate-pulse duration-[10000ms] transform-gpu" />
-        <div className="absolute top-[88%] -right-[10%] w-[280px] sm:w-[550px] h-[280px] sm:h-[550px] rounded-full bg-[#FFEDD5]/30 blur-[40px] sm:blur-[90px] sm:animate-pulse duration-[12000ms] transform-gpu" />
+        <div className="absolute top-[5%] -left-[10%] w-[320px] sm:w-[600px] h-[320px] sm:h-[600px] rounded-full bg-[#FCE8ED]/40 blur-[40px] sm:blur-[90px] transform-gpu" />
+        <div className="absolute top-[35%] -right-[12%] w-[300px] sm:w-[580px] h-[300px] sm:h-[580px] rounded-full bg-[#FEF9C3]/35 blur-[40px] sm:blur-[100px] transform-gpu" />
+        <div className="absolute top-[65%] -left-[8%] w-[320px] sm:w-[620px] h-[320px] sm:h-[620px] rounded-full bg-[#F3E8FF]/30 blur-[40px] sm:blur-[95px] transform-gpu" />
+        <div className="absolute top-[88%] -right-[10%] w-[280px] sm:w-[550px] h-[280px] sm:h-[550px] rounded-full bg-[#FFEDD5]/30 blur-[40px] sm:blur-[90px] transform-gpu" />
       </div>
 
-      {/* 2. Hardware-Accelerated Floating Petals & Fairy Sparkles (z-20, pointer-events-none) */}
-      {/* Floats gently across the viewport over all sections including Shop by Category */}
-      <canvas
-        ref={canvasRef}
-        className="fixed inset-0 w-full h-full pointer-events-none select-none z-20"
-        style={{ width: '100%', height: '100%' }}
-        aria-hidden="true"
-      />
+      {/* 2. One-Shot Welcoming Petal Shower on Page Open (unmounts automatically after stopping) */}
+      {isBurstActive && (
+        <canvas
+          ref={canvasRef}
+          data-testid="welcome-petals-canvas"
+          className="fixed inset-0 w-full h-full pointer-events-none select-none z-20"
+          style={{ width: '100%', height: '100%' }}
+          aria-hidden="true"
+        />
+      )}
     </>
   );
 };
-

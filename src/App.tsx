@@ -66,6 +66,7 @@ function AppInner() {
     }
     return 'home';
   });
+  const [welcomeBurstKey, setWelcomeBurstKey] = useState<number>(1);
 
   const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(() => {
     if (typeof window !== 'undefined') {
@@ -356,6 +357,9 @@ function AppInner() {
       lastHandledMarkerRef.current = `${window.location.hash}::${nextKey}`;
       saveScrollY(nextKey, 0, true);
       pendingNavScrollRef.current = { mode: 'push', targetY: 0 };
+      if (page !== currentPage) {
+        setWelcomeBurstKey((prev) => prev + 1);
+      }
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -388,8 +392,8 @@ function AppInner() {
         />
       )}
 
-      {/* Global Whimsical Ambient Petals, Stars & Hearts Animation Across EVERY Page */}
-      <DynamicScrollBackground />
+      {/* One-Shot Welcoming Petal Shower on Page Open (stops automatically) */}
+      <DynamicScrollBackground triggerKey={welcomeBurstKey} />
 
       {/* 3. Main Content: Dedicated Page Routing */}
       <main className="flex-1">
