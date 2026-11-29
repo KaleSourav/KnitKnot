@@ -328,7 +328,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
       {/* =========================================================================
           1. BREADCRUMB NAVIGATION ("home / shop all products")
          ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4 sm:mb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-3 sm:mb-5">
         <nav className="flex items-center gap-2 text-xs sm:text-sm text-[#641623]/70 font-medium flex-wrap">
           <button
             onClick={onNavigateHome}
@@ -364,38 +364,9 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
       </div>
 
       {/* =========================================================================
-          2. SECTION TITLE: Dashed Ribbon Line + Cute Flowers + "all products"
+          2. SECTION TITLE: Cute Flowers + "all products"
          ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 sm:mb-10 text-center">
-        {/* Top Dashed Stitch Line with Ribbon Bow */}
-        <div className="relative flex items-center justify-center mb-6 sm:mb-8">
-          <div className="flex-1 border-t-2 border-dashed border-[#641623]/30" />
-          {/* Centered Ribbon Bow SVG */}
-          <div className="px-4 flex items-center justify-center text-[#641623]">
-            <svg
-              className="w-10 h-7 sm:w-12 sm:h-8"
-              viewBox="0 0 64 40"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {/* Left Bow Loop */}
-              <path d="M30 18 C20 6, 8 10, 10 20 C12 28, 26 24, 30 20" />
-              {/* Right Bow Loop */}
-              <path d="M34 18 C44 6, 56 10, 54 20 C52 28, 38 24, 34 20" />
-              {/* Center Knot */}
-              <ellipse cx="32" cy="19" rx="3.5" ry="3.5" fill="currentColor" />
-              {/* Left Ribbon Tail */}
-              <path d="M29 22 C25 28, 20 34, 18 36" />
-              {/* Right Ribbon Tail */}
-              <path d="M35 22 C39 28, 44 34, 46 36" />
-            </svg>
-          </div>
-          <div className="flex-1 border-t-2 border-dashed border-[#641623]/30" />
-        </div>
-
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 sm:mb-8 text-center">
         {/* Heading Row with Smiling Flowers on Sides & Sparks */}
         <div className="relative inline-flex items-center justify-center gap-4 sm:gap-6 w-full sm:w-auto">
           {/* Left Smiling Flower Doodle (Desktop only) */}
@@ -480,18 +451,6 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
         <p className="hidden sm:block text-base sm:text-lg text-[#2D2424]/75 font-normal mt-2 lowercase">
           explore our complete collection of handmade crochet goodies.
         </p>
-
-        {/* Mobile Scalloped Wave Divider under Title */}
-        <div className="sm:hidden mt-3 mb-1">
-          <svg viewBox="0 0 340 12" fill="none" className="w-full h-2.5 text-[#F7BE44]/70">
-            <path
-              d="M 0,6 Q 15,1 30,6 Q 45,11 60,6 Q 75,1 90,6 Q 105,11 120,6 Q 135,1 150,6 Q 165,11 180,6 Q 195,1 210,6 Q 225,11 240,6 Q 255,1 270,6 Q 285,11 300,6 Q 315,1 330,6 Q 345,11 360,6"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="none"
-            />
-          </svg>
-        </div>
       </div>
 
       {/* =========================================================================
