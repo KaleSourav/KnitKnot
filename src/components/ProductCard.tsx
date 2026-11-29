@@ -141,9 +141,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Cute Knotsnco Decorative Pop-in Element on Hover (Tiny Crochet Flower) */}
         <div
-          className={`hidden sm:block absolute z-15 pointer-events-none transition-all duration-300 ease-out transform scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-hover:rotate-12 ${
-            product.badge ? 'top-11 left-3' : 'top-3 left-3'
-          }`}
+          className={`hidden sm:block absolute z-15 pointer-events-none transition-all duration-300 ease-out transform scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-hover:rotate-12 ${product.badge ? 'top-11 left-3' : 'top-3 left-3'
+            }`}
           aria-hidden="true"
         >
           <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 shadow-sm flex items-center justify-center p-1">
@@ -167,9 +166,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="group/heart absolute top-2.5 right-2.5 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 backdrop-blur-sm border border-[#811B2B]/10 text-[#811B2B] flex items-center justify-center hover:scale-110 active:scale-95 transition-all shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#811B2B]/30"
         >
           <span
-            className={`transition-transform duration-300 ${
-              isHeartPopping ? 'scale-130' : 'scale-100'
-            }`}
+            className={`transition-transform duration-300 ${isHeartPopping ? 'scale-130' : 'scale-100'
+              }`}
           >
             {isLiked ? (
               <Heart className="w-4 h-4 fill-[#811B2B] text-[#811B2B]" />
@@ -254,11 +252,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   }}
                   aria-label={`View image ${idx + 1} of ${cardImages.length}`}
                   aria-current={isActive ? 'true' : 'false'}
-                  className={`rounded-full transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? 'w-3 h-1.5 bg-[#811B2B]'
-                      : 'w-1.5 h-1.5 bg-[#641623]/30 hover:bg-[#641623]/60'
-                  }`}
+                  className={`rounded-full transition-all duration-200 cursor-pointer ${isActive
+                    ? 'w-3 h-1.5 bg-[#811B2B]'
+                    : 'w-1.5 h-1.5 bg-[#641623]/30 hover:bg-[#641623]/60'
+                    }`}
                 />
               );
             })}
@@ -271,11 +268,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={handleQuickAdd}
             aria-label={`Quick add ${product.name} to cart`}
-            className={`w-full py-2 px-3 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition-all duration-300 ease-out cursor-pointer pointer-events-auto transform translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 active:scale-95 focus:opacity-100 focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#811B2B]/40 ${
-              isJustAdded
-                ? 'bg-[#2E7D32] text-white'
-                : 'bg-[#811B2B] hover:bg-[#641623] text-[#FFFEF8]'
-            }`}
+            className={`w-full py-2 px-3 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition-all duration-300 ease-out cursor-pointer pointer-events-auto transform translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 active:scale-95 focus:opacity-100 focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#811B2B]/40 ${isJustAdded
+              ? 'bg-[#2E7D32] text-white'
+              : 'bg-[#811B2B] hover:bg-[#641623] text-[#FFFEF8]'
+              }`}
           >
             {isJustAdded ? (
               <>
@@ -296,11 +292,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           type="button"
           onClick={handleQuickAdd}
           aria-label={`Quick add ${product.name} to cart`}
-          className={`sm:hidden absolute bottom-2.5 right-2.5 z-20 w-8 h-8 rounded-full shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 focus:outline-none ${
-            isJustAdded
-              ? 'bg-[#2E7D32] text-white'
-              : 'bg-[#811B2B] text-[#FFFEF8]'
-          }`}
+          className={`sm:hidden absolute bottom-2.5 right-2.5 z-20 w-8 h-8 rounded-full shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 focus:outline-none ${isJustAdded
+            ? 'bg-[#2E7D32] text-white'
+            : 'bg-[#811B2B] text-[#FFFEF8]'
+            }`}
         >
           {isJustAdded ? (
             <Check className="w-4 h-4 stroke-[2.6]" />
