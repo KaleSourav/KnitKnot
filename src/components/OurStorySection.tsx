@@ -110,13 +110,13 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             </div>
 
             {/* Welcome Tagline with Dual Font Accent */}
-            <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.5] text-[#641623] font-bold mb-6 sm:mb-7">
-              <p className="inline-flex items-center gap-1.5 flex-wrap">
-                <span>Welcome to Knotsnco &mdash;{' '}</span>
-                <span className="font-script font-normal text-[1.25em] text-[#811B2B]">
-                  a little yarn, a lot of love.
+            <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.55] text-[#641623] font-bold mb-6 sm:mb-7 max-w-[500px]">
+              <p>
+                <span>welcome to knotsnco &mdash; </span>
+                <span className="font-script font-normal text-[1.22em] text-[#811B2B]">
+                  where every product has a story behind it
                 </span>
-                <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]" />
+                <CrochetHeartIcon className="w-4 h-4 text-[#811B2B] inline-block align-middle ml-1.5 -mt-0.5" />
               </p>
             </div>
 
