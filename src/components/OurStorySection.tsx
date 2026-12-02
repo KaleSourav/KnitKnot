@@ -11,28 +11,18 @@ interface StoryPhoto {
   alt: string;
 }
 
-const STORY_PHOTOS: Record<string, StoryPhoto> = {
-  craftBegins: {
-    webp: '/stories/artisan-1-craft-begins.webp',
-    png: '/stories/artisan-1-craft-begins.png',
-    alt: 'Indian home artisan in denim apron crocheting crimson cotton yarn by a sunlit window',
-  },
-  handsMagic: {
+const STORY_PHOTOS: StoryPhoto[] = [
+  {
     webp: '/stories/artisan-2-hands-magic.webp',
     png: '/stories/artisan-2-hands-magic.png',
     alt: 'Close-up of dadi hands with rings working colorful striped wool stitches',
   },
-  creativeProcess: {
-    webp: '/stories/artisan-3-creative-process.webp',
-    png: '/stories/artisan-3-creative-process.png',
-    alt: 'Home artisan hand-crocheting warm golden-orange yarn in a bright home studio',
+  {
+    webp: '/stories/artisan-1-craft-begins.webp',
+    png: '/stories/artisan-1-craft-begins.png',
+    alt: 'Indian home artisan in denim apron crocheting crimson cotton yarn by a sunlit window',
   },
-  communityFamily: {
-    webp: '/stories/artisan-4-community-family.webp',
-    png: '/stories/artisan-4-community-family.png',
-    alt: 'Dadi hands crocheting vibrant handmade granny squares stitch by stitch',
-  },
-};
+];
 
 const StoryPhotoTile: React.FC<{
   photo: StoryPhoto;
@@ -40,14 +30,14 @@ const StoryPhotoTile: React.FC<{
   imgClassName?: string;
 }> = ({ photo, className = '', imgClassName = 'object-center' }) => (
   <div
-    className={`overflow-hidden bg-[#F2EDE4] border border-[#641623]/8 ${className}`}
+    className={`overflow-hidden bg-[#F2EDE4] border border-[#641623]/12 ${className}`}
   >
     <picture className="block w-full h-full">
       <source srcSet={photo.webp} type="image/webp" />
       <img
         src={photo.png}
         alt={photo.alt}
-        className={`w-full h-full object-cover ${imgClassName} select-none transition-transform duration-500 hover:scale-105`}
+        className={`w-full h-full object-cover ${imgClassName} select-none transition-transform duration-500 hover:scale-[1.03]`}
         loading="lazy"
         decoding="async"
       />
@@ -125,36 +115,30 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
               <button
                 type="button"
                 onClick={onStoryClick}
-                className="inline-flex items-center justify-center gap-2 min-w-[170px] sm:min-w-[220px] min-h-[44px] py-2.5 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
+                className="group inline-flex items-center justify-center gap-2.5 min-w-[220px] sm:min-w-[260px] min-h-[46px] py-3 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
               >
-                <span>meet dadi</span>
-                <CrochetHeartIcon className="w-4 h-4" />
+                <span>know more about dadi</span>
+                <span
+                  className="text-base sm:text-lg transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                >
+                  &rarr;
+                </span>
               </button>
             </div>
           </div>
 
-          {/* Right Column (and stacked below copy on mobile): 4 Authentic /stories Photos */}
+          {/* Right Column (and stacked below copy on mobile): 2 High-Impact Editorial Artisan Photos */}
           <div className="lg:col-span-7 w-full flex justify-center lg:justify-end">
-            <div className="grid grid-cols-12 gap-3 sm:gap-4 w-full max-w-[660px]">
-              {/* Top Row: Two Balanced Artisan Portraits */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-6 items-start w-full max-w-[680px]">
               <StoryPhotoTile
-                photo={STORY_PHOTOS.craftBegins}
-                className="col-span-6 aspect-[4/4.3] rounded-[20px] sm:rounded-[26px] shadow-[0_6px_18px_rgba(100,22,35,0.07)]"
+                photo={STORY_PHOTOS[0]}
+                className="aspect-[16/10] sm:aspect-[3/4] rounded-[24px] sm:rounded-[30px] shadow-[0_14px_34px_rgba(100,22,35,0.1)]"
               />
               <StoryPhotoTile
-                photo={STORY_PHOTOS.handsMagic}
-                className="col-span-6 aspect-[4/4.3] rounded-[20px] sm:rounded-[26px] shadow-[0_6px_18px_rgba(100,22,35,0.07)]"
-              />
-
-              {/* Bottom Row: Hero Granny-Square Crochet Square + Vertical Capsule Stadium Pill */}
-              <StoryPhotoTile
-                photo={STORY_PHOTOS.communityFamily}
-                className="col-span-7 aspect-square rounded-[22px] sm:rounded-[30px] shadow-[0_8px_24px_rgba(100,22,35,0.09)]"
-              />
-              <StoryPhotoTile
-                photo={STORY_PHOTOS.creativeProcess}
-                className="col-span-5 rounded-full shadow-[0_8px_24px_rgba(100,22,35,0.09)] h-full min-h-[180px]"
-                imgClassName="object-[50%_28%]"
+                photo={STORY_PHOTOS[1]}
+                className="aspect-[16/10] sm:aspect-[3/4] sm:mt-8 rounded-[24px] sm:rounded-[30px] shadow-[0_14px_34px_rgba(100,22,35,0.1)]"
+                imgClassName="object-[50%_40%]"
               />
             </div>
           </div>
