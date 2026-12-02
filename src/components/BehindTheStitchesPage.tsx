@@ -321,7 +321,7 @@ const PRACTICAL_FAQS: PracticalFaqItem[] = DADI_FAQ_IDS.map((faqId) => {
 }).filter((item) => item.question.length > 0);
 
 export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
-  onNavigateHome,
+  onNavigateHome: _onNavigateHome,
   onNavigateShop,
   onNavigateProduct,
   onNavigateFaq,
@@ -492,47 +492,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   return (
     <div className="relative w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] overflow-x-hidden">
       {/* =====================================================================
-          1. NON-OVERLAPPING QUICK-JUMP NAVIGATION BAR
-          (Top spacing clears Header's -mb-4 floating nav cleanly)
+          1. COMPACT RESPONSIVE EDITORIAL OPENING
+          (Top padding clears Header's -mb-4 floating nav cleanly)
           ===================================================================== */}
-      <div className="relative z-10 w-full bg-[#FFFDF8]/85 border-b border-[#641623]/10 pt-5 sm:pt-6 pb-2.5 px-3 sm:px-6 lg:px-10">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onNavigateHome}
-            className="flex-shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-2.5 -ml-1 rounded-full text-xs sm:text-sm font-bold text-[#641623] hover:bg-[#FFF5CC] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Home</span>
-          </button>
-
-          {/* Horizontal scrollable section jump strip (mobile-friendly quick access) */}
-          <nav
-            aria-label="Dadi page sections"
-            className="flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar"
-          >
-            {[
-              { key: 'craft' as const, label: 'Yarn to Bouquet' },
-              { key: 'album' as const, label: 'Photo Story' },
-              { key: 'faq' as const, label: 'Delivery & Care' },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => scrollToSection(item.key)}
-                className="flex-none min-h-[34px] px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold text-[#641623] bg-[#FBF8CF]/75 hover:bg-[#641623] hover:text-[#FBF8CF] border border-[#641623]/15 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        </div>
-      </div>
-
-      {/* =====================================================================
-          2. ACT 1 — COMPACT RESPONSIVE EDITORIAL OPENING
-          ===================================================================== */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 pt-7 sm:pt-12 lg:pt-16 pb-10 sm:pb-16">
+      <section className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 lg:pt-16 pb-10 sm:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
           {/* Editorial Intro */}
           <div className="lg:col-span-6 text-left space-y-4">
