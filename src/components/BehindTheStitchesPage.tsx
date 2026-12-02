@@ -1,13 +1,10 @@
-import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import React, { useRef, useState, useMemo, useCallback } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowLeft,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  ZoomIn,
-  X,
   ShoppingBag,
   Plus,
   Check,
@@ -24,29 +21,6 @@ interface BehindTheStitchesPageProps {
   onNavigateShop: (category?: string) => void;
   onNavigateProduct?: (id: string) => void;
   onNavigateFaq?: () => void;
-}
-
-interface CraftHotspot {
-  id: string;
-  xPercent: number;
-  yPercent: number;
-  label: string;
-  detail: string;
-}
-
-interface AlbumFrame {
-  id: string;
-  frameNo: string;
-  timeStamp: string;
-  title: string;
-  subtitle: string;
-  story: string[];
-  whisper: string;
-  imagePng: string;
-  imageWebp: string;
-  alt: string;
-  tiltClass: string;
-  hotspots: CraftHotspot[];
 }
 
 interface TransformationPair {
@@ -139,137 +113,6 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
   },
 ];
 
-const ALBUM_FRAMES: AlbumFrame[] = [
-  {
-    id: 'morning-window',
-    frameNo: '01 / 04',
-    timeStamp: 'Morning · Near the Window',
-    title: 'Before the House Wakes Up',
-    subtitle: 'Quiet sunlight, a denim lap apron, and her light blue hook.',
-    story: [
-      'Before the kitchen gets busy, she takes half an hour by the window where daylight falls clean across the cotton yarn.',
-      'No hourly quota, no noisy room — every flower grows at a calm, unrushed pace.',
-    ],
-    whisper: 'Crafted at home under daylight, never factory lights.',
-    imagePng: '/stories/artisan-1-craft-begins.png',
-    imageWebp: '/stories/artisan-1-craft-begins.webp',
-    alt: 'Dadi wearing glasses crocheting red yarn with a blue crochet hook near a bright window',
-    tiltClass: '-rotate-1',
-    hotspots: [
-      {
-        id: 'hook',
-        xPercent: 61,
-        yPercent: 60,
-        label: '3mm Aluminum Hook',
-        detail: 'Lightweight enough for long afternoons without wrist strain — most dadis guard one favourite hook for decades.',
-      },
-      {
-        id: 'sunlight',
-        xPercent: 32,
-        yPercent: 36,
-        label: 'Natural Morning Light',
-        detail: 'Working from home lets her pick comfortable daytime hours around cooking and resting.',
-      },
-    ],
-  },
-  {
-    id: 'emerald-ring',
-    frameNo: '02 / 04',
-    timeStamp: 'Afternoon · Tea Hour',
-    title: 'Thirty Winters in Her Knuckles',
-    subtitle: 'Look closely at the rings and the stillness of her hands.',
-    story: [
-      'A factory machine stamps synthetic knit in seconds — and feels stiff the moment you touch it.',
-      'Here, decades of muscle memory control stitch tightness intuitively so petals stay crisp yet soft.',
-    ],
-    whisper: 'Minor stitch curves are proof a real person shaped it.',
-    imagePng: '/stories/artisan-2-hands-magic.png',
-    imageWebp: '/stories/artisan-2-hands-magic.webp',
-    alt: 'Close-up of Dadi hands guiding lilac yarn stitch by stitch',
-    tiltClass: 'rotate-1',
-    hotspots: [
-      {
-        id: 'ring',
-        xPercent: 22,
-        yPercent: 48,
-        label: 'Heirloom Gold & Stone Ring',
-        detail: 'These same hands taught daughters chain stitches during summer breaks — now they craft keepsakes shipped across India.',
-      },
-      {
-        id: 'knit',
-        xPercent: 43,
-        yPercent: 79,
-        label: 'Stitch Tension by Feel',
-        detail: 'Seasoned artisans switch stripes and flower curls purely by fingertip feel.',
-      },
-    ],
-  },
-  {
-    id: 'home-veranda',
-    frameNo: '03 / 04',
-    timeStamp: 'Mid-Day · On Her Sofa',
-    title: 'Zero Shifts. Full Dignity.',
-    subtitle: 'Made beside cushions, rugs, and family laughter in Surat.',
-    story: [
-      'Since 2019, instead of renting warehouse floors, we deliver raw yarn and patterns directly to dadis’ doorsteps across Surat.',
-      'Each woman chooses how much work fits her week — resting freely during family visits and festivals.',
-    ],
-    whisper: 'Every order funds independent home earnings.',
-    imagePng: '/stories/artisan-3-creative-process.png',
-    imageWebp: '/stories/artisan-3-creative-process.webp',
-    alt: 'Dadi sitting comfortably at home crafting marigold crochet',
-    tiltClass: '-rotate-1',
-    hotspots: [
-      {
-        id: 'saffron',
-        xPercent: 54,
-        yPercent: 42,
-        label: 'Doorstep Yarn Supply',
-        detail: 'Combed cotton yarn and floral wire are delivered weekly — zero upfront cost for the artisan.',
-      },
-      {
-        id: 'cushion',
-        xPercent: 26,
-        yPercent: 73,
-        label: 'Comfort of Home',
-        detail: 'No daily commute, no rigid shift — she works right beside her own family.',
-      },
-    ],
-  },
-  {
-    id: 'purple-tension',
-    frameNo: '04 / 04',
-    timeStamp: 'Sundown · Sharing Patterns',
-    title: '200+ Homes, One Sisterhood',
-    subtitle: 'Neighbourhood dadis mentoring younger women stitch by stitch.',
-    story: [
-      'Notice the purple yarn coiled softly around her left forefinger — subtle craft techniques pass person-to-person across streets in Surat.',
-      'What began with one conversation now sustains more than two hundred women crafting everyday gifts.',
-    ],
-    whisper: 'Passing heirloom needlecraft to the next generation.',
-    imagePng: '/stories/artisan-4-community-family.png',
-    imageWebp: '/stories/artisan-4-community-family.webp',
-    alt: 'Dadi hands crocheting vibrant rainbow granny squares with lilac thread coiled around her finger',
-    tiltClass: 'rotate-1',
-    hotspots: [
-      {
-        id: 'tension',
-        xPercent: 80,
-        yPercent: 34,
-        label: 'Two-Wrap Finger Tension',
-        detail: 'Wrapping thread around her forefinger keeps tension silky-even across hundreds of petal rows.',
-      },
-      {
-        id: 'granny',
-        xPercent: 45,
-        yPercent: 68,
-        label: 'Colour Sense',
-        detail: 'Bold marigold, ruby, moss, and rose shades balanced naturally without printed moodboards.',
-      },
-    ],
-  },
-];
-
 const PERSPECTIVE_VOICES: PerspectiveVoice[] = [
   {
     id: 'dadi',
@@ -330,17 +173,12 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   const { addToShopifyCart } = useCart();
   const prefersReduced = useReducedMotion();
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const albumTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const sectionRefs = {
     craft: useRef<HTMLElement>(null),
-    album: useRef<HTMLElement>(null),
     faq: useRef<HTMLElement>(null),
   };
 
-  // Drag/swipe state for tactile album & intentional slider drag
-  const swipeStartX = useRef<number | null>(null);
-  const swipeStartY = useRef<number | null>(null);
+  // Intentional comparison slider drag state
   const sliderBoxRef = useRef<HTMLDivElement>(null);
   const isDraggingSlider = useRef(false);
 
@@ -348,12 +186,9 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   const [selectedPairIndex, setSelectedPairIndex] = useState(0);
   const [sliderPercent, setSliderPercent] = useState(50);
   const [isPresetGlide, setIsPresetGlide] = useState(false);
-  const [activeFrameIndex, setActiveFrameIndex] = useState(1);
-  const [activeHotspotId, setActiveHotspotId] = useState<string>(ALBUM_FRAMES[1].hotspots[0].id);
   const [activeVoiceIndex, setActiveVoiceIndex] = useState(0);
   const [openFaqId, setOpenFaqId] = useState<string | null>('delivery-timeline');
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
-  const [lightboxFrame, setLightboxFrame] = useState<AlbumFrame | null>(null);
 
   const currentPair = TRANSFORMATION_PAIRS[selectedPairIndex];
   const liveSliderProduct = useMemo(
@@ -370,21 +205,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
     900
   );
 
-  const currentFrame = ALBUM_FRAMES[activeFrameIndex];
-  const currentHotspot =
-    currentFrame.hotspots.find((h) => h.id === activeHotspotId) || currentFrame.hotspots[0];
   const currentVoice = PERSPECTIVE_VOICES[activeVoiceIndex];
-
-  useEffect(() => {
-    setActiveHotspotId(ALBUM_FRAMES[activeFrameIndex].hotspots[0].id);
-  }, [activeFrameIndex]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (lightboxFrame && !dialog.open) dialog.showModal();
-    else if (!lightboxFrame && dialog.open) dialog.close();
-  }, [lightboxFrame]);
 
   // Quick Add handler connected directly to Shopify Cart
   const handleQuickAdd = useCallback(
@@ -437,40 +258,6 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   const handleSliderHandleTouchMove = (e: React.TouchEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     updateSliderFromClientX(e.touches[0].clientX);
-  };
-
-  // Album keyboard & touch swipe
-  const handleAlbumTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const len = ALBUM_FRAMES.length;
-    let next: number | null = null;
-    if (e.key === 'ArrowRight') next = (activeFrameIndex + 1) % len;
-    else if (e.key === 'ArrowLeft') next = (activeFrameIndex - 1 + len) % len;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = len - 1;
-
-    if (next !== null) {
-      e.preventDefault();
-      setActiveFrameIndex(next);
-      albumTabRefs.current[next]?.focus();
-    }
-  };
-
-  const handleDeckTouchStart = (e: React.TouchEvent) => {
-    swipeStartX.current = e.touches[0].clientX;
-    swipeStartY.current = e.touches[0].clientY;
-  };
-
-  const handleDeckTouchEnd = (e: React.TouchEvent) => {
-    if (swipeStartX.current === null || swipeStartY.current === null) return;
-    const dx = e.changedTouches[0].clientX - swipeStartX.current;
-    const dy = e.changedTouches[0].clientY - swipeStartY.current;
-    swipeStartX.current = null;
-    swipeStartY.current = null;
-
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-      if (dx < 0) setActiveFrameIndex((i) => (i + 1) % ALBUM_FRAMES.length);
-      else setActiveFrameIndex((i) => (i - 1 + ALBUM_FRAMES.length) % ALBUM_FRAMES.length);
-    }
   };
 
   const scrollToSection = (key: keyof typeof sectionRefs) => {
@@ -801,222 +588,9 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
       </section>
 
       {/* =====================================================================
-          4. ACT 3 — FOUR MOMENTS ALBUM & INTERACTIVE PINS
+          3. ACT 3 — PRACTICAL CARE FAQ + THREE-VOICE LETTER SIDE-BY-SIDE ON DESKTOP
           ===================================================================== */}
-      <section ref={sectionRefs.album} className="w-full bg-[#D9EEF5]/55 border-y border-[#7BBFD4]/35 py-12 sm:py-20 scroll-mt-14">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-10">
-            <div className="space-y-1">
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#811B2B]">
-                Swipe Photos · Tap Circles to Inspect
-              </p>
-              <h2 className="font-black text-2xl sm:text-4xl text-[#641623] tracking-tight">
-                <span>Four quiet moments from </span>
-                <span className="font-script font-normal text-[1.2em] text-[#811B2B]">
-                  her day
-                </span>
-              </h2>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="Dadi Photo Album Moments"
-              onKeyDown={handleAlbumTabKeyDown}
-              className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
-            >
-              {ALBUM_FRAMES.map((frame, idx) => {
-                const selected = idx === activeFrameIndex;
-                return (
-                  <button
-                    key={frame.id}
-                    ref={(el) => {
-                      albumTabRefs.current[idx] = el;
-                    }}
-                    id={`album-tab-${frame.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => setActiveFrameIndex(idx)}
-                    className={`flex-none min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${selected
-                      ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] border-b-[3px] border-b-[#F7BE44]'
-                      : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 border-b-[3px] border-b-transparent hover:bg-[#FFF5CC]'
-                      }`}
-                  >
-                    0{idx + 1}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div
-            role="tabpanel"
-            id={`album-panel-${currentFrame.id}`}
-            aria-labelledby={`album-tab-${currentFrame.id}`}
-            tabIndex={0}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center"
-          >
-            {/* Left Print Stack */}
-            <div
-              onTouchStart={handleDeckTouchStart}
-              onTouchEnd={handleDeckTouchEnd}
-              className="lg:col-span-6 relative max-w-[440px] w-full mx-auto touch-pan-y pt-1 pb-3"
-            >
-              <button
-                type="button"
-                aria-label="Next photograph in stack"
-                onClick={() => setActiveFrameIndex((i) => (i + 1) % ALBUM_FRAMES.length)}
-                className="hidden sm:block absolute inset-x-4 top-4 bottom-1 bg-[#FFFDF8] rounded-[6px] border border-[#641623]/12 shadow-md rotate-[3deg] cursor-pointer hover:rotate-[4.5deg] transition-transform"
-              />
-              <div
-                aria-hidden="true"
-                className="hidden sm:block absolute inset-x-6 top-5 bottom-0 bg-[#FFF5CC] rounded-[6px] border border-[#641623]/10 shadow-sm -rotate-[2deg]"
-              />
-
-              <div
-                className={`relative z-10 bg-[#FFFDF8] p-2.5 sm:p-4 pb-4 rounded-[6px] border border-[#641623]/15 shadow-[0_18px_42px_rgba(100,22,35,0.13)] ${currentFrame.tiltClass}`}
-              >
-                <div className="relative overflow-hidden aspect-[4/4.1] bg-[#EFE6DC]">
-                  <picture>
-                    <source srcSet={currentFrame.imageWebp} type="image/webp" />
-                    <img
-                      src={currentFrame.imagePng}
-                      alt={currentFrame.alt}
-                      className="w-full h-full object-cover select-none"
-                    />
-                  </picture>
-
-                  {currentFrame.hotspots.map((spot) => {
-                    const isOpen = spot.id === currentHotspot.id;
-                    return (
-                      <button
-                        key={spot.id}
-                        type="button"
-                        aria-pressed={isOpen}
-                        aria-label={`Inspect detail: ${spot.label}`}
-                        onClick={() => setActiveHotspotId(spot.id)}
-                        style={{
-                          left: `${spot.xPercent}%`,
-                          top: `${spot.yPercent}%`,
-                        }}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center cursor-pointer group rounded-full"
-                      >
-                        <span
-                          className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-150 border-2 shadow-md ${isOpen
-                            ? 'bg-[#811B2B] border-[#FFFDF8] scale-115'
-                            : 'bg-[#FFFDF8]/90 border-[#641623] group-hover:scale-110'
-                            }`}
-                        >
-                          <span
-                            className={`w-2 h-2 rounded-full ${isOpen ? 'bg-[#F7BE44]' : 'bg-[#641623]'
-                              }`}
-                          />
-                        </span>
-                      </button>
-                    );
-                  })}
-
-                  <button
-                    type="button"
-                    onClick={() => setLightboxFrame(currentFrame)}
-                    aria-label={`Expand photograph: ${currentFrame.title}`}
-                    className="absolute bottom-2.5 right-2.5 min-h-[36px] px-3 py-1 rounded-full bg-[#2D2424]/75 backdrop-blur-xs text-[#FFFDF8] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#641623] transition-colors cursor-pointer"
-                  >
-                    <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Zoom</span>
-                  </button>
-                </div>
-
-                <div className="mt-3 px-1 flex items-baseline justify-between gap-2">
-                  <span className="font-script text-lg sm:text-xl text-[#641623]">
-                    {currentFrame.timeStamp}
-                  </span>
-                  <span className="text-[11px] font-bold tracking-widest text-[#811B2B]/65">
-                    {currentFrame.frameNo}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Story Column */}
-            <div className="lg:col-span-6 space-y-4 text-left">
-              <div>
-                <h3 className="font-black text-2xl sm:text-3xl text-[#641623] tracking-tight leading-snug">
-                  {currentFrame.title}
-                </h3>
-                <p className="mt-1 font-semibold text-sm sm:text-base text-[#811B2B]">
-                  {currentFrame.subtitle}
-                </p>
-              </div>
-
-              <div className="space-y-2.5 text-sm sm:text-base text-[#2D2424]/85 leading-relaxed">
-                {currentFrame.story.map((para, idx) => (
-                  <p key={idx}>{para}</p>
-                ))}
-              </div>
-
-              <div className="rounded-2xl bg-[#FFFDF8] border border-[#641623]/15 p-3.5 sm:p-4 shadow-2xs space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#811B2B]">
-                    Craft Note
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {currentFrame.hotspots.map((spot, sIdx) => (
-                      <button
-                        key={spot.id}
-                        type="button"
-                        onClick={() => setActiveHotspotId(spot.id)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${spot.id === currentHotspot.id
-                          ? 'bg-[#641623] text-[#FBF8CF]'
-                          : 'bg-[#FFF5CC] text-[#641623]'
-                          }`}
-                      >
-                        Detail {sIdx + 1}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <p className="font-bold text-sm text-[#641623]">{currentHotspot.label}</p>
-                <p className="text-xs sm:text-sm text-[#2D2424]/80 leading-relaxed">
-                  {currentHotspot.detail}
-                </p>
-              </div>
-
-              <div className="pt-1 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveFrameIndex((i) => (i - 1 + ALBUM_FRAMES.length) % ALBUM_FRAMES.length)
-                  }
-                  className="flex-shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-full bg-[#FFFDF8] border border-[#641623]/25 text-xs sm:text-sm font-bold text-[#641623] hover:bg-[#FFF5CC] cursor-pointer"
-                >
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                  <span>Previous</span>
-                </button>
-
-                <span className="text-xs font-semibold text-[#641623]/65 hidden xl:inline text-center">
-                  {currentFrame.whisper}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveFrameIndex((i) => (i + 1) % ALBUM_FRAMES.length)}
-                  className="flex-shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-full bg-[#641623] text-[#FBF8CF] text-xs sm:text-sm font-bold hover:bg-[#811B2B] cursor-pointer"
-                >
-                  <span>Next photo</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          5. ACT 4 — PRACTICAL CARE FAQ + THREE-VOICE LETTER SIDE-BY-SIDE ON DESKTOP
-          ===================================================================== */}
-      <section ref={sectionRefs.faq} className="max-w-6xl mx-auto px-3.5 sm:px-8 lg:px-12 py-12 sm:py-20 scroll-mt-14">
+      <section ref={sectionRefs.faq} className="max-w-6xl mx-auto px-3.5 sm:px-8 lg:px-12 py-12 sm:py-20 border-t border-[#641623]/10 scroll-mt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left: Real Practical Ordering & Care Answers */}
           <div className="lg:col-span-6 bg-[#FFFDF8] rounded-[24px] border border-[#641623]/15 p-5 sm:p-7 shadow-xs">
@@ -1134,55 +708,6 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           </button>
         </div>
       </section>
-
-      {/* =====================================================================
-          7. NATIVE <dialog> PHOTO LIGHTBOX
-          ===================================================================== */}
-      <dialog
-        ref={dialogRef}
-        aria-labelledby="dadi-photo-modal-title"
-        onClose={() => setLightboxFrame(null)}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) setLightboxFrame(null);
-        }}
-        className="m-auto w-[92vw] max-w-3xl rounded-[22px] bg-[#FFFDF8] p-0 border border-[#641623]/20 shadow-2xl backdrop:bg-[#2D2424]/75 backdrop:backdrop-blur-xs"
-      >
-        {lightboxFrame && (
-          <div className="p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#811B2B]">
-                  {lightboxFrame.frameNo} · {lightboxFrame.timeStamp}
-                </p>
-                <h2 id="dadi-photo-modal-title" className="font-black text-lg sm:text-xl text-[#641623]">
-                  {lightboxFrame.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLightboxFrame(null)}
-                aria-label="Close photograph"
-                className="min-h-[42px] min-w-[42px] rounded-full bg-[#FFF5CC] text-[#641623] flex items-center justify-center hover:bg-[#811B2B] hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="overflow-hidden rounded-[14px] bg-[#EFE6DC]">
-              <picture>
-                <source srcSet={lightboxFrame.imageWebp} type="image/webp" />
-                <img
-                  src={lightboxFrame.imagePng}
-                  alt={lightboxFrame.alt}
-                  className="w-full max-h-[70dvh] object-contain"
-                />
-              </picture>
-            </div>
-            <p className="mt-3 text-xs sm:text-sm text-[#641623]/80 italic text-center">
-              {lightboxFrame.whisper}
-            </p>
-          </div>
-        )}
-      </dialog>
     </div>
   );
 };
