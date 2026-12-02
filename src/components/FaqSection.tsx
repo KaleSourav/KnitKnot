@@ -53,22 +53,9 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
     <section
       id="section-faq"
       aria-labelledby="home-faq-heading"
-      className="w-full bg-[#FBF8CF] pt-6 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6 lg:px-8 font-['Fredoka']"
+      className="w-full bg-[#FBF8CF] pt-8 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6 lg:px-8 font-['Fredoka']"
     >
       <div className="max-w-5xl mx-auto">
-        {/* Top Dashed Stitch Separator matching Knotsnco storefront */}
-        <div className="w-full overflow-hidden flex justify-center mb-8 sm:mb-12" aria-hidden="true">
-          <svg viewBox="0 0 1200 24" fill="none" preserveAspectRatio="none" className="w-full max-w-4xl h-4 text-[#641623]/30">
-            <path
-              d="M 10 12 Q 60 2 110 12 T 210 12 T 310 12 T 410 12 T 510 12 T 610 12 T 710 12 T 810 12 T 910 12 T 1010 12 T 1110 12 T 1190 12"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeDasharray="10 8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
         {/* Heading */}
         <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
           <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#811B2B] mb-2">

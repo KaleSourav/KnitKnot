@@ -48,8 +48,8 @@ const OCCASIONS: OccasionItem[] = [
   {
     id: 'thank-you',
     title: 'thank you',
-    image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_ILJ324gG_1791261175791_15gnocsy0dnjr8n_45d62cde-a8e0-4c17-9471-f089eb29e55f.jpg?v=1793949837',
-    hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_ILJ324gG_1791261175343_ztlyg0gy5cuo0oj_5ae25ddc-e1d8-4523-b019-019923f9150e.jpg?v=1793949837',
+    image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171133_ppm15wu6ir03zlw.jpg?v=1793949877',
+    hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171212_f0o9dx165knbcyv.jpg?v=1793949877',
     badgeLabel: 'gratitude',
     badgeIcon: (
       <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[#641623]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -127,87 +127,15 @@ export const ShopTheOccasionSection: React.FC<ShopTheOccasionSectionProps> = ({
   };
 
   return (
-    <section className="w-full bg-[#FBF8CF] pt-3 pb-10 sm:pt-5 sm:pb-14 overflow-hidden font-['Fredoka']">
+    <section className="w-full bg-[#FBF8CF] pt-8 pb-10 sm:pt-12 sm:pb-14 overflow-hidden font-['Fredoka']">
       <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* 1. Top Whimsical Wavy Stitched Line with Smiling 5-Petal Flower Divider */}
-        <div className="w-full flex justify-center mb-4 sm:mb-6" aria-hidden="true">
-          <svg
-            viewBox="0 0 1200 48"
-            fill="none"
-            preserveAspectRatio="xMidYMid meet"
-            className="w-full max-w-[960px] h-8 sm:h-11 overflow-visible select-none"
-          >
-            {/* Left Curvy Wavy Dashed Stitch Line */}
-            <path
-              d="M 20 24 C 75 12, 135 36, 195 24 C 255 12, 315 36, 375 24 C 435 12, 495 36, 565 24"
-              stroke="#641623"
-              strokeWidth="2.8"
-              strokeDasharray="22 14"
-              strokeLinecap="round"
-              className="opacity-75"
-            />
-
-            {/* Center Smiling 5-Petal Flower Mascot */}
-            <g transform="translate(600, 24)" className="cursor-pointer group">
-              <circle cx="0" cy="-11" r="7.5" fill="#F7BE44" stroke="#641623" strokeWidth="2.4" strokeLinejoin="round" />
-              <circle cx="10.5" cy="-3.5" r="7.5" fill="#F7BE44" stroke="#641623" strokeWidth="2.4" strokeLinejoin="round" />
-              <circle cx="6.5" cy="9" r="7.5" fill="#F7BE44" stroke="#641623" strokeWidth="2.4" strokeLinejoin="round" />
-              <circle cx="-6.5" cy="9" r="7.5" fill="#F7BE44" stroke="#641623" strokeWidth="2.4" strokeLinejoin="round" />
-              <circle cx="-10.5" cy="-3.5" r="7.5" fill="#F7BE44" stroke="#641623" strokeWidth="2.4" strokeLinejoin="round" />
-              <circle cx="0" cy="0" r="8.5" fill="#FFF9F2" stroke="#641623" strokeWidth="2.4" />
-              <circle cx="-2.6" cy="-1.5" r="1.3" fill="#641623" />
-              <circle cx="2.6" cy="-1.5" r="1.3" fill="#641623" />
-              <path d="M -2.2 2 Q 0 4.2 2.2 2" fill="none" stroke="#641623" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="-4.8" cy="0.5" r="1.1" fill="#F472B6" />
-              <circle cx="4.8" cy="0.5" r="1.1" fill="#F472B6" />
-            </g>
-
-            {/* Right Curvy Wavy Dashed Stitch Line */}
-            <path
-              d="M 635 24 C 705 12, 765 36, 825 24 C 885 12, 945 36, 1005 24 C 1065 12, 1125 36, 1180 24"
-              stroke="#641623"
-              strokeWidth="2.8"
-              strokeDasharray="22 14"
-              strokeLinecap="round"
-              className="opacity-75"
-            />
-          </svg>
-        </div>
-
-        {/* 2. Heading with Whimsical Radiant Dashes: \ | /  shop the occasion  / | \ */}
-        <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 mb-5 sm:mb-7 text-center">
-          <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0"
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          >
-            <line x1="12" y1="16" x2="3" y2="16" />
-            <line x1="14" y1="9" x2="6" y2="5" />
-            <line x1="14" y1="23" x2="6" y2="27" />
-          </svg>
-
-          {/* Heading in Dual-Font Pairing (Fredoka + Flowing Cursive Script like "The candles") */}
+        {/* Heading */}
+        <div className="flex items-center justify-center mb-5 sm:mb-7 text-center">
           <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl text-[#641623] tracking-tight">
             <span>shop </span>
             <span className="font-script text-[1.25em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">the</span>
             <span> occasion</span>
           </h2>
-
-          <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0"
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          >
-            <line x1="20" y1="16" x2="29" y2="16" />
-            <line x1="18" y1="9" x2="26" y2="5" />
-            <line x1="18" y1="23" x2="26" y2="27" />
-          </svg>
         </div>
 
         {/* 3. The 5 Occasion Cards - Mobile Matches Bestsellers View (w-[72vw], Card 2 Peeking) */}

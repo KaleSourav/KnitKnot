@@ -170,96 +170,14 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 
       {/* 2. Main Cloud Body in Theme's Pastel Blue (#D4EFF4) */}
       <section className="w-full bg-[#D4EFF4] py-4 sm:py-7 md:py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Soft Ambient Floating Petals & Fairy Sparkles in the Category Cloud */}
-        <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-          {/* Top-Left Floating Petal */}
-          <div className="absolute top-4 left-6 sm:left-12 opacity-70 animate-[bounce_6s_infinite_ease-in-out]">
-            <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6 text-[#F472B6] -rotate-12" fill="currentColor">
-              <path d="M12 2C8 6 6 12 12 22C18 12 16 6 12 2Z" />
-            </svg>
-          </div>
-
-          {/* Top-Right Floating Daisy */}
-          <div className="absolute top-6 right-8 sm:right-16 opacity-75 animate-[pulse_5s_infinite_ease-in-out]">
-            <svg viewBox="0 0 28 28" className="w-5 h-5 sm:w-6 sm:h-6" fill="none">
-              <circle cx="14" cy="7" r="4" fill="#FFFDF8" />
-              <circle cx="21" cy="11" r="4" fill="#FFFDF8" />
-              <circle cx="20" cy="18" r="4" fill="#FFFDF8" />
-              <circle cx="14" cy="21" r="4" fill="#FFFDF8" />
-              <circle cx="8" cy="18" r="4" fill="#FFFDF8" />
-              <circle cx="7" cy="11" r="4" fill="#FFFDF8" />
-              <circle cx="14" cy="14" r="4.5" fill="#FBBF24" />
-            </svg>
-          </div>
-
-          {/* Mid-Left Golden Sparkle */}
-          <div className="absolute top-1/2 left-4 sm:left-8 opacity-65 -translate-y-1/2 animate-[spin_8s_linear_infinite]">
-            <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#F59E0B]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-            </svg>
-          </div>
-
-          {/* Mid-Right Floating Peach Petal */}
-          <div className="absolute top-2/3 right-4 sm:right-10 opacity-70 animate-[bounce_7s_infinite_ease-in-out]">
-            <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6 text-[#FBBF24] rotate-45" fill="currentColor">
-              <path d="M12 2C8 6 6 12 12 22C18 12 16 6 12 2Z" />
-            </svg>
-          </div>
-
-          {/* Bottom-Left Pink Petal */}
-          <div className="absolute bottom-6 left-12 sm:left-24 opacity-60 animate-[pulse_6s_infinite]">
-            <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 text-[#FDA4AF] rotate-12" fill="currentColor">
-              <path d="M12 2C8 6 6 12 12 22C18 12 16 6 12 2Z" />
-            </svg>
-          </div>
-
-          {/* Bottom-Right Fairy Sparkle */}
-          <div className="absolute bottom-8 right-16 sm:right-32 opacity-70 animate-[spin_10s_linear_infinite]">
-            <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[#DE637E]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-            </svg>
-          </div>
-        </div>
-
         <div className="w-full max-w-[1240px] mx-auto relative z-10">
-          {/* Header with Whimsical Radiant Dashes (Spacious & Clean) */}
+          {/* Header */}
           <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 md:mb-10 text-center">
-            <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 text-center">
-              {/* Left Radiant Dashes */}
-              <svg
-                className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-[#641623] flex-shrink-0"
-                viewBox="0 0 32 32"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              >
-                <line x1="12" y1="16" x2="3" y2="16" />
-                <line x1="14" y1="9" x2="6" y2="5" />
-                <line x1="14" y1="23" x2="6" y2="27" />
-              </svg>
-
-              {/* Heading in Dual-Font Pairing (Fredoka + Flowing Cursive Script) */}
-              <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] text-[#641623] tracking-tight whitespace-nowrap">
-                <span>shop </span>
-                <span className="font-script text-[1.25em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">by</span>
-                <span> category</span>
-              </h2>
-
-              {/* Right Radiant Dashes */}
-              <svg
-                className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-[#641623] flex-shrink-0"
-                viewBox="0 0 32 32"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              >
-                <line x1="20" y1="16" x2="29" y2="16" />
-                <line x1="18" y1="9" x2="26" y2="5" />
-                <line x1="18" y1="23" x2="26" y2="27" />
-              </svg>
-            </div>
+            <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] text-[#641623] tracking-tight whitespace-nowrap">
+              <span>shop </span>
+              <span className="font-script text-[1.25em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">by</span>
+              <span> category</span>
+            </h2>
           </div>
 
           {/* =========================================================================
@@ -319,27 +237,9 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
           </div>
 
           {/* =========================================================================
-              STAGE 5: STITCHED YARN TRAIL & FINAL INVITATION STATION
+              FINAL INVITATION STATION
               ========================================================================= */}
           <div className="relative mt-8 sm:mt-12 flex flex-col items-center justify-center text-center">
-            {/* Playful Stitched Yarn Trail connecting down to the Invitation */}
-            <div className="w-full max-w-[340px] sm:max-w-[480px] h-8 flex items-center justify-center mb-3 pointer-events-none">
-              <svg viewBox="0 0 400 30" className="w-full h-full overflow-visible" fill="none">
-                {/* Wavy stitched yarn thread in burgundy */}
-                <path
-                  d="M 10 15 Q 60 0, 110 15 T 210 15 T 310 15 T 390 15"
-                  stroke="#811B2B"
-                  strokeWidth="2.5"
-                  strokeDasharray="6 5"
-                  strokeLinecap="round"
-                />
-                {/* Cute daisy at center of trail */}
-                <circle cx="200" cy="15" r="4.5" fill="#F5D76E" stroke="#641623" strokeWidth="1.5" />
-                <circle cx="100" cy="15" r="3" fill="#FDA4AF" />
-                <circle cx="300" cy="15" r="3" fill="#7FE5BD" />
-              </svg>
-            </div>
-
             {/* Final Invitation Speech Bubble */}
             <div className="max-w-[560px] bg-[#FFF5CC] border-[2px] border-[#641623] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] mb-4 relative">
               <p className="font-['Fredoka'] font-bold text-base sm:text-xl text-[#811B2B]">

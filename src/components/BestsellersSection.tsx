@@ -158,82 +158,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
   };
 
   return (
-    <section className="w-full bg-[#FBF8CF] pt-3 pb-12 sm:pt-5 sm:pb-16 px-4 sm:px-6 lg:px-8">
+    <section className="w-full bg-[#FBF8CF] pt-8 pb-12 sm:pt-12 sm:pb-16 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-[1340px] mx-auto flex flex-col items-center">
-        {/* 1. Curvy Dashed Stitch Divider with Centered Yarn Ball Icon */}
-        <div className="w-full mb-5 sm:mb-7 px-2">
-          <svg
-            viewBox="0 0 1200 64"
-            className="w-full h-auto text-[#641623] overflow-visible"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Left Curvy Wavy Dashed Stitch Line */}
-            <path
-              d="M 15 32 C 160 16, 310 46, 450 24 C 500 16, 545 28, 568 32"
-              stroke="#641623"
-              strokeWidth="2.8"
-              strokeDasharray="22 14"
-              strokeLinecap="round"
-              className="opacity-85"
-            />
-
-            {/* Authentic Yarn Ball Icon in Center */}
-            <g transform="translate(600, 32)">
-              <circle cx="0" cy="0" r="18" fill="#FBF8CF" stroke="#641623" strokeWidth="2.8" />
-              <path d="M -13 -7 C -7 -14, 2 -14, 12 -8" stroke="#641623" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M -16 1 C -8 -6, 2 -5, 14 -1" stroke="#641623" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M -14 9 C -7 3, 4 4, 15 5" stroke="#641623" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M -9 15 C -3 10, 5 10, 11 13" stroke="#641623" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M -4 -16 C 3 -6, 3 7, -3 16" stroke="#641623" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M 4 -16 C 10 -5, 9 8, 5 16" stroke="#641623" strokeWidth="2.4" strokeLinecap="round" />
-            </g>
-
-            {/* Right Curvy Wavy Dashed Stitch Line */}
-            <path
-              d="M 632 32 C 655 28, 700 16, 750 24 C 890 46, 1040 16, 1185 32"
-              stroke="#641623"
-              strokeWidth="2.8"
-              strokeDasharray="22 14"
-              strokeLinecap="round"
-              className="opacity-85"
-            />
-          </svg>
-        </div>
-
-        {/* 2. Heading with 4-Point Sparkle Stars: ✦ bestsellers ✦ */}
+        {/* Heading */}
         <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 text-center">
-          <div className="flex items-center justify-center gap-3 sm:gap-4">
-            {/* Left 4-Point Sparkle Star */}
-            <svg
-              className="w-5 h-5 sm:w-7 sm:h-7 text-[#641623] flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="#FFFDF9"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            >
-              <path d="M 12 1.5 Q 12 12 22.5 12 Q 12 12 12 22.5 Q 12 12 1.5 12 Q 12 12 12 1.5 Z" />
-            </svg>
-
-            {/* Heading in Dual-Font Pairing (Fredoka + Flowing Cursive Script like "The candles") */}
-            <h2 className="font-['Fredoka'] font-bold text-3xl sm:text-4xl md:text-5xl text-[#641623] tracking-tight">
-              <span className="font-script font-normal text-[1.18em] text-[#811B2B] lowercase mr-2 sm:mr-3 inline-block -rotate-2">our</span>
-              <span>bestsellers</span>
-            </h2>
-
-            {/* Right 4-Point Sparkle Star */}
-            <svg
-              className="w-5 h-5 sm:w-7 sm:h-7 text-[#641623] flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="#FFFDF9"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            >
-              <path d="M 12 1.5 Q 12 12 22.5 12 Q 12 12 12 22.5 Q 12 12 1.5 12 Q 12 12 12 1.5 Z" />
-            </svg>
-          </div>
+          <h2 className="font-['Fredoka'] font-bold text-3xl sm:text-4xl md:text-5xl text-[#641623] tracking-tight">
+            <span className="font-script font-normal text-[1.18em] text-[#811B2B] lowercase mr-2 sm:mr-3 inline-block -rotate-2">our</span>
+            <span>bestsellers</span>
+          </h2>
 
           {/* Subtitle Link */}
           <button

@@ -100,84 +100,15 @@ export const WhyChooseSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full bg-[#FBF8CF] pt-8 pb-20 sm:pt-14 sm:pb-28 overflow-hidden font-['Fredoka'] select-none">
+    <section className="w-full bg-[#FBF8CF] pt-10 pb-20 sm:pt-16 sm:pb-28 overflow-hidden font-['Fredoka'] select-none">
       <div className="w-full max-w-[1780px] 2xl:max-w-[1900px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Whimsical Curvy Dashed Stitch Divider */}
-        <div className="w-full flex justify-center mb-5 sm:mb-7" aria-hidden="true">
-          <svg
-            viewBox="0 0 1200 48"
-            fill="none"
-            preserveAspectRatio="xMidYMid meet"
-            className="w-full max-w-[960px] h-8 sm:h-11 overflow-visible"
-          >
-            <path
-              d="M 20 24 C 75 12, 135 36, 195 24 C 255 12, 315 36, 375 24 C 435 12, 495 36, 565 24"
-              stroke="#641623"
-              strokeWidth="2.8"
-              strokeDasharray="22 14"
-              strokeLinecap="round"
-              className="opacity-75"
-            />
-            {/* Center Mascot Badge */}
-            <g transform="translate(600, 24)">
-              <circle cx="0" cy="0" r="16" fill="#FBF8CF" stroke="#641623" strokeWidth="2.4" />
-              <path
-                d="M 0 5 C -7 -3, -11 -7, -11 -11 C -11 -15, -7 -18, -2 -18 C 1 -18, 0 -16, 0 -16 C 0 -16, -1 -18, 2 -18 C 7 -18, 11 -15, 11 -11 C 11 -7, 7 -3, 0 5 Z"
-                transform="translate(0, 6) scale(0.65)"
-                fill="#F472B6"
-                stroke="#641623"
-                strokeWidth="1.8"
-              />
-              <circle cx="-3.5" cy="-2.5" r="1.3" fill="#641623" />
-              <circle cx="3.5" cy="-2.5" r="1.3" fill="#641623" />
-              <path d="M -2 1.5 Q 0 3.5 2 1.5" fill="none" stroke="#641623" strokeWidth="1.6" strokeLinecap="round" />
-            </g>
-            <path
-              d="M 635 24 C 705 12, 765 36, 825 24 C 885 12, 945 36, 1005 24 C 1065 12, 1125 36, 1180 24"
-              stroke="#641623"
-              strokeWidth="2.8"
-              strokeDasharray="22 14"
-              strokeLinecap="round"
-              className="opacity-75"
-            />
-          </svg>
-        </div>
-
         {/* Section Heading */}
         <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-16">
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3.5">
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0"
-              viewBox="0 0 32 32"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            >
-              <line x1="12" y1="16" x2="3" y2="16" />
-              <line x1="14" y1="9" x2="6" y2="5" />
-              <line x1="14" y1="23" x2="6" y2="27" />
-            </svg>
-
-            <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] text-[#641623] tracking-tight">
-              <span>why </span>
-              <span className="font-script text-[1.22em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">choose</span>
-              <span> knotsnco</span>
-            </h2>
-
-            <svg
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0"
-              viewBox="0 0 32 32"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            >
-              <line x1="20" y1="16" x2="29" y2="16" />
-              <line x1="18" y1="9" x2="26" y2="5" />
-              <line x1="18" y1="23" x2="26" y2="27" />
-            </svg>
-          </div>
+          <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] text-[#641623] tracking-tight">
+            <span>why </span>
+            <span className="font-script text-[1.22em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">choose</span>
+            <span> knotsnco</span>
+          </h2>
           <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/75 mt-1.5 max-w-md inline-flex items-center justify-center gap-1.5 flex-wrap">
             <span>a little yarn, a lot of love, and a forever keepsake for you</span>
             <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />

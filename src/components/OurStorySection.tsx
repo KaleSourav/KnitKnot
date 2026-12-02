@@ -1,5 +1,5 @@
 import React from 'react';
-import { SparkleIcon, DaisyIcon, CrochetHeartIcon } from './ArtisanIcons';
+import { CrochetHeartIcon } from './ArtisanIcons';
 
 interface OurStorySectionProps {
   onStoryClick?: () => void;
@@ -57,24 +57,7 @@ const StoryPhotoTile: React.FC<{
 
 export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }) => {
   return (
-    <section id="section-story" className="w-full bg-[#FBF8CF] pt-4 sm:pt-6 pb-16 sm:pb-24 lg:pb-28 text-[#2D2424] overflow-hidden font-['Fredoka']">
-      {/* 1. Golden Wavy Sine Divider at Top Transition from Bestsellers */}
-      <div className="w-full overflow-hidden flex justify-center -mt-2 sm:-mt-4 mb-10 sm:mb-14 lg:mb-18" aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 24"
-          fill="none"
-          preserveAspectRatio="none"
-          className="w-full h-4 sm:h-5 text-[#F7BE44]"
-        >
-          <path
-            d="M0 12 C 30 0, 60 24, 90 12 C 120 0, 150 24, 180 12 C 210 0, 240 24, 270 12 C 300 0, 330 24, 360 12 C 390 0, 420 24, 450 12 C 480 0, 510 24, 540 12 C 570 0, 600 24, 630 12 C 660 0, 690 24, 720 12 C 750 0, 780 24, 810 12 C 840 0, 870 24, 900 12 C 930 0, 960 24, 990 12 C 1020 0, 1050 24, 1080 12 C 1110 0, 1140 24, 1170 12 C 1200 0, 1230 24, 1260 12 C 1290 0, 1320 24, 1350 12 C 1380 0, 1410 24, 1440 12"
-            stroke="currentColor"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-
+    <section id="section-story" className="w-full bg-[#FBF8CF] pt-10 sm:pt-14 pb-16 sm:pb-24 lg:pb-28 text-[#2D2424] overflow-hidden font-['Fredoka']">
       {/* Full-Screen Section Coverage Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-16 xl:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 xl:gap-18 items-center">
@@ -94,11 +77,6 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
 
               {/* Illustrated Smiling Dadi Crocheting Doodle right after the heading */}
               <div className="relative flex-shrink-0 pr-2 sm:pr-3">
-                <span aria-hidden="true" className="contents">
-                  <SparkleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 absolute -top-1 left-0 text-[#F7BE44] -rotate-12 pointer-events-none" />
-                  <DaisyIcon className="w-4 h-4 sm:w-5 sm:h-5 absolute top-8 -right-1 sm:-right-2 rotate-12 pointer-events-none" />
-                  <SparkleIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 absolute bottom-4 -left-2 text-[#F7BE44] rotate-12 pointer-events-none" />
-                </span>
                 <picture className="block">
                   <source srcSet="/stories/dadi-doodle.webp" type="image/webp" />
                   <img

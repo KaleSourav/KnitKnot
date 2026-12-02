@@ -31,7 +31,6 @@ import { OrderConfirmationPage } from './components/OrderConfirmationPage';
 import { Footer } from './components/Footer';
 import { DynamicScrollBackground } from './components/DynamicScrollBackground';
 import { ScrollReveal } from './components/ScrollReveal';
-import { SignatureYarnThread } from './components/SignatureYarnThread';
 
 // Mapping from landing page category IDs to Shop category names
 const CATEGORY_MAP: Record<string, string> = {
@@ -436,9 +435,6 @@ function AppInner() {
              LANDING PAGE VIEW (Home)
              ========================================================================= */
           <div className="relative w-full">
-            {/* Signature Scroll-Responsive Yarn Thread Animation */}
-            <SignatureYarnThread />
-
             {/* Hero Landing Banner (Flush with announcement bar, instant LCP render) */}
             <div id="section-hero">
               <HeroBanner
