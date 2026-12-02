@@ -1,4 +1,14 @@
 import React, { useState, useMemo } from 'react';
+import {
+  Cat,
+  Flower,
+  Flower2,
+  Home,
+  KeyRound,
+  Ribbon,
+  ShoppingBag,
+  Sprout,
+} from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
 import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
 
@@ -6,8 +16,6 @@ interface CategoryItem {
   id: string;
   buttonLabel: string;
   count: number;
-  badgeLine1: string;
-  badgeLine2: string;
   image: string;
   hoverImage: string;
   icon: React.ReactNode;
@@ -18,281 +26,67 @@ const CATEGORIES: CategoryItem[] = [
     id: 'flowers',
     buttonLabel: 'FLOWERS',
     count: 87,
-    badgeLine1: '87',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_ocn7Itf__1791261168121_zatq139exytyux3_889a38be-1947-4be8-9d7c-1c62855d22cc.jpg?v=1793949761',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_ocn7Itf__1791261168756_ky8iidjl0m9o7ve_2fab5bc4-8918-4d50-8a6e-07fbbbc81c26.jpg?v=1793949762',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="3.2" fill="currentColor" />
-        <path d="M12 3a2.5 2.5 0 0 0-2.5 2.5c0 1.5 2.5 3.5 2.5 3.5s2.5-2 2.5-3.5A2.5 2.5 0 0 0 12 3z" fill="currentColor" fillOpacity="0.2" />
-        <path d="M12 21a2.5 2.5 0 0 0 2.5-2.5c0-1.5-2.5-3.5-2.5-3.5s-2.5 2-2.5 3.5A2.5 2.5 0 0 0 12 21z" fill="currentColor" fillOpacity="0.2" />
-        <path d="M3 12a2.5 2.5 0 0 0 2.5 2.5c1.5 0 3.5-2.5 3.5-2.5s-2-2.5-3.5-2.5A2.5 2.5 0 0 0 3 12z" fill="currentColor" fillOpacity="0.2" />
-        <path d="M21 12a2.5 2.5 0 0 0-2.5-2.5c-1.5 0-3.5 2.5-3.5 2.5s2 2.5 3.5 2.5A2.5 2.5 0 0 0 21 12z" fill="currentColor" fillOpacity="0.2" />
-      </svg>
-    ),
+    icon: <Flower2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={2.2} />,
   },
   {
     id: 'bouquets',
     buttonLabel: 'BOUQUETS',
     count: 42,
-    badgeLine1: '42',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171133_ppm15wu6ir03zlw.jpg?v=1793949877',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171212_f0o9dx165knbcyv.jpg?v=1793949877',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-115"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 2a3 3 0 0 0-3 3c0 2 3 5 3 5s3-3 3-5a3 3 0 0 0-3-3z" fill="currentColor" fillOpacity="0.25" />
-        <path d="M7 6a2.5 2.5 0 0 0-2.5 2.5c0 1.5 2.5 4 2.5 4s2.5-2.5 2.5-4A2.5 2.5 0 0 0 7 6z" fill="currentColor" fillOpacity="0.2" />
-        <path d="M17 6a2.5 2.5 0 0 0-2.5 2.5c0 1.5 2.5 4 2.5 4s2.5-2.5 2.5-4A2.5 2.5 0 0 0 17 6z" fill="currentColor" fillOpacity="0.2" />
-        <path d="M8 12l4 10 4-10" />
-        <path d="M9 16h6" />
-      </svg>
-    ),
+    icon: <Flower className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} />,
   },
   {
     id: 'plushies',
     buttonLabel: 'PLUSHIES',
     count: 33,
-    badgeLine1: '33',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_jNuEnN6i_1791261160491_7m8icj05q4ucs7u.jpg?v=1793949882',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_jNuEnN6i_1791261160774_xuc01si95x02g5m.jpg?v=1793949883',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-115"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="6.5" cy="7.5" r="3" fill="currentColor" fillOpacity="0.25" />
-        <circle cx="17.5" cy="7.5" r="3" fill="currentColor" fillOpacity="0.25" />
-        <circle cx="12" cy="14" r="7.5" fill="currentColor" fillOpacity="0.15" />
-        <circle cx="9.5" cy="13" r="1" fill="currentColor" />
-        <circle cx="14.5" cy="13" r="1" fill="currentColor" />
-        <path d="M 10.8 15.5 Q 12 16.8 13.2 15.5" />
-      </svg>
-    ),
+    icon: <Cat className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} />,
   },
   {
     id: 'bags',
     buttonLabel: 'BAGS',
     count: 21,
-    badgeLine1: '21',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/e3wpWmZB_3TNMZBM166_2026-09-29_1_c05a608f-9693-4e83-958b-f353a48288d3.jpg?v=1793949720',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/e3wpWmZB_9PC0EUHCYP_2026-09-29_2_d7d43cb9-5d03-4835-bcfd-439dd06240b2.jpg?v=1793949720',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-6"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="4" y="9" width="16" height="12" rx="3" fill="currentColor" fillOpacity="0.2" />
-        <path d="M 8 9 V 5 A 4 4 0 0 1 16 5 V 9" strokeWidth="2.4" />
-        <path d="M 12 13 V 17 M 10 15 H 14" strokeWidth="2" />
-      </svg>
-    ),
+    icon: <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:-rotate-6" strokeWidth={2.2} />,
   },
   {
     id: 'keychains',
     buttonLabel: 'KEYCHAINS',
     count: 48,
-    badgeLine1: '48',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TpmXihBW_1791261167432_2ekupxrps6ykckj.jpg?v=1793949860',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TpmXihBW_1791261167458_j3kgqq6g5bvdqnu.jpg?v=1793949859',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="9" cy="8" r="4.5" fill="currentColor" fillOpacity="0.2" />
-        <path d="M 12.5 11.5 L 16 15" strokeWidth="2.4" />
-        <circle cx="18" cy="17" r="3.5" fill="currentColor" fillOpacity="0.25" />
-        <path d="M 18 15.5 V 18.5 M 16.5 17 H 19.5" strokeWidth="1.8" />
-      </svg>
-    ),
+    icon: <KeyRound className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={2.2} />,
   },
   {
     id: 'flower-pots',
     buttonLabel: 'FLOWER POTS',
     count: 40,
-    badgeLine1: '40',
-    badgeLine2: 'ITEMS',
-    image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TYaMdzHq_1791261126807_kt9e2taz5tb8j0q_42707d91-48c8-4f99-bebf-80566a71abd1.jpg?v=1793949845',
-    hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TYaMdzHq_1791261127832_0gqtpcxaihze03c_31d7b3ba-6b6f-4461-ba39-0aacbd565b89.jpg?v=1793949844',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M 6 11 L 18 11 L 16.5 21 L 7.5 21 Z" fill="currentColor" fillOpacity="0.2" />
-        <line x1="5" y1="11" x2="19" y2="11" strokeWidth="2.8" />
-        <path d="M 12 11 C 12 7, 7 6, 7 3 C 11 3, 12 6, 12 11" fill="currentColor" fillOpacity="0.25" />
-        <path d="M 12 11 C 12 7, 17 6, 17 3 C 13 3, 12 6, 12 11" fill="currentColor" fillOpacity="0.25" />
-      </svg>
-    ),
+    image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/KwxIcT8S_TOCR5HPCZ8_2026-09-29_1_50c65584-7dad-4a47-988f-5fe7349b76dd.jpg?v=1793949840',
+    hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_MbTBGwFQ_1791261137655_r3ws72hdfmsw1va_48243969-bf74-431e-9e1d-0f3e7e92041b.jpg?v=1793949844',
+    icon: <Sprout className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={2.2} />,
   },
   {
     id: 'home-decor',
     buttonLabel: 'HOME DECOR',
     count: 30,
-    badgeLine1: '30',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/GzWHNryG_Q71ZCDQ83J_2026-09-29_1.jpg?v=1793949884',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_I4rX4lsE_1791261147784_g4z4qifwy2x2ffo.jpg?v=1793949884',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-115"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M 3 13 C 3 6, 21 6, 21 13 Z" fill="currentColor" fillOpacity="0.25" />
-        <path d="M 7 13 L 7 19 A 2 2 0 0 0 9 21 L 15 21 A 2 2 0 0 0 17 19 L 17 13" fill="currentColor" fillOpacity="0.15" />
-        <path d="M 10 21 V 16.5 A 2 2 0 0 1 14 16.5 V 21" strokeWidth="2" />
-        <circle cx="8" cy="9.5" r="1" fill="currentColor" />
-        <circle cx="15.5" cy="9.5" r="1" fill="currentColor" />
-      </svg>
-    ),
+    icon: <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} />,
   },
   {
     id: 'accessories',
     buttonLabel: 'ACCESSORIES',
     count: 28,
-    badgeLine1: '28',
-    badgeLine2: 'ITEMS',
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/yIeeMt1B_UHTT3669DS_2026-09-29_1_6fbf59d8-b422-46c9-831f-50b9737956e7.jpg?v=1793949750',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/yIeeMt1B_8LZ4YJUZLG_2026-09-29_2_2474a603-a2a9-4d75-ae0e-974f8c2d4b33.jpg?v=1793949749',
-    icon: (
-      <svg
-        className="w-4 h-4 sm:w-5 sm:h-5 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-        <path d="M 5 8 C 7.5 10 9.5 12 12 12 C 9.5 12 7.5 14 5 16 C 4 14 4 10 5 8 Z" fill="currentColor" fillOpacity="0.25" />
-        <path d="M 19 8 C 16.5 10 14.5 12 12 12 C 14.5 12 16.5 14 19 16 C 20 14 20 10 19 8 Z" fill="currentColor" fillOpacity="0.25" />
-      </svg>
-    ),
+    icon: <Ribbon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={2.2} />,
   },
 ];
-
-// Crisp handmade SVGs for card micro-animations (strictly NO emojis)
-const SVG_ICONS = {
-  flower: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="3" fill="#F5D76E" />
-      <path d="M12 3a2.2 2.2 0 0 0-2.2 2.2c0 1.2 2.2 2.8 2.2 2.8s2.2-1.6 2.2-2.8A2.2 2.2 0 0 0 12 3z" fill="#FDA4AF" />
-      <path d="M12 21a2.2 2.2 0 0 0 2.2-2.2c0-1.2-2.2-2.8-2.2-2.8s-2.2 1.6-2.2 2.8A2.2 2.2 0 0 0 12 21z" fill="#FDA4AF" />
-      <path d="M3 12a2.2 2.2 0 0 0 2.2 2.2c1.2 0 2.8-2.2 2.8-2.2s-1.6-2.2-2.8-2.2A2.2 2.2 0 0 0 3 12z" fill="#FDA4AF" />
-      <path d="M21 12a2.2 2.2 0 0 0-2.2-2.2c-1.2 0-2.8 2.2-2.8 2.2s1.6 2.2 2.8 2.2A2.2 2.2 0 0 0 21 12z" fill="#FDA4AF" />
-    </svg>
-  ),
-  bouquet: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M12 2a3 3 0 0 0-3 3c0 2 3 5 3 5s3-3 3-5a3 3 0 0 0-3-3z" fill="#FDA4AF" />
-      <path d="M7 6a2.5 2.5 0 0 0-2.5 2.5c0 1.5 2.5 4 2.5 4s2.5-2.5 2.5-4A2.5 2.5 0 0 0 7 6z" fill="#F5D76E" />
-      <path d="M17 6a2.5 2.5 0 0 0-2.5 2.5c0 1.5 2.5 4 2.5 4s2.5-2.5 2.5-4A2.5 2.5 0 0 0 17 6z" fill="#F5D76E" />
-      <path d="M8 12l4 10 4-10" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9 16h6" strokeLinecap="round" />
-    </svg>
-  ),
-  flowerPot: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M6 10h12l-1.5 10h-9z" fill="#D9EEF5" />
-      <path d="M12 10V5m-3 2c0-2 3-3 3-3s3 1 3 3" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  ),
-  bag: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <rect x="5" y="9" width="14" height="11" rx="2.5" fill="#FFF5CC" />
-      <path d="M8 9V6a4 4 0 0 1 8 0v3" strokeWidth="2" />
-      <circle cx="12" cy="14" r="1.5" fill="#811B2B" />
-    </svg>
-  ),
-  keychain: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="10" cy="8" r="4" fill="#F8D9D8" />
-      <path d="M13 11l6 6m-2 0l2 2" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="10" cy="8" r="1.5" fill="#811B2B" />
-    </svg>
-  ),
-  plushie: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="8" cy="7" r="2.5" fill="#FFF5CC" />
-      <circle cx="16" cy="7" r="2.5" fill="#FFF5CC" />
-      <circle cx="12" cy="13" r="6" fill="#FFF5CC" />
-      <circle cx="10" cy="12" r="0.8" fill="#811B2B" />
-      <circle cx="14" cy="12" r="0.8" fill="#811B2B" />
-      <path d="M11 14.5q1 1 2 0" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  ),
-  homeDecor: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M3 12l9-8 9 8v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#FFF5CC" />
-      <rect x="9" y="14" width="6" height="8" fill="#F5D76E" />
-    </svg>
-  ),
-  accessory: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="2.5" fill="#F5D76E" />
-      <path d="M5 8c2.5 2 4.5 4 7 4-2.5 0-4.5 2-7 4-1-2-1-6 0-8z" fill="#FDA4AF" />
-      <path d="M19 8c-2.5 2-4.5 4-7 4 2.5 0 4.5 2 7 4 1-2 1-6 0-8z" fill="#FDA4AF" />
-    </svg>
-  ),
-  star: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F59E0B]" fill="currentColor">
-      <path d="M12 0l3 8.5 8.5 2.5-8.5 3.5-3 8.5-3-8.5-8.5-3.5 8.5-2.5z" />
-    </svg>
-  ),
-  heart: (
-    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]" fill="currentColor">
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-    </svg>
-  ),
-};
 
 interface CategoriesSectionProps {
   onCategorySelect?: (categoryId: string) => void;
@@ -341,7 +135,6 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
       return {
         ...cat,
         count: liveCount,
-        badgeLine1: String(liveCount),
       };
     });
   }, [products]);
@@ -510,162 +303,14 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                       loading="lazy"
                       decoding="async"
                     />
-
-                    {/* Mint Green Scalloped Daisy Flower Badge in Top Right */}
-                    <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-20 pointer-events-none drop-shadow-sm transition-transform duration-300 group-hover:scale-105">
-                      <svg viewBox="0 0 50 50" className="w-6 h-6 sm:w-9 sm:h-9">
-                        {/* 5 Petal Lobes */}
-                        <g fill="#7FE5BD" stroke="#641623" strokeWidth="2.2">
-                          <circle cx="25" cy="14" r="9.5" />
-                          <circle cx="35.5" cy="21.6" r="9.5" />
-                          <circle cx="31.5" cy="34" r="9.5" />
-                          <circle cx="18.5" cy="34" r="9.5" />
-                          <circle cx="14.5" cy="21.6" r="9.5" />
-                        </g>
-                        {/* Center Fill */}
-                        <circle cx="25" cy="25" r="12.5" fill="#7FE5BD" />
-                        {/* Badge Text */}
-                        <text
-                          x="25"
-                          y="22.5"
-                          textAnchor="middle"
-                          fontSize="6.5"
-                          fontWeight="800"
-                          fill="#641623"
-                          fontFamily="Fredoka, sans-serif"
-                          letterSpacing="0.02em"
-                        >
-                          {cat.badgeLine1}
-                        </text>
-                        <text
-                          x="25"
-                          y="30.5"
-                          textAnchor="middle"
-                          fontSize="6.5"
-                          fontWeight="800"
-                          fill="#641623"
-                          fontFamily="Fredoka, sans-serif"
-                          letterSpacing="0.02em"
-                        >
-                          {cat.badgeLine2}
-                        </text>
-                      </svg>
-                    </div>
-
-                    {/* =====================================================================
-                        HOVER MICRO-ANIMATIONS ON CARDS (Strictly SVG, NO emojis)
-                        ===================================================================== */}
-                    {/* Flowers blooming crochet flower */}
-                    {cat.id === 'flowers' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF5CC] border border-[#641623] shadow-md flex items-center justify-center animate-[bounce_2s_infinite]">
-                          {SVG_ICONS.flower}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Bouquets tied bouquet */}
-                    {cat.id === 'bouquets' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF5CC] border border-[#641623] shadow-md flex items-center justify-center animate-[bounce_2s_infinite]">
-                          {SVG_ICONS.bouquet}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Flower Pots swaying plant */}
-                    {cat.id === 'flower-pots' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#D9EEF5] border border-[#641623] shadow-md flex items-center justify-center origin-bottom animate-[wiggle_2.5s_infinite]">
-                          {SVG_ICONS.flowerPot}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Bags hanging & swinging charm */}
-                    {cat.id === 'bags' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F5D76E] border border-[#641623] shadow-md flex items-center justify-center origin-top animate-[wiggle_2s_infinite]">
-                          {SVG_ICONS.bag}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Keychains swinging charm */}
-                    {cat.id === 'keychains' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF5CC] border border-[#641623] shadow-md flex items-center justify-center origin-top animate-[wiggle_1.8s_infinite]">
-                          {SVG_ICONS.keychain}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Plushies bouncing friend */}
-                    {cat.id === 'plushies' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F8D9D8] border border-[#641623] shadow-md flex items-center justify-center animate-[bounce_1.5s_infinite]">
-                          {SVG_ICONS.plushie}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Home Decor cozy spark */}
-                    {cat.id === 'home-decor' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF5CC] border border-[#641623] shadow-md flex items-center justify-center animate-[spin_6s_linear_infinite]">
-                          {SVG_ICONS.star}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Accessories hairclip sparkle */}
-                    {cat.id === 'accessories' && (
-                      <div
-                        className={`absolute bottom-2 left-2 z-20 pointer-events-none transition-all duration-300 ${
-                          isHovered ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                        }`}
-                      >
-                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FDA4AF] border border-[#641623] shadow-md flex items-center justify-center animate-[wiggle_2s_infinite]">
-                          {SVG_ICONS.accessory}
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* 2. Sleek 3D Offset Pill Button Matching the Card Width */}
                   <div className="w-full mt-2 sm:mt-3 flex justify-center">
-                    <div className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-full border-[1.8px] sm:border-[2.2px] border-[#641623] shadow-[0_3px_0_0_#641623] sm:shadow-[0_5px_0_0_#641623] flex items-center justify-center gap-1 sm:gap-1.5 text-center font-['Fredoka'] font-black tracking-wide sm:tracking-wider text-[11px] sm:text-xs md:text-[13px] uppercase transition-all duration-200 bg-[#FBF8CF] group-hover:bg-[#FFF5CC] text-[#641623] group-hover:translate-y-[2px] group-hover:shadow-[0_3px_0_0_#641623] active:translate-y-1 active:shadow-[0_1px_0_0_#641623] select-none">
-                      <span className="scale-80 sm:scale-90 flex-shrink-0">{cat.icon}</span>
-                      <span className="leading-tight pt-0.5 truncate">{cat.buttonLabel}</span>
-                      <span className="text-[9.5px] sm:text-[11px] font-bold opacity-80 flex-shrink-0">({cat.count})</span>
+                    <div className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-full border-[1.8px] sm:border-[2.2px] border-[#641623] shadow-[0_3px_0_0_#641623] sm:shadow-[0_5px_0_0_#641623] flex items-center justify-center gap-1.5 text-center font-['Fredoka'] font-black tracking-wide sm:tracking-wider text-[11px] sm:text-xs md:text-[13px] uppercase transition-all duration-200 bg-[#FBF8CF] group-hover:bg-[#FFF5CC] text-[#641623] group-hover:translate-y-[2px] group-hover:shadow-[0_3px_0_0_#641623] active:translate-y-1 active:shadow-[0_1px_0_0_#641623] select-none">
+                      {cat.icon}
+                      <span className="leading-tight truncate">{cat.buttonLabel}</span>
+                      <span className="text-[10px] sm:text-[11px] font-bold opacity-80 flex-shrink-0">({cat.count})</span>
                     </div>
                   </div>
                 </div>
