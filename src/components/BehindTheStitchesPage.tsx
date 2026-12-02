@@ -95,8 +95,8 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     shopifyHandle: 'flowers-bouquet-full-of-sunshine',
     hoursSpent: '3–4 hrs crafted',
     stitchEstimate: '680+ loops',
-    beforeImage: '/stories/artisan-3-creative-process.webp',
-    beforeAlt: 'Dadi seated at home crocheting marigold yellow wool',
+    beforeImage: '/stories/before-full-of-sunshine.webp',
+    beforeAlt: 'Close-up of Dadi hands with crochet hook stitching golden-yellow petals on a chocolate-brown sunflower beside cream daisies',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/zpc9P5wW_ZNM0MJ7TRS_2026-09-29_1.jpg?v=1793949872',
     afterAlt: 'Actual Knotsnco Bouquet Full Of Sunshine with crocheted sunflowers and daisies',
     stages: {
@@ -111,8 +111,8 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     shopifyHandle: 'flowers-golden-glow',
     hoursSpent: '2.5 hrs crafted',
     stitchEstimate: '520+ knots',
-    beforeImage: '/stories/artisan-1-craft-begins.webp',
-    beforeAlt: 'Dadi wearing glasses crocheting cotton yarn by sunlit window',
+    beforeImage: '/stories/before-golden-glow.webp',
+    beforeAlt: 'Close-up of Dadi hands crocheting a large mustard-gold sunflower beside tiny white chamomile florets and sage leaves',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_HlaGdz4d_1791261152985_uvfj3vvo6fyywq7.jpg?v=1793949877',
     afterAlt: 'Actual Knotsnco Golden Glow sunflower bouquet photographed outdoors',
     stages: {
@@ -127,8 +127,8 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     shopifyHandle: 'flowers-mini-crochet-tulip-valley',
     hoursSpent: '3 hrs crafted',
     stitchEstimate: '610+ rows',
-    beforeImage: '/stories/artisan-2-hands-magic.webp',
-    beforeAlt: 'Close-up of Dadi hands guiding cotton yarn',
+    beforeImage: '/stories/before-tulip-valley.webp',
+    beforeAlt: 'Close-up of Dadi hands crocheting a dusty-rose pink tulip bud beside unwrapped cream tulips and sage leaves',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_refTGTSD_1791261172997_ip1i5z5roefp22w.jpg?v=1793949970',
     afterAlt: 'Actual Knotsnco Mini Crochet Tulip Valley bouquet in blush paper wrap',
     stages: {
@@ -347,6 +347,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   // Interactive UI State
   const [selectedPairIndex, setSelectedPairIndex] = useState(0);
   const [sliderPercent, setSliderPercent] = useState(50);
+  const [isPresetGlide, setIsPresetGlide] = useState(false);
   const [activeFrameIndex, setActiveFrameIndex] = useState(1);
   const [activeHotspotId, setActiveHotspotId] = useState<string>(ALBUM_FRAMES[1].hotspots[0].id);
   const [activeVoiceIndex, setActiveVoiceIndex] = useState(0);
@@ -411,6 +412,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   const updateSliderFromClientX = useCallback((clientX: number) => {
     const box = sliderBoxRef.current;
     if (!box) return;
+    setIsPresetGlide(false);
     const rect = box.getBoundingClientRect();
     const pct = Math.round(((clientX - rect.left) / rect.width) * 100);
     setSliderPercent(Math.max(6, Math.min(94, pct)));
@@ -476,16 +478,16 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   };
 
   const currentStageCopy =
-    sliderPercent < 34
+    sliderPercent >= 68
       ? currentPair.stages.early
-      : sliderPercent < 70
+      : sliderPercent > 34
         ? currentPair.stages.middle
         : currentPair.stages.finished;
 
   const currentStageLabel =
-    sliderPercent < 34
-      ? 'Stage 1 · Skein & Tension'
-      : sliderPercent < 70
+    sliderPercent >= 68
+      ? "Stage 1 · In Dadi's Hands"
+      : sliderPercent > 34
         ? 'Stage 2 · Afternoon Patience'
         : 'Stage 3 · Ready to Keep';
 
@@ -606,7 +608,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
       <section ref={sectionRefs.craft} className="max-w-5xl mx-auto px-3.5 sm:px-8 lg:px-10 py-10 sm:py-16 border-t border-[#641623]/10 scroll-mt-14">
         <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
           <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#811B2B]">
-            Real Yarn vs. Finished Shopify Bouquet
+            Before vs After
           </p>
           <h2 className="font-black text-2xl sm:text-4xl text-[#641623] tracking-tight leading-tight">
             <span>From loose cotton thread to </span>
@@ -653,19 +655,21 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
               src={resolvedSliderAfterImage}
               alt={liveSliderProduct?.name || currentPair.afterAlt}
               className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-              loading="lazy"
+              loading="eager"
+              decoding="async"
             />
 
             {/* Overlayer: Dadi Crafting Yarn */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className={`absolute inset-0 pointer-events-none ${isPresetGlide ? 'transition-[clip-path] duration-300 ease-out' : ''}`}
               style={{ clipPath: `inset(0 ${100 - sliderPercent}% 0 0)` }}
             >
               <img
                 src={currentPair.beforeImage}
                 alt={currentPair.beforeAlt}
-                className="w-full h-full object-cover"
-                loading="lazy"
+                className="w-full h-full object-cover object-[50%_58%]"
+                loading="eager"
+                decoding="async"
               />
             </div>
 
@@ -679,7 +683,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
 
             {/* Seam Divider + Mobile Touch Grab Knob */}
             <div
-              className="absolute top-0 bottom-0 w-[2.5px] bg-[#FFFDF8] shadow-[0_0_10px_rgba(45,36,36,0.35)] pointer-events-none"
+              className={`absolute top-0 bottom-0 w-[2.5px] bg-[#FFFDF8] shadow-[0_0_10px_rgba(45,36,36,0.35)] pointer-events-none ${isPresetGlide ? 'transition-[left] duration-300 ease-out' : ''}`}
               style={{ left: `${sliderPercent}%`, transform: 'translateX(-50%)' }}
             >
               <button
@@ -707,8 +711,17 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
               step={1}
               value={sliderPercent}
               aria-valuetext={`${sliderPercent}% — ${currentStageLabel}`}
-              onChange={(e) => setSliderPercent(Number(e.target.value))}
-              style={{ '--slider-progress': `${((sliderPercent - 6) / 88) * 100}%` } as React.CSSProperties}
+              onChange={(e) => {
+                setIsPresetGlide(false);
+                setSliderPercent(Number(e.target.value));
+              }}
+              style={
+                {
+                  '--slider-progress': `${((sliderPercent - 6) / 88) * 100}%`,
+                  '--slider-fill-color': '#E3CFC0',
+                  '--slider-track-color': '#EFE4D6',
+                } as React.CSSProperties
+              }
               className="knots-range-slider"
             />
           </div>
@@ -730,15 +743,18 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[#641623]/10">
               <div className="grid grid-cols-3 gap-1.5 sm:flex sm:gap-2">
                 {[
-                  { label: '01 · Yarn', val: 16, active: sliderPercent < 34 },
-                  { label: '02 · Loops', val: 50, active: sliderPercent >= 34 && sliderPercent < 70 },
-                  { label: '03 · Finished', val: 88, active: sliderPercent >= 70 },
+                  { label: '01 · Yarn', val: 88, active: sliderPercent >= 68 },
+                  { label: '02 · Loops', val: 50, active: sliderPercent > 34 && sliderPercent < 68 },
+                  { label: '03 · Finished', val: 12, active: sliderPercent <= 34 },
                 ].map((st) => (
                   <button
                     key={st.label}
                     type="button"
                     aria-pressed={st.active}
-                    onClick={() => setSliderPercent(st.val)}
+                    onClick={() => {
+                      setIsPresetGlide(true);
+                      setSliderPercent(st.val);
+                    }}
                     className={`min-h-[38px] px-3 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-colors ${st.active
                       ? 'bg-[#FFF5CC] border-[#641623]/45 text-[#641623]'
                       : 'bg-[#FBF8CF]/60 hover:bg-[#FFF5CC] border-[#641623]/15 text-[#641623]/75'
