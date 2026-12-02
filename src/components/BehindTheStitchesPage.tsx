@@ -327,7 +327,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
   onNavigateFaq,
 }) => {
   const { products } = useProducts();
-  const { addToShopifyCart, openCart } = useCart();
+  const { addToShopifyCart } = useCart();
   const prefersReduced = useReducedMotion();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -400,12 +400,11 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
         setTimeout(() => {
           setAddedIds((prev) => ({ ...prev, [item.id]: false }));
         }, 1500);
-        openCart();
       } catch (err) {
         console.error('[BehindTheStitchesPage] Failed to add item to Shopify cart:', err);
       }
     },
-    [addToShopifyCart, openCart]
+    [addToShopifyCart]
   );
 
   // Scoped horizontal comparison slider drag handler (does NOT hijack vertical touch scrolling)

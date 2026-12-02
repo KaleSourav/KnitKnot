@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { ShopProduct } from '../data/allProductsData';
 import {
@@ -326,7 +325,6 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
   const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const { openCart } = useCart();
 
   // Safe image index guard in case image count shrinks
   const safeImageIndex = activeImageIndex < images.length ? activeImageIndex : 0;
@@ -848,38 +846,6 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
   return (
     <article className="relative w-full bg-[#FBF8CF]/90 text-[#2D2424] font-['Fredoka'] pt-4 pb-4 sm:pb-8">
-      {/* Toast Notification for Add to Cart */}
-      {addedToast && (
-        <div className="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 max-w-sm mx-auto sm:mx-0 z-50 bg-[#641623] text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3 animate-bounce">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <svg
-              className="w-5 h-5 text-[#F7BE44] flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <span className="font-medium text-xs sm:text-sm truncate">
-              Added {quantity} {quantity > 1 ? 'items' : 'item'} to bag!
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              setAddedToast(false);
-              openCart();
-            }}
-            type="button"
-            className="px-3 py-1 rounded-full bg-[#FBF8CF] text-[#641623] font-bold text-xs uppercase tracking-wider hover:bg-[#FFE485] active:scale-95 transition-all flex-shrink-0 cursor-pointer"
-          >
-            View Bag →
-          </button>
-        </div>
-      )}
-
       {/* =========================================================================
           1. BREADCRUMBS NAVIGATION: home / shop all / [category] / [product name]
          ========================================================================= */}
@@ -1387,7 +1353,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 onClick={handleAddToCartClick}
                 type="button"
                 disabled={isAddingToCart}
-                className="w-full py-3.5 sm:py-4 rounded-full bg-[#641623] hover:bg-[#52121c] active:scale-[0.99] text-white font-['Fredoka'] font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all shadow-[0_4px_16px_rgba(100,22,35,0.2)] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className={`w-full py-3.5 sm:py-4 rounded-full active:scale-[0.99] text-white font-['Fredoka'] font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed ${
+                  addedToast
+                    ? 'bg-[#2E7D32] shadow-[0_4px_16px_rgba(46,125,50,0.28)]'
+                    : 'bg-[#641623] hover:bg-[#52121c] shadow-[0_4px_16px_rgba(100,22,35,0.2)]'
+                }`}
               >
                 {isAddingToCart ? (
                   <>
@@ -1396,6 +1366,21 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
                     <span>Adding...</span>
+                  </>
+                ) : addedToast ? (
+                  <>
+                    <svg
+                      className="w-5 h-5 text-white"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span>Added to Cart!</span>
                   </>
                 ) : (
                   <>

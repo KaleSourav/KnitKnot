@@ -381,12 +381,10 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                         onClick={(e) => handleAddToCart(e, item.id)}
                         className={`w-full py-2.5 px-4 font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wider uppercase rounded-full shadow-lg transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
                           addedId === item.id
-                            ? 'bg-[#7FE5BD] text-[#2D2424]'
-                            : 'bg-[#2D2424] text-white hover:bg-[#641623]'
-                        } ${
-                          isHovered
-                            ? 'opacity-100 translate-y-0 pointer-events-auto'
-                            : 'opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto'
+                            ? 'bg-[#2E7D32] text-white opacity-100 translate-y-0 pointer-events-auto'
+                            : isHovered
+                              ? 'bg-[#2D2424] text-white hover:bg-[#641623] opacity-100 translate-y-0 pointer-events-auto'
+                              : 'bg-[#2D2424] text-white hover:bg-[#641623] opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto'
                         }`}
                       >
                         {addedId === item.id ? (

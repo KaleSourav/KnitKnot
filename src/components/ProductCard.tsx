@@ -287,18 +287,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </button>
         </div>
 
-        {/* Mobile Quick Add Button: Clean, touch-accessible button without requiring hover */}
+        {/* Mobile Quick Add Button: Morphs into crisp "Added" pill on tap */}
         <button
           type="button"
           onClick={handleQuickAdd}
           aria-label={`Quick add ${product.name} to cart`}
-          className={`sm:hidden absolute bottom-2.5 right-2.5 z-20 w-8 h-8 rounded-full shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 focus:outline-none ${isJustAdded
-            ? 'bg-[#2E7D32] text-white'
-            : 'bg-[#811B2B] text-[#FFFEF8]'
+          className={`sm:hidden absolute bottom-2.5 right-2.5 z-20 h-8 rounded-full shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 focus:outline-none ${isJustAdded
+            ? 'bg-[#2E7D32] text-white px-2.5 gap-1'
+            : 'bg-[#811B2B] text-[#FFFEF8] w-8'
             }`}
         >
           {isJustAdded ? (
-            <Check className="w-4 h-4 stroke-[2.6]" />
+            <>
+              <Check className="w-3.5 h-3.5 stroke-[2.8]" />
+              <span className="text-[11px] font-['Fredoka'] font-bold tracking-tight">Added</span>
+            </>
           ) : (
             <Plus className="w-4 h-4 stroke-[2.4]" />
           )}

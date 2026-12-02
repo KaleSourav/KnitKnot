@@ -26,6 +26,7 @@ import { BouquetBuilderPage } from './components/bouquet-builder/BouquetBuilderP
 import { AllProductsShopSection } from './components/AllProductsShopSection';
 import { ProductDetailsPage } from './components/ProductDetailsPage';
 import { CheckoutModal } from './components/CheckoutModal';
+import { FloatingCartBar } from './components/FloatingCartBar';
 import { OrderConfirmationPage } from './components/OrderConfirmationPage';
 import { Footer } from './components/Footer';
 import { DynamicScrollBackground } from './components/DynamicScrollBackground';
@@ -434,7 +435,6 @@ function AppInner() {
                     throw new Error('This handcrafted item is currently unavailable.');
                   }
                   await addToShopifyCart(p.variantId, 1);
-                  openCart();
                 }}
               />
             </ScrollReveal>
@@ -524,7 +524,6 @@ function AppInner() {
                 throw new Error('This handcrafted item is currently unavailable.');
               }
               await addToShopifyCart(product.variantId, 1);
-              openCart();
             }}
             onNavigateHome={() => navigateTo('home')}
           />
@@ -575,7 +574,6 @@ function AppInner() {
                   throw new Error('This handcrafted item is currently unavailable.');
                 }
                 await addToShopifyCart(product.variantId, qty);
-                openCart();
               }}
               onBuyNow={async (product, qty) => {
                 if (product.variantId) {
@@ -610,17 +608,24 @@ function AppInner() {
       {/* 4. Footer Section (hidden in full-screen bouquet builder) */}
       {currentPage !== 'bouquet-builder' && (
         <ScrollReveal yOffset={32}>
-          <Footer onNavigate={navigateTo} />
+          <div className={cartCount > 0 && currentPage !== 'order-confirmation' ? 'pb-20 sm:pb-24' : ''}>
+            <Footer onNavigate={navigateTo} />
+          </div>
         </ScrollReveal>
       )}
 
-      {/* 5. Slide-Over Shopify Cart Drawer */}
+      {/* 5. Floating Bottom Cart Bar (visible when items exist and cart/checkout closed) */}
+      <FloatingCartBar
+        hidden={currentPage === 'bouquet-builder' || currentPage === 'order-confirmation'}
+      />
+
+      {/* 6. Slide-Over Shopify Cart Drawer */}
       <CartDrawer
         onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
         onNavigateProduct={(productId) => navigateTo('product', productId)}
       />
 
-      {/* 6. Knotsnco Razorpay Checkout Modal */}
+      {/* 7. Knotsnco Razorpay Checkout Modal */}
       <CheckoutModal />
     </div>
   );
