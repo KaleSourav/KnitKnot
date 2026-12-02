@@ -128,7 +128,7 @@ const TRANSFORMATION_PAIRS: TransformationPair[] = [
     hoursSpent: '3 hrs crafted',
     stitchEstimate: '610+ rows',
     beforeImage: '/stories/artisan-2-hands-magic.webp',
-    beforeAlt: 'Close-up of Dadi hands wearing an emerald ring guiding cotton yarn',
+    beforeAlt: 'Close-up of Dadi hands guiding cotton yarn',
     afterImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_refTGTSD_1791261172997_ip1i5z5roefp22w.jpg?v=1793949970',
     afterAlt: 'Actual Knotsnco Mini Crochet Tulip Valley bouquet in blush paper wrap',
     stages: {
@@ -185,7 +185,7 @@ const ALBUM_FRAMES: AlbumFrame[] = [
     whisper: 'Minor stitch curves are proof a real person shaped it.',
     imagePng: '/stories/artisan-2-hands-magic.png',
     imageWebp: '/stories/artisan-2-hands-magic.webp',
-    alt: 'Close-up of Dadi hands wearing an emerald ring guiding lilac yarn cleanly',
+    alt: 'Close-up of Dadi hands guiding lilac yarn stitch by stitch',
     tiltClass: 'rotate-1',
     hotspots: [
       {
@@ -479,15 +479,15 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
     sliderPercent < 34
       ? currentPair.stages.early
       : sliderPercent < 70
-      ? currentPair.stages.middle
-      : currentPair.stages.finished;
+        ? currentPair.stages.middle
+        : currentPair.stages.finished;
 
   const currentStageLabel =
     sliderPercent < 34
       ? 'Stage 1 · Skein & Tension'
       : sliderPercent < 70
-      ? 'Stage 2 · Afternoon Patience'
-      : 'Stage 3 · Ready to Keep';
+        ? 'Stage 2 · Afternoon Patience'
+        : 'Stage 3 · Ready to Keep';
 
   return (
     <div className="relative w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] overflow-x-hidden">
@@ -495,7 +495,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           1. COMPACT RESPONSIVE EDITORIAL OPENING
           (Top padding clears Header's -mb-4 floating nav cleanly)
           ===================================================================== */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 lg:pt-16 pb-10 sm:pb-16">
+      <section className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 pt-9 sm:pt-12 lg:pt-14 pb-8 sm:pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
           {/* Editorial Intro */}
           <div className="lg:col-span-6 text-left space-y-4">
@@ -533,35 +533,15 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 <span>Never Wilts</span>
               </span>
             </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => onNavigateShop('all')}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[#811B2B] text-white font-bold text-sm sm:text-base shadow-sm hover:bg-[#641623] active:scale-97 transition-all cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                <span>Shop Dadi&apos;s Crafts</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('craft')}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full border-2 border-[#641623]/30 text-[#641623] font-bold text-sm sm:text-base hover:border-[#641623] hover:bg-[#FFF5CC] transition-all cursor-pointer"
-              >
-                <span>See how it&apos;s made</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
           </div>
 
-          {/* Right Framed Macro Print */}
+          {/* Framed Dadi Craft Photo (appears above CTA on mobile, right column on desktop) */}
           <div className="lg:col-span-6 flex justify-center lg:justify-end">
             <motion.figure
               initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="relative w-full max-w-[340px] sm:max-w-[420px] bg-[#FFFDF8] p-3 sm:p-4 pb-5 sm:pb-7 rounded-[6px] border border-[#641623]/12 shadow-[0_18px_45px_rgba(100,22,35,0.12)] -rotate-1"
+              className="relative w-full max-w-[340px] sm:max-w-[390px] bg-[#FFFDF8] p-3 sm:p-4 pb-5 sm:pb-6 rounded-[6px] border border-[#641623]/12 shadow-[0_18px_45px_rgba(100,22,35,0.12)] -rotate-1"
             >
               <span
                 aria-hidden="true"
@@ -571,20 +551,20 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 aria-hidden="true"
                 className="hidden sm:block absolute -top-2 right-6 w-14 h-5 bg-[#F3DF99]/85 border border-[#D4B86A]/40 rotate-12 pointer-events-none"
               />
-              <div className="overflow-hidden bg-[#EFE6DC] aspect-[4/3.8] sm:aspect-[4/4.2]">
+              <div className="overflow-hidden bg-[#EFE6DC] aspect-[4/3.8] sm:aspect-[4/4.1]">
                 <picture>
                   <source srcSet="/stories/artisan-2-hands-magic.webp" type="image/webp" />
                   <img
                     src="/stories/artisan-2-hands-magic.png"
-                    alt="Macro portrait of Dadi hands wearing an emerald ring guiding lilac yarn"
+                    alt="Macro portrait of Dadi hands guiding lilac yarn stitch by stitch"
                     loading="eager"
                     className="w-full h-full object-cover"
                   />
                 </picture>
               </div>
               <figcaption className="mt-3 sm:mt-4 px-1 flex items-baseline justify-between gap-2">
-                <span className="font-script text-lg sm:text-2xl text-[#641623]">
-                  One emerald ring, forty years of craft.
+                <span className="font-script text-lg sm:text-xl text-[#641623]">
+                  Forty years of craft in every loop.
                 </span>
                 <span className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#811B2B]/60 flex-shrink-0">
                   Surat
@@ -592,6 +572,31 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
               </figcaption>
             </motion.figure>
           </div>
+        </div>
+
+        {/* Centered Action CTA + Editorial Downward Scroll Guide */}
+        <div className="mt-7 sm:mt-9 flex flex-col items-center text-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => onNavigateShop('all')}
+            className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 sm:px-8 py-3 rounded-full bg-[#811B2B] text-white font-bold text-sm sm:text-base shadow-[0_6px_18px_rgba(129,27,43,0.24)] hover:bg-[#641623] active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+            <span>Shop Dadi&apos;s Crafts</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection('craft')}
+            className="group inline-flex flex-col items-center gap-1 pt-0.5 text-[#641623]/80 hover:text-[#641623] transition-colors cursor-pointer focus:outline-none"
+          >
+            <span className="font-script text-lg sm:text-xl text-[#811B2B] leading-snug">
+              scroll to see how it&apos;s made
+            </span>
+            <span className="w-7 h-7 rounded-full border border-[#641623]/20 bg-[#FFFDF8]/80 flex items-center justify-center transition-transform duration-300 group-hover:translate-y-0.5 motion-safe:animate-bounce">
+              <ChevronDown className="w-4 h-4 text-[#811B2B]" aria-hidden="true" />
+            </span>
+          </button>
         </div>
       </section>
 
@@ -621,11 +626,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedPairIndex(idx)}
-                className={`flex-none min-h-[40px] px-3.5 sm:px-4.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#641623] text-[#FBF8CF] border-[#641623]'
-                    : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 hover:bg-[#FFF5CC]'
-                }`}
+                className={`flex-none min-h-[40px] px-3.5 sm:px-4.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${active
+                  ? 'bg-[#641623] text-[#FBF8CF] border-[#641623]'
+                  : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 hover:bg-[#FFF5CC]'
+                  }`}
               >
                 {pair.label}
               </button>
@@ -735,11 +739,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                     type="button"
                     aria-pressed={st.active}
                     onClick={() => setSliderPercent(st.val)}
-                    className={`min-h-[38px] px-3 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-colors ${
-                      st.active
-                        ? 'bg-[#FFF5CC] border-[#641623]/45 text-[#641623]'
-                        : 'bg-[#FBF8CF]/60 hover:bg-[#FFF5CC] border-[#641623]/15 text-[#641623]/75'
-                    }`}
+                    className={`min-h-[38px] px-3 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-colors ${st.active
+                      ? 'bg-[#FFF5CC] border-[#641623]/45 text-[#641623]'
+                      : 'bg-[#FBF8CF]/60 hover:bg-[#FFF5CC] border-[#641623]/15 text-[#641623]/75'
+                      }`}
                   >
                     {st.label}
                   </button>
@@ -819,11 +822,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                     aria-selected={selected}
                     tabIndex={selected ? 0 : -1}
                     onClick={() => setActiveFrameIndex(idx)}
-                    className={`flex-none min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                      selected
-                        ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] border-b-[3px] border-b-[#F7BE44]'
-                        : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 border-b-[3px] border-b-transparent hover:bg-[#FFF5CC]'
-                    }`}
+                    className={`flex-none min-h-[40px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${selected
+                      ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] border-b-[3px] border-b-[#F7BE44]'
+                      : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 border-b-[3px] border-b-transparent hover:bg-[#FFF5CC]'
+                      }`}
                   >
                     0{idx + 1}
                   </button>
@@ -885,16 +887,14 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                         className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center cursor-pointer group rounded-full"
                       >
                         <span
-                          className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-150 border-2 shadow-md ${
-                            isOpen
-                              ? 'bg-[#811B2B] border-[#FFFDF8] scale-115'
-                              : 'bg-[#FFFDF8]/90 border-[#641623] group-hover:scale-110'
-                          }`}
+                          className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform duration-150 border-2 shadow-md ${isOpen
+                            ? 'bg-[#811B2B] border-[#FFFDF8] scale-115'
+                            : 'bg-[#FFFDF8]/90 border-[#641623] group-hover:scale-110'
+                            }`}
                         >
                           <span
-                            className={`w-2 h-2 rounded-full ${
-                              isOpen ? 'bg-[#F7BE44]' : 'bg-[#641623]'
-                            }`}
+                            className={`w-2 h-2 rounded-full ${isOpen ? 'bg-[#F7BE44]' : 'bg-[#641623]'
+                              }`}
                           />
                         </span>
                       </button>
@@ -951,11 +951,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                         key={spot.id}
                         type="button"
                         onClick={() => setActiveHotspotId(spot.id)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
-                          spot.id === currentHotspot.id
-                            ? 'bg-[#641623] text-[#FBF8CF]'
-                            : 'bg-[#FFF5CC] text-[#641623]'
-                        }`}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${spot.id === currentHotspot.id
+                          ? 'bg-[#641623] text-[#FBF8CF]'
+                          : 'bg-[#FFF5CC] text-[#641623]'
+                          }`}
                       >
                         Detail {sIdx + 1}
                       </button>
@@ -1026,9 +1025,8 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                       <span>{faq.question}</span>
                       <ChevronDown
                         aria-hidden="true"
-                        className={`w-4 h-4 text-[#811B2B] flex-shrink-0 transition-transform duration-150 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`w-4 h-4 text-[#811B2B] flex-shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
                     {isOpen && (
@@ -1083,11 +1081,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActiveVoiceIndex(idx)}
-                    className={`flex-none min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
-                      selected
-                        ? 'bg-[#FFF5CC] text-[#641623] border-[#641623]'
-                        : 'bg-transparent text-[#641623]/70 border-[#641623]/15 hover:text-[#641623]'
-                    }`}
+                    className={`flex-none min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${selected
+                      ? 'bg-[#FFF5CC] text-[#641623] border-[#641623]'
+                      : 'bg-transparent text-[#641623]/70 border-[#641623]/15 hover:text-[#641623]'
+                      }`}
                   >
                     {voice.tab}
                   </button>
