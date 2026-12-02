@@ -588,11 +588,63 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
       </section>
 
       {/* =====================================================================
-          3. ACT 3 — PRACTICAL CARE FAQ + THREE-VOICE LETTER SIDE-BY-SIDE ON DESKTOP
+          3. ACT 3 — THREE-VOICE LETTER + PRACTICAL CARE FAQ (FAQs LAST)
           ===================================================================== */}
       <section ref={sectionRefs.faq} className="max-w-6xl mx-auto px-3.5 sm:px-8 lg:px-12 py-12 sm:py-20 border-t border-[#641623]/10 scroll-mt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left: Real Practical Ordering & Care Answers */}
+          {/* First / Left: Compact Three-Voice Letter */}
+          <div className="lg:col-span-6 bg-[#FFFDF8] rounded-[24px] border border-[#641623]/15 p-5 sm:p-7 shadow-xs">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#641623]/10">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
+                  In Three Voices · Surat
+                </p>
+                <h2 className="mt-1 font-black text-2xl sm:text-3xl text-[#641623]">
+                  Why we chose homes over factories
+                </h2>
+              </div>
+              <img
+                src="/knotsnco_mascot_transparent.gif"
+                alt="Knotsnco mascot"
+                className="w-12 h-12 object-contain flex-shrink-0"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 py-4 border-b border-[#641623]/8">
+              {PERSPECTIVE_VOICES.map((voice, idx) => {
+                const selected = idx === activeVoiceIndex;
+                return (
+                  <button
+                    key={voice.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setActiveVoiceIndex(idx)}
+                    className={`flex-none min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${selected
+                      ? 'bg-[#FFF5CC] text-[#641623] border-[#641623]'
+                      : 'bg-transparent text-[#641623]/70 border-[#641623]/15 hover:text-[#641623]'
+                      }`}
+                  >
+                    {voice.tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-4 space-y-3 text-left">
+              <p className="font-script text-xl sm:text-2xl text-[#811B2B] leading-snug">
+                {currentVoice.salutation}
+              </p>
+              <div className="space-y-2.5 text-xs sm:text-sm text-[#2D2424]/85 leading-relaxed">
+                {currentVoice.paragraphs.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
+              <p className="pt-1 text-xs font-bold text-[#641623]/75">{currentVoice.signOff}</p>
+            </div>
+          </div>
+
+          {/* Last / Right: Real Practical Ordering & Care Answers (FAQs) */}
           <div className="lg:col-span-6 bg-[#FFFDF8] rounded-[24px] border border-[#641623]/15 p-5 sm:p-7 shadow-xs">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
               Practical Guide
@@ -641,58 +693,6 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Right: Compact Three-Voice Letter */}
-          <div className="lg:col-span-6 bg-[#FFFDF8] rounded-[24px] border border-[#641623]/15 p-5 sm:p-7 shadow-xs">
-            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#641623]/10">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
-                  In Three Voices · Surat
-                </p>
-                <h2 className="mt-1 font-black text-2xl sm:text-3xl text-[#641623]">
-                  Why we chose homes over factories
-                </h2>
-              </div>
-              <img
-                src="/knotsnco_mascot_transparent.gif"
-                alt="Knotsnco mascot"
-                className="w-12 h-12 object-contain flex-shrink-0"
-                loading="lazy"
-              />
-            </div>
-
-            <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 py-4 border-b border-[#641623]/8">
-              {PERSPECTIVE_VOICES.map((voice, idx) => {
-                const selected = idx === activeVoiceIndex;
-                return (
-                  <button
-                    key={voice.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setActiveVoiceIndex(idx)}
-                    className={`flex-none min-h-[36px] px-3.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${selected
-                      ? 'bg-[#FFF5CC] text-[#641623] border-[#641623]'
-                      : 'bg-transparent text-[#641623]/70 border-[#641623]/15 hover:text-[#641623]'
-                      }`}
-                  >
-                    {voice.tab}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-4 space-y-3 text-left">
-              <p className="font-script text-xl sm:text-2xl text-[#811B2B] leading-snug">
-                {currentVoice.salutation}
-              </p>
-              <div className="space-y-2.5 text-xs sm:text-sm text-[#2D2424]/85 leading-relaxed">
-                {currentVoice.paragraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-              <p className="pt-1 text-xs font-bold text-[#641623]/75">{currentVoice.signOff}</p>
-            </div>
           </div>
         </div>
 
