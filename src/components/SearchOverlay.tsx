@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { ShopProduct } from '../data/allProductsData';
+import { optimizeShopifyImageUrl } from '../utils/priceResolution';
 import {
   COLLECTION_SEARCH_CONFIGS,
   buildProductSearchIndex,
@@ -332,7 +333,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                       className="flex items-center gap-3 p-2.5 rounded-2xl bg-white border border-[#641623]/12 hover:border-[#641623]/45 hover:shadow-sm transition-all cursor-pointer group"
                     >
                       <img
-                        src={product.image}
+                        src={optimizeShopifyImageUrl(product.image, 200)}
                         alt={product.name}
                         loading="eager"
                         decoding="async"
@@ -444,7 +445,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                         >
                           <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#FBF8CF] shrink-0">
                             <img
-                              src={product.image}
+                              src={optimizeShopifyImageUrl(product.image, 240)}
                               alt={product.name}
                               loading="eager"
                               decoding="async"
