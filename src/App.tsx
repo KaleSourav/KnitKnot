@@ -31,6 +31,7 @@ import { OrderConfirmationPage } from './components/OrderConfirmationPage';
 import { Footer } from './components/Footer';
 import { DynamicScrollBackground } from './components/DynamicScrollBackground';
 import { ScrollReveal } from './components/ScrollReveal';
+import { ScrollMascot } from './components/ScrollMascot';
 
 // Mapping from landing page category IDs to Shop category names
 const CATEGORY_MAP: Record<string, string> = {
@@ -687,6 +688,12 @@ function AppInner() {
           currentPage === 'checkout' ||
           currentPage === 'order-confirmation'
         }
+      />
+
+      {/* 5b. Scroll-Reactive Brand Mascot Companion (clears FloatingCartBar automatically) */}
+      <ScrollMascot
+        currentPage={currentPage}
+        onNavigateShop={() => navigateTo('shop', 'all')}
       />
 
       {/* 6. Slide-Over Shopify Cart Drawer */}
