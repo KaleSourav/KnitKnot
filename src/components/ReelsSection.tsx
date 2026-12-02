@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
 export interface ReelItem {
   id: string;
@@ -17,7 +18,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793695623/Video-39764.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793695623/Video-39764.jpg',
     caption: 'unboxing our bestselling sunflower bouquet',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Sunflower Bouquet',
     productPrice: '₹1,299',
     productUrl: '#bestsellers',
@@ -27,7 +28,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793695675/Video-54767.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793695675/Video-54767.jpg',
     caption: 'styling cute handmade daisy hair clips',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Daisy Hair Clips',
     productPrice: '₹349',
     productUrl: '#bestsellers',
@@ -37,7 +38,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793695836/Video-42975.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793695836/Video-42975.jpg',
     caption: 'meet the squishiest cuddly bunny plushie',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Cozy Bunny Plushie',
     productPrice: '₹1,499',
     productUrl: '#bestsellers',
@@ -47,7 +48,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793695892/Video-20019.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793695892/Video-20019.jpg',
     caption: 'forever blooming pastel tulip stems for your vase',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Tulip Stems Set',
     productPrice: '₹899',
     productUrl: '#bestsellers',
@@ -57,7 +58,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793696005/Video-50450.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793696005/Video-50450.jpg',
     caption: 'packing an order with our sunflower granny tote',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Sunflower Tote Bag',
     productPrice: '₹1,699',
     productUrl: '#bestsellers',
@@ -67,7 +68,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793696064/Video-71689.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793696064/Video-71689.jpg',
     caption: 'tiny crochet sunflower keychains for your keys',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Sunflower Keychain',
     productPrice: '₹299',
     productUrl: '#bestsellers',
@@ -77,7 +78,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793696157/Video-54217.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793696157/Video-54217.jpg',
     caption: 'cute mini daisy flower pot desk companion',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Daisy Flower Pot',
     productPrice: '₹799',
     productUrl: '#bestsellers',
@@ -87,7 +88,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793696239/Video-14511.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793696239/Video-14511.jpg',
     caption: 'fairytale mushroom cottage trinket house',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Mushroom Cottage',
     productPrice: '₹949',
     productUrl: '#bestsellers',
@@ -97,7 +98,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793696297/Video-82506.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793696297/Video-82506.jpg',
     caption: 'soft pastel crochet bow clips for daily styling',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Pastel Bow Clips',
     productPrice: '₹249',
     productUrl: '#bestsellers',
@@ -107,7 +108,7 @@ const REELS_DATA: ReelItem[] = [
     videoUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/q_auto,f_auto/v1793696367/Video-60099.mp4',
     posterUrl: 'https://res.cloudinary.com/dnxaxhqr/video/upload/so_0,f_auto,q_auto/v1793696367/Video-60099.jpg',
     caption: 'wrapping our festive special crochet gift box',
-    handle: '@knotsnco.',
+    handle: '@knotsnco._',
     productName: 'Festive Gift Box',
     productPrice: '₹1,899',
     productUrl: '#bestsellers',
@@ -232,18 +233,18 @@ export const ReelsSection: React.FC = () => {
             </svg>
           </div>
 
-          {/* Right Link: Instagram Icon + @knotsnco. */}
+          {/* Right Link: Instagram Icon + @knotsnco._ + subtle external arrow cue */}
           <a
             href="https://www.instagram.com/knotsnco._/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-1.5 sm:gap-2.5 text-[#641623] font-semibold text-xs sm:text-base md:text-lg hover:opacity-80 transition-all duration-200 py-1 px-2 sm:px-2.5 rounded-full hover:bg-[#641623]/5 flex-shrink-0"
-            aria-label="Visit knotsnco on Instagram"
+            className="group inline-flex items-center gap-1.5 sm:gap-2 text-[#641623] font-semibold text-xs sm:text-base md:text-lg transition-all duration-200 py-1 px-2 sm:px-2.5 rounded-full hover:bg-[#641623]/[0.06] flex-shrink-0"
+            aria-label="Visit @knotsnco._ on Instagram"
           >
             {/* Instagram Camera Icon SVG */}
-            <div className="w-5 h-5 sm:w-7 sm:h-7 flex items-center justify-center flex-shrink-0">
+            <div className="w-4 h-4 sm:w-6 sm:h-6 flex items-center justify-center flex-shrink-0">
               <svg
-                className="w-full h-full text-[#641623] transition-transform duration-200 group-hover:scale-110"
+                className="w-full h-full text-[#641623] transition-transform duration-200 group-hover:scale-105"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -256,9 +257,13 @@ export const ReelsSection: React.FC = () => {
                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
               </svg>
             </div>
-            <span className="tracking-tight group-hover:underline decoration-1 underline-offset-4">
-              @knotsnco.
+            <span className="tracking-tight underline decoration-[#811B2B]/45 decoration-[1.5px] underline-offset-4 group-hover:decoration-[#641623]">
+              @knotsnco._
             </span>
+            <ArrowUpRight
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#641623]"
+              aria-hidden="true"
+            />
           </a>
         </div>
 
