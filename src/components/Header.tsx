@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { Gift, HandHeart } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
 import { getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
 
@@ -287,16 +288,11 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title="Dadi - Our Artisans (200+)"
           >
-            <svg
+            <HandHeart
               aria-hidden="true"
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-120 group-hover:rotate-12 ${
-                currentPage === 'artisans' ? 'text-white' : 'text-[#811B2B]'
-              }`}
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-            </svg>
+              strokeWidth={2.2}
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6"
+            />
             <span>Dadi</span>
           </button>
 
@@ -311,23 +307,11 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title="B2B & Corporate Gifting - Request a Bulk Quote"
           >
-            <svg
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:rotate-12 ${
-                currentPage === 'b2b' ? 'text-white' : 'text-[#811B2B]'
-              }`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-              <path d="M5 3v4" />
-              <path d="M19 17v4" />
-              <path d="M3 5h4" />
-              <path d="M17 19h4" />
-            </svg>
+            <Gift
+              aria-hidden="true"
+              strokeWidth={2.2}
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6"
+            />
             <span>B2B Gifting</span>
           </button>
 
@@ -614,16 +598,11 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <svg
+                  <HandHeart
                     aria-hidden="true"
-                    className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-120 group-hover:rotate-12 ${
-                      currentPage === 'artisans' ? 'text-white' : 'text-[#811B2B]'
-                    }`}
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                  </svg>
+                    strokeWidth={2.2}
+                    className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  />
                   <span className="whitespace-nowrap">dadi</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
@@ -639,24 +618,11 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <svg
+                  <Gift
                     aria-hidden="true"
-                    className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:rotate-12 ${
-                      currentPage === 'b2b' ? 'text-white' : 'text-[#811B2B]'
-                    }`}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-                    <path d="M5 3v4" />
-                    <path d="M19 17v4" />
-                    <path d="M3 5h4" />
-                    <path d="M17 19h4" />
-                  </svg>
+                    strokeWidth={2.2}
+                    className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  />
                   <span className="whitespace-nowrap truncate">b2b &amp; corporate gifting</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
