@@ -1,6 +1,6 @@
 /**
  * Shared Gamified Cart & Checkout Reward Tier + Craft Coupon Engine
- * Used across CartDrawer, CheckoutModal, OrderConfirmationPage, and backend order creation.
+ * Used across CartDrawer, CheckoutPage, OrderConfirmationPage, and backend order creation.
  */
 
 export interface RewardTierDefinition {

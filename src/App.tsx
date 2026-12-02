@@ -25,7 +25,7 @@ import { FaqPage } from './components/FaqPage';
 import { BouquetBuilderPage } from './components/bouquet-builder/BouquetBuilderPage';
 import { AllProductsShopSection } from './components/AllProductsShopSection';
 import { ProductDetailsPage } from './components/ProductDetailsPage';
-import { CheckoutModal } from './components/CheckoutModal';
+import { CheckoutPage } from './components/CheckoutPage';
 import { FloatingCartBar } from './components/FloatingCartBar';
 import { OrderConfirmationPage } from './components/OrderConfirmationPage';
 import { Footer } from './components/Footer';
@@ -47,15 +47,16 @@ const CATEGORY_MAP: Record<string, string> = {
 };
 
 function AppInner() {
-  const { cartCount, addToShopifyCart, buyNow, openCart } = useCart();
+  const { cartCount, addToShopifyCart, buyNow, openCart, isCheckoutOpen, closeCheckout } = useCart();
   const { products } = useProducts();
 
-  // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation'
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation'>(() => {
+  // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
       const path = window.location.pathname.toLowerCase();
       if (hash.startsWith('#order-confirmation') || hash.startsWith('#/order-confirmation')) return 'order-confirmation';
+      if (hash.startsWith('#checkout') || hash.startsWith('#/checkout')) return 'checkout';
       if (hash.startsWith('#product') || hash.startsWith('#/product')) return 'product';
       if (hash.startsWith('#shop') || hash.startsWith('#/shop')) return 'shop';
       if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) return 'artisans';
@@ -205,6 +206,9 @@ function AppInner() {
       } else if (hash.startsWith('#order-confirmation') || hash.startsWith('#/order-confirmation')) {
         setCurrentPage('order-confirmation');
         setSelectedProductId(null);
+      } else if (hash.startsWith('#checkout') || hash.startsWith('#/checkout')) {
+        setCurrentPage('checkout');
+        setSelectedProductId(null);
       } else {
         setCurrentPage('home');
         setSelectedProductId(null);
@@ -273,10 +277,36 @@ function AppInner() {
       b2b: 'B2B & Corporate Gifting | Knotsnco',
       policy: 'Shipping & Return Policy | Knotsnco',
       faq: 'Frequently Asked Questions | Knotsnco',
+      checkout: 'Secure Checkout | Knotsnco',
       'order-confirmation': 'Order Confirmed | Knotsnco',
     };
     document.title = titles[currentPage] || 'Knotsnco - Everything Crochet';
   }, [currentPage]);
+
+  // Deterministic sync between CartContext checkout trigger and dedicated #/checkout route
+  const prevIsCheckoutOpenRef = useRef<boolean>(isCheckoutOpen);
+  const prevPageRef = useRef<typeof currentPage>(currentPage);
+  const pushedCheckoutFromAppRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const wasCheckoutOpen = prevIsCheckoutOpenRef.current;
+    const prevPage = prevPageRef.current;
+    prevIsCheckoutOpenRef.current = isCheckoutOpen;
+    prevPageRef.current = currentPage;
+
+    if (!wasCheckoutOpen && isCheckoutOpen && currentPage !== 'checkout') {
+      pushedCheckoutFromAppRef.current = true;
+      navigateTo('checkout');
+      return;
+    }
+
+    if (prevPage === 'checkout' && currentPage !== 'checkout') {
+      pushedCheckoutFromAppRef.current = false;
+      if (isCheckoutOpen) {
+        closeCheckout();
+      }
+    }
+  }, [isCheckoutOpen, currentPage, closeCheckout]);
 
   // Apply scroll restoration or reset synchronously after React commits the view
   useLayoutEffect(() => {
@@ -301,7 +331,7 @@ function AppInner() {
   }, [currentPage, selectedProductId, selectedCategory, policyTab, historyEntryKey]);
 
   // Central page navigator
-  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', param: string = 'all') => {
+  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation', param: string = 'all') => {
     cancelRestoreRef.current?.();
     cancelRestoreRef.current = null;
     isRestoringScrollRef.current = false;
@@ -346,6 +376,9 @@ function AppInner() {
     } else if (page === 'bouquet-builder') {
       setSelectedProductId(null);
       nextHash = '#/build-your-bouquet';
+    } else if (page === 'checkout') {
+      setSelectedProductId(null);
+      nextHash = '#/checkout';
     }
 
     const currentNormalizedHash = window.location.hash || '';
@@ -381,8 +414,8 @@ function AppInner() {
       {/* 1. Top Announcement Bar (hidden in full-screen bouquet builder) */}
       {currentPage !== 'bouquet-builder' && <AnnouncementBar />}
 
-      {/* 2. Striped Header with Brand Logo, Actions, and Category Pill Nav (hidden in full-screen bouquet builder) */}
-      {currentPage !== 'bouquet-builder' && (
+      {/* 2. Striped Header with Brand Logo, Actions, and Category Pill Nav (hidden on bouquet builder & dedicated checkout) */}
+      {currentPage !== 'bouquet-builder' && currentPage !== 'checkout' && (
         <Header
           currentPage={currentPage}
           activeCategory={selectedCategory}
@@ -547,6 +580,43 @@ function AppInner() {
             onNavigateHome={() => navigateTo('home')}
             onNavigateShop={() => navigateTo('shop', 'all')}
           />
+        ) : currentPage === 'checkout' ? (
+          /* =========================================================================
+             DEDICATED CHECKOUT PAGE VIEW (#/checkout)
+             Steady, structured desktop 2-column & mobile full-page flow before Razorpay
+             ========================================================================= */
+          <CheckoutPage
+            onBack={() => {
+              closeCheckout();
+              if (pushedCheckoutFromAppRef.current) {
+                pushedCheckoutFromAppRef.current = false;
+                window.history.back();
+              } else {
+                navigateTo('shop', 'all');
+              }
+            }}
+            onEditBag={() => {
+              closeCheckout();
+              if (pushedCheckoutFromAppRef.current) {
+                pushedCheckoutFromAppRef.current = false;
+                window.history.back();
+              } else {
+                navigateTo('shop', 'all');
+              }
+              setTimeout(() => openCart(), 90);
+            }}
+            onNavigateHome={() => {
+              closeCheckout();
+              navigateTo('home');
+            }}
+            onNavigateShop={() => {
+              closeCheckout();
+              navigateTo('shop', 'all');
+            }}
+            onOrderComplete={(orderRef) => {
+              navigateTo('order-confirmation', orderRef);
+            }}
+          />
         ) : currentPage === 'bouquet-builder' ? (
           /* =========================================================================
              DEDICATED BOUQUET BUILDER EXPERIENCE VIEW
@@ -605,8 +675,8 @@ function AppInner() {
         )}
       </main>
 
-      {/* 4. Footer Section (hidden in full-screen bouquet builder) */}
-      {currentPage !== 'bouquet-builder' && (
+      {/* 4. Footer Section (hidden in full-screen bouquet builder & dedicated checkout) */}
+      {currentPage !== 'bouquet-builder' && currentPage !== 'checkout' && (
         <ScrollReveal yOffset={32}>
           <div className={cartCount > 0 && currentPage !== 'order-confirmation' ? 'pb-20 sm:pb-24' : ''}>
             <Footer onNavigate={navigateTo} />
@@ -616,7 +686,11 @@ function AppInner() {
 
       {/* 5. Floating Bottom Cart Bar (visible when items exist and cart/checkout closed) */}
       <FloatingCartBar
-        hidden={currentPage === 'bouquet-builder' || currentPage === 'order-confirmation'}
+        hidden={
+          currentPage === 'bouquet-builder' ||
+          currentPage === 'checkout' ||
+          currentPage === 'order-confirmation'
+        }
       />
 
       {/* 6. Slide-Over Shopify Cart Drawer */}
@@ -624,9 +698,6 @@ function AppInner() {
         onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
         onNavigateProduct={(productId) => navigateTo('product', productId)}
       />
-
-      {/* 7. Knotsnco Razorpay Checkout Modal */}
-      <CheckoutModal />
     </div>
   );
 }
