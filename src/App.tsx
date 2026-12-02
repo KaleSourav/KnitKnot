@@ -32,6 +32,7 @@ import { Footer } from './components/Footer';
 import { DynamicScrollBackground } from './components/DynamicScrollBackground';
 import { ScrollReveal } from './components/ScrollReveal';
 import { ScrollMascot } from './components/ScrollMascot';
+import { SearchOverlay } from './components/SearchOverlay';
 
 // Mapping from landing page category IDs to Shop category names
 const CATEGORY_MAP: Record<string, string> = {
@@ -69,6 +70,7 @@ function AppInner() {
     return 'home';
   });
   const [welcomeBurstKey, setWelcomeBurstKey] = useState<number>(1);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(() => {
     if (typeof window !== 'undefined') {
@@ -402,8 +404,19 @@ function AppInner() {
   };
 
   const handleSearchClick = () => {
-    // Ready for search modal/filter
+    setIsSearchOpen(true);
   };
+
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
 
   const handleCartClick = () => {
     openCart();
@@ -684,6 +697,7 @@ function AppInner() {
       {/* 5. Floating Bottom Cart Bar (visible when items exist and cart/checkout closed) */}
       <FloatingCartBar
         hidden={
+          isSearchOpen ||
           currentPage === 'bouquet-builder' ||
           currentPage === 'checkout' ||
           currentPage === 'order-confirmation'
@@ -696,7 +710,22 @@ function AppInner() {
         onNavigateShop={() => navigateTo('shop', 'all')}
       />
 
-      {/* 6. Slide-Over Shopify Cart Drawer */}
+      {/* 6. Intelligent Storefront Search Overlay (fuzzy, price & keyword aware) */}
+      <SearchOverlay
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        products={products}
+        onProductClick={(id) => navigateTo('product', id)}
+        onCategorySelect={(cat) => navigateTo('shop', cat)}
+        onAddToCart={async (product) => {
+          if (!product.variantId) {
+            throw new Error('This handcrafted item is currently unavailable.');
+          }
+          await addToShopifyCart(product.variantId, 1);
+        }}
+      />
+
+      {/* 7. Slide-Over Shopify Cart Drawer */}
       <CartDrawer
         onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
         onNavigateProduct={(productId) => navigateTo('product', productId)}
