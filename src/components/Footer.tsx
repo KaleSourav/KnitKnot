@@ -415,10 +415,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
                   <li>
                     <a
-                      href="mailto:hello@knotsnco.com"
+                      href="mailto:knotsnco101@gmail.com"
+                      className="hover:text-white transition-colors duration-150 underline underline-offset-4 decoration-white/40 break-words"
+                    >
+                      knotsnco101@gmail.com
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="tel:+918780406864"
                       className="hover:text-white transition-colors duration-150 underline underline-offset-4 decoration-white/40"
                     >
-                      hello@knotsnco.com
+                      8780406864
                     </a>
                   </li>
                   <li className="text-white/70">
