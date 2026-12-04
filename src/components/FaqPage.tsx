@@ -9,7 +9,7 @@ import {
   HelpCircle,
   ShoppingBag,
 } from 'lucide-react';
-import { FAQ_CATEGORIES, FAQ_CONTACT, FAQ_HEADER, ALL_FAQ_ITEMS } from '../data/faqData';
+import { FAQ_CATEGORIES, FAQ_CONTACT, FAQ_HEADER } from '../data/faqData';
 
 interface FaqPageProps {
   onNavigateHome: () => void;
@@ -29,11 +29,16 @@ export const FaqPage: React.FC<FaqPageProps> = ({
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
+  const orderedCategories = useMemo(() => {
+    const bulk = FAQ_CATEGORIES.find((cat) => cat.id === 'bulk');
+    const rest = FAQ_CATEGORIES.filter((cat) => cat.id !== 'bulk');
+    return bulk ? [bulk, ...rest] : FAQ_CATEGORIES;
+  }, []);
+
   const filteredCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return FAQ_CATEGORIES.filter(
-      (cat) => selectedCategory === 'all' || cat.id === selectedCategory
-    )
+    return orderedCategories
+      .filter((cat) => selectedCategory === 'all' || cat.id === selectedCategory)
       .map((cat) => ({
         ...cat,
         items: q
@@ -45,7 +50,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
           : cat.items,
       }))
       .filter((cat) => cat.items.length > 0);
-  }, [searchQuery, selectedCategory]);
+  }, [orderedCategories, searchQuery, selectedCategory]);
 
   const totalMatching = useMemo(
     () => filteredCategories.reduce((acc, cat) => acc + cat.items.length, 0),
@@ -65,13 +70,13 @@ export const FaqPage: React.FC<FaqPageProps> = ({
 
   const tabOptions = useMemo(
     () => [
-      { id: 'all', label: `All Topics (${ALL_FAQ_ITEMS.length})` },
-      ...FAQ_CATEGORIES.map((c) => ({
+      { id: 'all', label: 'All Topics' },
+      ...orderedCategories.map((c) => ({
         id: c.id,
-        label: `${c.shortLabel} (${c.items.length})`,
+        label: c.shortLabel,
       })),
     ],
-    []
+    [orderedCategories]
   );
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -92,9 +97,9 @@ export const FaqPage: React.FC<FaqPageProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] overflow-x-hidden">
+    <div className="relative z-10 w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] overflow-x-hidden">
       {/* Top Breadcrumb Bar (cleared below Header floating pills) */}
-      <div className="relative z-10 w-full bg-[#FFFDF8] border-b border-[#641623]/10 pt-5 sm:pt-6 pb-3 px-4 sm:px-8 lg:px-12">
+      <div className="relative z-10 w-full bg-[#FFFDF8] border-b border-[#641623]/10 pt-6 sm:pt-7 pb-3.5 px-4 sm:px-8 lg:px-12">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
           <button
             type="button"
@@ -105,7 +110,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
             <span>Back to Home</span>
           </button>
 
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#641623]/65 font-medium">
+          <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-2 text-xs text-[#641623]/65 font-medium">
             <button
               type="button"
               onClick={onNavigateHome}

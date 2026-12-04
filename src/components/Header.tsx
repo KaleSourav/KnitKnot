@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="relative w-full knots-header-stripes border-b border-[#E2D8C3]/50">
+    <header className="relative z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/50">
       {/* Top Navbar Row: Absolute Center Logo for 100% Balanced Mobile & Desktop View */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2.5 sm:pb-3 flex items-center justify-between relative min-h-[58px] sm:min-h-[70px]">
         {/* Left: Hamburger Menu Icon */}

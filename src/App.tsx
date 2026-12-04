@@ -443,7 +443,7 @@ function AppInner() {
       <DynamicScrollBackground triggerKey={welcomeBurstKey} />
 
       {/* 3. Main Content: Dedicated Page Routing */}
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {currentPage === 'home' ? (
           /* =========================================================================
              LANDING PAGE VIEW (Home)
