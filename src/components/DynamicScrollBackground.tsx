@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-interface PetalParticle {
+type MotifKind = 'petal' | 'floret' | 'sparkle';
+
+interface BotanicalParticle {
   x: number;
   y: number;
   vx: number;
@@ -18,29 +20,32 @@ interface PetalParticle {
   flipSpeed: number;
   baseOpacity: number;
   opacity: number;
-  palette: [string, string];
-  kind: 'petal' | 'blossom';
+  palette: [string, string, string];
+  kind: MotifKind;
+  curve: number;
 }
 
 interface DynamicScrollBackgroundProps {
   triggerKey?: number | string;
 }
 
-const TOTAL_DURATION_SEC = 2.8;
-const FADE_IN_SEC = 0.2;
-const FADE_OUT_START_SEC = 1.85;
+const TOTAL_DURATION_SEC = 3.1;
+const FADE_IN_SEC = 0.35;
+const FADE_OUT_START_SEC = 1.95;
 
-const PETAL_PALETTES: Array<[string, string]> = [
-  ['#F472B6', '#FDA4AF'], // Rose pink
-  ['#FB7185', '#FECDD3'], // Soft blush
-  ['#FBBF24', '#FDE68A'], // Marigold honey
-  ['#F59E0B', '#FED7AA'], // Warm peach
-  ['#F9A8D4', '#FCE7F3'], // Pastel peony
+// Warm Knotsnco heirloom palette: [primary, highlight/tip, stitch accent]
+const ARTISAN_PALETTES: Array<[string, string, string]> = [
+  ['#EE9DB3', '#FBE0E7', '#811B2B'], // Dusty rose
+  ['#F6C453', '#FFF0BA', '#9A5B13'], // Butter marigold
+  ['#F4B6C2', '#FFF5F7', '#9F3248'], // Soft peony
+  ['#FAD4C0', '#FFF7F2', '#B45309'], // Warm apricot
+  ['#DF7A8E', '#F9CED8', '#641623'], // Burgundy blush
 ];
 
 /**
- * Welcoming petal shower triggered briefly on page entry, then stops cleanly.
- * Static soft ambient glows remain underneath at zero ongoing animation cost.
+ * Refined boutique botanical welcome flutter triggered briefly on page entry.
+ * Uses stitched crochet petals, scalloped daisy florets, and delicate gold sparkles
+ * along graceful side/crown arcs so text remains legible and effortless.
  */
 export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = ({
   triggerKey = 1,
@@ -53,7 +58,6 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
     return true;
   });
 
-  // Activate a welcoming burst each time triggerKey increments (page open)
   useEffect(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -74,16 +78,18 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
     let animationFrameId = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = width < 768
-      ? Math.min(window.devicePixelRatio || 1, 1.5)
-      : Math.min(window.devicePixelRatio || 1, 2);
+    let dpr =
+      width < 768
+        ? Math.min(window.devicePixelRatio || 1, 1.5)
+        : Math.min(window.devicePixelRatio || 1, 2);
 
     const sizeCanvas = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = width < 768
-        ? Math.min(window.devicePixelRatio || 1, 1.5)
-        : Math.min(window.devicePixelRatio || 1, 2);
+      dpr =
+        width < 768
+          ? Math.min(window.devicePixelRatio || 1, 1.5)
+          : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -93,112 +99,176 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
     window.addEventListener('resize', sizeCanvas);
 
     const isMobile = width < 768;
-    const petalCount = isMobile ? 24 : 38;
-    const petals: PetalParticle[] = [];
+    const count = isMobile ? 18 : 28;
+    const particles: BotanicalParticle[] = [];
 
-    for (let i = 0; i < petalCount; i++) {
-      // Three balanced launch groups: left corner toss, right corner toss, and upper crown drift
-      const originRoll = i % 3;
+    for (let i = 0; i < count; i++) {
+      // Favor graceful left/right framing arcs plus a light high mist across top
+      const lane = i % 5;
       let startX = 0;
       let startY = 0;
       let vx = 0;
       let vy = 0;
 
-      if (originRoll === 0) {
-        // Left welcoming handful tossed softly right & up-to-down
-        startX = -10 + Math.random() * (width * 0.22);
-        startY = height * (0.04 + Math.random() * 0.18);
-        vx = (isMobile ? 2.1 : 3.2) + Math.random() * (isMobile ? 2.2 : 3.8);
-        vy = -2.2 + Math.random() * 2.0;
-      } else if (originRoll === 1) {
-        // Right welcoming handful tossed softly left & up-to-down
-        startX = width + 10 - Math.random() * (width * 0.22);
-        startY = height * (0.04 + Math.random() * 0.18);
-        vx = -((isMobile ? 2.1 : 3.2) + Math.random() * (isMobile ? 2.2 : 3.8));
-        vy = -2.2 + Math.random() * 2.0;
+      if (lane === 0 || lane === 1) {
+        // Left soft breeze drifting diagonally across top-left frame
+        startX = width * (0.01 + Math.random() * 0.24);
+        startY = height * (0.04 + Math.random() * 0.16);
+        vx = (isMobile ? 1.4 : 2.2) + Math.random() * 1.8;
+        vy = -1.2 + Math.random() * 1.4;
+      } else if (lane === 2 || lane === 3) {
+        // Right soft breeze drifting diagonally across top-right frame
+        startX = width * (0.75 + Math.random() * 0.24);
+        startY = height * (0.04 + Math.random() * 0.16);
+        vx = -((isMobile ? 1.4 : 2.2) + Math.random() * 1.8);
+        vy = -1.2 + Math.random() * 1.4;
       } else {
-        // Top crown gentle greeting sprinkle
-        startX = width * (0.12 + Math.random() * 0.76);
-        startY = -12 - Math.random() * 24;
-        vx = (Math.random() - 0.5) * 2.2;
-        vy = 0.8 + Math.random() * 1.8;
+        // Sparse upper crown cascade
+        startX = width * (0.18 + Math.random() * 0.64);
+        startY = -10 - Math.random() * 18;
+        vx = (Math.random() - 0.5) * 1.4;
+        vy = 0.6 + Math.random() * 1.1;
       }
 
-      const depth = 0.72 + Math.random() * 0.52;
-      const isBlossom = i % 6 === 0;
-      petals.push({
+      const depth = 0.72 + Math.random() * 0.58;
+      let kind: MotifKind = 'petal';
+      if (i % 7 === 0) kind = 'floret';
+      else if (i % 5 === 0) kind = 'sparkle';
+
+      const baseSize =
+        kind === 'floret' ? 9.5 : kind === 'sparkle' ? 6.5 : 10.2;
+
+      particles.push({
         x: startX,
         y: startY,
         vx,
         vy,
-        gravity: 0.048 + Math.random() * 0.032,
-        drag: 0.985,
-        terminalVy: (1.7 + Math.random() * 1.4) * depth,
-        size: (isBlossom ? 9.5 : 10.5) * depth,
-        swaySpeed: 1.8 + Math.random() * 1.8,
-        swayAmplitude: 0.35 + Math.random() * 0.65,
+        gravity: 0.032 + Math.random() * 0.022,
+        drag: 0.986,
+        terminalVy: (1.25 + Math.random() * 0.95) * depth,
+        size: baseSize * depth,
+        swaySpeed: 1.5 + Math.random() * 1.4,
+        swayAmplitude: 0.35 + Math.random() * 0.55,
         swayOffset: Math.random() * Math.PI * 2,
         rotation: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.06,
+        rotationSpeed: (Math.random() - 0.5) * 0.045,
         flipAngle: Math.random() * Math.PI,
-        flipSpeed: 0.03 + Math.random() * 0.04,
-        baseOpacity: 0.62 + Math.random() * 0.28,
+        flipSpeed: 0.026 + Math.random() * 0.032,
+        baseOpacity: kind === 'sparkle' ? 0.52 + Math.random() * 0.25 : 0.48 + Math.random() * 0.28,
         opacity: 0,
-        palette: PETAL_PALETTES[Math.floor(Math.random() * PETAL_PALETTES.length)],
-        kind: isBlossom ? 'blossom' : 'petal',
+        palette: ARTISAN_PALETTES[Math.floor(Math.random() * ARTISAN_PALETTES.length)],
+        kind,
+        curve: (Math.random() - 0.5) * 0.5,
       });
     }
 
-    const drawPetal = (c: CanvasRenderingContext2D, p: PetalParticle) => {
+    // Soft cupped rose/peony petal with delicate scalloped edge & yarn stitch rib
+    const drawStitchedPetal = (c: CanvasRenderingContext2D, p: BotanicalParticle) => {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.rotation);
-      const scaleY = Math.cos(p.flipAngle);
-      c.scale(1, Math.abs(scaleY) < 0.14 ? 0.14 : scaleY);
+      const tilt = Math.cos(p.flipAngle);
+      c.scale(1, Math.abs(tilt) < 0.22 ? 0.22 : tilt);
+
+      const s = p.size;
+      const swayShift = p.curve * s;
 
       c.beginPath();
-      c.moveTo(0, -p.size);
-      c.bezierCurveTo(p.size * 0.8, -p.size * 0.4, p.size * 0.8, p.size * 0.5, 0, p.size);
-      c.bezierCurveTo(-p.size * 0.8, p.size * 0.5, -p.size * 0.8, -p.size * 0.4, 0, -p.size);
+      c.moveTo(0, s * 0.85);
+      c.bezierCurveTo(
+        -s * 0.95,
+        s * 0.45,
+        -s * 0.95,
+        -s * 0.55,
+        -s * 0.22 + swayShift,
+        -s * 0.92
+      );
+      c.quadraticCurveTo(swayShift, -s * 0.72, s * 0.22 + swayShift, -s * 0.92);
+      c.bezierCurveTo(
+        s * 0.95,
+        -s * 0.55,
+        s * 0.95,
+        s * 0.45,
+        0,
+        s * 0.85
+      );
+      c.closePath();
 
-      const grad = c.createLinearGradient(0, -p.size, 0, p.size);
-      grad.addColorStop(0, p.palette[0]);
-      grad.addColorStop(1, p.palette[1]);
-      c.fillStyle = grad;
+      const grad = c.createLinearGradient(0, -s, 0, s * 0.85);
+      grad.addColorStop(0, p.palette[1]);
+      grad.addColorStop(1, p.palette[0]);
+
       c.globalAlpha = p.opacity;
+      c.fillStyle = grad;
       c.fill();
 
+      // Delicate crochet stitch rib along center
       c.beginPath();
-      c.moveTo(0, -p.size * 0.65);
-      c.lineTo(0, p.size * 0.55);
-      c.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-      c.lineWidth = 0.9;
+      c.setLineDash([1.8, 2]);
+      c.moveTo(0, s * 0.55);
+      c.quadraticCurveTo(swayShift * 0.45, -s * 0.1, swayShift * 0.65, -s * 0.58);
+      c.strokeStyle = p.palette[2];
+      c.globalAlpha = p.opacity * 0.26;
+      c.lineWidth = 0.85;
+      c.stroke();
+      c.setLineDash([]);
+      c.restore();
+    };
+
+    // Knotted 6-petal cream crochet floret with warm golden center
+    const drawCrochetFloret = (c: CanvasRenderingContext2D, p: BotanicalParticle) => {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.rotation);
+      c.globalAlpha = p.opacity * 0.9;
+
+      const r = p.size * 0.56;
+      const petalW = r * 0.52;
+      const petalH = r * 0.85;
+
+      for (let i = 0; i < 6; i++) {
+        c.save();
+        c.rotate((i * Math.PI * 2) / 6);
+        c.beginPath();
+        c.ellipse(0, -r * 0.88, petalW, petalH, 0, 0, Math.PI * 2);
+        c.fillStyle = '#FFFDF6';
+        c.fill();
+        c.strokeStyle = 'rgba(100, 22, 35, 0.16)';
+        c.lineWidth = 0.75;
+        c.stroke();
+        c.restore();
+      }
+
+      // Warm golden yarn knot center
+      c.beginPath();
+      c.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+      c.fillStyle = '#F7BE44';
+      c.fill();
+      c.strokeStyle = 'rgba(129, 27, 43, 0.25)';
+      c.lineWidth = 0.7;
       c.stroke();
       c.restore();
     };
 
-    const drawBlossom = (c: CanvasRenderingContext2D, p: PetalParticle) => {
+    // Tiny 4-point handmade butter-gold star glint
+    const drawSparkle = (c: CanvasRenderingContext2D, p: BotanicalParticle) => {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.rotation);
-      c.globalAlpha = p.opacity;
+      const pulse = 0.82 + 0.18 * Math.sin(p.flipAngle * 2);
+      c.scale(pulse, pulse);
+      c.globalAlpha = p.opacity * 0.8;
 
-      const r = p.size * 0.52;
-      const petalR = r * 0.62;
-      for (let i = 0; i < 5; i++) {
-        const angle = (i * Math.PI * 2) / 5;
-        c.beginPath();
-        c.arc(Math.cos(angle) * r, Math.sin(angle) * r, petalR, 0, Math.PI * 2);
-        c.fillStyle = '#FFFDF8';
-        c.fill();
-        c.strokeStyle = 'rgba(100, 22, 35, 0.14)';
-        c.lineWidth = 0.75;
-        c.stroke();
-      }
-
+      const s = p.size * 0.9;
       c.beginPath();
-      c.arc(0, 0, r * 0.5, 0, Math.PI * 2);
-      c.fillStyle = '#FBBF24';
+      c.moveTo(0, -s);
+      c.quadraticCurveTo(s * 0.15, -s * 0.15, s, 0);
+      c.quadraticCurveTo(s * 0.15, s * 0.15, 0, s);
+      c.quadraticCurveTo(-s * 0.15, s * 0.15, -s, 0);
+      c.quadraticCurveTo(-s * 0.15, -s * 0.15, 0, -s);
+      c.closePath();
+
+      c.fillStyle = '#F7BE44';
       c.fill();
       c.restore();
     };
@@ -208,13 +278,12 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
 
     const render = (now: number) => {
       const elapsedSec = (now - startTime) / 1000;
-      // 60fps-normalized step so petal speed matches across 60Hz and 120Hz displays
       const frameScale = Math.min(2.5, Math.max(0.25, ((now - prevTime) / 1000) * 60));
       prevTime = now;
 
       ctx.clearRect(0, 0, width, height);
 
-      const enterFactor = Math.min(1, 0.12 + elapsedSec / FADE_IN_SEC);
+      const enterFactor = Math.min(1, elapsedSec / FADE_IN_SEC);
       const exitFactor =
         elapsedSec <= FADE_OUT_START_SEC
           ? 1
@@ -225,8 +294,8 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
       const lifeFactor = enterFactor * exitFactor;
 
       let anyInViewport = false;
-      for (let i = 0; i < petals.length; i++) {
-        const p = petals[i];
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.vx *= Math.pow(p.drag, frameScale);
         p.vy = Math.min(p.terminalVy, p.vy + p.gravity * frameScale);
 
@@ -240,10 +309,12 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
         if (p.y < height + 40 && p.x > -60 && p.x < width + 60) {
           anyInViewport = true;
           if (p.opacity > 0.01) {
-            if (p.kind === 'blossom') {
-              drawBlossom(ctx, p);
+            if (p.kind === 'floret') {
+              drawCrochetFloret(ctx, p);
+            } else if (p.kind === 'sparkle') {
+              drawSparkle(ctx, p);
             } else {
-              drawPetal(ctx, p);
+              drawStitchedPetal(ctx, p);
             }
           }
         }
@@ -268,7 +339,7 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
 
   return (
     <>
-      {/* 1. Background Ambient Pastel Glows (static z-0 layer, zero distractors) */}
+      {/* 1. Background Ambient Pastel Glows (static z-0 layer beneath main content) */}
       <div
         className="fixed inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
         aria-hidden="true"
@@ -279,7 +350,7 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
         <div className="absolute top-[88%] -right-[10%] w-[280px] sm:w-[550px] h-[280px] sm:h-[550px] rounded-full bg-[#FFEDD5]/30 blur-[40px] sm:blur-[90px] transform-gpu" />
       </div>
 
-      {/* 2. One-Shot Welcoming Petal Shower on Page Open (unmounts automatically after stopping) */}
+      {/* 2. One-Shot Welcoming Crochet Botanical Flutter on Page Open */}
       {isBurstActive && (
         <canvas
           ref={canvasRef}
