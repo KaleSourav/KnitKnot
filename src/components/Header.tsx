@@ -7,9 +7,9 @@ interface HeaderProps {
   onSearchClick?: () => void;
   onCartClick?: () => void;
   cartCount?: number;
-  currentPage?: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation';
+  currentPage?: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'order-confirmation';
   activeCategory?: string;
-  onNavigate?: (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', categoryId?: string) => void;
+  onNavigate?: (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', categoryId?: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({

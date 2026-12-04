@@ -19,6 +19,7 @@ import { BehindTheStitchesPage } from './components/BehindTheStitchesPage';
 import { ReelsSection } from './components/ReelsSection';
 import { WhyChooseSection } from './components/WhyChooseSection';
 import { CorporateGiftingPage } from './components/CorporateGiftingPage';
+import { CustomOrdersPage } from './components/CustomOrdersPage';
 import { PolicyPage } from './components/PolicyPage';
 import { FaqSection } from './components/FaqSection';
 import { FaqPage } from './components/FaqPage';
@@ -51,8 +52,8 @@ function AppInner() {
   const { cartCount, addToShopifyCart, buyNow, openCart, isCheckoutOpen, closeCheckout } = useCart();
   const { products } = useProducts();
 
-  // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'>(() => {
+  // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
       const path = window.location.pathname.toLowerCase();
@@ -61,6 +62,7 @@ function AppInner() {
       if (hash.startsWith('#product') || hash.startsWith('#/product')) return 'product';
       if (hash.startsWith('#shop') || hash.startsWith('#/shop')) return 'shop';
       if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) return 'artisans';
+      if (hash.startsWith('#custom') || hash.startsWith('#/custom')) return 'custom-orders';
       if (hash.startsWith('#b2b') || hash.startsWith('#/b2b') || hash.startsWith('#corporate-gifting') || hash.startsWith('#/corporate-gifting')) return 'b2b';
       if (hash.startsWith('#faq') || hash.startsWith('#/faq')) return 'faq';
       if (hash.startsWith('#shipping') || hash.startsWith('#/shipping') || hash.startsWith('#return') || hash.startsWith('#/return') || hash.startsWith('#policy') || hash.startsWith('#/policy')) return 'policy';
@@ -188,6 +190,9 @@ function AppInner() {
       } else if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) {
         setCurrentPage('artisans');
         setSelectedProductId(null);
+      } else if (hash.startsWith('#custom') || hash.startsWith('#/custom')) {
+        setCurrentPage('custom-orders');
+        setSelectedProductId(null);
       } else if (hash.startsWith('#b2b') || hash.startsWith('#/b2b') || hash.startsWith('#corporate-gifting') || hash.startsWith('#/corporate-gifting')) {
         setCurrentPage('b2b');
         setSelectedProductId(null);
@@ -276,6 +281,7 @@ function AppInner() {
       product: 'Product Details | Knotsnco',
       artisans: 'Meet Dadi — Artisan Story | Knotsnco',
       'bouquet-builder': 'Build Your Bouquet | Knotsnco',
+      'custom-orders': 'Custom Orders | Knotsnco',
       b2b: 'B2B & Corporate Gifting | Knotsnco',
       policy: 'Shipping & Return Policy | Knotsnco',
       faq: 'Frequently Asked Questions | Knotsnco',
@@ -333,7 +339,7 @@ function AppInner() {
   }, [currentPage, selectedProductId, selectedCategory, policyTab, historyEntryKey]);
 
   // Central page navigator
-  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation', param: string = 'all') => {
+  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation', param: string = 'all') => {
     cancelRestoreRef.current?.();
     cancelRestoreRef.current = null;
     isRestoringScrollRef.current = false;
@@ -364,6 +370,9 @@ function AppInner() {
     } else if (page === 'artisans') {
       setSelectedProductId(null);
       nextHash = '#/dadi';
+    } else if (page === 'custom-orders') {
+      setSelectedProductId(null);
+      nextHash = '#/custom-orders';
     } else if (page === 'b2b') {
       setSelectedProductId(null);
       nextHash = '#/b2b';
@@ -524,6 +533,17 @@ function AppInner() {
               />
             </ScrollReveal>
           </div>
+        ) : currentPage === 'custom-orders' ? (
+          /* =========================================================================
+             DEDICATED CUSTOM ORDERS PAGE VIEW (#/custom-orders)
+             Personalised crochet requests, bespoke colours, & custom bouquet builder
+             ========================================================================= */
+          <CustomOrdersPage
+            onNavigateHome={() => navigateTo('home')}
+            onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
+            onNavigateBouquetBuilder={() => navigateTo('bouquet-builder')}
+            onNavigateB2B={() => navigateTo('b2b')}
+          />
         ) : currentPage === 'b2b' ? (
           /* =========================================================================
              DEDICATED B2B & CORPORATE GIFTING PAGE VIEW
