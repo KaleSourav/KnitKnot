@@ -1015,7 +1015,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 <span>The Knotsnco Artisan Promise</span>
               </div>
               <p className="text-[11px] text-[#2D2424]/80 leading-relaxed">
-                Every bloom is 100% handcrafted by women artisans in Surat. We offer a 24-hour exchange/return for transit damages with unboxing video.
+                Every piece is 100% handcrafted by women artisans in Surat. We offer a 24-hour exchange/return for transit damages with unboxing video.
               </p>
             </div>
           </aside>

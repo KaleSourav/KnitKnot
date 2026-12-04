@@ -670,106 +670,6 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     return hook;
   }, [product.description, product.name]);
 
-  // Dynamic Design Details Callouts (Displayed in the upper product section)
-  const designDetailCards = useMemo(() => {
-    const isSunflower =
-      product.handle?.includes('sunshine') ||
-      product.handle?.includes('sunflower') ||
-      product.name.toLowerCase().includes('sunflower') ||
-      product.name.toLowerCase().includes('sunshine');
-
-    if (isSunflower) {
-      return [
-        {
-          id: 'sunflower-flowers',
-          tag: 'Realistic Flowers',
-          description: 'Handcrafted petals with thoughtful detail.',
-        },
-        {
-          id: 'sunflower-vase',
-          tag: 'Crochet Vase',
-          description: 'A sturdy, textured vase that adds charm.',
-        },
-        {
-          id: 'sunflower-blooms',
-          tag: 'Mixed Blooms',
-          description: 'A lovely mix of sunflowers and daisies.',
-        },
-        {
-          id: 'sunflower-size',
-          tag: 'Perfect Size',
-          description: 'Ideal for desks, shelves or gifting.',
-        },
-      ];
-    }
-
-    // Determine category-specific copy
-    const cat = (product.category || '').toLowerCase();
-    let tags = [
-      { tag: 'Handmade with Love', desc: 'Meticulously crocheted stitch by stitch by artisans.' },
-      { tag: 'Premium Cotton', desc: 'Soft, durable fibers designed to maintain vivid hue.' },
-      { tag: 'Thoughtful Details', desc: 'Carefully finished edges and playful sweet accents.' },
-      { tag: 'Timeless Keepsake', desc: 'Everlasting charm made to be cherished for years.' },
-    ];
-
-    if (cat.includes('bouquet')) {
-      tags = [
-        { tag: 'Realistic Petals', desc: 'Handcrafted petals with thoughtful detail.' },
-        { tag: 'Crochet Wrap', desc: 'A sturdy, textured base that adds charm.' },
-        { tag: 'Mixed Blooms', desc: 'A lovely harmonious mix of forever flowers.' },
-        { tag: 'Perfect Size', desc: 'Ideal for desks, shelves or gifting.' },
-      ];
-    } else if (cat.includes('flower')) {
-      tags = [
-        { tag: 'Realistic Petals', desc: 'Handcrafted petals with thoughtful detail.' },
-        { tag: 'Flexible Stems', desc: 'Sturdy, bendable stems to shape as you like.' },
-        { tag: 'Evergreen Blooms', desc: '100% yarn blooms that never wilt or fade.' },
-        { tag: 'Perfect Accent', desc: 'Ideal for single vases, bouquets, or gifting.' },
-      ];
-    } else if (cat.includes('plushie')) {
-      tags = [
-        { tag: 'Handmade Cuddles', desc: 'Soft premium yarn with careful hand-stitching.' },
-        { tag: 'Safe & Sturdy', desc: 'Securely attached details safe for everyday hugs.' },
-        { tag: 'Squishy Filling', desc: 'Fluffy high-grade polyfill for maximum softness.' },
-        { tag: 'Pocket Buddy', desc: 'Cute compact companion to brighten any space.' },
-      ];
-    } else if (cat.includes('bag')) {
-      tags = [
-        { tag: 'Intricate Weave', desc: 'Dense, durable crochet weave for daily carry.' },
-        { tag: 'Reinforced Straps', desc: 'Comfortable sturdy handles built to last.' },
-        { tag: 'Signature Motifs', desc: 'Hand-stitched patterns with vibrant artisan charm.' },
-        { tag: 'Spacious Fit', desc: 'Ample room for your phone, keys, and essentials.' },
-      ];
-    } else if (cat.includes('keychain')) {
-      tags = [
-        { tag: 'Sturdy Hardware', desc: 'Anti-tarnish metal clasp and sturdy key ring.' },
-        { tag: 'Micro Stitching', desc: 'Delicate miniature crochet work full of personality.' },
-        { tag: 'Lightweight Charm', desc: "Featherlight design that won't weigh down your bag." },
-        { tag: 'Everyday Cute', desc: 'Adds an instant pop of joy to your keys or backpack.' },
-      ];
-    } else if (cat.includes('pot')) {
-      tags = [
-        { tag: 'Textured Pot', desc: 'Sturdy crochet planter base that stands upright.' },
-        { tag: 'Evergreen Blooms', desc: 'Sculpted yarn flowers with lush green leaves.' },
-        { tag: 'Zero Care', desc: 'No watering needed - blooms vibrant all year round.' },
-        { tag: 'Desk Companion', desc: 'Handmade warmth for study tables, desks and shelves.' },
-      ];
-    } else if (cat.includes('decor')) {
-      tags = [
-        { tag: 'Cozy Aesthetic', desc: 'Adds handcrafted warmth and color to your home.' },
-        { tag: 'Artisan Knits', desc: 'Lovingly crocheted with neat, dense yarn stitches.' },
-        { tag: 'Retains Shape', desc: 'Structured form built to retain its charming look.' },
-        { tag: 'Unique Gift', desc: 'A one-of-a-kind handmade treasure for loved ones.' },
-      ];
-    }
-
-    return tags.map((t, idx) => ({
-      id: `detail-${idx}`,
-      tag: t.tag,
-      description: t.desc,
-    }));
-  }, [product.category, product.handle, product.name]);
-
   return (
     <article className="relative w-full bg-[#FBF8CF]/90 text-[#2D2424] font-['Fredoka'] pt-4 pb-4 sm:pb-8">
       {/* =========================================================================
@@ -1272,27 +1172,18 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
           </div>
 
           {/* =====================================================================
-              C. CRAFT HIGHLIGHTS (Light, Unboxed List Below Photo on Desktop)
+              C. ONE-FOR-ALL CRAFT NOTE (Safe Universal Description for Every Piece)
              ===================================================================== */}
           <section
             data-testid="pdp-design-details"
             className="w-full pt-4 border-t border-[#641623]/12 lg:col-start-1 lg:row-start-2"
           >
-            <h2 className="font-['Fredoka'] font-bold text-sm uppercase tracking-wider text-[#641623]/80 mb-3">
-              Highlights
+            <h2 className="font-['Fredoka'] font-bold text-sm uppercase tracking-wider text-[#641623]/80 mb-2">
+              Handcrafted in Surat
             </h2>
-
-            <ul className="space-y-2.5">
-              {designDetailCards.map((card) => (
-                <li key={card.id} className="flex items-start gap-2.5 text-xs sm:text-[13px] leading-snug">
-                  <CheckStrokeIcon className="w-3.5 h-3.5 text-[#811B2B] flex-shrink-0 mt-0.5" />
-                  <p className="text-[#2D2424]/80">
-                    <span className="font-['Fredoka'] font-semibold text-[#641623]">{card.tag}:</span>{' '}
-                    {card.description}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <p className="text-xs sm:text-[13.5px] text-[#2D2424]/80 leading-relaxed">
+              Every Knotsnco piece is crocheted stitch by stitch with soft milk-cotton yarn by our women artisans in Surat — crafted without machine shortcuts, neatly finished, and made to last for years.
+            </p>
           </section>
 
           {/* =====================================================================
