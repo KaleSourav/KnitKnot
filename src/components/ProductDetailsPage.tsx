@@ -9,19 +9,13 @@ import {
 import { ALL_FAQ_ITEMS } from '../data/faqData';
 import {
   SparkleIcon,
-  DaisyIcon,
-  LoveLetterIcon,
   GiftBoxIcon,
   DeliveryTruckIcon,
-  FeatherDusterIcon,
-  DropletIcon,
-  SunIcon,
   CheckCircleIcon,
   CheckStrokeIcon,
   CloseXIcon,
   CrochetHeartIcon,
   PenStitchIcon,
-  VideoReelIcon,
 } from './ArtisanIcons';
 
 const optimizeShopifyUrl = (url?: string, width = 600) => {
@@ -160,15 +154,6 @@ function seededShuffle<T>(items: T[], seedStr: string): T[] {
   }
   return arr;
 }
-
-const RECOMMENDED_BADGES = [
-  { line1: 'BEST', line2: 'SELLER', bgColor: '#7FE5BD' },
-  { line1: 'MOST', line2: 'LOVED', bgColor: '#F9A8D4' },
-  { line1: 'TOP', line2: 'PICK', bgColor: '#FDE047' },
-  { line1: 'HOT', line2: 'FAV', bgColor: '#FDBA74' },
-  { line1: 'POPULAR', line2: 'GIFT', bgColor: '#93C5FD' },
-  { line1: 'DAADI', line2: 'SPECIAL', bgColor: '#FED7AA' },
-];
 
 export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   productId,
@@ -477,22 +462,20 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [images.length]);
 
-  // Accordion open/close states (default closed matching reference image)
+  // Accordion open/close states (all collapsed by default for a calm reading flow)
   const [openAccordions, setOpenAccordions] = useState<{
     details: boolean;
-    care: boolean;
     shipping: boolean;
     returns: boolean;
     faq: boolean;
   }>({
     details: false,
-    care: false,
     shipping: false,
     returns: false,
     faq: false,
   });
 
-  const toggleAccordion = (section: 'details' | 'care' | 'shipping' | 'returns' | 'faq') => {
+  const toggleAccordion = (section: 'details' | 'shipping' | 'returns' | 'faq') => {
     setOpenAccordions((prev) => ({
       ...prev,
       [section]: !prev[section],
@@ -501,13 +484,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
   const productQuickFaqs = useMemo(
     () =>
-      [
-        'customise-product',
-        'custom-bouquet',
-        'look-like-photo',
-        'do-flowers-last',
-        'delivery-timeline',
-      ]
+      ['customise-product', 'look-like-photo', 'do-flowers-last', 'delivery-timeline']
         .map((faqId) => ALL_FAQ_ITEMS.find((item) => item.id === faqId))
         .filter((item): item is (typeof ALL_FAQ_ITEMS)[number] => Boolean(item)),
     []
@@ -1270,111 +1247,76 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               </button>
             </div>
 
-            {/* Handmade Delivery & Care Essentials (Clean 3-Line Box) */}
-            <div className="mt-4 p-3.5 rounded-2xl bg-[#FFFDF8] border border-[#641623]/12 flex flex-col gap-2 text-xs text-[#641623]/90">
+            {/* Clean 3-Line Essentials Strip */}
+            <div className="mt-5 pt-4 border-t border-[#641623]/12 flex flex-col gap-2 text-xs text-[#641623]/85">
               <div className="flex items-center gap-2.5">
                 <DeliveryTruckIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  Delivered in <strong>10–15 days</strong> · Handmade to order in Surat
+                  Delivered in <strong>10–15 days</strong> · Made to order in Surat
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <GiftBoxIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  <strong>Free shipping</strong> above ₹1,999 · Free custom gift note
+                  <strong>Free shipping</strong> above ₹1,999 · Free handwritten gift note
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <SparkleIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  Soft cotton yarn · <strong>24h damaged-item exchange</strong> (unboxing video)
+                  Soft cotton yarn · <strong>24h damaged-item exchange</strong>
                 </span>
               </div>
             </div>
           </div>
 
           {/* =====================================================================
-              C. THE DESIGN DETAILS (Crisp 4 Arrowed Highlights — Below Photo on
-                 Desktop, Directly Above Gift Card & Accordions on Mobile)
+              C. CRAFT HIGHLIGHTS (Light, Unboxed List Below Photo on Desktop)
              ===================================================================== */}
           <section
             data-testid="pdp-design-details"
-            className="w-full rounded-[22px] sm:rounded-[26px] bg-[#F6ECF5] border border-[#641623]/12 p-4 sm:p-6 shadow-2xs lg:col-start-1 lg:row-start-2"
+            className="w-full pt-4 border-t border-[#641623]/12 lg:col-start-1 lg:row-start-2"
           >
-            <div className="flex items-center gap-2 pb-3 mb-3.5 border-b border-[#641623]/10">
-              <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" aria-hidden="true">
-                <circle cx="12" cy="6" r="3.4" fill="#F47C96" />
-                <circle cx="17.5" cy="10" r="3.4" fill="#F47C96" />
-                <circle cx="15.5" cy="16.5" r="3.4" fill="#F47C96" />
-                <circle cx="8.5" cy="16.5" r="3.4" fill="#F47C96" />
-                <circle cx="6.5" cy="10" r="3.4" fill="#F47C96" />
-                <circle cx="12" cy="12" r="3.2" fill="#FCD34D" />
-              </svg>
-              <h2 className="font-['Fredoka'] font-bold text-base sm:text-lg text-[#641623]">
-                The Design Details
-              </h2>
-            </div>
+            <h2 className="font-['Fredoka'] font-bold text-sm uppercase tracking-wider text-[#641623]/80 mb-3">
+              Highlights
+            </h2>
 
-            <ul className="space-y-3">
+            <ul className="space-y-2.5">
               {designDetailCards.map((card) => (
-                <li key={card.id} className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="w-6 h-6 rounded-full bg-[#FFECA8] border border-[#641623]/15 text-[#641623] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs"
-                  >
-                    <svg
-                      className="w-3.5 h-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-['Fredoka'] font-bold text-xs sm:text-[13px] text-[#641623] leading-snug">
-                      {card.tag}
-                    </p>
-                    <p className="text-xs sm:text-[13px] text-[#2D2424]/80 leading-snug mt-0.5">
-                      {card.description}
-                    </p>
-                  </div>
+                <li key={card.id} className="flex items-start gap-2.5 text-xs sm:text-[13px] leading-snug">
+                  <CheckStrokeIcon className="w-3.5 h-3.5 text-[#811B2B] flex-shrink-0 mt-0.5" />
+                  <p className="text-[#2D2424]/80">
+                    <span className="font-['Fredoka'] font-semibold text-[#641623]">{card.tag}:</span>{' '}
+                    {card.description}
+                  </p>
                 </li>
               ))}
             </ul>
           </section>
 
           {/* =====================================================================
-              D. GIFT NOTE CREATOR & PRODUCT ACCORDIONS: RIGHT COL ROW 2 (DESKTOP)
+              D. GIFT NOTE & CONCISE ACCORDIONS: RIGHT COL ROW 2 (DESKTOP)
              ===================================================================== */}
-          <div className="w-full text-left flex flex-col lg:col-start-2 lg:row-start-2">
-            {/* Interactive "Personalize Your Gift" Complimentary Card Box */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-[#FFF9F5] to-[#FCEEF3] border border-[#641623]/15 shadow-2xs">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#FCE2EB] border border-[#641623]/15 flex items-center justify-center flex-shrink-0">
-                    <LoveLetterIcon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="font-['Fredoka'] font-bold text-sm text-[#641623]">
-                      Complimentary Handwritten Gift Card
-                    </p>
-                    <p className="text-[11px] text-[#641623]/70">
-                      Personalize a handwritten note for your box (Free ₹0)
-                    </p>
-                  </div>
+          <div className="w-full text-left flex flex-col gap-3.5 lg:col-start-2 lg:row-start-2">
+            {/* Calm Collapsible Handwritten Gift Note */}
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFDF8] border border-[#641623]/12">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-['Fredoka'] font-semibold text-sm text-[#641623]">
+                    Free handwritten gift note
+                  </p>
+                  <p className="text-xs text-[#641623]/65 mt-0.5">
+                    Add a custom card message to your order
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsGiftNoteOpen(!isGiftNoteOpen)}
-                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-['Fredoka'] font-bold text-xs cursor-pointer border border-[#641623]/15 shadow-2xs transition-all inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0"
+                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-['Fredoka'] font-semibold text-xs cursor-pointer border border-[#641623]/15 transition-all inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0"
                 >
                   {isGiftNoteOpen ? (
                     <>
-                      <span>Close Note</span>
+                      <span>Close</span>
                       <CloseXIcon className="w-3 h-3" />
                     </>
                   ) : giftRecipient || giftMessage ? (
@@ -1391,11 +1333,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               {/* Collapsible Card Creator */}
               {isGiftNoteOpen && (
                 <div className="mt-3.5 pt-3 border-t border-[#641623]/10 space-y-3">
-                  {/* Quick preset chips */}
                   <div className="flex flex-wrap gap-1.5">
-                    <span className="text-[10px] font-bold text-[#641623]/60 uppercase tracking-wider self-center">
-                      Quick ideas:
-                    </span>
                     {[
                       'Happy Birthday!',
                       'Forever grateful for you',
@@ -1406,7 +1344,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                         key={idx}
                         type="button"
                         onClick={() => setGiftMessage(chip)}
-                        className="text-[11px] px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-[#641623] border border-[#641623]/15 cursor-pointer transition-all active:scale-95"
+                        className="text-[11px] px-2.5 py-1 rounded-full bg-[#FBF8CF]/70 hover:bg-[#FFE9A7]/70 text-[#641623] border border-[#641623]/15 cursor-pointer transition-all"
                       >
                         {chip}
                       </button>
@@ -1416,11 +1354,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 mb-1">
-                        To (Recipient Name)
+                        To
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Ananya / Mumma"
+                        placeholder="Recipient name"
                         value={giftRecipient}
                         onChange={(e) => setGiftRecipient(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl bg-white border border-[#641623]/20 text-[#641623] placeholder-[#641623]/40 focus:outline-none focus:ring-1 focus:ring-[#641623]"
@@ -1428,11 +1366,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 mb-1">
-                        From (Your Name)
+                        From
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Rohan"
+                        placeholder="Your name"
                         value={giftSender}
                         onChange={(e) => setGiftSender(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl bg-white border border-[#641623]/20 text-[#641623] placeholder-[#641623]/40 focus:outline-none focus:ring-1 focus:ring-[#641623]"
@@ -1442,51 +1380,44 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
                   <div>
                     <label className="block text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 mb-1">
-                      Your Heartfelt Message
+                      Message
                     </label>
                     <textarea
                       rows={2}
-                      placeholder="e.g. Wishing you a year as everlasting and beautiful as these flowers! Lots of love"
+                      placeholder="Write your short personal message..."
                       value={giftMessage}
                       onChange={(e) => setGiftMessage(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl bg-white border border-[#641623]/20 text-[#641623] placeholder-[#641623]/40 focus:outline-none focus:ring-1 focus:ring-[#641623] text-xs resize-none"
                     />
                   </div>
 
-                  {/* Real-time Vintage Postcard Live Preview */}
-                  <div className="p-3.5 rounded-xl bg-[#FAF3E8] border border-dashed border-[#641623]/30 shadow-inner relative text-left">
-                    <div className="flex justify-between items-start mb-2 border-b border-[#641623]/10 pb-1.5">
-                      <span className="text-[10px] uppercase font-bold tracking-widest text-[#641623]/60">
-                        POSTCARD LIVE PREVIEW
-                      </span>
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#641623]/10 text-[#641623]">
-                        SURAT ARTISAN COURIER
-                      </span>
+                  {(giftRecipient || giftMessage || giftSender) && (
+                    <div className="p-3 rounded-xl bg-[#FAF3E8] border border-dashed border-[#641623]/25 text-left text-xs">
+                      <p className="font-semibold text-[#641623]">
+                        Dearest {giftRecipient || '[Recipient]'},
+                      </p>
+                      <p className="text-[#2D2424] my-1.5 italic">
+                        "{giftMessage || 'Your handwritten note will appear here...'}"
+                      </p>
+                      <p className="text-right font-semibold text-[#641623]">
+                        — {giftSender || '[Your Name]'}
+                      </p>
                     </div>
-                    <p className="text-xs font-semibold text-[#641623] italic">
-                      Dearest {giftRecipient || '[Recipient Name]'},
-                    </p>
-                    <p className="text-xs text-[#2D2424] my-2 leading-relaxed italic">
-                      "{giftMessage || 'Your message will be lovingly handwritten with archival ink on this vintage card...'}"
-                    </p>
-                    <p className="text-right text-xs font-semibold text-[#641623] italic">
-                      — With love, {giftSender || '[Your Name]'}
-                    </p>
-                  </div>
+                  )}
 
                   <div className="flex items-center justify-between pt-1">
-                    <p className="text-[11px] text-[#641623]/70">
-                      Written with dip fountain ink on recycled seed paper.
-                    </p>
+                    <span className="text-[11px] text-[#641623]/65">
+                      Handwritten on seed paper
+                    </span>
                     <button
                       type="button"
                       onClick={handleSaveGiftNote}
-                      className="px-4 py-1.5 rounded-full bg-[#641623] hover:bg-[#7D1D2E] text-[#FFFDF9] font-['Fredoka'] font-bold text-xs cursor-pointer active:scale-95 transition-all shadow-2xs inline-flex items-center gap-1.5"
+                      className="px-4 py-1.5 rounded-full bg-[#641623] hover:bg-[#7D1D2E] text-[#FFFDF9] font-['Fredoka'] font-semibold text-xs cursor-pointer active:scale-95 transition-all inline-flex items-center gap-1.5"
                     >
                       {giftNoteSaved ? (
                         <>
                           <CheckStrokeIcon className="w-3 h-3" />
-                          <span>Card Saved!</span>
+                          <span>Saved!</span>
                         </>
                       ) : (
                         <>
@@ -1500,389 +1431,211 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               )}
             </div>
 
-            {/* 3 Interactive Accordions (Product Details, Care, Shipping) */}
-            <div className="space-y-2.5 mt-4">
-              {/* 1. Product Details Accordion */}
-              <div className="rounded-[18px] sm:rounded-[20px] bg-[#FFF8FA] border border-[#641623]/15 overflow-hidden transition-all shadow-2xs">
+            {/* Unified Calm Accordions Container */}
+            <div className="rounded-2xl bg-[#FFFDF8] border border-[#641623]/12 divide-y divide-[#641623]/10 overflow-hidden">
+              {/* 1. Product Details & Care */}
+              <div>
                 <button
                   onClick={() => toggleAccordion('details')}
                   type="button"
                   aria-expanded={openAccordions.details}
-                  className="w-full py-3 sm:py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-base cursor-pointer hover:bg-[#FCEEF3] transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-[#FCE2EB] flex items-center justify-center">
-                      <DaisyIcon className="w-3.5 h-3.5" />
-                    </span>
-                    <span>Product Details</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#FCE2EB] text-[#641623] font-medium">
-                      100% Milk Cotton
-                    </span>
-                    <svg
-                      className={`w-4 h-4 text-[#641623] transition-transform duration-200 ${
-                        openAccordions.details ? 'rotate-180' : ''
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
+                  <span>Product Details &amp; Care</span>
+                  <svg
+                    className={`w-4 h-4 text-[#641623]/70 transition-transform duration-200 ${
+                      openAccordions.details ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
                 {openAccordions.details && (
-                  <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-[13px] text-[#2D2424]/85 leading-relaxed space-y-3 border-t border-[#641623]/10">
-                    {/* Visual Specs Grid */}
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <p className="font-bold text-[#641623] text-[10px] uppercase tracking-wider">Height & Spread</p>
-                        <p className="text-[#2D2424]">Approx. 38cm (15") tall</p>
+                  <div className="px-4 sm:px-5 pb-4 pt-1 text-xs sm:text-[13px] text-[#2D2424]/80 leading-relaxed space-y-3">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-1">
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#641623]/60">Material</span>
+                        <span>5-ply combed milk cotton</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <p className="font-bold text-[#641623] text-[10px] uppercase tracking-wider">Yarn Grade</p>
-                        <p className="text-[#2D2424]">5-Ply Combed Milk Cotton</p>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <p className="font-bold text-[#641623] text-[10px] uppercase tracking-wider">Internal Core</p>
-                        <p className="text-[#2D2424]">Flexible Bendable Stem</p>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <p className="font-bold text-[#641623] text-[10px] uppercase tracking-wider">Weight</p>
-                        <p className="text-[#2D2424]">Ultra-light ~240g</p>
+                      <div>
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#641623]/60">Crafted by</span>
+                        <span>Home artisans in Surat</span>
                       </div>
                     </div>
-
-                    <div>
-                      <p className="font-['Fredoka'] font-bold text-xs text-[#641623] uppercase tracking-wider mb-1.5">
-                        What's Included in Your Package:
-                      </p>
-                      <ul className="space-y-1.5 text-xs text-[#2D2424]">
-                        <li className="flex items-center gap-2">
-                          <CheckCircleIcon className="w-3.5 h-3.5 flex-shrink-0" /> Handcrafted crochet bouquet wrapped in florist paper
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircleIcon className="w-3.5 h-3.5 flex-shrink-0" /> Elegant satin ribbon bow
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircleIcon className="w-3.5 h-3.5 flex-shrink-0" /> Sturdy protective gift transport box
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircleIcon className="w-3.5 h-3.5 flex-shrink-0" /> Complimentary handwritten greeting card (custom message)
-                        </li>
-                      </ul>
-                    </div>
+                    <ul className="space-y-1 text-xs text-[#2D2424]/80 pt-1 border-t border-[#641623]/8">
+                      <li>• Dust gently with a soft brush or cool air — zero water needed.</li>
+                      <li>• Spot dab softly if stained; never soak or machine wash.</li>
+                      <li>• Ships with protective gift wrapping and a free note card.</li>
+                    </ul>
                   </div>
                 )}
               </div>
 
-              {/* 2. Care Instructions Accordion */}
-              <div className="rounded-[18px] sm:rounded-[20px] bg-[#FFF8FA] border border-[#641623]/15 overflow-hidden transition-all shadow-2xs">
-                <button
-                  onClick={() => toggleAccordion('care')}
-                  type="button"
-                  aria-expanded={openAccordions.care}
-                  className="w-full py-3 sm:py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-base cursor-pointer hover:bg-[#FCEEF3] transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-[#FCF7D1] flex items-center justify-center">
-                      <FeatherDusterIcon className="w-3.5 h-3.5" />
-                    </span>
-                    <span>Care Instructions</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#FCF7D1] text-[#8C6B0D] font-medium">
-                      Zero Water Needed
-                    </span>
-                    <svg
-                      className={`w-4 h-4 text-[#641623] transition-transform duration-200 ${
-                        openAccordions.care ? 'rotate-180' : ''
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
-                </button>
-                {openAccordions.care && (
-                  <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-[13px] text-[#2D2424]/85 leading-relaxed space-y-2.5 border-t border-[#641623]/10">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <FeatherDusterIcon className="w-4 h-4 mb-1.5" />
-                        <p className="font-bold text-[#641623] text-xs">1. Monthly Dusting</p>
-                        <p className="text-[11px] text-[#2D2424]/80 mt-0.5">
-                          Use a soft makeup brush or blowdryer on cool setting to keep dust away.
-                        </p>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <DropletIcon className="w-4 h-4 mb-1.5" />
-                        <p className="font-bold text-[#641623] text-xs">2. Spot Dab Only</p>
-                        <p className="text-[11px] text-[#2D2424]/80 mt-0.5">
-                          If stained, gently dab with a slightly damp cloth. Never submerge or machine wash!
-                        </p>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-white border border-[#641623]/10">
-                        <SunIcon className="w-4 h-4 mb-1.5" />
-                        <p className="font-bold text-[#641623] text-xs">3. Room Display</p>
-                        <p className="text-[11px] text-[#2D2424]/80 mt-0.5">
-                          Display in any vase or on your desk. Keep away from direct open flames.
-                        </p>
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-[#641623] italic font-medium bg-[#FFF9ED] p-2 rounded-lg border border-[#C99814]/20 flex items-center gap-1.5">
-                      <SparkleIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                      <span>Colorfast Milk-Cotton: Will retain 100% of its vibrant tones for years without fading.</span>
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Shipping & Delivery Accordion with Live Pincode Estimator */}
-              <div className="rounded-[18px] sm:rounded-[20px] bg-[#FFF8FA] border border-[#641623]/15 overflow-hidden transition-all shadow-2xs">
+              {/* 2. Delivery & Pincode Check */}
+              <div>
                 <button
                   onClick={() => toggleAccordion('shipping')}
                   type="button"
                   aria-expanded={openAccordions.shipping}
-                  className="w-full py-3 sm:py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-base cursor-pointer hover:bg-[#FCEEF3] transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-[#D6E8EF] flex items-center justify-center">
-                      <DeliveryTruckIcon className="w-3.5 h-3.5" />
-                    </span>
-                    <span>Shipping & Delivery Policy</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#D6E8EF] text-[#2B6CB0] font-medium">
-                      Free Above ₹1,999
-                    </span>
-                    <svg
-                      className={`w-4 h-4 text-[#641623] transition-transform duration-200 ${
-                        openAccordions.shipping ? 'rotate-180' : ''
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
+                  <span>Delivery &amp; Pincode Check</span>
+                  <svg
+                    className={`w-4 h-4 text-[#641623]/70 transition-transform duration-200 ${
+                      openAccordions.shipping ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
                 {openAccordions.shipping && (
-                  <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-[13px] text-[#2D2424]/85 leading-relaxed space-y-3 border-t border-[#641623]/10">
-                    {/* Live Pincode Delivery Estimator */}
-                    <div className="p-3 rounded-xl bg-white border border-[#641623]/15">
-                      <p className="font-['Fredoka'] font-bold text-xs text-[#641623] uppercase tracking-wider mb-1.5">
-                        Check Estimated Delivery Date:
-                      </p>
-                      <form onSubmit={handleCheckPincode} className="flex gap-2">
-                        <input
-                          type="text"
-                          maxLength={6}
-                          placeholder="Enter 6-digit Pincode (e.g. 400001)"
-                          value={pincodeInput}
-                          onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
-                          className="flex-1 px-3 py-1.5 rounded-lg border border-[#641623]/25 text-xs text-[#641623] placeholder-[#641623]/40 focus:outline-none focus:ring-1 focus:ring-[#641623]"
-                        />
-                        <button
-                          type="submit"
-                          className="px-3.5 py-1.5 rounded-lg bg-[#641623] hover:bg-[#7D1D2E] text-white font-['Fredoka'] font-bold text-xs cursor-pointer active:scale-95 transition-all"
-                        >
-                          {pincodeStatus === 'checking' ? 'Checking...' : 'Check'}
-                        </button>
-                      </form>
+                  <div className="px-4 sm:px-5 pb-4 pt-1 text-xs text-[#2D2424]/80 leading-relaxed space-y-3">
+                    <form onSubmit={handleCheckPincode} className="flex gap-2">
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder="Enter 6-digit pincode"
+                        value={pincodeInput}
+                        onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-[#641623]/20 text-xs text-[#641623] placeholder-[#641623]/40 focus:outline-none focus:ring-1 focus:ring-[#641623]"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3.5 py-1.5 rounded-lg bg-[#641623] hover:bg-[#7D1D2E] text-white font-['Fredoka'] font-semibold text-xs cursor-pointer transition-all"
+                      >
+                        {pincodeStatus === 'checking' ? '...' : 'Check'}
+                      </button>
+                    </form>
 
-                      {pincodeStatus === 'success' && pincodeDetails && (
-                        <div className="mt-2.5 p-2 rounded-lg bg-[#E3F5E1] border border-[#236E38]/30 text-xs text-[#236E38]">
-                          <p className="font-bold flex items-center gap-1.5">
-                            <CheckCircleIcon className="w-4 h-4 flex-shrink-0" />
-                            <span>Available for {pincodeDetails.zone}!</span>
-                          </p>
-                          <p className="text-[11px] text-[#2D2424] mt-0.5">
-                            Expected delivery by <strong>{pincodeDetails.deliveryDate}</strong> (includes 7–10 days handmade crafting + tracked courier dispatch).
-                          </p>
-                        </div>
-                      )}
+                    {pincodeStatus === 'success' && pincodeDetails && (
+                      <p className="text-xs text-[#236E38] font-medium flex items-center gap-1.5">
+                        <CheckCircleIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>
+                          {pincodeDetails.zone}: Est. delivery by <strong>{pincodeDetails.deliveryDate}</strong>
+                        </span>
+                      </p>
+                    )}
 
-                      {pincodeStatus === 'error' && (
-                        <p className="mt-2 text-[11px] text-red-600 font-medium">
-                          Please enter a valid 6-digit Indian pincode.
-                        </p>
-                      )}
-                    </div>
+                    {pincodeStatus === 'error' && (
+                      <p className="text-[11px] text-red-600 font-medium">
+                        Please enter a valid 6-digit Indian pincode.
+                      </p>
+                    )}
 
-                    <div className="space-y-1.5 text-xs text-[#2D2424]">
-                      <p>
-                        • <strong>Handmade Production:</strong> 7–10 business days for our artisan daadis &amp; aunties to handcraft your order with love.
-                      </p>
-                      <p>
-                        • <strong>Expected Delivery:</strong> Approximately 10–15 days from date of order (up to 18 days for custom orders or peak festival seasons).
-                      </p>
-                      <p>
-                        • <strong>Order Tracking:</strong> Tracking details sent via email and WhatsApp upon courier dispatch.
-                      </p>
-                      <p>
-                        • <strong>Free Shipping:</strong> Automatically applied to all orders above ₹1,999.
-                      </p>
-                    </div>
+                    <ul className="space-y-1">
+                      <li>• Handcrafted in 7–10 business days; delivered in 10–15 days total.</li>
+                      <li>• Free pan-India shipping on orders above ₹1,999.</li>
+                    </ul>
 
                     {onNavigatePolicy && (
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => onNavigatePolicy('shipping')}
-                          className="text-xs font-bold text-[#811B2B] hover:underline cursor-pointer"
-                        >
-                          Read full Shipping &amp; Delivery Policy →
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onNavigatePolicy('shipping')}
+                        className="text-xs font-semibold text-[#811B2B] hover:underline cursor-pointer"
+                      >
+                        Shipping policy →
+                      </button>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* 4. 24-Hour Return & Exchange Policy Accordion */}
-              <div className="rounded-[18px] sm:rounded-[20px] bg-[#FFF8FA] border border-[#641623]/15 overflow-hidden transition-all shadow-2xs">
+              {/* 3. 24-Hour Returns */}
+              <div>
                 <button
                   onClick={() => toggleAccordion('returns')}
                   type="button"
                   aria-expanded={openAccordions.returns}
-                  className="w-full py-3 sm:py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-base cursor-pointer hover:bg-[#FCEEF3] transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-[#FCE2EB] flex items-center justify-center text-[#811B2B]">
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                        <path d="M3 3v5h5" />
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                        <path d="M16 21h5v-5" />
-                      </svg>
-                    </span>
-                    <span>24-Hour Return &amp; Exchange Policy</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#FCE2EB] text-[#811B2B] font-medium">
-                      24h Notice
-                    </span>
-                    <svg
-                      className={`w-4 h-4 text-[#641623] transition-transform duration-200 ${
-                        openAccordions.returns ? 'rotate-180' : ''
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
+                  <span>Returns &amp; Exchanges</span>
+                  <svg
+                    className={`w-4 h-4 text-[#641623]/70 transition-transform duration-200 ${
+                      openAccordions.returns ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
                 {openAccordions.returns && (
-                  <div className="px-4 sm:px-5 pb-4 pt-2 text-xs sm:text-[13px] text-[#2D2424]/85 leading-relaxed space-y-2.5 border-t border-[#641623]/10">
-                    <div className="p-2.5 rounded-xl bg-[#FFF9DA] border border-[#F7BE44]/40 text-[#641623] font-semibold text-xs flex items-start gap-2">
-                      <VideoReelIcon className="w-4 h-4 text-[#811B2B] shrink-0 mt-0.5" />
-                      <span>
-                        <strong>Mandatory Unboxing Video:</strong> Continuous video showing parcel seal being opened is strictly required for any damaged/defective claims.
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs text-[#2D2424]">
-                      <p>
-                        • <strong>24-Hour Window:</strong> Notify us at <strong className="text-[#811B2B]">knotsnco101@gmail.com</strong> within 24 hours of package delivery.
-                      </p>
-                      <p>
-                        • <strong>Damaged/Defective Only:</strong> Returns/exchanges accepted only for damaged, defective, or incorrect products received. No returns for change of mind.
-                      </p>
-                      <p>
-                        • <strong>Handmade Nature:</strong> Minor variations in shape, size, color, or stitching are unique artisan hallmarks, not defects.
-                      </p>
-                      <p>
-                        • <strong>Return Shipping &amp; Refunds:</strong> Approved returns are self-shipped to our Surat studio; Knotsnco reimburses shipping charges. Refunds processed to original payment method within 10 business days.
-                      </p>
-                    </div>
-
+                  <div className="px-4 sm:px-5 pb-4 pt-1 text-xs text-[#2D2424]/80 leading-relaxed space-y-2">
+                    <p>
+                      • Damaged or wrong items can be reported within <strong>24 hours</strong> of delivery at{' '}
+                      <strong className="text-[#811B2B]">knotsnco101@gmail.com</strong> with an unbroken parcel unboxing video.
+                    </p>
+                    <p>
+                      • Gentle stitch and size variations are natural in handcrafted crochet pieces.
+                    </p>
                     {onNavigatePolicy && (
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => onNavigatePolicy('returns')}
-                          className="text-xs font-bold text-[#811B2B] hover:underline cursor-pointer"
-                        >
-                          Read full Return &amp; Exchange Policy →
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onNavigatePolicy('returns')}
+                        className="text-xs font-semibold text-[#811B2B] hover:underline cursor-pointer"
+                      >
+                        Return &amp; exchange policy →
+                      </button>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* 5. Customisation & Quick FAQs Accordion */}
-              <div className="rounded-[18px] sm:rounded-[20px] bg-[#FFF8FA] border border-[#641623]/15 overflow-hidden transition-all shadow-2xs">
+              {/* 4. Quick FAQs */}
+              <div>
                 <button
                   onClick={() => toggleAccordion('faq')}
                   type="button"
                   aria-expanded={openAccordions.faq}
-                  className="w-full py-3 sm:py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-base cursor-pointer hover:bg-[#FCEEF3] transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-['Fredoka'] font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-full bg-[#FCE2EB] flex items-center justify-center text-[#811B2B] text-xs font-extrabold">
-                      ?
-                    </span>
-                    <span>Customisation &amp; Quick FAQs</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#FCE2EB] text-[#811B2B] font-medium">
-                      26 FAQs
-                    </span>
-                    <svg
-                      className={`w-4 h-4 text-[#641623] transition-transform duration-200 ${
-                        openAccordions.faq ? 'rotate-180' : ''
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
+                  <span>Quick FAQs</span>
+                  <svg
+                    className={`w-4 h-4 text-[#641623]/70 transition-transform duration-200 ${
+                      openAccordions.faq ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
                 {openAccordions.faq && (
-                  <div className="px-4 sm:px-5 pb-4 pt-3 text-xs sm:text-[13px] text-[#2D2424]/85 leading-relaxed space-y-3 border-t border-[#641623]/10">
-                    <div className="space-y-2.5">
-                      {productQuickFaqs.map((faq) => (
-                        <div key={faq.id} className="rounded-xl bg-[#FFFDF8] border border-[#641623]/10 p-3 space-y-1">
-                          <p className="font-bold text-[#641623] text-xs">{faq.question}</p>
-                          <p className="text-[12px] text-[#2D2424]/85 leading-relaxed">{faq.answer}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    {onNavigateFaq && (
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={onNavigateFaq}
-                          className="text-xs font-bold text-[#811B2B] hover:underline cursor-pointer"
-                        >
-                          View all 26 Frequently Asked Questions →
-                        </button>
+                  <div className="px-4 sm:px-5 pb-4 pt-1 text-xs text-[#2D2424]/80 leading-relaxed space-y-2.5">
+                    {productQuickFaqs.map((faq) => (
+                      <div key={faq.id}>
+                        <p className="font-semibold text-[#641623]">{faq.question}</p>
+                        <p className="text-[#2D2424]/75 mt-0.5">{faq.answer}</p>
                       </div>
+                    ))}
+                    {onNavigateFaq && (
+                      <button
+                        type="button"
+                        onClick={onNavigateFaq}
+                        className="text-xs font-semibold text-[#811B2B] hover:underline cursor-pointer"
+                      >
+                        View all FAQs →
+                      </button>
                     )}
                   </div>
                 )}
@@ -1894,40 +1647,27 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
       {/* =========================================================================
           3. "YOU MIGHT ALSO LIKE" SECTION
-          Matches BestsellersSection & ShopTheOccasionSection card scale:
-          Big, bold, tall aspect-[3/4] sm:aspect-[4/5.1] cards, 72vw on mobile with
-          peeking second card, crisp border, scalloped badge, quick add to cart, and
-          heartwarming Knotsnco vector decorations.
          ========================================================================= */}
-      <section className="relative w-full max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-10 pt-8 sm:pt-12 pb-16 sm:pb-24 overflow-x-clip">
-        {/* Section Heading: ♥ You might also like ♥ */}
-        <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 mb-6 sm:mb-8 text-[#641623]">
-          <svg className="w-5 h-5 sm:w-6 sm:h-6 fill-[#641623] flex-shrink-0" viewBox="0 0 24 24">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-          </svg>
-          <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-[#641623]">
+      <section className="relative w-full max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 overflow-x-clip">
+        <div className="flex items-center justify-center mb-6 sm:mb-8 text-[#641623]">
+          <h2 className="font-['Fredoka'] font-bold text-xl sm:text-2xl md:text-3xl tracking-tight text-[#641623]">
             You might also like
           </h2>
-          <svg className="w-5 h-5 sm:w-6 sm:h-6 fill-[#641623] flex-shrink-0" viewBox="0 0 24 24">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-          </svg>
         </div>
 
-        {/* Carousel Container with Left/Right Arrow Buttons (Desktop) */}
         <div className="relative w-full">
-          {/* Previous Arrow Button */}
           <button
             type="button"
             onClick={handleCarouselPrev}
             aria-label="Previous products"
-            className="hidden sm:flex absolute -left-2 sm:-left-3 lg:-left-5 top-[38%] -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[1.8px] sm:border-2 border-[#2D2424] bg-[#FBF8CF] text-[#2D2424] items-center justify-center hover:bg-[#2D2424] hover:text-white transition-all shadow-md focus:outline-none cursor-pointer"
+            className="hidden sm:flex absolute -left-2 sm:-left-3 lg:-left-5 top-[38%] -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-[#641623] items-center justify-center hover:bg-[#641623] hover:text-white transition-all shadow-sm focus:outline-none cursor-pointer"
           >
             <svg
               className="w-5 h-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.6"
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -1935,16 +1675,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             </svg>
           </button>
 
-          {/* Scrollable Track / Grid (Matches Bestsellers & Occasion scale) */}
           <div
             ref={carouselTrackRef}
             onScroll={handleRecommendedScroll}
-            className="w-full flex items-stretch justify-start gap-3.5 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar py-3 px-1 snap-x snap-mandatory scroll-smooth"
+            className="w-full flex items-stretch justify-start gap-3.5 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar py-2 px-1 snap-x snap-mandatory scroll-smooth"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {relatedProducts.map((item, idx) => {
+            {relatedProducts.map((item) => {
               const isItemWishlist = !!wishlistMap[item.id];
-              const badge = RECOMMENDED_BADGES[idx % RECOMMENDED_BADGES.length];
 
               return (
                 <div
@@ -1957,29 +1695,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       window.scrollTo({ top: 0, behavior: 'auto' });
                     }
                   }}
-                  className="group w-[72vw] max-w-[310px] sm:max-w-none flex-shrink-0 sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] cursor-pointer flex flex-col items-start justify-between snap-start relative z-10"
+                  className="group w-[68vw] max-w-[290px] sm:max-w-none flex-shrink-0 sm:w-[255px] md:w-[270px] lg:w-[calc(25%-15px)] cursor-pointer flex flex-col items-start justify-between snap-start relative z-10"
                 >
-                  {/* 1. Tall Rounded Image Box with Crisp Border & Aspect Ratio matching Bestsellers */}
-                  <div className="relative w-full aspect-[3/4] sm:aspect-[4/5.1] rounded-[20px] sm:rounded-[28px] overflow-hidden border-[1.8px] sm:border-2 border-[#2D2424] bg-white shadow-sm transition-all duration-300">
-                    {/* Cute Knotsnco Decorative Pop-in Element on Hover */}
-                    <div
-                      className="absolute top-2.5 left-2.5 z-20 pointer-events-none transition-all duration-300 ease-out transform scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-hover:rotate-12"
-                      aria-hidden="true"
-                    >
-                      <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 shadow-sm flex items-center justify-center p-1">
-                        <svg viewBox="0 0 24 24" className="w-full h-full text-[#811B2B]">
-                          <circle cx="12" cy="7" r="3" fill="currentColor" opacity="0.9" />
-                          <circle cx="16.5" cy="10" r="3" fill="currentColor" opacity="0.9" />
-                          <circle cx="15" cy="15.5" r="3" fill="currentColor" opacity="0.9" />
-                          <circle cx="9" cy="15.5" r="3" fill="currentColor" opacity="0.9" />
-                          <circle cx="7.5" cy="10" r="3" fill="currentColor" opacity="0.9" />
-                          <circle cx="12" cy="12" r="2.8" fill="#F5D76E" stroke="#811B2B" strokeWidth="1" />
-                        </svg>
-                      </div>
-                    </div>
-
-                    {/* Animated Image Wrapper: 1.04 scale, lift, 2-deg rotation */}
-                    <div className="w-full h-full relative transition-transform duration-500 ease-out group-hover:scale-[1.04] group-hover:-translate-y-1.5 group-hover:rotate-[2deg] motion-reduce:transform-none">
+                  {/* Clean Unobstructed Product Image */}
+                  <div className="relative w-full aspect-[5/6] rounded-[18px] sm:rounded-[22px] overflow-hidden border border-[#641623]/15 bg-white shadow-xs transition-all duration-300">
+                    <div className="w-full h-full relative transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none">
                       {item.image || (item.images && item.images[0]) ? (
                         <>
                           <img
@@ -2010,46 +1730,8 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       )}
                     </div>
 
-                    {/* Scalloped Daisy Flower Badge in Top Right */}
-                    <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none drop-shadow-sm transition-transform duration-300 group-hover:scale-105">
-                      <svg viewBox="0 0 50 50" className="w-10 h-10 sm:w-11 sm:h-11">
-                        <g fill={badge.bgColor} stroke="#2D2424" strokeWidth="2.2">
-                          <circle cx="25" cy="14" r="9.5" />
-                          <circle cx="35.5" cy="21.6" r="9.5" />
-                          <circle cx="31.5" cy="34" r="9.5" />
-                          <circle cx="18.5" cy="34" r="9.5" />
-                          <circle cx="14.5" cy="21.6" r="9.5" />
-                        </g>
-                        <circle cx="25" cy="25" r="12.5" fill={badge.bgColor} />
-                        <text
-                          x="25"
-                          y="22.5"
-                          textAnchor="middle"
-                          fontSize="6.5"
-                          fontWeight="800"
-                          fill="#2D2424"
-                          fontFamily="Fredoka, sans-serif"
-                          letterSpacing="0.02em"
-                        >
-                          {badge.line1}
-                        </text>
-                        <text
-                          x="25"
-                          y="30.5"
-                          textAnchor="middle"
-                          fontSize="6.5"
-                          fontWeight="800"
-                          fill="#2D2424"
-                          fontFamily="Fredoka, sans-serif"
-                          letterSpacing="0.02em"
-                        >
-                          {badge.line2}
-                        </text>
-                      </svg>
-                    </div>
-
-                    {/* Slide-Up Pill Button ("ADD TO CART") on Hover */}
-                    <div className="absolute bottom-3 sm:bottom-3.5 left-0 right-0 z-20 flex items-center justify-center px-4">
+                    {/* Slide-Up Quick Add on Desktop Hover */}
+                    <div className="hidden sm:flex absolute bottom-3 left-0 right-0 z-20 items-center justify-center px-4">
                       <button
                         type="button"
                         onClick={async (e) => {
@@ -2062,10 +1744,10 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                             console.error('Failed to add recommended item:', err);
                           }
                         }}
-                        className={`w-full py-2.5 px-4 font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wider uppercase rounded-full shadow-lg transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
+                        className={`w-full py-2 px-4 font-['Fredoka'] font-semibold text-xs tracking-wider uppercase rounded-full shadow-md transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
                           addedRecommendedId === item.id
                             ? 'bg-[#7FE5BD] text-[#2D2424]'
-                            : 'bg-[#2D2424] text-white hover:bg-[#641623]'
+                            : 'bg-[#641623] text-white hover:bg-[#7D1D2E]'
                         } opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto`}
                       >
                         {addedRecommendedId === item.id ? (
@@ -2080,23 +1762,20 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     </div>
                   </div>
 
-                  {/* 2. Product Information Below Image (Left-Aligned + Price + Wishlist Heart) */}
-                  <div className="w-full mt-3 px-1 flex flex-col items-start text-left">
-                    {/* Title */}
-                    <h3 className="font-['Fredoka'] font-bold text-sm sm:text-[15px] text-[#2D2424] leading-snug line-clamp-2 group-hover:text-[#641623] transition-colors">
+                  {/* Clean Compact Details Below Photo */}
+                  <div className="w-full mt-2.5 px-0.5 flex flex-col items-start text-left">
+                    <h3 className="font-['Fredoka'] font-semibold text-[13px] sm:text-sm text-[#641623] leading-snug line-clamp-1">
                       {item.name}
                     </h3>
 
-                    {/* Price & Wishlist Row */}
-                    <div className="mt-1.5 flex items-center justify-between w-full">
-                      <span className="font-['Fredoka'] font-bold text-sm sm:text-base text-[#2D2424]">
-                        Rs. {item.price.toLocaleString('en-IN')}
+                    <div className="mt-1 flex items-center justify-between w-full">
+                      <span className="font-['Fredoka'] font-bold text-xs sm:text-sm text-[#2D2424]">
+                        ₹{item.price.toLocaleString('en-IN')}
                       </span>
-                      {/* Wishlist Heart Icon */}
                       <button
                         type="button"
                         onClick={(e) => toggleCardWishlist(item.id, e)}
-                        className="text-[#2D2424] hover:text-[#641623] transition-colors focus:outline-none cursor-pointer"
+                        className="text-[#641623]/70 hover:text-[#641623] transition-colors focus:outline-none cursor-pointer"
                         aria-label={isItemWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
                       >
                         {isItemWishlist ? (
@@ -2110,54 +1789,24 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                         )}
                       </button>
                     </div>
-
-                    {/* Mobile Quick Add to Cart Button */}
-                    <button
-                      type="button"
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        try {
-                          await onAddToCart?.(item, 1);
-                          setAddedRecommendedId(item.id);
-                          setTimeout(() => setAddedRecommendedId(null), 1800);
-                        } catch (err) {
-                          console.error('Failed to add recommended item:', err);
-                        }
-                      }}
-                      className={`sm:hidden w-full mt-2.5 py-2 px-4 font-['Fredoka'] font-bold text-xs tracking-wider uppercase rounded-full border border-[#2D2424] shadow-2xs active:scale-95 transition-all cursor-pointer text-center ${
-                        addedRecommendedId === item.id
-                          ? 'bg-[#7FE5BD] text-[#2D2424]'
-                          : 'bg-[#2D2424] text-white'
-                      }`}
-                    >
-                      {addedRecommendedId === item.id ? (
-                        <span className="inline-flex items-center justify-center gap-1.5">
-                          <span>ADDED!</span>
-                          <CrochetHeartIcon className="w-3.5 h-3.5" filled />
-                        </span>
-                      ) : (
-                        'ADD TO CART'
-                      )}
-                    </button>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Next Arrow Button */}
           <button
             type="button"
             onClick={handleCarouselNext}
             aria-label="Next products"
-            className="hidden sm:flex absolute -right-2 sm:-right-3 lg:-right-5 top-[38%] -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[1.8px] sm:border-2 border-[#2D2424] bg-[#FBF8CF] text-[#2D2424] items-center justify-center hover:bg-[#2D2424] hover:text-white transition-all shadow-md focus:outline-none cursor-pointer"
+            className="hidden sm:flex absolute -right-2 sm:-right-3 lg:-right-5 top-[38%] -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-[#641623] items-center justify-center hover:bg-[#641623] hover:text-white transition-all shadow-sm focus:outline-none cursor-pointer"
           >
             <svg
               className="w-5 h-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.6"
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -2167,7 +1816,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
         </div>
 
         {/* Mobile Dot Pagination Indicator */}
-        <div className="flex sm:hidden items-center justify-center gap-2 mt-5">
+        <div className="flex sm:hidden items-center justify-center gap-2 mt-4">
           {relatedProducts.slice(0, 6).map((_, idx) => (
             <button
               key={idx}
@@ -2182,111 +1831,12 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   }
                 }
               }}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                recommendedActiveDot === idx ? 'w-6 bg-[#641623]' : 'w-2 bg-[#641623]/25'
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                recommendedActiveDot === idx ? 'w-5 bg-[#641623]' : 'w-1.5 bg-[#641623]/25'
               }`}
               aria-label={`Go to product ${idx + 1}`}
             />
           ))}
-        </div>
-
-        {/* Bottom Left Handcrafted Flower Illustration (Pure Vector SVG) */}
-        <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-4 w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 pointer-events-none select-none z-0">
-          <svg viewBox="0 0 140 140" className="w-full h-full drop-shadow-2xs" fill="none">
-            {/* Stem */}
-            <path d="M 90,105 Q 98,122 102,136" stroke="#381A1F" strokeWidth="2.2" strokeLinecap="round" />
-            
-            {/* Top Left Leaf */}
-            <g stroke="#381A1F" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M 42,48 C 22,32 16,14 30,8 C 44,12 48,28 46,45 Z" fill="#6E8E34" />
-              <path d="M 30,12 L 44,45" />
-              <path d="M 34,20 L 28,17" />
-              <path d="M 38,28 L 32,25" />
-              <path d="M 41,35 L 36,33" />
-              <path d="M 35,22 L 40,24" />
-              <path d="M 39,30 L 43,33" />
-            </g>
-
-            {/* Right Leaf */}
-            <g stroke="#381A1F" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M 82,78 C 104,70 120,78 116,92 C 102,104 88,96 76,86 Z" fill="#6E8E34" />
-              <path d="M 82,82 L 112,88" />
-              <path d="M 90,83 L 95,78" />
-              <path d="M 98,85 L 102,81" />
-              <path d="M 92,84 L 90,90" />
-              <path d="M 100,86 L 97,93" />
-            </g>
-
-            {/* 6 Petals (Yellow #F9D35A) */}
-            <g stroke="#381A1F" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              {/* Top-Left */}
-              <path d="M 58,68 C 42,56 30,42 42,28 C 54,16 68,30 62,54 Z" fill="#F9D35A" />
-              {/* Top-Right */}
-              <path d="M 62,54 C 74,32 88,24 96,36 C 104,48 90,64 74,68 Z" fill="#F9D35A" />
-              {/* Right */}
-              <path d="M 74,68 C 96,66 110,74 104,90 C 98,104 78,98 68,82 Z" fill="#F9D35A" />
-              {/* Bottom-Right */}
-              <path d="M 68,82 C 70,104 60,118 44,116 C 30,112 38,94 48,80 Z" fill="#F9D35A" />
-              {/* Bottom-Left */}
-              <path d="M 48,80 C 30,94 14,88 14,72 C 14,58 32,60 48,68 Z" fill="#F9D35A" />
-              {/* Left */}
-              <path d="M 48,68 C 28,62 20,44 32,34 C 44,24 54,42 58,68 Z" fill="#F9D35A" />
-            </g>
-
-            {/* Petal stitch details */}
-            <g stroke="#381A1F" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 2.5" opacity="0.6">
-              <line x1="46" y1="30" x2="54" y2="54" />
-              <line x1="84" y1="38" x2="68" y2="58" />
-              <line x1="94" y1="84" x2="72" y2="76" />
-              <line x1="50" y1="104" x2="56" y2="80" />
-              <line x1="22" y1="72" x2="46" y2="72" />
-              <line x1="30" y1="44" x2="50" y2="60" />
-            </g>
-
-            {/* Pink Ring Core */}
-            <circle cx="58" cy="72" r="16" fill="#DE637E" stroke="#381A1F" strokeWidth="2.2" />
-            {/* Center Cream Glow Core */}
-            <circle cx="58" cy="72" r="8.5" fill="#FFF5DF" stroke="#381A1F" strokeWidth="1.6" />
-            <circle cx="58" cy="72" r="4.5" fill="#FFE699" />
-          </svg>
-        </div>
-
-        {/* Bottom Right Pink Yarn Ball with Heart Thread (Pure Vector SVG) */}
-        <div className="absolute bottom-1 right-1 sm:bottom-2 sm:right-4 w-28 sm:w-40 md:w-44 h-14 sm:h-16 md:h-20 pointer-events-none select-none z-0 flex items-end justify-end">
-          <svg viewBox="0 0 220 90" className="w-full h-full drop-shadow-2xs" fill="none">
-            {/* Dainty Continuous Heart Trail matching ref */}
-            <path
-              d="M 10,64 C 40,68 62,68 82,60 C 88,54 94,44 98,38 C 102,32 96,26 90,30 C 86,33 85,38 84,41 C 83,38 82,33 78,30 C 72,26 66,32 70,38 C 74,44 80,54 86,60 C 98,68 126,72 158,62"
-              stroke="#DE637E"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Yarn Ball at (182, 45) r=28 */}
-            <g transform="translate(182, 45)">
-              <circle cx="0" cy="0" r="28" fill="#DE637E" stroke="#381A1F" strokeWidth="2.5" />
-
-              {/* Center Diagonal Band */}
-              <path d="M -12,-24 C 0,-6 12,12 22,18" stroke="#381A1F" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M -20,-18 C -5,2 5,20 14,24" stroke="#381A1F" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M -16,-21 C -3,-2 9,16 18,21" stroke="#F896AC" strokeWidth="1.8" strokeLinecap="round" />
-
-              {/* Left Winding Strands */}
-              <path d="M -27,-5 C -14,-10 -7,-3 -3,5" stroke="#381A1F" strokeWidth="2.0" strokeLinecap="round" />
-              <path d="M -26,7 C -16,5 -9,12 -3,21" stroke="#381A1F" strokeWidth="2.0" strokeLinecap="round" />
-              <path d="M -17,21 C -10,24 -3,24 4,24" stroke="#381A1F" strokeWidth="2.0" strokeLinecap="round" />
-
-              {/* Right Winding Strands */}
-              <path d="M 4,-27 C 12,-19 21,-12 26,-2" stroke="#381A1F" strokeWidth="2.0" strokeLinecap="round" />
-              <path d="M 9,-17 C 16,-10 21,-3 25,9" stroke="#381A1F" strokeWidth="2.0" strokeLinecap="round" />
-              <path d="M 16,2 C 21,9 23,16 21,21" stroke="#381A1F" strokeWidth="2.0" strokeLinecap="round" />
-
-              {/* Highlight accents */}
-              <path d="M -22,-2 C -14,-5 -8,0 -5,7" stroke="#F896AC" strokeWidth="1.6" strokeLinecap="round" />
-              <path d="M 7,-23 C 14,-16 19,-9 23,2" stroke="#F896AC" strokeWidth="1.6" strokeLinecap="round" />
-            </g>
-          </svg>
         </div>
       </section>
     </article>
