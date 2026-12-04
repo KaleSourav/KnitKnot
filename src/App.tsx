@@ -503,7 +503,10 @@ function AppInner() {
 
             {/* Reels / Community Section ("from our community ♡" + Instagram Link + Autoplaying 9:16 Video Cards) */}
             <ScrollReveal id="section-reels" yOffset={24} duration={0.45}>
-              <ReelsSection />
+              <ReelsSection
+                onProductClick={(id) => navigateTo('product', id)}
+                onCategorySelect={(cat) => navigateTo('shop', cat)}
+              />
             </ScrollReveal>
 
             {/* Why Choose Knotsnco Section (Interactive Blue & Yellow Cards, Tilting & 3D Flip) */}
@@ -674,7 +677,10 @@ function AppInner() {
 
             {/* Reels / Community Section ("from our community ♡" + Instagram Link + Autoplaying 9:16 Video Cards) */}
             <ScrollReveal id="section-product-reels" yOffset={24} duration={0.45}>
-              <ReelsSection />
+              <ReelsSection
+                onProductClick={(id) => navigateTo('product', id)}
+                onCategorySelect={(cat) => navigateTo('shop', cat)}
+              />
             </ScrollReveal>
 
             {/* Why Choose Knotsnco Section (Interactive Blue & Yellow Cards, Tilting & 3D Flip) */}
