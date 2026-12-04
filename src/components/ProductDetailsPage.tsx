@@ -692,7 +692,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     return hook;
   }, [product.description, product.name]);
 
-  // Dynamic Design Details Cards (Matching Reference: "The Design Details")
+  // Dynamic Design Details Callouts (Displayed in the upper product section)
   const designDetailCards = useMemo(() => {
     const isSunflower =
       product.handle?.includes('sunshine') ||
@@ -706,29 +706,21 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
           id: 'sunflower-flowers',
           tag: 'Realistic Flowers',
           description: 'Handcrafted petals with thoughtful detail.',
-          imageUrl: images[0] || undefined,
-          objectPosition: 'center 15%',
         },
         {
           id: 'sunflower-vase',
           tag: 'Crochet Vase',
           description: 'A sturdy, textured vase that adds charm.',
-          imageUrl: images[0] || undefined,
-          objectPosition: 'center 85%',
         },
         {
           id: 'sunflower-blooms',
           tag: 'Mixed Blooms',
           description: 'A lovely mix of sunflowers and daisies.',
-          imageUrl: images[1] || images[0] || undefined,
-          objectPosition: 'center 40%',
         },
         {
           id: 'sunflower-size',
           tag: 'Perfect Size',
           description: 'Ideal for desks, shelves or gifting.',
-          imageUrl: images[0] || undefined,
-          objectPosition: 'center center',
         },
       ];
     }
@@ -772,7 +764,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
       ];
     } else if (cat.includes('keychain')) {
       tags = [
-        { tag: 'Golden Hardware', desc: 'Premium anti-tarnish clasp and sturdy key ring.' },
+        { tag: 'Sturdy Hardware', desc: 'Anti-tarnish metal clasp and sturdy key ring.' },
         { tag: 'Micro Stitching', desc: 'Delicate miniature crochet work full of personality.' },
         { tag: 'Lightweight Charm', desc: "Featherlight design that won't weigh down your bag." },
         { tag: 'Everyday Cute', desc: 'Adds an instant pop of joy to your keys or backpack.' },
@@ -793,41 +785,12 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
       ];
     }
 
-    // Assign images and positions
-    if (images.length === 0) {
-      return tags.map((t, idx) => ({
-        id: `detail-${idx}`,
-        tag: t.tag,
-        description: t.desc,
-        imageUrl: undefined,
-        objectPosition: 'center center',
-      }));
-    }
-
-    if (images.length === 1) {
-      // Natural focal positions for single image
-      const positions = ['center 15%', 'center 85%', 'center 40%', 'center center'];
-      return tags.map((t, idx) => ({
-        id: `detail-${idx}`,
-        tag: t.tag,
-        description: t.desc,
-        imageUrl: images[0],
-        objectPosition: positions[idx],
-      }));
-    }
-
-    // Multiple images available
-    return tags.map((t, idx) => {
-      const img = images[idx % images.length];
-      return {
-        id: `detail-${idx}`,
-        tag: t.tag,
-        description: t.desc,
-        imageUrl: img,
-        objectPosition: 'center center',
-      };
-    });
-  }, [product, images]);
+    return tags.map((t, idx) => ({
+      id: `detail-${idx}`,
+      tag: t.tag,
+      description: t.desc,
+    }));
+  }, [product.category, product.handle, product.name]);
 
   return (
     <article className="relative w-full bg-[#FBF8CF]/90 text-[#2D2424] font-['Fredoka'] pt-4 pb-4 sm:pb-8">
@@ -879,11 +842,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
           2. MAIN PRODUCT SECTION: Left Gallery (50%) + Right Details (50%)
          ========================================================================= */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-7 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-7 lg:gap-x-14 lg:gap-y-6 items-start">
           {/* =====================================================================
-              A. LEFT COLUMN: IMAGE CAROUSEL & THUMBNAILS
+              A. GALLERY: TOP LEFT (DESKTOP) / 1ST (MOBILE)
              ===================================================================== */}
-          <div className="w-full flex flex-col items-center">
+          <div className="w-full flex flex-col items-center lg:col-start-1 lg:row-start-1">
             {/* Main Image Box */}
             <div className="relative aspect-square max-h-[380px] sm:max-h-none w-full rounded-[24px] sm:rounded-[32px] overflow-hidden bg-white/70 border border-[#641623]/10 shadow-[0_8px_28px_rgba(100,22,35,0.06)] group">
               {/* Overlaid Wishlist Button (Top Right) */}
@@ -1014,9 +977,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
           </div>
 
           {/* =====================================================================
-              B. RIGHT COLUMN: PRODUCT TITLE, PRICE, ACTIONS & ACCORDIONS
+              B. CORE PRODUCT INFO & BUY FLOW: TOP RIGHT (DESKTOP) / 2ND (MOBILE)
              ===================================================================== */}
-          <div className="w-full text-left flex flex-col">
+          <div className="w-full text-left flex flex-col lg:col-start-2 lg:row-start-1">
             {/* Quiet Category & Stock Eyebrow */}
             <div className="flex items-center gap-2 mb-1.5 flex-wrap text-xs font-semibold text-[#811B2B]/80">
               <span className="uppercase tracking-wider">{product.category}</span>
@@ -1328,9 +1291,68 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 </span>
               </div>
             </div>
+          </div>
 
+          {/* =====================================================================
+              C. THE DESIGN DETAILS (Crisp 4 Arrowed Highlights — Below Photo on
+                 Desktop, Directly Above Gift Card & Accordions on Mobile)
+             ===================================================================== */}
+          <section
+            data-testid="pdp-design-details"
+            className="w-full rounded-[22px] sm:rounded-[26px] bg-[#F6ECF5] border border-[#641623]/12 p-4 sm:p-6 shadow-2xs lg:col-start-1 lg:row-start-2"
+          >
+            <div className="flex items-center gap-2 pb-3 mb-3.5 border-b border-[#641623]/10">
+              <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" aria-hidden="true">
+                <circle cx="12" cy="6" r="3.4" fill="#F47C96" />
+                <circle cx="17.5" cy="10" r="3.4" fill="#F47C96" />
+                <circle cx="15.5" cy="16.5" r="3.4" fill="#F47C96" />
+                <circle cx="8.5" cy="16.5" r="3.4" fill="#F47C96" />
+                <circle cx="6.5" cy="10" r="3.4" fill="#F47C96" />
+                <circle cx="12" cy="12" r="3.2" fill="#FCD34D" />
+              </svg>
+              <h2 className="font-['Fredoka'] font-bold text-base sm:text-lg text-[#641623]">
+                The Design Details
+              </h2>
+            </div>
+
+            <ul className="space-y-3">
+              {designDetailCards.map((card) => (
+                <li key={card.id} className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="w-6 h-6 rounded-full bg-[#FFECA8] border border-[#641623]/15 text-[#641623] flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs"
+                  >
+                    <svg
+                      className="w-3.5 h-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-['Fredoka'] font-bold text-xs sm:text-[13px] text-[#641623] leading-snug">
+                      {card.tag}
+                    </p>
+                    <p className="text-xs sm:text-[13px] text-[#2D2424]/80 leading-snug mt-0.5">
+                      {card.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* =====================================================================
+              D. GIFT NOTE CREATOR & PRODUCT ACCORDIONS: RIGHT COL ROW 2 (DESKTOP)
+             ===================================================================== */}
+          <div className="w-full text-left flex flex-col lg:col-start-2 lg:row-start-2">
             {/* Interactive "Personalize Your Gift" Complimentary Card Box */}
-            <div className="mt-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-[#FFF9F5] to-[#FCEEF3] border border-[#641623]/15 shadow-2xs">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-[#FFF9F5] to-[#FCEEF3] border border-[#641623]/15 shadow-2xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full bg-[#FCE2EB] border border-[#641623]/15 flex items-center justify-center flex-shrink-0">
@@ -1348,7 +1370,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsGiftNoteOpen(!isGiftNoteOpen)}
-                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-['Fredoka'] font-bold text-xs cursor-pointer border border-[#641623]/15 shadow-2xs transition-all inline-flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-['Fredoka'] font-bold text-xs cursor-pointer border border-[#641623]/15 shadow-2xs transition-all inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0"
                 >
                   {isGiftNoteOpen ? (
                     <>
@@ -1871,98 +1893,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
       </div>
 
       {/* =========================================================================
-          3. THE DESIGN DETAILS SECTION (Exact Match to Reference Image)
-          Full-width scalloped cloud banner in pastel lilac (#EBD8E7),
-          top 5-petal flower badge, doodle spark rays, borderless curved square frames,
-          butter-yellow pills & centered captions.
-         ========================================================================= */}
-      <section className="relative w-full mt-12 sm:mt-16 mb-4">
-        {/* Scalloped Cloud Top Wave */}
-        <div className="w-full overflow-hidden leading-none -mb-[1px]">
-          <svg viewBox="0 0 1440 40" preserveAspectRatio="none" className="w-full h-7 sm:h-10 block">
-            <path
-              d="M 0,25 Q 30,5 60,25 Q 90,5 120,25 Q 150,5 180,25 Q 210,5 240,25 Q 270,5 300,25 Q 330,5 360,25 Q 390,5 420,25 Q 450,5 480,25 Q 510,5 540,25 Q 570,5 600,25 Q 630,5 660,25 Q 690,5 720,25 Q 750,5 780,25 Q 810,5 840,25 Q 870,5 900,25 Q 930,5 960,25 Q 990,5 1020,25 Q 1050,5 1080,25 Q 1110,5 1140,25 Q 1170,5 1200,25 Q 1230,5 1260,25 Q 1290,5 1320,25 Q 1350,5 1380,25 Q 1410,5 1440,25 L 1440,40 L 0,40 Z"
-              fill="#EBD8E7"
-            />
-          </svg>
-        </div>
-
-        {/* Main Content Area in Pastel Lilac */}
-        <div className="relative w-full bg-[#EBD8E7] px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-          {/* Top Center Overlapping Flower Badge */}
-          <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-            <svg viewBox="0 0 44 44" className="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-sm">
-              <circle cx="22" cy="12" r="6" fill="#F47C96" stroke="#641623" strokeWidth="2.2" />
-              <circle cx="31.5" cy="19" r="6" fill="#F47C96" stroke="#641623" strokeWidth="2.2" />
-              <circle cx="28" cy="30" r="6" fill="#F47C96" stroke="#641623" strokeWidth="2.2" />
-              <circle cx="16" cy="30" r="6" fill="#F47C96" stroke="#641623" strokeWidth="2.2" />
-              <circle cx="12.5" cy="19" r="6" fill="#F47C96" stroke="#641623" strokeWidth="2.2" />
-              <circle cx="22" cy="22" r="6" fill="#FCD34D" stroke="#641623" strokeWidth="2.2" />
-              <circle cx="22" cy="22" r="2" fill="#641623" />
-            </svg>
-          </div>
-
-          {/* Section Heading */}
-          <div className="flex items-center justify-center mb-8 sm:mb-12 text-[#641623] text-center">
-            <h2 className="font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight text-[#641623]">
-              The Design Details
-            </h2>
-          </div>
-
-          {/* 4 Feature Cards: 2-Col on Mobile, 4-Col on Desktop */}
-          <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 items-start justify-items-center">
-            {designDetailCards.map((card) => {
-              return (
-                <div key={card.id} className="flex flex-col items-center text-center group w-full">
-                  {/* Square Format Image with Curved Edges & No Borders */}
-                  <div className="relative w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 aspect-square">
-                    <div className="w-full h-full rounded-[22px] sm:rounded-[28px] overflow-hidden shadow-[0_6px_20px_rgba(100,22,35,0.08)] bg-[#FBF8CF]">
-                      {card.imageUrl ? (
-                        <img
-                          src={card.imageUrl}
-                          alt={card.tag}
-                          style={{ objectPosition: card.objectPosition || 'center' }}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 select-none"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-[#FBF8CF]">
-                          <div className="w-14 h-14 rounded-full bg-[#EBD8E7]/60" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Butter-Yellow Pill Badge Overlapping Bottom */}
-                    <div className="absolute -bottom-2.5 sm:-bottom-3 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap">
-                      <span className="inline-block px-3.5 sm:px-4 py-1 rounded-full bg-[#FFECA8] border-2 border-white shadow-[0_2px_8px_rgba(100,22,35,0.06)] font-bold text-xs sm:text-sm text-[#641623]">
-                        {card.tag}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Descriptive Caption Underneath */}
-                  <p className="mt-4 sm:mt-5 text-xs sm:text-sm font-medium text-[#5A1827] max-w-[175px] leading-snug">
-                    {card.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Scalloped Cloud Bottom Wave */}
-        <div className="w-full overflow-hidden leading-none -mt-[1px]">
-          <svg viewBox="0 0 1440 40" preserveAspectRatio="none" className="w-full h-7 sm:h-10 block">
-            <path
-              d="M 0,0 L 1440,0 L 1440,15 Q 1410,35 1380,15 Q 1350,35 1320,15 Q 1290,35 1260,15 Q 1230,35 1200,15 Q 1170,35 1140,15 Q 1110,35 1080,15 Q 1050,35 1020,15 Q 990,35 960,15 Q 930,35 900,15 Q 870,35 840,15 Q 810,35 780,15 Q 750,35 720,15 Q 690,35 660,15 Q 630,35 600,15 Q 570,35 540,15 Q 510,35 480,15 Q 450,35 420,15 Q 390,35 360,15 Q 330,35 300,15 Q 270,35 240,15 Q 210,35 180,15 Q 150,35 120,15 Q 90,35 60,15 Q 30,35 0,15 Z"
-              fill="#EBD8E7"
-            />
-          </svg>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          4. "YOU MIGHT ALSO LIKE" SECTION
+          3. "YOU MIGHT ALSO LIKE" SECTION
           Matches BestsellersSection & ShopTheOccasionSection card scale:
           Big, bold, tall aspect-[3/4] sm:aspect-[4/5.1] cards, 72vw on mobile with
           peeking second card, crisp border, scalloped badge, quick add to cart, and
