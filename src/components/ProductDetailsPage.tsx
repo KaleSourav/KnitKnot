@@ -10,19 +10,12 @@ import { ALL_FAQ_ITEMS } from '../data/faqData';
 import {
   SparkleIcon,
   DaisyIcon,
-  YarnBallIcon,
-  CrochetHookIcon,
-  DaadiIcon,
   LoveLetterIcon,
   GiftBoxIcon,
-  BouquetIcon,
   DeliveryTruckIcon,
-  LeafIcon,
-  ClockIcon,
   FeatherDusterIcon,
   DropletIcon,
   SunIcon,
-  WiltedFlowerIcon,
   CheckCircleIcon,
   CheckStrokeIcon,
   CloseXIcon,
@@ -520,9 +513,6 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     []
   );
 
-  // Interactive Badges tab (0: Handmade with love, 1: Soft & Long-lasting, 2: Gift-Ready Packaging, 3: Made by our Dadis)
-  const [activeBadgeStory, setActiveBadgeStory] = useState<number | null>(null);
-
   // Live Pincode Estimator State
   const [pincodeInput, setPincodeInput] = useState<string>('');
   const [pincodeStatus, setPincodeStatus] = useState<'idle' | 'checking' | 'success' | 'error'>('idle');
@@ -655,11 +645,17 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
   // Extract a crisp 1-2 sentence friendly description for the top area
   const conciseSummary = useMemo(() => {
-    if (!product.description) {
-      return `Lovingly hand-crocheted ${product.name}, crafted with soft premium milk-cotton yarn.`;
-    }
+    let text = (product.description || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/([a-z])\.([A-Z])/g, '$1. $2')
+      .replace(/handmade crochet,\s*made with love by our artisans in surat\.?(?:\s*as each piece is crafted by hand,\s*small variations in stitch and shape may occur\.?)?/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
 
-    let text = product.description.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!text) {
+      return `Lovingly hand-crocheted ${product.name}, crafted with soft cotton yarn.`;
+    }
 
     // 1. Cut at metadata squashes
     const metaPattern = /(?:Product\s*Name\s*[:–-]|Category\s*[:–-]|Material\(s?\)\s*[:–-]|Dimensions\s*(?:\/\s*Size)?\s*[:–-]|Color\s*\/\s*Design|Handmade\s*Features|Craftsmanship\s*[:–-]|Ideal\s*For|Why\s*It(?:’|')?s\s*Special|Care\s*Instructions|Features\s*\/\s*Highlights)/i;
@@ -695,17 +691,6 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
     return hook;
   }, [product.description, product.name]);
-
-  // Extract full clean details for the "Product Details" accordion
-  const detailedBulletPoints = useMemo(() => {
-    return [
-      { label: '100% Handcrafted', text: 'Stitched knot-by-knot by skilled women artisans and Daadis in Surat, India.' },
-      { label: 'Premium Material', text: 'Crafted with combed soft milk-cotton yarn with gentle internal shaping armature.' },
-      { label: 'Everlasting Keepsake', text: 'Retains vivid color and shape indefinitely — zero watering or wilting required.' },
-      { label: 'Ideal For', text: 'Birthdays, anniversaries, home aesthetic decor, or a warm heartfelt gift.' },
-      { label: 'Care Instructions', text: 'Gently spot clean with a soft damp cloth. Dust-resistant and durable.' },
-    ];
-  }, []);
 
   // Dynamic Design Details Cards (Matching Reference: "The Design Details")
   const designDetailCards = useMemo(() => {
@@ -900,13 +885,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
              ===================================================================== */}
           <div className="w-full flex flex-col items-center">
             {/* Main Image Box */}
-            <div className="relative aspect-[4/3.5] sm:aspect-square max-h-[305px] sm:max-h-none w-full rounded-[24px] sm:rounded-[32px] overflow-hidden bg-white/70 border border-[#641623]/10 shadow-[0_8px_28px_rgba(100,22,35,0.06)] group">
-              {/* Overlaid Handmade Badge (Top Left) */}
-              <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-20 px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm border border-[#641623]/15 text-[#641623] shadow-xs flex items-center gap-1.5 font-bold text-[11px] sm:text-xs">
-                <SparkleIcon className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="uppercase tracking-wider">100% Handcrafted</span>
-              </div>
-
+            <div className="relative aspect-square max-h-[380px] sm:max-h-none w-full rounded-[24px] sm:rounded-[32px] overflow-hidden bg-white/70 border border-[#641623]/10 shadow-[0_8px_28px_rgba(100,22,35,0.06)] group">
               {/* Overlaid Wishlist Button (Top Right) */}
               <button
                 onClick={toggleWishlist}
@@ -1038,44 +1017,20 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               B. RIGHT COLUMN: PRODUCT TITLE, PRICE, ACTIONS & ACCORDIONS
              ===================================================================== */}
           <div className="w-full text-left flex flex-col">
-            {/* Top Category Pill & Stock Status */}
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] font-['Fredoka'] font-bold text-xs uppercase tracking-wider">
-                {product.category}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                In stock & ready to ship
+            {/* Quiet Category & Stock Eyebrow */}
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap text-xs font-semibold text-[#811B2B]/80">
+              <span className="uppercase tracking-wider">{product.category}</span>
+              <span className="text-[#641623]/30">•</span>
+              <span className="inline-flex items-center gap-1.5 text-emerald-800">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                In stock
               </span>
             </div>
 
-            {/* Title Row with Attached Cute Flower Doodle */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 flex-wrap">
-              <h1 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl lg:text-4xl text-[#641623] tracking-tight leading-tight">
-                {product.name}
-              </h1>
-
-              {/* Flower Icon Doodle (Matching Reference) */}
-              <div className="inline-flex items-center text-[#F7BE44] flex-shrink-0">
-                <svg
-                  className="w-7 h-7 sm:w-8 sm:h-8"
-                  viewBox="0 0 32 32"
-                  fill="none"
-                >
-                  {/* 5 Petals */}
-                  <circle cx="16" cy="7" r="4.5" fill="#FFE485" stroke="#641623" strokeWidth="1.8" />
-                  <circle cx="24" cy="13" r="4.5" fill="#FFE485" stroke="#641623" strokeWidth="1.8" />
-                  <circle cx="21" cy="22" r="4.5" fill="#FFE485" stroke="#641623" strokeWidth="1.8" />
-                  <circle cx="11" cy="22" r="4.5" fill="#FFE485" stroke="#641623" strokeWidth="1.8" />
-                  <circle cx="8" cy="13" r="4.5" fill="#FFE485" stroke="#641623" strokeWidth="1.8" />
-                  {/* Center Core */}
-                  <circle cx="16" cy="15" r="5" fill="#F7BE44" stroke="#641623" strokeWidth="1.8" />
-                  <circle cx="14.5" cy="14.5" r="0.8" fill="#641623" />
-                  <circle cx="17.5" cy="14.5" r="0.8" fill="#641623" />
-                  <path d="M15 16.5 Q16 17.5 17 16.5" stroke="#641623" strokeWidth="1.2" strokeLinecap="round" />
-                </svg>
-              </div>
-            </div>
+            {/* Clean Title */}
+            <h1 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl lg:text-4xl text-[#641623] tracking-tight leading-tight">
+              {product.name}
+            </h1>
 
             {/* Price & Savings Badge Row */}
             <div className="flex items-center gap-2.5 sm:gap-3.5 flex-wrap mt-2 sm:mt-2.5">
@@ -1107,46 +1062,34 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               </span>
             </div>
 
-            {/* Prominent Color Options Section (First-fold Priority) */}
+            {/* Short Readable Description */}
+            <p className="mt-3 text-sm sm:text-[15px] text-[#2D2424]/80 leading-relaxed">
+              {conciseSummary}
+            </p>
+
+            {/* Color Selector (Shown Only When Multiple Shades Exist) */}
             {(() => {
               const hasVariants = variantsList.length > 1;
               const hasSiblings = !hasVariants && colorSiblings.length > 1;
+              if (!hasVariants && !hasSiblings) return null;
+
               const activeVariantLabel =
                 activeVariant?.selectedOptions?.find((o) => /colou?r/i.test(o.name))?.value ||
                 activeVariant?.title ||
                 '';
               const activeSiblingLabel =
                 colorSiblings.find((s) => s.isCurrent)?.label || '';
-              const singleShadeLabel =
-                extractedColorInfo.colorLabel ||
-                (product.color && product.color.toLowerCase() !== 'multi'
-                  ? product.color
-                  : 'Original Handcrafted Shade');
-              const selectedColorLabel = hasVariants
-                ? activeVariantLabel
-                : hasSiblings
-                  ? activeSiblingLabel
-                  : singleShadeLabel;
+              const selectedColorLabel = hasVariants ? activeVariantLabel : activeSiblingLabel;
 
               return (
-                <div
-                  data-testid="pdp-color-options"
-                  className="mt-3 sm:mt-4 p-3 sm:p-3.5 rounded-2xl bg-[#FFFDF2] border border-[#641623]/14 shadow-[0_2px_10px_rgba(100,22,35,0.04)]"
-                >
+                <div data-testid="pdp-color-options" className="mt-4">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-1.5 text-xs sm:text-sm font-['Fredoka'] font-bold text-[#641623]">
-                      <span className="uppercase tracking-wide text-[11px] sm:text-xs text-[#641623]/75">
-                        Color Option{hasVariants || hasSiblings ? 's' : ''}:
-                      </span>
-                      <span className="text-[#641623] font-bold">
-                        {selectedColorLabel}
-                      </span>
-                    </div>
-                    {(hasVariants || hasSiblings) && (
-                      <span className="text-[11px] font-['Fredoka'] font-semibold px-2 py-0.5 rounded-full bg-[#FDEAB5] text-[#641623]">
-                        {hasVariants ? `${variantsList.length} shades` : `${colorSiblings.length} shades`}
-                      </span>
-                    )}
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#641623]/75">
+                      Shade: <strong className="text-[#641623]">{selectedColorLabel}</strong>
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#811B2B]">
+                      {hasVariants ? `${variantsList.length} shades` : `${colorSiblings.length} shades`}
+                    </span>
                   </div>
 
                   {hasVariants ? (
@@ -1176,7 +1119,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                             className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-['Fredoka'] font-semibold border transition-all cursor-pointer ${
                               isSelected
                                 ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
-                                : 'bg-white text-[#641623] border-[#641623]/20 hover:border-[#641623]/60 hover:bg-[#FFF8DF]'
+                                : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 hover:border-[#641623]/60'
                             } ${!variant.availableForSale ? 'opacity-45 line-through cursor-not-allowed' : ''}`}
                           >
                             <span
@@ -1188,7 +1131,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                         );
                       })}
                     </div>
-                  ) : hasSiblings ? (
+                  ) : (
                     <div className="flex flex-wrap gap-2">
                       {colorSiblings.map((sib) => (
                         <button
@@ -1203,7 +1146,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                           className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-['Fredoka'] font-semibold border transition-all cursor-pointer ${
                             sib.isCurrent
                               ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
-                              : 'bg-white text-[#641623] border-[#641623]/20 hover:border-[#641623]/60 hover:bg-[#FFF8DF]'
+                              : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 hover:border-[#641623]/60'
                           }`}
                         >
                           <span
@@ -1214,111 +1157,10 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                         </button>
                       ))}
                     </div>
-                  ) : (
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#641623] text-[#FBF8CF] text-xs sm:text-sm font-['Fredoka'] font-semibold">
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-white/40 flex-shrink-0"
-                          style={{
-                            backgroundColor: resolveColorHex(
-                              singleShadeLabel,
-                              product.colorSwatches?.[0] || '#C96A7D'
-                            ),
-                          }}
-                        />
-                        <span>{singleShadeLabel}</span>
-                      </div>
-                      <span className="text-[11px] sm:text-xs font-medium text-[#641623]/70">
-                        Custom shade request available in cart note
-                      </span>
-                    </div>
                   )}
                 </div>
               );
             })()}
-
-            {/* Rating Stars Row: ★★★★★ 4.8 (126 reviews) */}
-            <div className="flex items-center gap-2 mt-2 sm:mt-2.5 text-sm">
-              <div className="flex items-center gap-0.5 text-[#F7BE44]">
-                {[...Array(5)].map((_, i) => (
-                  <svg
-                    key={i}
-                    className="w-4 h-4 fill-current"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <span className="text-xs sm:text-sm text-[#2D2424]/80 font-medium">
-                4.8 (126 reviews)
-              </span>
-              <span className="text-[#641623]/40">•</span>
-              <span className="text-xs text-[#641623] font-semibold inline-flex items-center gap-1">
-                <span>Verified Handmade</span>
-                <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
-              </span>
-            </div>
-
-            {/* Clean Heartfelt Description Callout Box */}
-            <div className="mt-3.5 p-3.5 sm:p-4 rounded-[20px] bg-[#FFF5CC]/80 border border-[#641623]/12 shadow-2xs">
-              <p className="text-sm sm:text-[15px] text-[#2D2424]/90 font-medium leading-relaxed italic">
-                "{conciseSummary}"
-              </p>
-            </div>
-
-            {/* 4 Feature Badges (Brand Trust Chips) */}
-            <div className="flex items-center gap-2 flex-wrap mt-3.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] text-xs font-bold shadow-2xs">
-                <DaisyIcon className="w-3.5 h-3.5 flex-shrink-0" /> 100% Handcrafted
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] text-xs font-bold shadow-2xs">
-                <SparkleIcon className="w-3.5 h-3.5 flex-shrink-0" /> Everlasting Blooms
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] text-xs font-bold shadow-2xs">
-                <YarnBallIcon className="w-3.5 h-3.5 flex-shrink-0" /> Soft Milk-Cotton Yarn
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#641623]/15 text-[#641623] text-xs font-bold shadow-2xs">
-                <LoveLetterIcon className="w-3.5 h-3.5 flex-shrink-0" /> Free Custom Gift Note
-              </span>
-            </div>
-
-            {/* Handmade Specs Card (Compact 4-Item Grid) */}
-            <div className="mt-4 p-3.5 sm:p-4 rounded-[22px] bg-[#FFF5CC] border border-[#641623]/15 shadow-2xs">
-              <p className="font-['Fredoka'] font-bold text-xs uppercase tracking-wider text-[#641623] mb-2.5">
-                HANDMADE SPECIFICATIONS
-              </p>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 text-xs sm:text-[13px]">
-                <div className="flex items-start gap-2.5 bg-[#FFFDF9] p-2.5 rounded-xl border border-[#641623]/10">
-                  <CrochetHookIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[#641623]/60 text-[10px] font-bold uppercase tracking-wider">Material</p>
-                    <p className="font-bold text-[#641623]">Soft Milk-Cotton Yarn</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5 bg-[#FFFDF9] p-2.5 rounded-xl border border-[#641623]/10">
-                  <DaadiIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[#641623]/60 text-[10px] font-bold uppercase tracking-wider">Crafted By</p>
-                    <p className="font-bold text-[#641623]">Surat Home Daadis</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5 bg-[#FFFDF9] p-2.5 rounded-xl border border-[#641623]/10">
-                  <BouquetIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[#641623]/60 text-[10px] font-bold uppercase tracking-wider">Durability</p>
-                    <p className="font-bold text-[#641623]">Never Wilts & Dust-Free</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5 bg-[#FFFDF9] p-2.5 rounded-xl border border-[#641623]/10">
-                  <GiftBoxIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-[#641623]/60 text-[10px] font-bold uppercase tracking-wider">Packaging</p>
-                    <p className="font-bold text-[#641623]">Gift-Ready Box & Card</p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* QUANTITY Stepper Section */}
             <div className="mt-4 sm:mt-5">
@@ -1465,341 +1307,26 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               </button>
             </div>
 
-            {/* Handmade Delivery & Trust Bar */}
-            <div className="mt-3.5 p-3 rounded-2xl bg-[#FFFDF9] border border-[#641623]/12 flex flex-col gap-1.5 text-xs text-[#641623]/85 shadow-2xs">
-              <div className="flex items-center gap-2">
-                <DeliveryTruckIcon className="w-4 h-4 flex-shrink-0" />
+            {/* Handmade Delivery & Care Essentials (Clean 3-Line Box) */}
+            <div className="mt-4 p-3.5 rounded-2xl bg-[#FFFDF8] border border-[#641623]/12 flex flex-col gap-2 text-xs text-[#641623]/90">
+              <div className="flex items-center gap-2.5">
+                <DeliveryTruckIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  <strong>10–15 Days Expected Delivery</strong> • 7–10 days handcrafted production
+                  Delivered in <strong>10–15 days</strong> · Handmade to order in Surat
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 flex-shrink-0 text-[#811B2B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                  <path d="M16 21h5v-5" />
-                </svg>
+              <div className="flex items-center gap-2.5">
+                <GiftBoxIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  <strong>24-Hour Return Window</strong> on damaged items (Unboxing video required)
+                  <strong>Free shipping</strong> above ₹1,999 · Free custom gift note
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <GiftBoxIcon className="w-4 h-4 flex-shrink-0" />
+              <div className="flex items-center gap-2.5">
+                <SparkleIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  <strong>Free Express Shipping</strong> above ₹1,999 • Free custom gift card
+                  Soft cotton yarn · <strong>24h damaged-item exchange</strong> (unboxing video)
                 </span>
               </div>
-            </div>
-
-            {/* Feature Trust Badges (Interactive 4 Scalloped Rosette Badges) */}
-            <div className="mt-7 sm:mt-8 pt-2">
-              <div className="flex items-center justify-between mb-2.5 px-1">
-                <span className="font-['Fredoka'] font-bold text-xs uppercase tracking-wider text-[#641623]/80">
-                  OUR ARTISAN PROMISE
-                </span>
-                <span className="text-[11px] font-medium text-[#641623]/60 inline-flex items-center gap-1">
-                  <span>Tap any badge to explore story</span>
-                  <CrochetHeartIcon className="w-3 h-3 text-[#641623]/70" />
-                </span>
-              </div>
-
-              <div className="grid grid-cols-4 gap-2 sm:gap-3 text-center">
-                {/* 1. Handmade with love */}
-                <button
-                  type="button"
-                  onClick={() => setActiveBadgeStory(activeBadgeStory === 0 ? null : 0)}
-                  className={`flex flex-col items-center group cursor-pointer transition-all duration-200 active:scale-95 ${
-                    activeBadgeStory === 0 ? '-translate-y-1' : 'hover:-translate-y-0.5'
-                  }`}
-                  aria-label="Handmade with love story"
-                >
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-[#641623]">
-                    {/* Scalloped 8-petal Rosette background with dynamic active glow */}
-                    <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full drop-shadow-2xs transition-all duration-300">
-                      <path
-                        d="M 42.19 16.47 A 8 8 0 0 1 42.19 31.53 A 8 8 0 0 1 31.53 42.19 A 8 8 0 0 1 16.47 42.19 A 8 8 0 0 1 5.81 31.53 A 8 8 0 0 1 5.81 16.47 A 8 8 0 0 1 16.47 5.81 A 8 8 0 0 1 31.53 5.81 A 8 8 0 0 1 42.19 16.47 Z"
-                        fill={activeBadgeStory === 0 ? '#FCE2EB' : '#FFFDF9'}
-                        stroke={activeBadgeStory === 0 ? '#D96B7D' : '#641623'}
-                        strokeWidth={activeBadgeStory === 0 ? '2.2' : '1.6'}
-                      />
-                    </svg>
-                    {/* Icon: Heart */}
-                    <svg
-                      className={`relative z-10 w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 ${
-                        activeBadgeStory === 0 ? 'scale-110 text-[#D96B7D]' : 'group-hover:scale-105'
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill={activeBadgeStory === 0 ? 'currentColor' : 'none'}
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                    </svg>
-                  </div>
-                  <span className={`text-[10px] sm:text-xs font-semibold mt-2 leading-tight transition-colors ${
-                    activeBadgeStory === 0 ? 'text-[#D96B7D] font-bold' : 'text-[#641623]'
-                  }`}>
-                    Handmade<br />with love
-                  </span>
-                  {activeBadgeStory === 0 && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#D96B7D] mt-1 animate-pulse" />
-                  )}
-                </button>
-
-                {/* 2. Soft & Long-lasting */}
-                <button
-                  type="button"
-                  onClick={() => setActiveBadgeStory(activeBadgeStory === 1 ? null : 1)}
-                  className={`flex flex-col items-center group cursor-pointer transition-all duration-200 active:scale-95 ${
-                    activeBadgeStory === 1 ? '-translate-y-1' : 'hover:-translate-y-0.5'
-                  }`}
-                  aria-label="Soft & Long-lasting story"
-                >
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-[#641623]">
-                    <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full drop-shadow-2xs transition-all duration-300">
-                      <path
-                        d="M 42.19 16.47 A 8 8 0 0 1 42.19 31.53 A 8 8 0 0 1 31.53 42.19 A 8 8 0 0 1 16.47 42.19 A 8 8 0 0 1 5.81 31.53 A 8 8 0 0 1 5.81 16.47 A 8 8 0 0 1 16.47 5.81 A 8 8 0 0 1 31.53 5.81 A 8 8 0 0 1 42.19 16.47 Z"
-                        fill={activeBadgeStory === 1 ? '#FCF7D1' : '#FFFDF9'}
-                        stroke={activeBadgeStory === 1 ? '#C99814' : '#641623'}
-                        strokeWidth={activeBadgeStory === 1 ? '2.2' : '1.6'}
-                      />
-                    </svg>
-                    {/* Icon: Yarn Skein */}
-                    <svg
-                      className={`relative z-10 w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 ${
-                        activeBadgeStory === 1 ? 'scale-110 text-[#8C6B0D]' : 'group-hover:scale-105'
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="12" cy="12" r="8" />
-                      <path d="M12 4a8 8 0 0 0 0 16" />
-                      <path d="M4.5 9h15" />
-                      <path d="M4.5 15h15" />
-                    </svg>
-                  </div>
-                  <span className={`text-[10px] sm:text-xs font-semibold mt-2 leading-tight transition-colors ${
-                    activeBadgeStory === 1 ? 'text-[#8C6B0D] font-bold' : 'text-[#641623]'
-                  }`}>
-                    Soft &<br />Long-lasting
-                  </span>
-                  {activeBadgeStory === 1 && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C99814] mt-1 animate-pulse" />
-                  )}
-                </button>
-
-                {/* 3. Gift-Ready Packaging */}
-                <button
-                  type="button"
-                  onClick={() => setActiveBadgeStory(activeBadgeStory === 2 ? null : 2)}
-                  className={`flex flex-col items-center group cursor-pointer transition-all duration-200 active:scale-95 ${
-                    activeBadgeStory === 2 ? '-translate-y-1' : 'hover:-translate-y-0.5'
-                  }`}
-                  aria-label="Gift-Ready Packaging story"
-                >
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-[#641623]">
-                    <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full drop-shadow-2xs transition-all duration-300">
-                      <path
-                        d="M 42.19 16.47 A 8 8 0 0 1 42.19 31.53 A 8 8 0 0 1 31.53 42.19 A 8 8 0 0 1 16.47 42.19 A 8 8 0 0 1 5.81 31.53 A 8 8 0 0 1 5.81 16.47 A 8 8 0 0 1 16.47 5.81 A 8 8 0 0 1 31.53 5.81 A 8 8 0 0 1 42.19 16.47 Z"
-                        fill={activeBadgeStory === 2 ? '#D6E8EF' : '#FFFDF9'}
-                        stroke={activeBadgeStory === 2 ? '#2B6CB0' : '#641623'}
-                        strokeWidth={activeBadgeStory === 2 ? '2.2' : '1.6'}
-                      />
-                    </svg>
-                    {/* Icon: Gift box with bow */}
-                    <svg
-                      className={`relative z-10 w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 ${
-                        activeBadgeStory === 2 ? 'scale-110 text-[#2B6CB0]' : 'group-hover:scale-105'
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="20 12 20 22 4 22 4 12" />
-                      <rect x="2" y="7" width="20" height="5" rx="1" />
-                      <line x1="12" y1="22" x2="12" y2="7" />
-                      <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
-                      <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
-                    </svg>
-                  </div>
-                  <span className={`text-[10px] sm:text-xs font-semibold mt-2 leading-tight transition-colors ${
-                    activeBadgeStory === 2 ? 'text-[#2B6CB0] font-bold' : 'text-[#641623]'
-                  }`}>
-                    Gift-Ready<br />Packaging
-                  </span>
-                  {activeBadgeStory === 2 && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2B6CB0] mt-1 animate-pulse" />
-                  )}
-                </button>
-
-                {/* 4. Made by our Dadis */}
-                <button
-                  type="button"
-                  onClick={() => setActiveBadgeStory(activeBadgeStory === 3 ? null : 3)}
-                  className={`flex flex-col items-center group cursor-pointer transition-all duration-200 active:scale-95 ${
-                    activeBadgeStory === 3 ? '-translate-y-1' : 'hover:-translate-y-0.5'
-                  }`}
-                  aria-label="Made by our Dadis story"
-                >
-                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-[#641623]">
-                    <svg viewBox="0 0 48 48" className="absolute inset-0 w-full h-full drop-shadow-2xs transition-all duration-300">
-                      <path
-                        d="M 42.19 16.47 A 8 8 0 0 1 42.19 31.53 A 8 8 0 0 1 31.53 42.19 A 8 8 0 0 1 16.47 42.19 A 8 8 0 0 1 16.47 5.81 A 8 8 0 0 1 31.53 5.81 A 8 8 0 0 1 42.19 16.47 Z"
-                        fill={activeBadgeStory === 3 ? '#E3F5E1' : '#FFFDF9'}
-                        stroke={activeBadgeStory === 3 ? '#236E38' : '#641623'}
-                        strokeWidth={activeBadgeStory === 3 ? '2.2' : '1.6'}
-                      />
-                    </svg>
-                    {/* Icon: Leaf */}
-                    <svg
-                      className={`relative z-10 w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 ${
-                        activeBadgeStory === 3 ? 'scale-110 text-[#236E38]' : 'group-hover:scale-105'
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                    </svg>
-                  </div>
-                  <span className={`text-[10px] sm:text-xs font-semibold mt-2 leading-tight transition-colors ${
-                    activeBadgeStory === 3 ? 'text-[#236E38] font-bold' : 'text-[#641623]'
-                  }`}>
-                    Made by<br />our Dadis
-                  </span>
-                  {activeBadgeStory === 3 && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#236E38] mt-1 animate-pulse" />
-                  )}
-                </button>
-              </div>
-
-              {/* Dynamic Interactive Story Drawer */}
-              {activeBadgeStory !== null && (
-                <div className="mt-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#FFFDF9] border border-[#641623]/15 shadow-sm transition-all duration-300 relative text-left">
-                  <button
-                    onClick={() => setActiveBadgeStory(null)}
-                    type="button"
-                    className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#641623]/5 hover:bg-[#641623]/10 text-[#641623] flex items-center justify-center text-xs font-bold cursor-pointer"
-                    aria-label="Close story drawer"
-                  >
-                    <CloseXIcon className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Story 0: Handmade with Love */}
-                  {activeBadgeStory === 0 && (
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <DaisyIcon className="w-4 h-4 flex-shrink-0" />
-                        <h4 className="font-['Fredoka'] font-bold text-sm text-[#641623]">
-                          100% Stitched Knot-by-Knot with Milk-Cotton Yarn
-                        </h4>
-                      </div>
-                      <p className="text-xs text-[#2D2424]/85 leading-relaxed">
-                        Every single flower petal, stem, and leaf in <span className="font-semibold text-[#641623]">{product.name}</span> is woven stitch-by-stitch by experienced artisans in Surat. We never use machine shortcuts or cheap plastics — just pure, tactile crochet art that takes an average of <strong>4.5 hours</strong> of patient craftsmanship.
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 mt-2.5 text-[11px] font-semibold text-[#641623]">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FCE2EB] border border-[#641623]/10">
-                          <ClockIcon className="w-3 h-3" /> 4.5 Hours Handcrafting
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FCE2EB] border border-[#641623]/10">
-                          <CrochetHookIcon className="w-3 h-3" /> Tight Double-Loop Stitch
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FCE2EB] border border-[#641623]/10">
-                          <LeafIcon className="w-3 h-3" /> Zero Machine Production
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Story 1: Soft & Long-lasting */}
-                  {activeBadgeStory === 1 && (
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <SparkleIcon className="w-4 h-4 flex-shrink-0" />
-                        <h4 className="font-['Fredoka'] font-bold text-sm text-[#641623]">
-                          Everlasting Keepsake vs Fresh Cut Flowers
-                        </h4>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
-                        <div className="p-2.5 rounded-xl bg-[#FFF5F5] border border-red-200">
-                          <p className="font-bold text-red-700 text-[11px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                            <WiltedFlowerIcon className="w-3.5 h-3.5 flex-shrink-0" /> Fresh Bouquets
-                          </p>
-                          <p className="text-[#2D2424]/80 text-[11px] leading-snug">
-                            Wilts in 3-4 days, water turns murky, leaves a mess, and ends up in the bin.
-                          </p>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-[#FCF7D1]/70 border border-[#C99814]/30">
-                          <p className="font-bold text-[#8C6B0D] text-[11px] uppercase tracking-wider mb-1 flex items-center gap-1">
-                            <DaisyIcon className="w-3.5 h-3.5 flex-shrink-0" /> Knotsnco Keepsake
-                          </p>
-                          <p className="text-[#2D2424]/90 text-[11px] leading-snug">
-                            Stays vibrant for 5+ years, 100% dust-resistant, zero watering, treasured forever!
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Story 2: Gift-Ready Packaging */}
-                  {activeBadgeStory === 2 && (
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <GiftBoxIcon className="w-4 h-4 flex-shrink-0" />
-                        <h4 className="font-['Fredoka'] font-bold text-sm text-[#641623]">
-                          Delightful Unboxing & Secret Gifting Ready
-                        </h4>
-                      </div>
-                      <p className="text-xs text-[#2D2424]/85 leading-relaxed">
-                        Each bouquet arrives packed in our custom sturdy pastel gift box with soft floral tissue wrapping, satin ribbon bow, and <strong>zero price tags or invoice inside</strong> — making it 100% ready to surprise your loved ones!
-                      </p>
-                      <button
-                        onClick={() => {
-                          setIsGiftNoteOpen(true);
-                          setActiveBadgeStory(null);
-                        }}
-                        type="button"
-                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#2B6CB0] underline cursor-pointer hover:text-[#1A4971]"
-                      >
-                        <LoveLetterIcon className="w-3.5 h-3.5 flex-shrink-0" /> Add a complimentary handwritten card below ↓
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Story 3: Made by our Dadis */}
-                  {activeBadgeStory === 3 && (
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <DaadiIcon className="w-4 h-4 flex-shrink-0" />
-                        <h4 className="font-['Fredoka'] font-bold text-sm text-[#641623]">
-                          Empowering 200+ Surat Daadis & Women Artisans
-                        </h4>
-                      </div>
-                      <p className="text-xs text-[#2D2424]/85 leading-relaxed">
-                        Knotsnco was founded to give elderly grandmothers and homemakers in Surat a platform to earn fair, independent incomes from the comfort of their homes. Your purchase directly supports their families and keeps traditional crochet alive.
-                      </p>
-                      <p className="text-[11px] italic text-[#641623] mt-2 font-medium inline-flex items-center gap-1 flex-wrap">
-                        <span>&ldquo;When you receive Knotsnco, you hold a grandmother&apos;s blessings in your hands&rdquo;</span>
-                        <CrochetHeartIcon className="w-3 h-3 text-[#811B2B]" />
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
 
             {/* Interactive "Personalize Your Gift" Complimentary Card Box */}
@@ -1951,22 +1478,8 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               )}
             </div>
 
-            {/* Cute Wavy Ribbon Divider */}
-            <div className="w-full flex justify-end mt-4 mb-2 pr-2 pointer-events-none">
-              <svg
-                viewBox="0 0 120 16"
-                className="w-24 sm:w-28 h-3 text-[#D96B7D]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              >
-                <path d="M 4 8 Q 24 1 44 8 T 84 8 T 116 8" />
-              </svg>
-            </div>
-
             {/* 3 Interactive Accordions (Product Details, Care, Shipping) */}
-            <div className="space-y-2.5 sm:space-y-3 mt-1">
+            <div className="space-y-2.5 mt-4">
               {/* 1. Product Details Accordion */}
               <div className="rounded-[18px] sm:rounded-[20px] bg-[#FFF8FA] border border-[#641623]/15 overflow-hidden transition-all shadow-2xs">
                 <button
