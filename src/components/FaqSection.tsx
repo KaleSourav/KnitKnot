@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { ChevronDown, ArrowRight, Mail, Instagram } from 'lucide-react';
 import { FAQ_CATEGORIES, FAQ_CONTACT, FAQ_HEADER } from '../data/faqData';
 
@@ -15,20 +15,29 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
   onNavigateB2B,
   onNavigateShop,
 }) => {
+  const orderedCategories = useMemo(() => {
+    const bulk = FAQ_CATEGORIES.find((cat) => cat.id === 'bulk');
+    const rest = FAQ_CATEGORIES.filter((cat) => cat.id !== 'bulk');
+    return bulk ? [bulk, ...rest] : FAQ_CATEGORIES;
+  }, []);
+
+  const [isFaqExpanded, setIsFaqExpanded] = useState(false);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(FAQ_CATEGORIES[0].items[0].id);
+  const [openId, setOpenId] = useState<string | null>(
+    orderedCategories[0]?.items[0]?.id ?? null
+  );
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const currentCategory = FAQ_CATEGORIES[activeCategoryIdx];
+  const currentCategory = orderedCategories[activeCategoryIdx];
 
   const handleCategoryChange = (idx: number) => {
     setActiveCategoryIdx(idx);
-    setOpenId(FAQ_CATEGORIES[idx].items[0]?.id ?? null);
+    setOpenId(orderedCategories[idx].items[0]?.id ?? null);
     tabRefs.current[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const count = FAQ_CATEGORIES.length;
+    const count = orderedCategories.length;
     let next: number | null = null;
     if (e.key === 'ArrowRight') next = (activeCategoryIdx + 1) % count;
     else if (e.key === 'ArrowLeft') next = (activeCategoryIdx - 1 + count) % count;
@@ -53,60 +62,79 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
     <section
       id="section-faq"
       aria-labelledby="home-faq-heading"
-      className="w-full bg-[#FBF8CF] pt-8 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6 lg:px-8 font-['Fredoka']"
+      className={`w-full bg-[#FBF8CF] px-4 sm:px-6 lg:px-8 font-['Fredoka'] ${
+        isFaqExpanded ? 'pt-8 pb-16 sm:pt-12 sm:pb-24' : 'py-8 sm:py-12'
+      }`}
     >
       <div className="max-w-5xl mx-auto">
-        {/* Heading */}
-        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#811B2B] mb-2">
-            Frequently Asked Questions
-          </p>
-          <h2
-            id="home-faq-heading"
-            className="font-black text-2xl sm:text-4xl md:text-[42px] text-[#641623] tracking-tight leading-tight"
+        {/* Top Collapsible Title Trigger — Shows Only "Frequently asked questions" Initially */}
+        <h2 id="home-faq-heading" className="flex justify-center">
+          <button
+            id="home-faq-trigger"
+            type="button"
+            aria-expanded={isFaqExpanded}
+            aria-controls="home-faq-content"
+            onClick={() => setIsFaqExpanded((prev) => !prev)}
+            className="group inline-flex items-center gap-2.5 sm:gap-3 px-6 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[#FFFDF8] border border-[#641623]/20 shadow-[0_6px_20px_rgba(100,22,35,0.07)] hover:border-[#641623]/50 hover:shadow-[0_10px_26px_rgba(100,22,35,0.12)] transition-all duration-200 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 font-['Fredoka'] font-bold text-lg sm:text-2xl md:text-[26px] text-[#641623] tracking-tight"
           >
-            <span>Before your gift arrives, </span>
-            <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
-              quick answers
-            </span>
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-[#2D2424]/80 leading-relaxed">
-            {FAQ_HEADER.subtitle}
-          </p>
-        </div>
+            <span>Frequently asked questions</span>
+            <ChevronDown
+              aria-hidden="true"
+              className={`w-5 h-5 sm:w-6 sm:h-6 text-[#811B2B] transition-transform duration-200 ${
+                isFaqExpanded ? 'rotate-180' : 'group-hover:translate-y-0.5'
+              }`}
+            />
+          </button>
+        </h2>
 
-        {/* Single-Row Scrollable Category Tabs */}
-        <div
-          role="tablist"
-          aria-label="FAQ Topics"
-          onKeyDown={handleTabKeyDown}
-          className="flex flex-nowrap items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5 snap-x snap-proximity"
-        >
-          {FAQ_CATEGORIES.map((cat, idx) => {
-            const selected = idx === activeCategoryIdx;
-            return (
-              <button
-                key={cat.id}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                id={`home-faq-tab-${cat.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => handleCategoryChange(idx)}
-                className={`flex-none snap-start min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-x border-t transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-3 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
-                  selected
-                    ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] border-b-[3.5px] border-b-[#F7BE44] shadow-xs'
-                    : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 border-b-[3.5px] border-b-transparent hover:bg-[#FFF5CC]'
-                }`}
-              >
-                {cat.shortLabel}
-              </button>
-            );
-          })}
-        </div>
+        {/* Entire FAQ Body Dropdown */}
+        {isFaqExpanded && (
+          <div id="home-faq-content" className="mt-7 sm:mt-10">
+            {/* Heading */}
+            <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
+              <h3 className="font-black text-2xl sm:text-4xl md:text-[42px] text-[#641623] tracking-tight leading-tight">
+                <span>Before your gift arrives, </span>
+                <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
+                  quick answers
+                </span>
+              </h3>
+              <p className="mt-2.5 text-sm sm:text-base text-[#2D2424]/80 leading-relaxed">
+                {FAQ_HEADER.subtitle}
+              </p>
+            </div>
+
+            {/* Single-Row Scrollable Category Tabs (Bulk & Corporate First) */}
+            <div
+              role="tablist"
+              aria-label="FAQ Topics"
+              onKeyDown={handleTabKeyDown}
+              className="flex flex-nowrap items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5 snap-x snap-proximity"
+            >
+              {orderedCategories.map((cat, idx) => {
+                const selected = idx === activeCategoryIdx;
+                return (
+                  <button
+                    key={cat.id}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
+                    id={`home-faq-tab-${cat.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => handleCategoryChange(idx)}
+                    className={`flex-none snap-start min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-x border-t transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-3 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
+                      selected
+                        ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] border-b-[3.5px] border-b-[#F7BE44] shadow-xs'
+                        : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 border-b-[3.5px] border-b-transparent hover:bg-[#FFF5CC]'
+                    }`}
+                  >
+                    {cat.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
 
         {/* Accordion Container */}
         <div
@@ -224,6 +252,8 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
             </button>
           </div>
         </div>
+          </div>
+        )}
       </div>
     </section>
   );
