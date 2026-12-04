@@ -130,34 +130,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {/* Top Image Container */}
       <div className="relative aspect-square w-full overflow-hidden bg-[#FAF2E8]/60">
-        {/* Scalloped Yellow Discount / NEW Badge */}
-        {product.badge && (
-          <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-            <div className="relative inline-flex items-center justify-center px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#FFE485] border border-dashed border-[#B45309] text-[#78350F] text-[10px] sm:text-xs font-bold shadow-xs">
-              <span className="tracking-tight">{product.badge}</span>
-            </div>
-          </div>
-        )}
-
-        {/* Cute Knotsnco Decorative Pop-in Element on Hover (Tiny Crochet Flower) */}
-        <div
-          className={`hidden sm:block absolute z-15 pointer-events-none transition-all duration-300 ease-out transform scale-0 opacity-0 group-hover:scale-100 group-hover:opacity-100 group-hover:rotate-12 ${product.badge ? 'top-11 left-3' : 'top-3 left-3'
-            }`}
-          aria-hidden="true"
-        >
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 shadow-sm flex items-center justify-center p-1">
-            <svg viewBox="0 0 24 24" className="w-full h-full text-[#811B2B]">
-              {/* Crochet 5-petal flower with stitched center */}
-              <circle cx="12" cy="7" r="3" fill="currentColor" opacity="0.9" />
-              <circle cx="16.5" cy="10" r="3" fill="currentColor" opacity="0.9" />
-              <circle cx="15" cy="15.5" r="3" fill="currentColor" opacity="0.9" />
-              <circle cx="9" cy="15.5" r="3" fill="currentColor" opacity="0.9" />
-              <circle cx="7.5" cy="10" r="3" fill="currentColor" opacity="0.9" />
-              <circle cx="12" cy="12" r="2.8" fill="#F5D76E" stroke="#811B2B" strokeWidth="1" />
-            </svg>
-          </div>
-        </div>
-
         {/* Top Right Circular Wishlist Heart Button */}
         <button
           onClick={handleWishlistClick}
