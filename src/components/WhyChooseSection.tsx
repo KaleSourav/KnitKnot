@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import { CrochetHeartIcon } from './ArtisanIcons';
 
 interface ReasonCard {
   number: string;
@@ -104,14 +103,16 @@ export const WhyChooseSection: React.FC = () => {
       <div className="w-full max-w-[1780px] 2xl:max-w-[1900px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-16">
-          <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] text-[#641623] tracking-tight">
-            <span>why </span>
-            <span className="font-script text-[1.22em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">choose</span>
-            <span> knotsnco</span>
+          <h2 className="font-['Fredoka'] font-bold text-[28px] sm:text-4xl md:text-5xl lg:text-[48px] text-[#641623] tracking-tight inline-flex items-baseline justify-center gap-2 sm:gap-3 flex-wrap leading-tight">
+            <span>why choose</span>
+            <img
+              src="/logo-knotsnco.png"
+              alt="knotsnco"
+              className="h-[1.02em] w-auto inline-block object-contain translate-y-[0.06em] select-none"
+            />
           </h2>
-          <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/75 mt-1.5 max-w-md inline-flex items-center justify-center gap-1.5 flex-wrap">
-            <span>a little yarn, a lot of love, and a forever keepsake for you</span>
-            <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
+          <p className="font-['Fredoka'] text-sm sm:text-base md:text-lg text-[#641623]/80 mt-2.5 max-w-md font-medium">
+            Here are all the reasons you need
           </p>
         </div>
 
