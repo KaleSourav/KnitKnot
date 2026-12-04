@@ -304,14 +304,14 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             </h1>
 
             <p className="text-sm sm:text-lg text-[#2D2424]/85 leading-relaxed max-w-xl">
-              Instead of factory floors, we deliver soft cotton wool straight to grandmothers and home artisans across Surat — handcrafted stitch by stitch and delivered in approximately 7–10 days.
+              Instead of factory floors, we deliver soft cotton wool straight to grandmothers and home artisans across Surat — handcrafted stitch by stitch and delivered in 4–7 days (or 8–10 days if crafted fresh when out of stock).
             </p>
 
             {/* Practical Trust Badges */}
             <div className="flex flex-wrap gap-2 pt-1 text-[11px] sm:text-xs font-bold text-[#641623]">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF8] border border-[#641623]/15">
                 <Clock className="w-3.5 h-3.5 text-[#811B2B]" aria-hidden="true" />
-                <span>7–10 Days Delivery</span>
+                <span>4–7 Days Delivery (8–10 Days Made Fresh)</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFDF8] border border-[#641623]/15">
                 <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" aria-hidden="true" />

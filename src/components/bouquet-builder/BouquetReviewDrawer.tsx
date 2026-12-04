@@ -31,7 +31,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
   const note = bouquet?.note;
   const [recipient, setRecipient] = useState(note?.recipient || '');
   const [address, setAddress] = useState(bouquet?.delivery?.address || '');
-  const [deliverySlot, setDeliverySlot] = useState('Standard Delivery (2-4 Days)');
+  const [deliverySlot, setDeliverySlot] = useState('Standard Delivery (4–7 Days · 8–10 Days if Out of Stock)');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
@@ -280,7 +280,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
                   onChange={(e) => setDeliverySlot(e.target.value)}
                   className="w-full bg-white border border-[#641623]/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#811B2B]"
                 >
-                  <option value="Standard Delivery (2-4 Days)">Standard Delivery (2–4 Days)</option>
+                  <option value="Standard Delivery (4–7 Days · 8–10 Days if Out of Stock)">Standard Delivery (4–7 Days · 8–10 Days if Out of Stock)</option>
                   <option value="Express Dispatch (Next Day)">Express Dispatch (Next Day)</option>
                   <option value="Schedule for Special Occasion">Schedule for a Special Date</option>
                 </select>

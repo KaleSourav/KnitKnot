@@ -349,37 +349,37 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 my-4">
                   <div className="p-4 rounded-2xl bg-[#FFFDF6] border-2 border-[#641623]/15 text-center">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 block mb-1">
-                      PRODUCTION &amp; DISPATCH
+                      IN-STOCK PIECES
                     </span>
                     <span className="font-['Fredoka'] text-xl sm:text-2xl font-bold text-[#811B2B] block">
-                      7–10 Days
+                      4–7 Days
                     </span>
                     <span className="text-[11px] text-[#2D2424]/70 mt-1 block">
-                      Handcrafting each bloom &amp; plushie
+                      Ready to pack &amp; deliver pan-India
                     </span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-[#FFFDF6] border-2 border-[#641623]/15 text-center">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 block mb-1">
-                      EXPECTED DELIVERY
+                      IF OUT OF STOCK
                     </span>
                     <span className="font-['Fredoka'] text-xl sm:text-2xl font-bold text-[#811B2B] block">
-                      10–15 Days
+                      8–10 Days
                     </span>
                     <span className="text-[11px] text-[#2D2424]/70 mt-1 block">
-                      From date of placing order
+                      Crafted fresh to order in Surat
                     </span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-[#FFFDF6] border-2 border-[#641623]/15 text-center">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 block mb-1">
-                      PEAK SEASONS &amp; CUSTOM
+                      CUSTOM &amp; BULK ORDERS
                     </span>
                     <span className="font-['Fredoka'] text-xl sm:text-2xl font-bold text-[#811B2B] block">
-                      Up to 18 Days
+                      8–12 Days
                     </span>
                     <span className="text-[11px] text-[#2D2424]/70 mt-1 block">
-                      High volume festivals &amp; bespoke builds
+                      Bespoke builds &amp; peak festival volume
                     </span>
                   </div>
                 </div>

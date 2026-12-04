@@ -517,23 +517,24 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
     setPincodeStatus('checking');
     setTimeout(() => {
       const now = new Date();
-      let daysToAdd = 12;
+      const isInStock = variantedProduct.inStock !== false;
+      let daysToAdd = isInStock ? 6 : 9;
       let zoneName = 'Pan-India Delivery';
       if (cleanPin.startsWith('395') || cleanPin.startsWith('394')) {
         zoneName = 'Surat Studio Local';
-        daysToAdd = 9;
+        daysToAdd = isInStock ? 4 : 8;
       } else if (cleanPin.startsWith('400') || cleanPin.startsWith('411')) {
         zoneName = 'Mumbai / Pune Region';
-        daysToAdd = 11;
+        daysToAdd = isInStock ? 5 : 8;
       } else if (cleanPin.startsWith('110') || cleanPin.startsWith('122') || cleanPin.startsWith('201')) {
         zoneName = 'Delhi NCR';
-        daysToAdd = 11;
+        daysToAdd = isInStock ? 5 : 9;
       } else if (cleanPin.startsWith('560')) {
         zoneName = 'Bengaluru';
-        daysToAdd = 12;
+        daysToAdd = isInStock ? 6 : 9;
       } else if (cleanPin.startsWith('500')) {
         zoneName = 'Hyderabad';
-        daysToAdd = 12;
+        daysToAdd = isInStock ? 6 : 9;
       }
 
       const deliveryDateObj = new Date(now.getTime() + daysToAdd * 24 * 60 * 60 * 1000);
@@ -1252,7 +1253,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <div className="flex items-center gap-2.5">
                 <DeliveryTruckIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  Delivered in <strong>10–15 days</strong> · Made to order in Surat
+                  Delivered in <strong>4–7 days</strong> · 8–10 days if out of stock
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -1535,7 +1536,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     )}
 
                     <ul className="space-y-1">
-                      <li>• Handcrafted in 7–10 business days; delivered in 10–15 days total.</li>
+                      <li>
+                        • Delivered in <strong>4–7 days</strong> (or <strong>8–10 days</strong> if crafted fresh when out of stock).
+                      </li>
                       <li>• Free pan-India shipping on orders above ₹1,999.</li>
                     </ul>
 

@@ -901,7 +901,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     Insured Handcrafted Delivery (Pan-India)
                   </p>
                   <p className="text-xs text-[#2D2424]/75 leading-relaxed">
-                    Every piece is freshly hand-crocheted in Surat &amp; dispatched within 7–10 business days with crush-proof packaging and live courier tracking.
+                    Delivered in 4–7 days (or 8–10 days if crafted fresh when out of stock), with crush-proof packaging and live courier tracking.
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">
@@ -960,7 +960,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 <span>The Knotsnco Artisan Promise</span>
               </div>
               <p className="text-[11px] text-[#2D2424]/80 leading-relaxed">
-                Direct Shopify order sync • Dispatch in 7–10 days • 24-hour exchange/return for transit damage with unboxing video.
+                Direct Shopify order sync • Delivery in 4–7 days (8–10 days if out of stock) • 24-hour exchange/return for transit damage with unboxing video.
               </p>
             </div>
           </div>

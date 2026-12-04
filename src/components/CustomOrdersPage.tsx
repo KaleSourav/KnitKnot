@@ -190,7 +190,7 @@ export const CustomOrdersPage: React.FC<CustomOrdersPageProps> = ({
         <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#641623]/80">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#811B2B]" aria-hidden="true" />
-            10–18 days handcrafted turnaround
+            Delivered in 4–7 days · 8–10 days if crafted fresh (out of stock)
           </span>
           <span className="inline-flex items-center gap-1.5">
             <HeartHandshake className="w-3.5 h-3.5 text-[#811B2B]" aria-hidden="true" />

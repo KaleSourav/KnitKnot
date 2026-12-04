@@ -226,7 +226,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
               <h3 className="font-bold text-sm text-[#641623]">Expected Delivery Timeline</h3>
               <p className="text-xs text-[#2D2424]/75 flex items-center gap-1.5">
                 <StitchAsteriskIcon className="w-3 h-3 text-[#811B2B] shrink-0" />
-                <span>7–10 days handmade artisan production • 10–15 days door delivery</span>
+                <span>Delivered in 4–7 days · 8–10 days if crafted fresh (out of stock)</span>
               </p>
             </div>
           </div>

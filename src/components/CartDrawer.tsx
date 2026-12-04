@@ -607,7 +607,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {/* Handmade Craft & Security Trust Caption */}
             <p className="text-[10.5px] text-[#641623]/75 font-medium pt-0.5 text-center leading-snug">
               <StitchAsteriskIcon className="w-2.5 h-2.5 text-[#811B2B]/80 inline-block mr-1 -mt-0.5" />
-              <span>Handcrafted in Surat • 7–10 days dispatch • Secured by Razorpay &amp; Shopify</span>
+              <span>Handcrafted in Surat • Delivered in 4–7 days (8–10 days if out of stock)</span>
             </p>
           </div>
         )}

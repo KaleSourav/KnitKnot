@@ -87,7 +87,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'delivery-timeline',
         question: 'How long will my order take to arrive?',
         answer:
-          'Most orders are delivered within approximately 7–10 days. As our products are handmade, preparation time can vary depending on the product and order volume. If your order is time-sensitive, please contact us before placing it.',
+          'In-stock orders are delivered within 4–7 days. If a piece is currently out of stock, our artisans craft it fresh for you and deliver within 8–10 days. Need something for a specific date? Reach out before ordering and we will happily check.',
         linkAction: { label: 'Read Shipping & Delivery Policy →', target: 'shipping' },
       },
       {
