@@ -26,10 +26,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | string>('all');
-  const [openIds, setOpenIds] = useState<Record<string, boolean>>({
-    'what-is-knotsnco': true,
-    'delivery-timeline': true,
-  });
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const filteredCategories = useMemo(() => {
@@ -256,14 +253,9 @@ export const FaqPage: React.FC<FaqPageProps> = ({
               className="bg-[#FFFDF8] rounded-[24px] sm:rounded-[30px] border border-[#641623]/15 p-5 sm:p-8 shadow-xs"
             >
               <div className="pb-4 mb-2 border-b border-[#641623]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
-                    {cat.items.length} Questions
-                  </p>
-                  <h2 id={`faq-cat-${cat.id}`} className="font-black text-xl sm:text-2xl text-[#641623]">
-                    {cat.title}
-                  </h2>
-                </div>
+                <h2 id={`faq-cat-${cat.id}`} className="font-black text-xl sm:text-2xl text-[#641623]">
+                  {cat.title}
+                </h2>
                 <p className="text-xs sm:text-sm text-[#2D2424]/70 max-w-md">{cat.description}</p>
               </div>
 

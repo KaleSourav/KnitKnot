@@ -23,16 +23,14 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
 
   const [isFaqExpanded, setIsFaqExpanded] = useState(false);
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(
-    orderedCategories[0]?.items[0]?.id ?? null
-  );
+  const [openId, setOpenId] = useState<string | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const currentCategory = orderedCategories[activeCategoryIdx];
 
   const handleCategoryChange = (idx: number) => {
     setActiveCategoryIdx(idx);
-    setOpenId(orderedCategories[idx].items[0]?.id ?? null);
+    setOpenId(null);
     tabRefs.current[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
@@ -143,18 +141,13 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
           tabIndex={0}
           className="bg-[#FFFDF8] rounded-[24px] sm:rounded-[32px] border border-[#641623]/15 p-4 sm:p-7 shadow-[0_14px_38px_rgba(100,22,35,0.06)] focus-visible:outline-3 focus-visible:outline-[#811B2B]"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-2 border-b border-[#641623]/10">
-            <div>
-              <h3 className="font-black text-lg sm:text-xl text-[#641623]">
-                {currentCategory.title}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#2D2424]/70">
-                {currentCategory.description}
-              </p>
-            </div>
-            <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-[#FFF5CC] text-[#811B2B] text-xs font-bold flex-shrink-0">
-              {currentCategory.items.length} Questions
-            </span>
+          <div className="pb-4 mb-2 border-b border-[#641623]/10">
+            <h3 className="font-black text-lg sm:text-xl text-[#641623]">
+              {currentCategory.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#2D2424]/70">
+              {currentCategory.description}
+            </p>
           </div>
 
           <div className="divide-y divide-[#641623]/10">
