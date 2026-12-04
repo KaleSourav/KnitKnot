@@ -334,7 +334,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
 
                 {/* Shoppable Product / Collection Bar */}
                 <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 z-20">
-                  <div className="flex items-center gap-2 sm:gap-2.5 p-2 rounded-xl bg-[#FFFDF8]/95 backdrop-blur-md border border-[#641623]/15 shadow-lg group-hover/card:border-[#641623]/45 transition-colors">
+                  <div className="flex items-center gap-2 sm:gap-2.5 p-2 rounded-xl bg-[#FFE9A7]/95 backdrop-blur-md border border-[#641623]/20 shadow-lg group-hover/card:border-[#641623]/50 transition-colors">
                     <img
                       src={cardImage}
                       alt={cardTitle}
