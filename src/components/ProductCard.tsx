@@ -126,10 +126,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           onProductClick?.(product.id);
         }
       }}
-      className={`group relative rounded-[20px] bg-[#FFFBF7] border border-[#811B2B]/10 shadow-[0_4px_16px_rgba(129,27,43,0.04)] hover:shadow-[0_14px_32px_rgba(129,27,43,0.12)] hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden cursor-pointer select-none active:scale-[0.99] ${className}`}
+      className={`group relative rounded-[20px] bg-gradient-to-b from-[#FFFBF7] to-[#FFF8F3] border border-[#811B2B]/10 shadow-[0_4px_16px_rgba(129,27,43,0.05)] hover:shadow-[0_16px_36px_rgba(129,27,43,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden cursor-pointer select-none active:scale-[0.99] ${className}`}
     >
       {/* Top Image Container */}
       <div className="relative aspect-[5/6] w-full overflow-hidden bg-[#FAF2E8]/60">
+        {/* Top Left: "Handmade" Badge + Discount Badge */}
+        <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-sm border border-[#811B2B]/10 px-2 py-0.5 shadow-xs">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E8A33D]" />
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-[#641623]">
+              Handmade
+            </span>
+          </div>
+          {product.discount && (
+            <div className="rounded-full bg-[#E8553A] text-white text-[10px] font-bold px-2 py-0.5 shadow-xs">
+              {product.discount}
+            </div>
+          )}
+        </div>
+
         {/* Top Right Circular Wishlist Heart Button */}
         <button
           onClick={handleWishlistClick}
@@ -281,7 +296,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Bottom Details Container */}
-      <div className="px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-left flex flex-col justify-between flex-1">
+      <div className="px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-left flex flex-col justify-between flex-1 gap-1">
         <div>
           {/* Title */}
           <h3 className="text-[13px] sm:text-[14.5px] font-bold text-[#2D2424] group-hover:text-[#811B2B] transition-colors line-clamp-1 leading-snug">
@@ -289,26 +304,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </h3>
 
           {/* Subtitle / Type */}
-          <p className="text-[10px] sm:text-[11px] text-[#811B2B]/70 font-normal mt-0.5 line-clamp-1">
+          <p className="text-[10px] sm:text-[11px] text-[#811B2B]/70 font-medium mt-0.5 line-clamp-1">
             {product.subtitle}
           </p>
         </div>
 
         {/* Price Row */}
-        <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap pt-0.5">
-          <span className="text-[13px] sm:text-[14.5px] font-bold text-[#811B2B]">
+        <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap pt-1">
+          <span className="text-[14px] sm:text-[16px] font-bold text-[#811B2B] tracking-tight">
             ₹{product.price.toLocaleString('en-IN')}
           </span>
 
           {product.originalPrice && (
             <span className="text-[10px] sm:text-[11px] text-[#2D2424]/45 line-through">
               ₹{product.originalPrice.toLocaleString('en-IN')}
-            </span>
-          )}
-
-          {product.discount && (
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[#2E7D32]">
-              {product.discount}
             </span>
           )}
         </div>
