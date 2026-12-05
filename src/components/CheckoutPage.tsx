@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,6 +29,7 @@ import {
   parsePositivePrice,
 } from '../utils/priceResolution';
 import { getCartRecommendations } from '../utils/cartRecommendations';
+import { hasCompletedOrderBefore, recordCompletedOrder } from '../utils/customerPromo';
 
 interface AddressFormState {
   name: string;
@@ -97,6 +98,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     items,
     isLoading,
     appliedPromoCode,
+    clearPromoCode,
     addQuickItemToCheckout,
     closeCheckout,
     clearCart,
@@ -108,31 +110,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [invalidField, setInvalidField] = useState<keyof AddressFormState | null>(null);
+  const [serverReturningBlocked, setServerReturningBlocked] = useState(false);
   const formAlertRef = useRef<HTMLDivElement>(null);
-
-  const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
-  const totalQty = activeItems.reduce((acc, it) => acc + it.quantity, 0);
-
-  const subtotal = computeItemsSubtotal(activeItems);
-  const rewards = calculateCartRewards(subtotal, appliedPromoCode);
-  const shippingCharge = 0;
-  const total = rewards.finalTotal + shippingCharge;
-  const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
-
-  const compareAtSavings = useMemo(
-    () =>
-      activeItems.reduce((sum, it) => {
-        const orig = parsePositivePrice(it.originalPrice);
-        return orig > it.price ? sum + (orig - it.price) * it.quantity : sum;
-      }, 0),
-    [activeItems]
-  );
-  const totalCombinedSavings = compareAtSavings + rewards.discountAmount;
-
-  const checkoutUpsells = useMemo(
-    () => getCartRecommendations(activeItems, products, subtotal, { maxResults: 2, maxPrice: 800 }),
-    [activeItems, products, subtotal]
-  );
 
   const [formData, setFormData] = useState<AddressFormState>(() => {
     try {
@@ -150,6 +129,72 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       zip: '',
     };
   });
+
+  const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
+  const totalQty = activeItems.reduce((acc, it) => acc + it.quantity, 0);
+
+  const subtotal = computeItemsSubtotal(activeItems);
+  const isReturningLocal = hasCompletedOrderBefore(formData.email, formData.phone);
+  const rewards = calculateCartRewards(subtotal, appliedPromoCode, {
+    isReturningCustomer: isReturningLocal || serverReturningBlocked,
+  });
+  const shippingCharge = 0;
+  const total = rewards.finalTotal + shippingCharge;
+  const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
+
+  // Live backend check when WELCOME5 is active and email/phone is entered
+  useEffect(() => {
+    const code = (appliedPromoCode || '').trim().toUpperCase();
+    if (code !== 'WELCOME5') {
+      setServerReturningBlocked(false);
+      return;
+    }
+
+    const email = formData.email.trim().toLowerCase();
+    const phoneDigits = formData.phone.replace(/\D/g, '');
+    if (!email.includes('@') && phoneDigits.length < 10) return;
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/checkout/validate-promo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promoCode: 'WELCOME5', email, phone: phoneDigits, subtotal }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { eligible?: boolean; reason?: string };
+        if (data.eligible === false) {
+          setServerReturningBlocked(true);
+          recordCompletedOrder({ email, phone: phoneDigits, markDeviceOrdered: false });
+          clearPromoCode();
+          setErrorMessage(
+            data.reason || 'WELCOME5 is only valid for first-time customers and was removed.'
+          );
+        } else {
+          setServerReturningBlocked(false);
+        }
+      } catch {
+        // Defer cleanly to server create-order guard on offline/network errors
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [appliedPromoCode, formData.email, formData.phone, subtotal, clearPromoCode]);
+
+  const compareAtSavings = useMemo(
+    () =>
+      activeItems.reduce((sum, it) => {
+        const orig = parsePositivePrice(it.originalPrice);
+        return orig > it.price ? sum + (orig - it.price) * it.quantity : sum;
+      }, 0),
+    [activeItems]
+  );
+  const totalCombinedSavings = compareAtSavings + rewards.discountAmount;
+
+  const checkoutUpsells = useMemo(
+    () => getCartRecommendations(activeItems, products, subtotal, { maxResults: 2, maxPrice: 800 }),
+    [activeItems, products, subtotal]
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const fieldName = e.target.name as keyof AddressFormState;
@@ -284,6 +329,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 throw new Error(verifyErr.error || 'Payment signature verification failed.');
               }
 
+              recordCompletedOrder({ email: formData.email, phone: formData.phone });
+              if ((appliedPromoCode || '').trim().toUpperCase() === 'WELCOME5') {
+                clearPromoCode();
+              }
               clearCart();
               closeCheckout();
               if (onOrderComplete) {
@@ -338,6 +387,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           throw new Error(vErr.error || 'Test verification failed');
         }
 
+        recordCompletedOrder({ email: formData.email, phone: formData.phone });
+        if ((appliedPromoCode || '').trim().toUpperCase() === 'WELCOME5') {
+          clearPromoCode();
+        }
         clearCart();
         closeCheckout();
         if (onOrderComplete) {
@@ -512,7 +565,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       </div>
 
       {/* Coupon Code & Craft Offers */}
-      <CartOffersBox subtotal={subtotal} compact />
+      <CartOffersBox
+        subtotal={subtotal}
+        compact
+        customerEmail={formData.email}
+        customerPhone={formData.phone}
+      />
 
       {/* 1-Tap Add-On Recommendations */}
       {checkoutUpsells.length > 0 && (

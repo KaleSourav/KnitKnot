@@ -47,12 +47,12 @@ export interface CraftOfferDefinition {
 export const CRAFT_OFFERS: ReadonlyArray<CraftOfferDefinition> = [
   {
     code: 'WELCOME5',
-    title: '5% Off Artisan Welcome Gift',
-    description: 'Save 5% on starter orders from ₹299+',
+    title: '5% Off First-Order Welcome Gift',
+    description: 'First-time customers only • Save 5% on ₹299+',
     minSubtotal: 299,
     type: 'percent',
     value: 5,
-    badgeText: '5% OFF',
+    badgeText: 'FIRST ORDER',
   },
   {
     code: 'DADILOVE',
@@ -97,7 +97,7 @@ export interface CartRewardSummary {
   unlockedTierIds: Array<RewardTierDefinition['id']>;
   promoFeedback: {
     code: string;
-    status: 'applied' | 'superseded_by_tier' | 'min_not_met' | 'invalid';
+    status: 'applied' | 'superseded_by_tier' | 'min_not_met' | 'first_time_only' | 'invalid';
     message: string;
   } | null;
 }
@@ -122,12 +122,17 @@ function computeMilestoneProgressPercent(subtotal: number): number {
   return 100;
 }
 
+export interface CalculateRewardsOptions {
+  isReturningCustomer?: boolean;
+}
+
 /**
  * Calculates unlocked rewards, best valid coupon vs tier savings, and progress towards next cart tier.
  */
 export function calculateCartRewards(
   rawSubtotal: number,
-  rawPromoCode?: string | null
+  rawPromoCode?: string | null,
+  options?: CalculateRewardsOptions
 ): CartRewardSummary {
   const subtotal = Math.max(0, Number.isFinite(rawSubtotal) ? Math.round(rawSubtotal * 100) / 100 : 0);
 
@@ -154,6 +159,12 @@ export function calculateCartRewards(
         code: normalizedPromo,
         status: 'invalid',
         message: `"${normalizedPromo}" isn't a valid craft offer code.`,
+      };
+    } else if (offer.code === 'WELCOME5' && options?.isReturningCustomer) {
+      promoFeedback = {
+        code: offer.code,
+        status: 'first_time_only',
+        message: 'WELCOME5 is valid for first-time customers only. Try DADILOVE or shop ₹1,499+ for 10% Off!',
       };
     } else if (subtotal < offer.minSubtotal) {
       const gap = Math.ceil(offer.minSubtotal - subtotal);

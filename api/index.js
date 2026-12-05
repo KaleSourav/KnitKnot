@@ -6603,6 +6603,18 @@ var Database = class {
           await redis.set(`idx:pay:${order.razorpay.paymentId}`, order.orderReference);
         }
         await redis.sadd("orders:all", order.orderReference);
+        const isConfirmedOrder = order.status === "PAID" || order.status === "PAYMENT_CAPTURED_SHOPIFY_PENDING" || Boolean(order.shopify?.orderId);
+        if (isConfirmedOrder) {
+          const normEmail = (order.customer?.email || "").trim().toLowerCase();
+          const digits = (order.customer?.phone || "").replace(/\D/g, "");
+          const normPhone = digits.length >= 10 ? digits.slice(-10) : "";
+          if (normEmail) {
+            await redis.sadd("customers:paid_emails", normEmail);
+          }
+          if (normPhone) {
+            await redis.sadd("customers:paid_phones", normPhone);
+          }
+        }
       } catch (err) {
         console.error("[Database:Redis] saveOrder error:", err?.message || err);
       }
@@ -6705,6 +6717,42 @@ var Database = class {
       }
     }
     return Array.from(this.orders.values());
+  }
+  /**
+   * Checks whether an email or 10-digit phone already belongs to a confirmed/paid prior order.
+   * Pending/abandoned checkout sessions do NOT disqualify a first-time buyer.
+   */
+  async hasCustomerOrderedBefore(email, phone) {
+    const normEmail = (email || "").trim().toLowerCase();
+    const digits = (phone || "").replace(/\D/g, "");
+    const normPhone = digits.length >= 10 ? digits.slice(-10) : "";
+    if (!normEmail && !normPhone) return false;
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        if (normEmail) {
+          const emailSeen = await redis.sismember("customers:paid_emails", normEmail);
+          if (emailSeen === 1) return true;
+        }
+        if (normPhone) {
+          const phoneSeen = await redis.sismember("customers:paid_phones", normPhone);
+          if (phoneSeen === 1) return true;
+        }
+      } catch (err) {
+        console.warn("[Database:Redis] hasCustomerOrderedBefore index check failed:", err?.message || err);
+      }
+    }
+    const allOrders = await this.getAllOrders();
+    for (const order of allOrders) {
+      const isConfirmed = order.status === "PAID" || order.status === "PAYMENT_CAPTURED_SHOPIFY_PENDING" || Boolean(order.shopify?.orderId);
+      if (!isConfirmed) continue;
+      const orderEmail = (order.customer?.email || "").trim().toLowerCase();
+      const orderDigits = (order.customer?.phone || "").replace(/\D/g, "");
+      const orderPhone = orderDigits.length >= 10 ? orderDigits.slice(-10) : "";
+      if (normEmail && orderEmail && orderEmail === normEmail) return true;
+      if (normPhone && orderPhone && orderPhone === normPhone) return true;
+    }
+    return false;
   }
   // ─── Webhook Deduplication API (Atomic SETNX) ───────────────────────────────
   async hasWebhookEvent(eventId) {
@@ -7251,18 +7299,63 @@ async function createShopifyAdminOrder(order, razorpayPaymentId) {
     createdAt: orderData.createdAt
   };
 }
+async function shopifyCustomerHasPriorOrders(email, phone) {
+  const normEmail = (email || "").trim().toLowerCase();
+  const digits = (phone || "").replace(/\D/g, "");
+  const normPhone = digits.length >= 10 ? digits.slice(-10) : "";
+  if (!normEmail && !normPhone) return false;
+  try {
+    const { storeDomain, apiVersion } = getShopifyAdminConfig();
+    const adminAccessToken = await getShopifyAdminAccessToken();
+    if (adminAccessToken === "mock_admin_token") {
+      return false;
+    }
+    const clauses = [];
+    if (normEmail) clauses.push(`email:${normEmail}`);
+    if (normPhone) clauses.push(`phone:*${normPhone}`);
+    const queryStr = clauses.join(" OR ");
+    const endpoint = `https://${storeDomain}/admin/api/${apiVersion}/graphql.json`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Shopify-Access-Token": adminAccessToken
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          query: `
+            query checkCustomerOrders($q: String!) {
+              customers(first: 5, query: $q) {
+                edges {
+                  node {
+                    id
+                    numberOfOrders
+                  }
+                }
+              }
+            }
+          `,
+          variables: { q: queryStr }
+        })
+      });
+      if (!res.ok) return false;
+      const json = await res.json();
+      const edges = json?.data?.customers?.edges || [];
+      return edges.some((edge) => Number(edge?.node?.numberOfOrders || 0) > 0);
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    console.warn("[ShopifyAdmin] Customer order check skipped:", err?.message || err);
+    return false;
+  }
+}
 
 // shared/rewardTiers.ts
 var REWARD_TIERS = [
-  {
-    id: "free-shipping",
-    threshold: 999,
-    label: "Free Shipping",
-    shortLabel: "Free shipping",
-    discountPercent: 0,
-    discountCode: null,
-    stationPercent: 16.67
-  },
   {
     id: "discount-10",
     threshold: 1499,
@@ -7270,7 +7363,7 @@ var REWARD_TIERS = [
     shortLabel: "10% Off",
     discountPercent: 10,
     discountCode: "KNOTS10",
-    stationPercent: 50
+    stationPercent: 25
   },
   {
     id: "discount-20",
@@ -7279,18 +7372,18 @@ var REWARD_TIERS = [
     shortLabel: "20% Off",
     discountPercent: 20,
     discountCode: "KNOTS20",
-    stationPercent: 83.33
+    stationPercent: 75
   }
 ];
 var CRAFT_OFFERS = [
   {
     code: "WELCOME5",
-    title: "5% Off Artisan Welcome Gift",
-    description: "Save 5% on starter orders from \u20B9299+",
+    title: "5% Off First-Order Welcome Gift",
+    description: "First-time customers only \u2022 Save 5% on \u20B9299+",
     minSubtotal: 299,
     type: "percent",
     value: 5,
-    badgeText: "5% OFF"
+    badgeText: "FIRST ORDER"
   },
   {
     code: "DADILOVE",
@@ -7322,19 +7415,16 @@ var CRAFT_OFFERS = [
 ];
 function computeMilestoneProgressPercent(subtotal) {
   if (subtotal <= 0) return 0;
-  const [tier1, tier2, tier3] = REWARD_TIERS;
+  const [tier1, tier2] = REWARD_TIERS;
   if (subtotal < tier1.threshold) {
     return subtotal / tier1.threshold * tier1.stationPercent;
   }
   if (subtotal < tier2.threshold) {
     return tier1.stationPercent + (subtotal - tier1.threshold) / (tier2.threshold - tier1.threshold) * (tier2.stationPercent - tier1.stationPercent);
   }
-  if (subtotal < tier3.threshold) {
-    return tier2.stationPercent + (subtotal - tier2.threshold) / (tier3.threshold - tier2.threshold) * (tier3.stationPercent - tier2.stationPercent);
-  }
   return 100;
 }
-function calculateCartRewards(rawSubtotal, rawPromoCode) {
+function calculateCartRewards(rawSubtotal, rawPromoCode, options) {
   const subtotal = Math.max(0, Number.isFinite(rawSubtotal) ? Math.round(rawSubtotal * 100) / 100 : 0);
   const unlockedTiers = REWARD_TIERS.filter((tier) => subtotal >= tier.threshold);
   const highestDiscountTier = [...unlockedTiers].reverse().find((tier) => tier.discountPercent > 0);
@@ -7354,6 +7444,12 @@ function calculateCartRewards(rawSubtotal, rawPromoCode) {
         code: normalizedPromo,
         status: "invalid",
         message: `"${normalizedPromo}" isn't a valid craft offer code.`
+      };
+    } else if (offer.code === "WELCOME5" && options?.isReturningCustomer) {
+      promoFeedback = {
+        code: offer.code,
+        status: "first_time_only",
+        message: "WELCOME5 is valid for first-time customers only. Try DADILOVE or shop \u20B91,499+ for 10% Off!"
       };
     } else if (subtotal < offer.minSubtotal) {
       const gap = Math.ceil(offer.minSubtotal - subtotal);
@@ -7388,7 +7484,7 @@ function calculateCartRewards(rawSubtotal, rawPromoCode) {
   const amountToNextTier = nextTier ? Math.max(0, Math.ceil(nextTier.threshold - subtotal)) : 0;
   return {
     subtotal,
-    freeShippingUnlocked: subtotal >= REWARD_TIERS[0].threshold,
+    freeShippingUnlocked: true,
     discountPercent,
     discountCode,
     discountSource,
@@ -7442,6 +7538,31 @@ apiRouter.get("/health", async (_req, res) => {
       error: redisHealth.error
     }
   });
+});
+async function checkIsReturningCustomer(email, phone) {
+  if (await db.hasCustomerOrderedBefore(email, phone)) {
+    return true;
+  }
+  return shopifyCustomerHasPriorOrders(email, phone);
+}
+apiRouter.post("/checkout/validate-promo", async (req, res) => {
+  try {
+    const { promoCode, email, phone, subtotal = 0 } = req.body || {};
+    const normalizedCode = String(promoCode || "").trim().toUpperCase();
+    const isReturning = normalizedCode === "WELCOME5" ? await checkIsReturningCustomer(email, phone) : false;
+    const summary = calculateCartRewards(Number(subtotal) || 0, normalizedCode, {
+      isReturningCustomer: isReturning
+    });
+    const eligible = normalizedCode !== "WELCOME5" || !isReturning;
+    res.json({
+      eligible,
+      isReturningCustomer: isReturning,
+      summary,
+      reason: !eligible ? summary.promoFeedback?.message : void 0
+    });
+  } catch (err) {
+    res.status(500).json({ error: err?.message || "Failed to validate promo code" });
+  }
 });
 apiRouter.post("/checkout/create-order", async (req, res) => {
   try {
@@ -7510,7 +7631,17 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
       });
       return;
     }
-    const rewards = calculateCartRewards(subtotal, promoCode);
+    const normalizedPromo = promoCode ? String(promoCode).trim().toUpperCase() : void 0;
+    const isReturning = normalizedPromo === "WELCOME5" ? await checkIsReturningCustomer(customer.email, customer.phone) : false;
+    if (normalizedPromo === "WELCOME5" && isReturning) {
+      res.status(400).json({
+        error: "WELCOME5 is only valid for first-time customers. Please remove WELCOME5 or try DADILOVE."
+      });
+      return;
+    }
+    const rewards = calculateCartRewards(subtotal, normalizedPromo, {
+      isReturningCustomer: isReturning
+    });
     const shippingCharge = 0;
     const discount = rewards.discountAmount;
     const taxes = 0;

@@ -205,6 +205,23 @@ export class Database {
 
         // Set tracking all order references
         await redis.sadd('orders:all', order.orderReference);
+
+        // Index returning customers on confirmed/paid orders for first-order promo enforcement
+        const isConfirmedOrder =
+          order.status === 'PAID' ||
+          order.status === 'PAYMENT_CAPTURED_SHOPIFY_PENDING' ||
+          Boolean(order.shopify?.orderId);
+        if (isConfirmedOrder) {
+          const normEmail = (order.customer?.email || '').trim().toLowerCase();
+          const digits = (order.customer?.phone || '').replace(/\D/g, '');
+          const normPhone = digits.length >= 10 ? digits.slice(-10) : '';
+          if (normEmail) {
+            await redis.sadd('customers:paid_emails', normEmail);
+          }
+          if (normPhone) {
+            await redis.sadd('customers:paid_phones', normPhone);
+          }
+        }
       } catch (err: any) {
         console.error('[Database:Redis] saveOrder error:', err?.message || err);
       }
@@ -325,6 +342,52 @@ export class Database {
     }
 
     return Array.from(this.orders.values());
+  }
+
+  /**
+   * Checks whether an email or 10-digit phone already belongs to a confirmed/paid prior order.
+   * Pending/abandoned checkout sessions do NOT disqualify a first-time buyer.
+   */
+  public async hasCustomerOrderedBefore(email?: string, phone?: string): Promise<boolean> {
+    const normEmail = (email || '').trim().toLowerCase();
+    const digits = (phone || '').replace(/\D/g, '');
+    const normPhone = digits.length >= 10 ? digits.slice(-10) : '';
+
+    if (!normEmail && !normPhone) return false;
+
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        if (normEmail) {
+          const emailSeen = await redis.sismember('customers:paid_emails', normEmail);
+          if (emailSeen === 1) return true;
+        }
+        if (normPhone) {
+          const phoneSeen = await redis.sismember('customers:paid_phones', normPhone);
+          if (phoneSeen === 1) return true;
+        }
+      } catch (err: any) {
+        console.warn('[Database:Redis] hasCustomerOrderedBefore index check failed:', err?.message || err);
+      }
+    }
+
+    const allOrders = await this.getAllOrders();
+    for (const order of allOrders) {
+      const isConfirmed =
+        order.status === 'PAID' ||
+        order.status === 'PAYMENT_CAPTURED_SHOPIFY_PENDING' ||
+        Boolean(order.shopify?.orderId);
+      if (!isConfirmed) continue;
+
+      const orderEmail = (order.customer?.email || '').trim().toLowerCase();
+      const orderDigits = (order.customer?.phone || '').replace(/\D/g, '');
+      const orderPhone = orderDigits.length >= 10 ? orderDigits.slice(-10) : '';
+
+      if (normEmail && orderEmail && orderEmail === normEmail) return true;
+      if (normPhone && orderPhone && orderPhone === normPhone) return true;
+    }
+
+    return false;
   }
 
   // ─── Webhook Deduplication API (Atomic SETNX) ───────────────────────────────

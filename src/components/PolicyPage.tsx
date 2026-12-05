@@ -40,22 +40,26 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
   }, [initialTab]);
 
   return (
-    <div className="w-full bg-[#FBF8CF] min-h-screen font-['Fredoka'] select-none relative overflow-x-hidden">
+    <div className="relative z-10 w-full bg-[#FBF8CF] min-h-screen font-['Fredoka'] select-none overflow-x-hidden">
       {/* =========================================================================
-          1. TOP BREADCRUMBS & NAVIGATION
+          1. TOP BREADCRUMBS & NAVIGATION (cleared below Header floating nav)
           ========================================================================= */}
-      <div className="w-full bg-[#FFFDF8] border-b border-[#641623]/10 py-3 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+      <div className="w-full bg-[#FFFDF8] border-b border-[#641623]/10 pt-7 sm:pt-7 pb-3.5 px-4 sm:px-8 lg:px-12">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <button
             onClick={onNavigateHome}
             type="button"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#641623] hover:text-[#811B2B] hover:-translate-x-0.5 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#641623] hover:text-[#811B2B] hover:-translate-x-0.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 shrink-0" />
             <span>Back to Home</span>
           </button>
 
-          <div className="flex items-center gap-2 text-xs text-[#641623]/60 font-medium">
+          <span className="sm:hidden text-xs font-bold text-[#811B2B] truncate">
+            {activeTab === 'returns' ? 'Return Policy' : 'Shipping Policy'}
+          </span>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[#641623]/60 font-medium">
             <button
               onClick={onNavigateHome}
               type="button"

@@ -102,10 +102,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="relative z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/50">
-      {/* Top Navbar Row: Absolute Center Logo for 100% Balanced Mobile & Desktop View */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2.5 sm:pb-3 flex items-center justify-between relative min-h-[58px] sm:min-h-[70px]">
+      {/* Top Navbar Row: Clean 3-Column Grid for Balanced Mobile & Desktop View (Zero Logo-Icon Overlap) */}
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2.5 sm:pb-3 grid grid-cols-[1fr_auto_1fr] items-center relative min-h-[58px] sm:min-h-[70px]">
         {/* Left: Hamburger Menu Icon */}
-        <div className="flex-1 flex items-center justify-start z-20">
+        <div className="flex items-center justify-start z-20">
           <button
             onClick={openMenuDrawer}
             className="p-1.5 sm:p-2 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 cursor-pointer"
@@ -128,8 +128,8 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Center: Brand Logo + Subtitle (Mathematically Centered via Absolute Translation) */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center text-center z-10 pointer-events-auto">
+        {/* Center: Brand Logo + Subtitle */}
+        <div className="flex flex-col items-center justify-center text-center z-10 px-1.5 sm:px-4">
           <a
             href="#/"
             onClick={(e) => {
@@ -141,20 +141,20 @@ export const Header: React.FC<HeaderProps> = ({
             <img
               src="/logo-knotsnco.png"
               alt="knotsnco."
-              className="h-8 sm:h-11 md:h-13 w-auto object-contain drop-shadow-sm select-none"
+              className="h-[26px] sm:h-11 md:h-13 w-auto object-contain drop-shadow-sm select-none"
             />
           </a>
-          <span className="text-[#641623] font-['Fredoka'] font-semibold text-[10px] sm:text-xs md:text-sm tracking-wide lowercase -mt-0.5 sm:mt-0.5 whitespace-nowrap select-none">
+          <span className="text-[#641623] font-['Fredoka'] font-semibold text-[9.5px] sm:text-xs md:text-sm tracking-wide lowercase -mt-0.5 sm:mt-0.5 whitespace-nowrap select-none">
             everything crochet
           </span>
         </div>
 
         {/* Right: Actions (Search, Profile, Cart) */}
-        <div className="flex-1 flex items-center justify-end gap-1 sm:gap-2.5 md:gap-3.5 text-[#641623] z-20">
+        <div className="flex items-center justify-end gap-0 sm:gap-2.5 md:gap-3.5 text-[#641623] z-20">
           {/* Search Icon */}
           <button
             onClick={onSearchClick}
-            className="p-1.5 sm:p-2 hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
+            className="p-1 sm:p-2 hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
             aria-label="Search products"
             title="Search"
           >
@@ -174,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* User Profile Icon */}
           <button
-            className="p-1.5 sm:p-2 hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
+            className="p-1 sm:p-2 hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
             aria-label="My Account"
             title="Account"
           >
@@ -195,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Cart Bag Icon with Cute Badge */}
           <button
             onClick={onCartClick}
-            className="p-1.5 sm:p-2 relative hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
+            className="p-1 sm:p-2 relative hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
             aria-label="Shopping Cart"
             title="Cart"
           >

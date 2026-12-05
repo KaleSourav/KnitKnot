@@ -428,3 +428,71 @@ export async function createShopifyAdminOrder(
     createdAt: orderData.createdAt,
   };
 }
+
+/**
+ * Queries Shopify Admin API to check if an email or 10-digit phone belongs to an existing customer with prior orders.
+ * Fails open to false on transient API errors so legitimate first-time checkouts are never interrupted.
+ */
+export async function shopifyCustomerHasPriorOrders(email?: string, phone?: string): Promise<boolean> {
+  const normEmail = (email || '').trim().toLowerCase();
+  const digits = (phone || '').replace(/\D/g, '');
+  const normPhone = digits.length >= 10 ? digits.slice(-10) : '';
+
+  if (!normEmail && !normPhone) return false;
+
+  try {
+    const { storeDomain, apiVersion } = getShopifyAdminConfig();
+    const adminAccessToken = await getShopifyAdminAccessToken();
+    if (adminAccessToken === 'mock_admin_token') {
+      return false;
+    }
+
+    const clauses: string[] = [];
+    if (normEmail) clauses.push(`email:${normEmail}`);
+    if (normPhone) clauses.push(`phone:*${normPhone}`);
+
+    const queryStr = clauses.join(' OR ');
+    const endpoint = `https://${storeDomain}/admin/api/${apiVersion}/graphql.json`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Shopify-Access-Token': adminAccessToken,
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          query: `
+            query checkCustomerOrders($q: String!) {
+              customers(first: 5, query: $q) {
+                edges {
+                  node {
+                    id
+                    numberOfOrders
+                  }
+                }
+              }
+            }
+          `,
+          variables: { q: queryStr },
+        }),
+      });
+
+      if (!res.ok) return false;
+      const json = (await res.json()) as {
+        data?: { customers?: { edges?: Array<{ node?: { numberOfOrders?: string | number } }> } };
+      };
+      const edges = json?.data?.customers?.edges || [];
+      return edges.some((edge) => Number(edge?.node?.numberOfOrders || 0) > 0);
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err: any) {
+    console.warn('[ShopifyAdmin] Customer order check skipped:', err?.message || err);
+    return false;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
+import { hasCompletedOrderBefore } from '../utils/customerPromo';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { CartOffersBox } from './CartOffersBox';
 import {
@@ -76,9 +77,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const shopifySubtotal = parsePositivePrice(cost.subtotal);
   const currentSubtotal = shopifySubtotal > 0 ? shopifySubtotal : computedSubtotal;
   const hasInvalidItemPrice = items.some((it) => parsePositivePrice(it.price) <= 0);
+  const isReturningLocal = hasCompletedOrderBefore();
   const rewards = useMemo(
-    () => calculateCartRewards(currentSubtotal, appliedPromoCode),
-    [currentSubtotal, appliedPromoCode]
+    () =>
+      calculateCartRewards(currentSubtotal, appliedPromoCode, {
+        isReturningCustomer: isReturningLocal,
+      }),
+    [currentSubtotal, appliedPromoCode, isReturningLocal]
   );
 
   const compareAtSavings = useMemo(

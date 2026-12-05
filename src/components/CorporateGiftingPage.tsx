@@ -284,22 +284,26 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#FBF8CF] min-h-screen font-['Fredoka'] select-none relative overflow-x-hidden">
+    <div className="relative z-10 w-full bg-[#FBF8CF] min-h-screen font-['Fredoka'] select-none overflow-x-hidden">
       {/* =========================================================================
-          1. TOP BREADCRUMBS & NAVIGATION
+          1. TOP BREADCRUMBS & NAVIGATION (cleared below Header floating nav)
           ========================================================================= */}
-      <div className="w-full bg-[#FFFDF8] border-b border-[#641623]/10 py-3 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="w-full bg-[#FFFDF8] border-b border-[#641623]/10 pt-7 sm:pt-7 pb-3.5 px-4 sm:px-8 lg:px-12">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <button
             onClick={onNavigateHome}
             type="button"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#641623] hover:text-[#811B2B] hover:-translate-x-0.5 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#641623] hover:text-[#811B2B] hover:-translate-x-0.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 shrink-0" />
             <span>Back to Home</span>
           </button>
 
-          <div className="flex items-center gap-2 text-xs text-[#641623]/60 font-medium">
+          <span className="sm:hidden text-xs font-bold text-[#811B2B] truncate">
+            B2B Gifting
+          </span>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs text-[#641623]/60 font-medium">
             <button
               onClick={onNavigateHome}
               type="button"
@@ -535,17 +539,17 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 ))}
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[#641623]/10 flex items-center justify-between">
-                <span className="text-xs text-[#641623]/70 font-medium">
+              <div className="mt-5 pt-4 border-t border-[#641623]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="text-xs text-[#641623]/70 font-medium leading-relaxed">
                   Ideal for: <strong className="text-[#641623]">{activeOccasion.idealFor}</strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => handlePickForQuote(activeOccasion)}
-                  className="px-4 py-1.5 rounded-full bg-[#811B2B] hover:bg-[#641623] text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95 flex items-center gap-1.5"
+                  className="self-start sm:self-auto px-4 py-2 rounded-full bg-[#811B2B] hover:bg-[#641623] text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-xs active:scale-95 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <span>Select for Quote</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </button>
               </div>
             </div>

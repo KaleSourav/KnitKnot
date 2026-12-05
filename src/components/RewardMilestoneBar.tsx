@@ -1,5 +1,6 @@
 import React from 'react';
 import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
+import { hasCompletedOrderBefore } from '../utils/customerPromo';
 import { DaisyIcon, SparkleIcon, YarnSpoolIcon, CheckStrokeIcon } from './ArtisanIcons';
 
 interface RewardMilestoneBarProps {
@@ -18,7 +19,9 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   promoCode,
   compact = false,
 }) => {
-  const rewards = calculateCartRewards(subtotal, promoCode);
+  const rewards = calculateCartRewards(subtotal, promoCode, {
+    isReturningCustomer: hasCompletedOrderBefore(),
+  });
 
   let statusMessage: React.ReactNode;
   if (subtotal <= 0) {

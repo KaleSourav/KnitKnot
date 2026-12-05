@@ -671,7 +671,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   }, [product.description, product.name]);
 
   return (
-    <article className="relative w-full bg-[#FBF8CF]/90 text-[#2D2424] font-['Fredoka'] pt-4 pb-4 sm:pb-8">
+    <article className="relative z-10 w-full bg-[#FBF8CF]/90 text-[#2D2424] font-['Fredoka'] pt-7 sm:pt-6 pb-4 sm:pb-8">
       {/* =========================================================================
           1. BREADCRUMBS NAVIGATION: home / shop all / [category] / [product name]
          ========================================================================= */}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { recordCompletedOrder } from '../utils/customerPromo';
 import {
   AlertTriangleIcon,
   DaisyIcon,
@@ -111,6 +112,17 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
         setOrder(data);
         setIsLoading(false);
+
+        if (
+          data.status === 'PAID' ||
+          data.status === 'PAYMENT_CAPTURED_SHOPIFY_PENDING' ||
+          data.shopify?.isCreated
+        ) {
+          recordCompletedOrder({
+            email: data.customer?.email,
+            phone: data.customer?.phone,
+          });
+        }
 
         // If Shopify order is still being finalized by backend, continue polling
         if (!data.shopify?.orderNumber && pollCount < maxPolls) {

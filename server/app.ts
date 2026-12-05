@@ -9,7 +9,7 @@ import {
   fetchRazorpayPayment,
   getRazorpayConfig,
 } from './services/razorpay';
-import { createShopifyAdminOrder } from './services/shopifyAdmin';
+import { createShopifyAdminOrder, shopifyCustomerHasPriorOrders } from './services/shopifyAdmin';
 import { InternalOrder, OrderItem, AddressDetails } from './types';
 import { calculateCartRewards } from '../shared/rewardTiers';
 
@@ -66,6 +66,40 @@ apiRouter.get('/health', async (_req: Request, res: Response) => {
       error: redisHealth.error,
     },
   });
+});
+
+// ─── Helpers: First-Time Customer Promo Eligibility ─────────────────────────
+
+async function checkIsReturningCustomer(email?: string, phone?: string): Promise<boolean> {
+  if (await db.hasCustomerOrderedBefore(email, phone)) {
+    return true;
+  }
+  return shopifyCustomerHasPriorOrders(email, phone);
+}
+
+// ─── 1B. Live Promo Code Pre-Validation (WELCOME5 First-Time Check) ──────────
+
+apiRouter.post('/checkout/validate-promo', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { promoCode, email, phone, subtotal = 0 } = req.body || {};
+    const normalizedCode = String(promoCode || '').trim().toUpperCase();
+    const isReturning =
+      normalizedCode === 'WELCOME5' ? await checkIsReturningCustomer(email, phone) : false;
+
+    const summary = calculateCartRewards(Number(subtotal) || 0, normalizedCode, {
+      isReturningCustomer: isReturning,
+    });
+    const eligible = normalizedCode !== 'WELCOME5' || !isReturning;
+
+    res.json({
+      eligible,
+      isReturningCustomer: isReturning,
+      summary,
+      reason: !eligible ? summary.promoFeedback?.message : undefined,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to validate promo code' });
+  }
 });
 
 // ─── 2. Create Pending Order Before Payment ───────────────────────────────────
@@ -155,7 +189,22 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
       return;
     }
 
-    const rewards = calculateCartRewards(subtotal, promoCode);
+    const normalizedPromo = promoCode ? String(promoCode).trim().toUpperCase() : undefined;
+    const isReturning =
+      normalizedPromo === 'WELCOME5'
+        ? await checkIsReturningCustomer(customer.email, customer.phone)
+        : false;
+
+    if (normalizedPromo === 'WELCOME5' && isReturning) {
+      res.status(400).json({
+        error: 'WELCOME5 is only valid for first-time customers. Please remove WELCOME5 or try DADILOVE.',
+      });
+      return;
+    }
+
+    const rewards = calculateCartRewards(subtotal, normalizedPromo, {
+      isReturningCustomer: isReturning,
+    });
     const shippingCharge = 0; // Free pan-India shipping on all orders
     const discount = rewards.discountAmount;
     const taxes = 0; // Prices are all-inclusive of taxes

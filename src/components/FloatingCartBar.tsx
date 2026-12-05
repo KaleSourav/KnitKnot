@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
+import { hasCompletedOrderBefore } from '../utils/customerPromo';
 
 interface FloatingCartBarProps {
   hidden?: boolean;
@@ -44,9 +45,13 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
     };
   }, []);
 
+  const isReturningLocal = hasCompletedOrderBefore();
   const rewards = useMemo(
-    () => calculateCartRewards(cost.subtotal, appliedPromoCode),
-    [cost.subtotal, appliedPromoCode]
+    () =>
+      calculateCartRewards(cost.subtotal, appliedPromoCode, {
+        isReturningCustomer: isReturningLocal,
+      }),
+    [cost.subtotal, appliedPromoCode, isReturningLocal]
   );
 
   const previewThumbs = useMemo(() => {
