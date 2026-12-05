@@ -166,6 +166,22 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   // Unified Filter Drawer State (Mobile bottom sheet / Desktop side panel)
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
 
+  // Sort by dropdown panel state (combines sort options + budget tiers)
+  const [isSortPanelOpen, setIsSortPanelOpen] = useState<boolean>(false);
+  const sortPanelRef = useRef<HTMLDivElement>(null);
+
+  // Close sort panel on outside click
+  useEffect(() => {
+    if (!isSortPanelOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (sortPanelRef.current && !sortPanelRef.current.contains(e.target as Node)) {
+        setIsSortPanelOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [isSortPanelOpen]);
+
   // Lock body scroll and handle Escape key when filter drawer is open
   useEffect(() => {
     if (!isFilterDrawerOpen) {
@@ -551,72 +567,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
           })}
         </div>
 
-        {/* B. Shop by Budget: compact sticky pill strip with logo */}
-        <section
-          aria-label="Shop by budget"
-          data-testid="budget-section"
-          className="sticky top-[86px] sm:top-[98px] z-20 -mx-4 px-4 sm:mx-0 sm:px-0"
-        >
-          <div className="flex items-center gap-2 sm:gap-3 rounded-full border border-[#641623]/15 bg-[#FFFDF8]/90 backdrop-blur-md shadow-[0_4px_14px_rgba(100,22,35,0.06)] px-2 sm:px-2.5 py-1.5 sm:py-2">
-            {/* Sticky logo + label */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 pr-1.5 sm:pr-2 border-r border-[#641623]/12">
-              <img
-                src="/logo-knotsnco.png"
-                alt="knotsnco."
-                className="h-5 sm:h-6 w-auto object-contain select-none"
-              />
-              <span className="hidden sm:inline-block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#641623] whitespace-nowrap">
-                Budget
-              </span>
-            </div>
-
-            {/* Budget pills (horizontally scrollable on small screens) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar flex-1 min-w-0">
-              {BUDGET_TIERS.map((tier) => {
-                const isSelected = minPrice === tier.min && maxPrice === tier.max;
-                const tierCount = budgetCounts[tier.id as keyof typeof budgetCounts] ?? 0;
-
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => handleBudgetSelect(tier.min, tier.max)}
-                    aria-pressed={isSelected}
-                    className={`flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all duration-200 cursor-pointer active:scale-95 whitespace-nowrap ${
-                      isSelected
-                        ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
-                        : 'bg-white text-[#641623] border-[#641623]/18 hover:border-[#641623]/55 hover:bg-white'
-                    }`}
-                  >
-                    <span className="whitespace-nowrap">{tier.label}</span>
-                    <span
-                      className={`text-[10px] font-medium ${
-                        isSelected ? 'text-[#FBF8CF]/80' : 'text-[#641623]/50'
-                      }`}
-                    >
-                      {tierCount}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {/* Clear chip when a budget is active */}
-              {isPriceFiltered && (
-                <button
-                  type="button"
-                  onClick={resetPriceFilter}
-                  className="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-[#811B2B] border border-[#811B2B]/30 bg-[#FCEEF3] hover:bg-[#FCE4EB] transition-all duration-200 cursor-pointer active:scale-95 whitespace-nowrap"
-                >
-                  Clear
-                  <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
+        {/* B. Shop by Budget moved into the Sort by dropdown (see utility bar) */}
 
         {/* C. Unified Utility Bar (Count + Filters Drawer Trigger + Sort + Active Chips) */}
         <main className="w-full">
@@ -656,19 +607,126 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                 )}
               </button>
 
-              <div className="flex items-center gap-2">
-                <span className="hidden sm:inline text-xs text-[#2D2424]/70">Sort:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="rounded-full border border-[#641623]/25 bg-[#FFFDF8] px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#641623] focus:outline-none focus:ring-1 focus:ring-[#641623] cursor-pointer shadow-2xs"
+              {/* Sort by dropdown button (sort options + budget tiers) */}
+              <div className="relative" ref={sortPanelRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsSortPanelOpen((open) => !open)}
+                  aria-expanded={isSortPanelOpen}
+                  aria-haspopup="listbox"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#641623]/25 bg-[#FFFDF8] hover:border-[#641623] text-[#641623] text-xs sm:text-sm font-semibold shadow-2xs transition-all cursor-pointer active:scale-95"
                 >
-                  <option value="featured">Featured</option>
-                  <option value="best-selling">Best Selling</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="newest">Newest</option>
-                </select>
+                  {/* Unique steady icon: stacked cards with up/down sort arrows */}
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="4" width="13" height="5" rx="1.2" />
+                    <rect x="3" y="10.5" width="13" height="5" rx="1.2" />
+                    <rect x="3" y="17" width="13" height="4" rx="1.2" />
+                    <path d="M19 5l1.8 1.8L22.6 5" />
+                    <path d="M20.8 6.8v10.4" />
+                    <path d="M19 17.6l1.8-1.8 1.8 1.8" />
+                  </svg>
+                  <span>Sort by</span>
+                  {(isPriceFiltered || sortBy !== 'featured') && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-[#641623] text-[#FBF8CF] text-[10px] font-bold">
+                      {(isPriceFiltered ? 1 : 0) + (sortBy !== 'featured' ? 1 : 0)}
+                    </span>
+                  )}
+                  <svg
+                    className={`w-3 h-3 transition-transform duration-200 ${isSortPanelOpen ? 'rotate-180' : ''}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+
+                {isSortPanelOpen && (
+                  <div className="absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl bg-[#FFFDF8] border border-[#641623]/15 shadow-[0_16px_40px_rgba(100,22,35,0.18)] z-30 overflow-hidden">
+                    {/* Sort options */}
+                    <div className="px-3.5 pt-3 pb-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/55 mb-1.5">
+                        Sort by
+                      </p>
+                      <div className="flex flex-col">
+                        {[
+                          { value: 'featured', label: 'Featured' },
+                          { value: 'best-selling', label: 'Best Selling' },
+                          { value: 'price-low', label: 'Price: Low to High' },
+                          { value: 'price-high', label: 'Price: High to Low' },
+                          { value: 'newest', label: 'Newest' },
+                        ].map((opt) => {
+                          const active = sortBy === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setSortBy(opt.value);
+                                setIsSortPanelOpen(false);
+                              }}
+                              className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                                active ? 'bg-[#641623]/10 text-[#641623]' : 'text-[#2D2424]/80 hover:bg-[#641623]/5'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {active && (
+                                <svg className="w-4 h-4 text-[#641623]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Budget tiers */}
+                    <div className="px-3.5 pt-2 pb-3 border-t border-[#641623]/10">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/55">
+                          Budget
+                        </p>
+                        {isPriceFiltered && (
+                          <button
+                            type="button"
+                            onClick={resetPriceFilter}
+                            className="text-[10px] font-semibold text-[#811B2B] hover:underline cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {BUDGET_TIERS.map((tier) => {
+                          const active = minPrice === tier.min && maxPrice === tier.max;
+                          const tierCount = budgetCounts[tier.id as keyof typeof budgetCounts] ?? 0;
+                          return (
+                            <button
+                              key={tier.id}
+                              type="button"
+                              onClick={() => handleBudgetSelect(tier.min, tier.max)}
+                              aria-pressed={active}
+                              className={`flex flex-col items-start px-2.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-[#641623] text-[#FBF8CF] border-[#641623]'
+                                  : 'bg-white text-[#641623] border-[#641623]/15 hover:border-[#641623]/45'
+                              }`}
+                            >
+                              <span className="text-xs font-semibold leading-tight">{tier.label}</span>
+                              <span className={`text-[10px] font-medium mt-0.5 ${active ? 'text-[#FBF8CF]/80' : 'text-[#641623]/50'}`}>
+                                {tierCount} items
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
