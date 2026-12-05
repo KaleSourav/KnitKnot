@@ -2,6 +2,7 @@ import React from 'react';
 
 interface IconProps {
   className?: string;
+  style?: React.CSSProperties;
 }
 
 /** 4-point sparkle star matching brand aesthetic */
@@ -18,8 +19,8 @@ export const SparkleIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
 );
 
 /** Handcrafted 5-petal daisy icon */
-export const DaisyIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none">
+export const DaisyIcon: React.FC<IconProps> = ({ className = 'w-4 h-4', style }) => (
+  <svg viewBox="0 0 24 24" className={className} style={style} fill="none">
     <circle cx="12" cy="6.5" r="3" fill="#FCE2EB" stroke="#641623" strokeWidth="1.6" />
     <circle cx="17.2" cy="10.2" r="3" fill="#FCE2EB" stroke="#641623" strokeWidth="1.6" />
     <circle cx="15.2" cy="16.2" r="3" fill="#FCE2EB" stroke="#641623" strokeWidth="1.6" />
@@ -289,8 +290,8 @@ export const SavingsGlowIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) 
 );
 
 /** Architectural 6-point woven knot rosette */
-export const StitchAsteriskIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+export const StitchAsteriskIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5', style }) => (
+  <svg viewBox="0 0 24 24" className={className} style={style} fill="none" aria-hidden="true">
     <line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
     <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
     <line x1="19.8" y1="7.5" x2="4.2" y2="16.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />

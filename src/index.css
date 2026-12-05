@@ -105,6 +105,34 @@
   animation: livePulse 1.8s ease-out infinite;
 }
 
+/* Cart: soft float for decorative accents */
+@keyframes cartFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+.animate-cartFloat { animation: cartFloat 4s ease-in-out infinite; }
+
+/* Cart: premium shimmer sweep for checkout CTA */
+@keyframes cartShimmer {
+  0% { transform: translateX(-130%) skewX(-20deg); }
+  100% { transform: translateX(230%) skewX(-20deg); }
+}
+.animate-cartShimmer { animation: cartShimmer 2.8s ease-in-out infinite; }
+
+/* Cart: gentle heart pop */
+@keyframes heartPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+.animate-heartPop { animation: heartPop 1.6s ease-in-out infinite; }
+
+/* Soft dotted daisy background for the cart panel */
+.knots-cart-bg {
+  background-color: #FBF8CF;
+  background-image: radial-gradient(circle, #E8D9A8 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
 /* Custom brand range slider (follows separate WebKit & Firefox selector blocks) */
 .knots-range-slider {
   --slider-track-size: 0.5rem;

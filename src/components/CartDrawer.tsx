@@ -9,6 +9,7 @@ import {
   CheckStrokeIcon,
   CrochetHeartIcon,
   DaisyIcon,
+  SparkleIcon,
   StitchAsteriskIcon,
   YarnSpoolIcon,
 } from './ArtisanIcons';
@@ -147,20 +148,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       {/* 2. Slide-Over Panel */}
       <aside
         data-testid="cart-drawer"
-        className="relative w-full max-w-md bg-[#FBF8CF] text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-['Fredoka'] z-10 transition-transform duration-300 ease-out transform translate-x-0"
+        className="relative w-full max-w-md knots-cart-bg text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-['Fredoka'] z-10 transition-transform duration-300 ease-out transform translate-x-0"
         aria-label="Shopping Cart Drawer"
       >
+        {/* Floating decorative daisy accents */}
+        <DaisyIcon className="pointer-events-none absolute top-16 right-3 w-5 h-5 text-[#F7BE44]/50 animate-cartFloat" aria-hidden="true" />
+        <StitchAsteriskIcon className="pointer-events-none absolute top-40 left-3 w-4 h-4 text-[#811B2B]/30 animate-cartFloat" style={{ animationDelay: '0.8s' }} aria-hidden="true" />
+
         {/* Compact Top Header */}
         <div
           data-testid="cart-drawer-header"
-          className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#641623]/12 flex items-center justify-between bg-white shrink-0"
+          className="relative px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#641623]/12 bg-gradient-to-r from-[#FFFDF8] to-[#FFF5CC] shrink-0 flex items-center justify-between"
         >
           <div className="flex items-center gap-2">
             <h2 className="font-bold text-base sm:text-lg text-[#641623] flex items-center gap-1.5">
               <span>Your Bag</span>
-              <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]/80" />
+              <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]/80 animate-heartPop" />
             </h2>
-            <span className="px-2 py-0.5 rounded-full bg-[#FCE2EB] text-[#641623] text-xs font-bold leading-none">
+            <span className="px-2 py-0.5 rounded-full bg-[#FCE2EB] text-[#641623] text-xs font-bold leading-none ring-1 ring-[#811B2B]/15">
               {items.reduce((acc, it) => acc + it.quantity, 0)}
             </span>
           </div>
@@ -229,11 +234,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
           ) : (
             <>
-              {items.map((item) => (
+              {items.map((item) => {
+                const originalPrice = item.originalPrice;
+                const hasDiscount =
+                  typeof originalPrice === 'number' && originalPrice > item.price;
+                const itemSavings = hasDiscount
+                  ? (originalPrice - item.price) * item.quantity
+                  : 0;
+                return (
                 <div
                   key={item.lineId}
                   data-testid="cart-item-card"
-                  className="relative p-3.5 sm:p-4 rounded-2xl bg-white border border-[#641623]/12 shadow-xs flex gap-3.5 sm:gap-4 items-center"
+                  className="relative p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-[#FFFBF7] border border-[#641623]/12 shadow-[0_4px_14px_rgba(100,22,35,0.06)] hover:shadow-[0_8px_22px_rgba(100,22,35,0.1)] transition-shadow flex gap-3.5 sm:gap-4 items-center"
                 >
                   {/* Generous Product Image */}
                   <button
@@ -244,7 +256,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         onNavigateProduct?.(item.handle);
                       }
                     }}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#FFFDF8] border border-[#641623]/10 flex-shrink-0 cursor-pointer"
+                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#FFFDF8] border border-[#641623]/10 flex-shrink-0 cursor-pointer shadow-inner"
                   >
                     {item.image ? (
                       <img
@@ -298,43 +310,52 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                     <div className="flex items-center justify-between gap-3">
                       {/* Bigger Tactile Quantity Stepper */}
-                      <div className="inline-flex items-center h-9 px-2.5 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-sm font-bold text-[#641623]">
+                      <div className="inline-flex items-center h-9 px-1 rounded-full border border-[#641623]/25 bg-[#FBF8CF] text-sm font-bold text-[#641623] shadow-inner">
                         <button
                           onClick={() => updateLineQuantity(item.lineId, item.quantity - 1)}
                           type="button"
                           disabled={isLoading}
                           aria-label="Decrease quantity"
-                          className="px-2 hover:opacity-70 disabled:opacity-30 cursor-pointer"
+                          className="w-7 h-7 rounded-full hover:bg-[#641623]/10 disabled:opacity-30 cursor-pointer flex items-center justify-center transition-colors"
                         >
                           −
                         </button>
-                        <span className="px-2.5 select-none">{item.quantity}</span>
+                        <span className="px-2 select-none min-w-[1.5rem] text-center">{item.quantity}</span>
                         <button
                           onClick={() => updateLineQuantity(item.lineId, item.quantity + 1)}
                           type="button"
                           disabled={isLoading}
                           aria-label="Increase quantity"
-                          className="px-2 hover:opacity-70 disabled:opacity-30 cursor-pointer"
+                          className="w-7 h-7 rounded-full hover:bg-[#641623]/10 disabled:opacity-30 cursor-pointer flex items-center justify-center transition-colors"
                         >
                           +
                         </button>
                       </div>
 
                       {/* Clean Price + Strikethrough */}
-                      <div className="text-right flex items-baseline gap-1.5">
-                        {item.originalPrice && item.originalPrice > item.price && (
-                          <span className="text-xs text-[#2D2424]/45 line-through">
-                            ₹{(item.originalPrice * item.quantity).toLocaleString('en-IN')}
+                      <div className="text-right flex flex-col items-end">
+                        <div className="flex items-baseline gap-1.5">
+                          {hasDiscount && (
+                            <span className="text-xs text-[#2D2424]/45 line-through">
+                              ₹{(originalPrice * item.quantity).toLocaleString('en-IN')}
+                            </span>
+                          )}
+                          <span className="font-extrabold text-base text-[#641623]">
+                            ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        {itemSavings > 0 && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded-full leading-none mt-0.5">
+                            <CheckStrokeIcon className="w-2.5 h-2.5" />
+                            Save ₹{itemSavings.toLocaleString('en-IN')}
                           </span>
                         )}
-                        <span className="font-extrabold text-base text-[#641623]">
-                          ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
 
               {/* Spacious Coupon & Craft Offers Panel */}
               <CartOffersBox subtotal={currentSubtotal} />
@@ -388,7 +409,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   return (
                     <div
                       key={rec.id}
-                      className="w-[164px] sm:w-[174px] shrink-0 snap-start p-2.5 rounded-2xl bg-white border border-[#641623]/12 shadow-2xs flex flex-col justify-between gap-2"
+                      className="w-[164px] sm:w-[174px] shrink-0 snap-start p-2.5 rounded-2xl bg-gradient-to-br from-white to-[#FFFBF7] border border-[#641623]/12 shadow-[0_4px_14px_rgba(100,22,35,0.06)] hover:shadow-[0_8px_22px_rgba(100,22,35,0.1)] hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-2"
                     >
                       <div>
                         <div className="relative h-28 w-full rounded-xl overflow-hidden bg-[#FFFBF7] border border-[#641623]/10">
@@ -407,14 +428,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               loading={idx < 3 ? 'eager' : 'lazy'}
                             />
                           </button>
+                          {/* badge */}
                           <span
-                            className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${
+                            className={`absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold shadow-2xs leading-none ${
                               unlocksNextTier
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-[#FFF5CC]/95 text-[#641623] border border-[#641623]/15'
                             }`}
                           >
+                            {unlocksNextTier && <SparkleIcon className="w-2 h-2" />}
                             {reason}
+                          </span>
+                          {/* little love heart */}
+                          <span className="absolute top-1.5 right-1.5 text-[#811B2B]/80 animate-heartPop">
+                            <CrochetHeartIcon className="w-3.5 h-3.5" />
                           </span>
                         </div>
 
@@ -432,7 +459,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         </button>
                       </div>
 
-                      <div className="pt-2 border-t border-[#641623]/10 space-y-2">
+                      <div className="pt-2 border-t border-dashed border-[#641623]/15 space-y-2">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-sm font-extrabold text-[#641623]">
                             ₹{rec.price.toLocaleString('en-IN')}
@@ -461,7 +488,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               <CheckStrokeIcon className="w-3 h-3" />
                             </span>
                           ) : (
-                            '+ Add'
+                            <span className="inline-flex items-center justify-center gap-1">
+                              <span>+ Add</span>
+                              <CrochetHeartIcon className="w-3 h-3" />
+                            </span>
                           )}
                         </button>
                       </div>
@@ -504,7 +534,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {items.length > 0 && (
           <div
             data-testid="cart-drawer-footer"
-            className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-[#641623]/15 bg-white space-y-2 shadow-[0_-6px_20px_rgba(100,22,35,0.06)] shrink-0"
+            className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-[#641623]/15 bg-gradient-to-b from-white to-[#FFFDF8] space-y-2 shadow-[0_-6px_20px_rgba(100,22,35,0.08)] shrink-0"
           >
             {/* Single Clean Total + Savings Summary Row */}
             <div className="flex items-center justify-between gap-2">
@@ -512,7 +542,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-sm font-bold text-[#2D2424]">Estimated Total</span>
                   {totalCombinedSavings > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold leading-none">
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold leading-none">
+                      <CheckStrokeIcon className="w-2.5 h-2.5" />
                       Save ₹{totalCombinedSavings.toLocaleString('en-IN')}
                     </span>
                   )}
@@ -547,14 +578,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </p>
             )}
 
-            {/* Compact Checkout CTA */}
+            {/* Compact Checkout CTA with shimmer */}
             <button
               onClick={proceedToCheckout}
               type="button"
               disabled={isLoading || rewards.finalTotal <= 0 || hasInvalidItemPrice}
-              className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#811B2B] to-[#641623] hover:brightness-105 active:scale-[0.99] text-white font-bold text-sm sm:text-base flex items-center justify-between gap-2 shadow-[0_6px_18px_rgba(100,22,35,0.22)] transition-all cursor-pointer disabled:opacity-70"
+              className="relative w-full overflow-hidden py-3 px-4 rounded-2xl bg-gradient-to-r from-[#811B2B] to-[#641623] hover:brightness-105 active:scale-[0.99] text-white font-bold text-sm sm:text-base flex items-center justify-between gap-2 shadow-[0_8px_22px_rgba(100,22,35,0.28)] transition-all cursor-pointer disabled:opacity-70"
             >
-              <span className="flex items-center gap-2 tracking-wide">
+              {/* Shimmer sweep */}
+              <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                <span className="absolute top-0 left-0 h-full w-1/3 bg-white/20 blur-[2px] animate-cartShimmer" />
+              </span>
+              <span className="relative flex items-center gap-2 tracking-wide">
+                <CrochetHeartIcon className="w-4 h-4" />
                 <span>CHECKOUT • ₹{rewards.finalTotal.toLocaleString('en-IN')}</span>
                 <svg
                   className="w-4 h-4"
@@ -569,7 +605,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </svg>
               </span>
 
-              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-[#FBF8CF] whitespace-nowrap">
+              <span className="relative flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-[#FBF8CF] whitespace-nowrap">
                 <span>UPI</span>
                 <span>•</span>
                 <span>GPay</span>
