@@ -14,7 +14,7 @@ export const AnnouncementBar: React.FC = () => {
         <span className="font-script text-[1.2em] sm:text-[1.25em] font-normal text-[#FBF8CF] pr-0.5 inline-block -rotate-1">
           free shipping
         </span>{' '}
-        above ₹999 • up to 20% off
+        on all orders • up to 20% off
       </span>
 
       <BadgePercent

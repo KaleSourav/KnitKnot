@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
-import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
+import { calculateCartRewards } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { CartOffersBox } from './CartOffersBox';
 import {
@@ -541,10 +541,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
                 <p className="text-[11px] text-[#2D2424]/60 mt-0.5">
                   {rewards.discountAmount > 0 && rewards.discountCode
-                    ? `${rewards.discountCode} (-₹${rewards.discountAmount.toLocaleString('en-IN')}) applied`
-                    : rewards.freeShippingUnlocked
-                    ? 'Free Express Shipping unlocked'
-                    : `Add ₹${Math.max(0, REWARD_TIERS[0].threshold - currentSubtotal).toLocaleString('en-IN')} for Free Shipping`}
+                    ? `${rewards.discountCode} (-₹${rewards.discountAmount.toLocaleString('en-IN')}) applied · Free Shipping`
+                    : rewards.nextTier
+                    ? `Free shipping included · Add ₹${rewards.amountToNextTier.toLocaleString('en-IN')} for ${rewards.nextTier.label}`
+                    : 'Free Pan-India Shipping included'}
                 </p>
               </div>
 

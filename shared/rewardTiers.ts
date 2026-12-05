@@ -4,7 +4,7 @@
  */
 
 export interface RewardTierDefinition {
-  id: 'free-shipping' | 'discount-10' | 'discount-20';
+  id: 'discount-10' | 'discount-20';
   threshold: number;
   label: string;
   shortLabel: string;
@@ -15,22 +15,13 @@ export interface RewardTierDefinition {
 
 export const REWARD_TIERS: ReadonlyArray<RewardTierDefinition> = [
   {
-    id: 'free-shipping',
-    threshold: 999,
-    label: 'Free Shipping',
-    shortLabel: 'Free shipping',
-    discountPercent: 0,
-    discountCode: null,
-    stationPercent: 16.67,
-  },
-  {
     id: 'discount-10',
     threshold: 1499,
     label: '10% Off',
     shortLabel: '10% Off',
     discountPercent: 10,
     discountCode: 'KNOTS10',
-    stationPercent: 50,
+    stationPercent: 25,
   },
   {
     id: 'discount-20',
@@ -39,7 +30,7 @@ export const REWARD_TIERS: ReadonlyArray<RewardTierDefinition> = [
     shortLabel: '20% Off',
     discountPercent: 20,
     discountCode: 'KNOTS20',
-    stationPercent: 83.33,
+    stationPercent: 75,
   },
 ];
 
@@ -112,12 +103,12 @@ export interface CartRewardSummary {
 }
 
 /**
- * Computes piecewise-linear fill percentage across the 3 centered tier stations (16.67%, 50%, 83.33%, 100%).
+ * Computes piecewise-linear fill percentage across the 2 centered discount stations (25%, 75%, 100%).
  */
 function computeMilestoneProgressPercent(subtotal: number): number {
   if (subtotal <= 0) return 0;
 
-  const [tier1, tier2, tier3] = REWARD_TIERS;
+  const [tier1, tier2] = REWARD_TIERS;
   if (subtotal < tier1.threshold) {
     return (subtotal / tier1.threshold) * tier1.stationPercent;
   }
@@ -126,13 +117,6 @@ function computeMilestoneProgressPercent(subtotal: number): number {
       tier1.stationPercent +
       ((subtotal - tier1.threshold) / (tier2.threshold - tier1.threshold)) *
         (tier2.stationPercent - tier1.stationPercent)
-    );
-  }
-  if (subtotal < tier3.threshold) {
-    return (
-      tier2.stationPercent +
-      ((subtotal - tier2.threshold) / (tier3.threshold - tier2.threshold)) *
-        (tier3.stationPercent - tier2.stationPercent)
     );
   }
   return 100;
@@ -217,7 +201,7 @@ export function calculateCartRewards(
 
   return {
     subtotal,
-    freeShippingUnlocked: subtotal >= REWARD_TIERS[0].threshold,
+    freeShippingUnlocked: true,
     discountPercent,
     discountCode,
     discountSource,

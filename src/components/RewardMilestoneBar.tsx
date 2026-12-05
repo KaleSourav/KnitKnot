@@ -1,6 +1,6 @@
 import React from 'react';
 import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
-import { DeliveryTruckIcon, DaisyIcon, SparkleIcon, YarnSpoolIcon, CheckStrokeIcon } from './ArtisanIcons';
+import { DaisyIcon, SparkleIcon, YarnSpoolIcon, CheckStrokeIcon } from './ArtisanIcons';
 
 interface RewardMilestoneBarProps {
   subtotal: number;
@@ -10,7 +10,7 @@ interface RewardMilestoneBarProps {
 
 /**
  * Knotsnco "Stitch & Bloom Reward Trail" Progress Bar:
- * ₹999 Free Shipping -> ₹1,499 10% OFF -> ₹2,499 20% OFF
+ * Free Shipping included on all orders · ₹1,499 10% OFF -> ₹2,499 20% OFF
  * Thresholds sit above woven yarn stations with bloom medallions on the track and reward labels below.
  */
 export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
@@ -24,7 +24,7 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   if (subtotal <= 0) {
     statusMessage = (
       <span>
-        Shop <strong className="text-[#811B2B]">₹999+</strong> for Free Shipping, up to{' '}
+        Free shipping on all orders! Shop <strong className="text-[#811B2B]">₹1,499+</strong> for up to{' '}
         <strong className="text-emerald-700">20% OFF</strong>!
       </span>
     );
@@ -32,9 +32,7 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
     const prefix =
       rewards.discountPercent > 0
         ? `${rewards.discountPercent}% Off active! `
-        : rewards.freeShippingUnlocked
-        ? 'Free Shipping unlocked! '
-        : '';
+        : 'Free shipping included! ';
     statusMessage = (
       <span>
         {prefix}
@@ -45,7 +43,7 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   } else {
     statusMessage = (
       <span className="text-emerald-800 font-bold">
-        All 3 rewards stitched &amp; unlocked!{' '}
+        Free shipping + 20% OFF unlocked!{' '}
         <span className="whitespace-nowrap">
           Saving <strong className="text-emerald-700">₹{rewards.discountAmount.toLocaleString('en-IN')}</strong>
         </span>
@@ -91,8 +89,8 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
           />
         </div>
 
-        {/* 3 Stitched Milestone Stations */}
-        <div className="relative z-10 grid grid-cols-3 gap-1">
+        {/* 2 Stitched Discount Milestone Stations */}
+        <div className="relative z-10 grid grid-cols-2 gap-1">
           {REWARD_TIERS.map((tier) => {
             const isUnlocked = subtotal >= tier.threshold;
             return (
@@ -120,9 +118,7 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
                       : 'bg-white border-[#641623]/25 text-[#641623]/75'
                   }`}
                 >
-                  {tier.id === 'free-shipping' ? (
-                    <DeliveryTruckIcon className={compact ? 'w-4 h-4' : 'w-[18px] h-[18px]'} />
-                  ) : tier.id === 'discount-10' ? (
+                  {tier.id === 'discount-10' ? (
                     <span className={`font-extrabold ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
                       10%
                     </span>

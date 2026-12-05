@@ -156,7 +156,7 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
     }
 
     const rewards = calculateCartRewards(subtotal, promoCode);
-    const shippingCharge = 0; // Standard free delivery across India; priority unlocked at ₹999+
+    const shippingCharge = 0; // Free pan-India shipping on all orders
     const discount = rewards.discountAmount;
     const taxes = 0; // Prices are all-inclusive of taxes
     const finalAmount = Math.max(1, rewards.finalTotal + shippingCharge);

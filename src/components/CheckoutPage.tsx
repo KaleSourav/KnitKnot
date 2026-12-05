@@ -607,9 +607,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
         <div className="flex justify-between gap-2 text-[#2D2424]/75">
           <span>Handcrafted Insured Delivery</span>
-          <span className="font-bold text-emerald-700 whitespace-nowrap">
-            {rewards.freeShippingUnlocked ? 'FREE EXPRESS' : 'FREE'}
-          </span>
+          <span className="font-bold text-emerald-700 whitespace-nowrap">FREE</span>
         </div>
 
         <div className="border-t border-[#641623]/15 pt-2.5 flex justify-between items-center text-sm sm:text-base">
@@ -905,7 +903,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">
-                  {rewards.freeShippingUnlocked ? 'FREE EXPRESS' : 'FREE'}
+                  FREE
                 </span>
               </div>
             </div>

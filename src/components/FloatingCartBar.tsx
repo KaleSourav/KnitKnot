@@ -67,11 +67,9 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
     return null;
   }
 
-  const rewardNudge = !rewards.freeShippingUnlocked
-    ? `Add ₹${rewards.amountToNextTier.toLocaleString('en-IN')} more for free shipping`
-    : rewards.nextTier
-      ? `Free shipping unlocked! ₹${rewards.amountToNextTier.toLocaleString('en-IN')} to ${rewards.nextTier.label}`
-      : '20% OFF + Free shipping unlocked!';
+  const rewardNudge = rewards.nextTier
+    ? `Free shipping • ₹${rewards.amountToNextTier.toLocaleString('en-IN')} to ${rewards.nextTier.label}`
+    : '20% OFF + Free shipping unlocked!';
 
   const displayTotal = rewards.finalTotal > 0 ? rewards.finalTotal : cost.subtotal;
 
