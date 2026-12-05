@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ShopProduct } from '../data/allProductsData';
 import { useProducts } from '../context/ProductContext';
 import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
@@ -165,15 +166,20 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   // Unified Filter Drawer State (Mobile bottom sheet / Desktop side panel)
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
 
-  // Lock body scroll when filter drawer is open
+  // Lock body scroll and handle Escape key when filter drawer is open
   useEffect(() => {
-    if (isFilterDrawerOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
+    if (!isFilterDrawerOpen) {
       document.body.style.overflow = '';
+      return;
     }
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFilterDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [isFilterDrawerOpen]);
 
@@ -765,34 +771,55 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
       </div>
 
       {/* =========================================================================
-          4. UNIFIED SLIDE-OVER FILTER DRAWER (Desktop Side Panel & Mobile Sheet)
+          4. UNIFIED SLIDE-OVER FILTER DRAWER (Portaled above cart bar & mascot)
          ========================================================================= */}
-      {isFilterDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end">
-          {/* Backdrop */}
+      {isFilterDrawerOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={() => setIsFilterDrawerOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity cursor-pointer"
-          />
+            data-testid="filter-drawer-root"
+            className="fixed inset-0 z-[70] flex items-end sm:items-stretch sm:justify-end font-['Fredoka']"
+          >
+            {/* Backdrop */}
+            <div
+              onClick={() => setIsFilterDrawerOpen(false)}
+              className="fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity cursor-pointer"
+            />
 
-          {/* Drawer Container */}
-          <div className="relative w-full sm:max-w-sm bg-[#FBF8CF] rounded-t-3xl sm:rounded-none sm:rounded-l-3xl p-5 sm:p-6 max-h-[85vh] sm:max-h-screen sm:h-full overflow-y-auto z-10 shadow-2xl text-left border-t sm:border-t-0 sm:border-l border-[#641623]/20 flex flex-col justify-between">
-            <div>
-              {/* Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-[#641623]/15">
-                <span className="text-xl font-bold text-[#641623] lowercase">all filters</span>
+            {/* Drawer Container with Pinned Top Header + Scrollable Options + Pinned Apply Footer */}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filter products"
+              data-testid="filter-drawer"
+              className="relative w-full sm:max-w-sm bg-[#FBF8CF] text-[#2D2424] rounded-t-3xl sm:rounded-none sm:rounded-l-3xl max-h-[85dvh] sm:max-h-screen sm:h-full overflow-hidden z-10 shadow-2xl text-left border-t sm:border-t-0 sm:border-l border-[#641623]/20 flex flex-col"
+            >
+              {/* Pinned Header (Always accessible without scrolling) */}
+              <div className="flex-shrink-0 flex items-center justify-between px-5 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-[#641623]/15 bg-[#FBF8CF]">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-[#641623] lowercase">all filters</span>
+                  {activeFilterCount > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#641623] text-[#FBF8CF] text-[11px] font-bold leading-none">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </div>
                 <button
                   onClick={() => setIsFilterDrawerOpen(false)}
                   type="button"
+                  data-testid="close-filters-btn"
                   aria-label="Close filters"
-                  className="w-8 h-8 rounded-full bg-white/80 border border-[#641623]/20 flex items-center justify-center text-[#641623] cursor-pointer hover:bg-white"
+                  className="w-9 h-9 rounded-full bg-white/90 border border-[#641623]/20 flex items-center justify-center text-[#641623] cursor-pointer hover:bg-white active:scale-95 transition-all"
                 >
                   <CloseXIcon className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Filter Content */}
-              <div className="py-4 space-y-5">
+              {/* Scrollable Filter Content Only */}
+              <div
+                data-testid="filter-drawer-scroll"
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4 space-y-5"
+              >
                 {/* Category (Multi-Select Pills inside Drawer) */}
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#641623]/75 mb-2">
@@ -967,28 +994,30 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Sticky Drawer Actions */}
-            <div className="pt-3 border-t border-[#641623]/15 flex items-center gap-3 mt-2">
-              <button
-                onClick={clearAllFilters}
-                type="button"
-                className="flex-1 py-2.5 rounded-full border border-[#641623] text-[#641623] font-semibold text-xs cursor-pointer hover:bg-[#641623]/5"
-              >
-                Clear all
-              </button>
-              <button
-                onClick={() => setIsFilterDrawerOpen(false)}
-                type="button"
-                className="flex-2 py-2.5 rounded-full bg-[#641623] text-white font-semibold text-xs shadow-md cursor-pointer hover:bg-[#52121c]"
-              >
-                Show {filteredProducts.length} items
-              </button>
+              {/* Pinned Bottom Action Footer (Always visible above cart bar & mascot) */}
+              <div className="flex-shrink-0 px-5 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 border-t border-[#641623]/15 bg-[#FBF8CF] shadow-[0_-4px_16px_rgba(100,22,35,0.06)] flex items-center gap-3">
+                <button
+                  onClick={clearAllFilters}
+                  type="button"
+                  data-testid="clear-filters-btn"
+                  className="flex-1 py-2.5 rounded-full border border-[#641623] text-[#641623] font-semibold text-xs cursor-pointer hover:bg-[#641623]/5 active:scale-[0.98] transition-all"
+                >
+                  Clear all
+                </button>
+                <button
+                  onClick={() => setIsFilterDrawerOpen(false)}
+                  type="button"
+                  data-testid="apply-filters-btn"
+                  className="flex-[2] py-2.5 rounded-full bg-[#641623] text-white font-semibold text-xs shadow-md cursor-pointer hover:bg-[#52121c] active:scale-[0.98] transition-all"
+                >
+                  Apply ({filteredProducts.length} items)
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* =========================================================================
           5. BOTTOM RIBBON BOW DIVIDER (matching Reference)
