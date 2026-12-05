@@ -188,34 +188,44 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
             href="https://www.instagram.com/knotsnco._/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 sm:gap-2.5 bg-[#FFE9A7] hover:bg-[#F7BE44] text-[#641623] font-semibold text-[11px] sm:text-sm md:text-base transition-all duration-200 py-1.5 px-2.5 sm:py-2 sm:px-3.5 rounded-full shadow-[0_3px_10px_rgba(100,22,35,0.12)] hover:shadow-[0_6px_18px_rgba(100,22,35,0.2)] border border-[#641623]/15 hover:border-[#641623]/30 flex-shrink-0 active:scale-95"
-            aria-label="Join our community on Instagram — @knotsnco._"
+            className="group relative inline-flex items-center gap-2 sm:gap-2.5 overflow-hidden rounded-full py-1.5 pl-2 pr-2.5 sm:py-2 sm:pl-2.5 sm:pr-3.5 text-white shadow-[0_4px_14px_rgba(214,41,118,0.35)] hover:shadow-[0_8px_22px_rgba(214,41,118,0.5)] border border-white/40 hover:border-white/70 transition-all duration-300 active:scale-95 flex-shrink-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 55%, #962fbf 80%, #4f5bd5 100%)',
+            }}
+            aria-label="Follow @knotsnco._ on Instagram"
           >
-            <div className="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center flex-shrink-0">
+            {/* Shimmer sweep */}
+            <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+              <span className="absolute top-0 left-0 h-full w-1/3 bg-white/30 blur-[2px] animate-igShimmer" />
+            </span>
+
+            {/* Instagram glyph */}
+            <div className="relative w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center flex-shrink-0">
               <svg
-                className="w-full h-full text-[#641623] transition-transform duration-200 group-hover:scale-110"
+                className="w-full h-full text-white drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
                 viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                fill="currentColor"
+                aria-hidden="true"
               >
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                <path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16Zm0 1.62c-3.15 0-3.5.01-4.74.07-1.08.05-1.67.23-2.06.38-.52.2-.89.44-1.28.83-.39.39-.63.76-.83 1.28-.15.39-.33.98-.38 2.06-.06 1.24-.07 1.59-.07 4.74s.01 3.5.07 4.74c.05 1.08.23 1.67.38 2.06.2.52.44.89.83 1.28.39.39.76.63 1.28.83.39.15.98.33 2.06.38 1.24.06 1.59.07 4.74.07s3.5-.01 4.74-.07c1.08-.05 1.67-.23 2.06-.38.52-.2.89-.44 1.28-.83.39-.39.63-.76.83-1.28.15-.39.33-.98.38-2.06.06-1.24.07-1.59.07-4.74s-.01-3.5-.07-4.74c-.05-1.08-.23-1.67-.38-2.06a3.44 3.44 0 0 0-.83-1.28 3.44 3.44 0 0 0-1.28-.83c-.39-.15-.98-.33-2.06-.38-1.24-.06-1.59-.07-4.74-.07Zm0 2.76a5.46 5.46 0 1 1 0 10.92 5.46 5.46 0 0 1 0-10.92Zm0 1.62a3.84 3.84 0 1 0 0 7.68 3.84 3.84 0 0 0 0-7.68Zm5.64-2.9a1.28 1.28 0 1 1 0 2.56 1.28 1.28 0 0 1 0-2.56Z" />
               </svg>
             </div>
-            <div className="flex flex-col leading-none">
-              <span className="font-['Fredoka'] font-bold tracking-tight whitespace-nowrap">
-                Join our Gram
+
+            <div className="relative flex flex-col leading-none">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-white animate-livePulse flex-shrink-0" />
+                <span className="font-['Fredoka'] font-bold tracking-tight text-[11px] sm:text-sm md:text-base whitespace-nowrap">
+                  Follow us
+                </span>
               </span>
-              <span className="text-[9px] sm:text-[11px] md:text-xs font-medium text-[#641623]/70 whitespace-nowrap mt-0.5">
+              <span className="text-[9px] sm:text-[11px] md:text-xs font-medium text-white/85 whitespace-nowrap mt-0.5">
                 @knotsnco._
               </span>
             </div>
+
             <ArrowUpRight
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 flex-shrink-0"
               aria-hidden="true"
             />
           </a>

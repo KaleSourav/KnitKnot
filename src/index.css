@@ -73,6 +73,38 @@
   animation: pulseGlow 3.5s ease-in-out infinite;
 }
 
+/* Instagram CTA: shimmer sweep */
+@keyframes igShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+.animate-igShimmer {
+  animation: igShimmer 2.4s ease-in-out infinite;
+}
+
+/* Instagram CTA: live dot pulse */
+@keyframes livePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.85);
+    transform: scale(1);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
+    transform: scale(1.15);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    transform: scale(1);
+  }
+}
+.animate-livePulse {
+  animation: livePulse 1.8s ease-out infinite;
+}
+
 /* Custom brand range slider (follows separate WebKit & Firefox selector blocks) */
 .knots-range-slider {
   --slider-track-size: 0.5rem;
