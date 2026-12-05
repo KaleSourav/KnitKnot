@@ -188,7 +188,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
             href="https://www.instagram.com/knotsnco._/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center gap-2 sm:gap-2.5 overflow-hidden rounded-full py-1.5 pl-2 pr-2.5 sm:py-2 sm:pl-2.5 sm:pr-3.5 text-white shadow-[0_4px_14px_rgba(214,41,118,0.35)] hover:shadow-[0_8px_22px_rgba(214,41,118,0.5)] border border-white/40 hover:border-white/70 transition-all duration-300 active:scale-95 flex-shrink-0"
+            className="group relative inline-flex items-center gap-2.5 sm:gap-3 overflow-hidden rounded-full py-2.5 pl-3 pr-3.5 sm:py-3 sm:pl-3.5 sm:pr-4 text-white shadow-[0_4px_16px_rgba(214,41,118,0.4)] hover:shadow-[0_10px_26px_rgba(214,41,118,0.55)] transition-all duration-300 active:scale-95 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d62976] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF8CF]"
             style={{
               backgroundImage:
                 'linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 55%, #962fbf 80%, #4f5bd5 100%)',
@@ -201,7 +201,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
             </span>
 
             {/* Instagram glyph */}
-            <div className="relative w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center flex-shrink-0">
+            <div className="relative w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center flex-shrink-0">
               <svg
                 className="w-full h-full text-white drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
                 viewBox="0 0 24 24"
@@ -214,18 +214,18 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
 
             <div className="relative flex flex-col leading-none">
               <span className="flex items-center gap-1.5">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-white animate-livePulse flex-shrink-0" />
-                <span className="font-['Fredoka'] font-bold tracking-tight text-[11px] sm:text-sm md:text-base whitespace-nowrap">
+                <span className="inline-block w-2 h-2 rounded-full bg-white animate-livePulse flex-shrink-0" />
+                <span className="font-['Fredoka'] font-bold tracking-tight text-sm sm:text-base md:text-lg whitespace-nowrap">
                   Follow us
                 </span>
               </span>
-              <span className="text-[9px] sm:text-[11px] md:text-xs font-medium text-white/85 whitespace-nowrap mt-0.5">
+              <span className="text-[10px] sm:text-xs md:text-sm font-medium text-white/85 whitespace-nowrap mt-0.5">
                 @knotsnco._
               </span>
             </div>
 
             <ArrowUpRight
-              className="relative w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 flex-shrink-0"
+              className="relative w-4 h-4 sm:w-5 sm:h-5 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 flex-shrink-0"
               aria-hidden="true"
             />
           </a>
