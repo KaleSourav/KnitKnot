@@ -65,6 +65,9 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   const [activeCategoryPill, setActiveCategoryPill] = useState<string>(
     () => initialRestoredFiltersRef.current?.activeCategoryPill ?? (initialCategory || 'all')
   );
+  const [minPrice, setMinPrice] = useState<number>(
+    () => initialRestoredFiltersRef.current?.minPrice ?? 0
+  );
   const [maxPrice, setMaxPrice] = useState<number>(
     () => initialRestoredFiltersRef.current?.maxPrice ?? 5000
   );
@@ -87,6 +90,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     saveShopFilters(persistenceKey, {
       selectedCategories,
       activeCategoryPill,
+      minPrice,
       maxPrice,
       selectedAvailability,
       selectedColors,
@@ -97,6 +101,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     persistenceKey,
     selectedCategories,
     activeCategoryPill,
+    minPrice,
     maxPrice,
     selectedAvailability,
     selectedColors,
@@ -121,18 +126,20 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
   const BUDGET_TIERS = useMemo(
     () => [
-      { max: 499, label: 'Under ₹499', subtitle: 'Sweet gifts', bg: 'bg-[#FFF5CC]/85' },
-      { max: 999, label: 'Under ₹999', subtitle: 'Daily picks', bg: 'bg-[#FCEEF3]/85' },
-      { max: 1499, label: 'Under ₹1,499', subtitle: 'Gift bouquets', bg: 'bg-[#E9F5EC]/85' },
+      { id: 'under-499', min: 0, max: 499, label: 'Under ₹499', bg: 'bg-[#FFF5CC]/85' },
+      { id: 'under-999', min: 0, max: 999, label: 'Under ₹999', bg: 'bg-[#FCEEF3]/85' },
+      { id: 'under-1499', min: 0, max: 1499, label: 'Under ₹1,499', bg: 'bg-[#E9F5EC]/85' },
+      { id: 'above-1499', min: 1499, max: 5000, label: '₹1,499+', bg: 'bg-[#F3EEFC]/85' },
     ],
     []
   );
 
   const budgetCounts = useMemo(
     () => ({
-      499: products.filter((p) => p.price <= 499).length,
-      999: products.filter((p) => p.price <= 999).length,
-      1499: products.filter((p) => p.price <= 1499).length,
+      'under-499': products.filter((p) => p.price <= 499).length,
+      'under-999': products.filter((p) => p.price <= 999).length,
+      'under-1499': products.filter((p) => p.price <= 1499).length,
+      'above-1499': products.filter((p) => p.price >= 1499).length,
     }),
     [products]
   );
@@ -226,8 +233,19 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     }
   };
 
-  const handleBudgetSelect = (limit: number) => {
-    setMaxPrice((prev) => (prev === limit ? 5000 : limit));
+  const resetPriceFilter = () => {
+    setMinPrice(0);
+    setMaxPrice(5000);
+  };
+
+  const handleBudgetSelect = (min: number, max: number) => {
+    const isAlreadyActive = minPrice === min && maxPrice === max;
+    if (isAlreadyActive) {
+      resetPriceFilter();
+    } else {
+      setMinPrice(min);
+      setMaxPrice(max);
+    }
   };
 
   const toggleCategory = (cat: string) => {
@@ -262,7 +280,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   const clearAllFilters = () => {
     setSelectedCategories([]);
     setActiveCategoryPill('all');
-    setMaxPrice(5000);
+    resetPriceFilter();
     setSelectedAvailability([]);
     setSelectedColors([]);
     setSelectedOccasions([]);
@@ -283,7 +301,11 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     }
 
     // Price filter
-    result = result.filter((p) => p.price <= maxPrice);
+    result = result.filter((p) => {
+      if (p.price < minPrice) return false;
+      if (maxPrice < 5000 && p.price > maxPrice) return false;
+      return true;
+    });
 
     // Availability filter
     if (selectedAvailability.length > 0) {
@@ -336,6 +358,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   }, [
     products,
     selectedCategories,
+    minPrice,
     maxPrice,
     selectedAvailability,
     selectedColors,
@@ -343,9 +366,18 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     sortBy,
   ]);
 
+  const isPriceFiltered = minPrice > 0 || maxPrice < 5000;
+
+  const activePriceLabel =
+    minPrice > 0 && maxPrice >= 5000
+      ? `₹${minPrice.toLocaleString('en-IN')}+`
+      : minPrice > 0
+        ? `₹${minPrice.toLocaleString('en-IN')} – ₹${maxPrice.toLocaleString('en-IN')}`
+        : `Under ₹${maxPrice.toLocaleString('en-IN')}`;
+
   const activeFilterCount =
     selectedCategories.length +
-    (maxPrice < 5000 ? 1 : 0) +
+    (isPriceFiltered ? 1 : 0) +
     selectedAvailability.length +
     selectedColors.length +
     selectedOccasions.length;
@@ -513,16 +545,16 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
           })}
         </div>
 
-        {/* B. Shop by Budget Section: Under ₹499 · Under ₹999 · Under ₹1,499 */}
+        {/* B. Shop by Budget Section: Under ₹499 · Under ₹999 · Under ₹1,499 · ₹1,499+ */}
         <section aria-label="Shop by budget" data-testid="budget-section" className="w-full">
           <div className="flex items-center justify-between mb-2.5 px-0.5">
             <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#641623]/80">
               Shop by Budget
             </h3>
-            {maxPrice < 5000 && (
+            {isPriceFiltered && (
               <button
                 type="button"
-                onClick={() => setMaxPrice(5000)}
+                onClick={resetPriceFilter}
                 className="text-xs font-semibold text-[#811B2B] hover:underline cursor-pointer"
               >
                 Show all prices
@@ -530,43 +562,34 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
             {BUDGET_TIERS.map((tier) => {
-              const isSelected = maxPrice === tier.max;
-              const tierCount = budgetCounts[tier.max as 499 | 999 | 1499] ?? 0;
+              const isSelected = minPrice === tier.min && maxPrice === tier.max;
+              const tierCount = budgetCounts[tier.id as keyof typeof budgetCounts] ?? 0;
 
               return (
                 <button
-                  key={tier.max}
+                  key={tier.id}
                   type="button"
-                  onClick={() => handleBudgetSelect(tier.max)}
+                  onClick={() => handleBudgetSelect(tier.min, tier.max)}
                   aria-pressed={isSelected}
-                  className={`text-left rounded-2xl p-3 sm:p-4 border transition-all duration-200 cursor-pointer active:scale-[0.98] flex flex-col justify-between gap-1 ${
+                  className={`rounded-2xl py-3 px-3.5 sm:p-4 border transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-center justify-center sm:justify-between gap-2 ${
                     isSelected
                       ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-sm'
                       : `${tier.bg} text-[#641623] border-[#641623]/15 hover:border-[#641623]/45`
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-sm sm:text-lg leading-tight whitespace-nowrap">
-                      {tier.label}
-                    </span>
-                    <span
-                      className={`hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                        isSelected
-                          ? 'bg-[#FBF8CF]/20 text-[#FBF8CF]'
-                          : 'bg-white/80 text-[#641623]/80'
-                      }`}
-                    >
-                      {tierCount} items
-                    </span>
-                  </div>
+                  <span className="font-bold text-sm sm:text-base lg:text-lg leading-tight whitespace-nowrap">
+                    {tier.label}
+                  </span>
                   <span
-                    className={`text-[11px] sm:text-xs leading-snug line-clamp-1 ${
-                      isSelected ? 'text-[#FBF8CF]/85' : 'text-[#2D2424]/70'
+                    className={`hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                      isSelected
+                        ? 'bg-[#FBF8CF]/20 text-[#FBF8CF]'
+                        : 'bg-white/80 text-[#641623]/80'
                     }`}
                   >
-                    {tier.subtitle}
+                    {tierCount} items
                   </span>
                 </button>
               );
@@ -643,13 +666,13 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                   <span aria-hidden="true">×</span>
                 </button>
               ))}
-              {maxPrice < 5000 && (
+              {isPriceFiltered && (
                 <button
                   type="button"
-                  onClick={() => setMaxPrice(5000)}
+                  onClick={resetPriceFilter}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE9A7] text-[#641623] text-xs font-semibold border border-[#641623]/15 hover:bg-[#FDD874] cursor-pointer"
                 >
-                  <span>Under ₹{maxPrice.toLocaleString('en-IN')}</span>
+                  <span>{activePriceLabel}</span>
                   <span aria-hidden="true">×</span>
                 </button>
               )}
@@ -812,27 +835,38 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                       Price Budget
                     </p>
                     <span className="text-xs font-bold text-[#641623]">
-                      {maxPrice >= 5000 ? 'Any price' : `Up to ₹${maxPrice.toLocaleString('en-IN')}`}
+                      {isPriceFiltered ? activePriceLabel : 'Any price'}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mb-3">
-                    {[499, 999, 1499, 5000].map((limit) => {
-                      const active = maxPrice === limit;
+                    {BUDGET_TIERS.map((tier) => {
+                      const active = minPrice === tier.min && maxPrice === tier.max;
                       return (
                         <button
-                          key={limit}
+                          key={tier.id}
                           type="button"
-                          onClick={() => setMaxPrice(limit)}
+                          onClick={() => handleBudgetSelect(tier.min, tier.max)}
                           className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                             active
                               ? 'bg-[#641623] text-[#FBF8CF] border-[#641623]'
                               : 'bg-white text-[#641623] border-[#641623]/15 hover:border-[#641623]/45'
                           }`}
                         >
-                          {limit >= 5000 ? 'Any price' : `Under ₹${limit.toLocaleString('en-IN')}`}
+                          {tier.label}
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      onClick={resetPriceFilter}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        !isPriceFiltered
+                          ? 'bg-[#641623] text-[#FBF8CF] border-[#641623]'
+                          : 'bg-white text-[#641623] border-[#641623]/15 hover:border-[#641623]/45'
+                      }`}
+                    >
+                      Any price
+                    </button>
                   </div>
                   <input
                     type="range"
@@ -840,7 +874,10 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                     max={5000}
                     step={50}
                     value={maxPrice}
-                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    onChange={(e) => {
+                      setMinPrice(0);
+                      setMaxPrice(Number(e.target.value));
+                    }}
                     className="w-full accent-[#641623] cursor-pointer"
                   />
                 </div>

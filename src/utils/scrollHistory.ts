@@ -11,6 +11,7 @@ const memoryScrollMap = new Map<string, number>();
 export interface PersistedShopFilters {
   selectedCategories: string[];
   activeCategoryPill: string;
+  minPrice?: number;
   maxPrice: number;
   selectedAvailability: string[];
   selectedColors: string[];

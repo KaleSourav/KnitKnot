@@ -74,7 +74,7 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
 
   const rewardNudge = rewards.nextTier
     ? `Free shipping • ₹${rewards.amountToNextTier.toLocaleString('en-IN')} to ${rewards.nextTier.label}`
-    : '20% OFF + Free shipping unlocked!';
+    : '20% OFF + Free shipping!';
 
   const displayTotal = rewards.finalTotal > 0 ? rewards.finalTotal : cost.subtotal;
 
@@ -87,19 +87,19 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
         type="button"
         onClick={openCart}
         aria-label={`View cart (${cartCount} ${cartCount === 1 ? 'item' : 'items'})`}
-        className={`group pointer-events-auto w-full rounded-[22px] bg-[#641623] text-white border border-[#FBF8CF]/25 shadow-[0_12px_34px_rgba(100,22,35,0.34)] px-3 sm:px-4 pt-2.5 pb-2 transition-all duration-300 cursor-pointer active:scale-[0.985] hover:bg-[#57121E] flex flex-col gap-1.5 text-left ${
+        className={`group pointer-events-auto w-full rounded-[22px] bg-[#641623] text-white border border-[#FBF8CF]/25 shadow-[0_12px_34px_rgba(100,22,35,0.34)] px-2.5 sm:px-4 pt-2.5 pb-2 transition-all duration-300 cursor-pointer active:scale-[0.985] hover:bg-[#57121E] flex flex-col gap-1.5 text-left ${
           justAddedPulse ? 'scale-[1.02] ring-2 ring-[#FFE485]/70' : 'scale-100'
         }`}
       >
-        <div className="flex items-center justify-between gap-2.5 w-full">
+        <div className="flex items-center justify-between gap-2 sm:gap-2.5 w-full">
           {/* Left: Stacked Item Thumbnails + Item Count & Price */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <div className="flex items-center flex-shrink-0">
               {previewThumbs.length > 0 ? (
                 previewThumbs.map((thumb) => (
                   <div
                     key={thumb.id}
-                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-[#641623] bg-[#FFFDF8] overflow-hidden -ml-2.5 first:ml-0 shadow-xs"
+                    className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border-2 border-[#641623] bg-[#FFFDF8] overflow-hidden -ml-2.5 first:ml-0 shadow-xs"
                   >
                     <img
                       src={thumb.src}
@@ -109,8 +109,8 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
                   </div>
                 ))
               ) : (
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FBF8CF]/15 border border-[#FBF8CF]/30 flex items-center justify-center text-[#FFE485]">
-                  <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
+                <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#FBF8CF]/15 border border-[#FBF8CF]/30 flex items-center justify-center text-[#FFE485]">
+                  <ShoppingBag className="w-3.5 h-3.5 sm:w-5 sm:h-5" strokeWidth={2.2} />
                 </div>
               )}
             </div>
@@ -140,14 +140,14 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
                 )}
               </div>
 
-              <span className="text-[10.5px] sm:text-xs font-medium text-[#FFE485] truncate">
+              <span className="text-[10px] sm:text-xs font-medium text-[#FFE485] truncate tracking-[-0.01em]">
                 {rewardNudge}
               </span>
             </div>
           </div>
 
           {/* Right: Crisp View Cart CTA Pill */}
-          <span className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-[#FBF8CF] group-hover:bg-[#FFE485] text-[#641623] font-bold text-xs sm:text-sm shadow-xs transition-colors flex-shrink-0">
+          <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#FBF8CF] group-hover:bg-[#FFE485] text-[#641623] font-bold text-xs sm:text-sm shadow-xs transition-colors flex-shrink-0">
             <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.3]" />
             <span>View Cart</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.5} />
