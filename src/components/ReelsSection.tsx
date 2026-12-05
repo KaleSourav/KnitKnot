@@ -38,15 +38,15 @@ const REELS_DATA: ReelItem[] = [
   {
     id: 'reel-2',
     videoUrl: 'https://cdn.shopify.com/videos/c/o/v/614525d651744b639752a37fba9f113b.mp4',
-    caption: 'Golden Glow handmade crochet sunflower & rose bouquet',
+    caption: 'Dhoop — handmade crochet sunflower bouquet stitched by our grandmother artisans',
     ctaLabel: 'Shop',
     actionType: 'product',
-    targetProductId: 'gid://shopify/Product/8502147514431',
-    fallbackTitle: 'Golden Glow',
+    targetProductId: 'gid://shopify/Product/8502151446591',
+    fallbackTitle: 'Dhoop',
     fallbackSubtitle: 'Bouquets',
-    fallbackPrice: 1100,
+    fallbackPrice: 1600,
     fallbackImage:
-      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_HlaGdz4d_1791261152985_uvfj3vvo6fyywq7.jpg?v=1793949877',
+      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/6ZtPxjtd_6IH9BOC0ZA_2026-09-29_1.jpg?v=1793949971',
   },
   {
     id: 'reel-3',
