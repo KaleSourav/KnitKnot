@@ -130,20 +130,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {/* Top Image Container */}
       <div className="relative aspect-[5/6] w-full overflow-hidden bg-[#FAF2E8]/60">
-        {/* Top Left: "Handmade" Badge + Discount Badge */}
-        <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5">
-          <div className="inline-flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-sm border border-[#811B2B]/10 px-2 py-0.5 shadow-xs">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E8A33D]" />
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-[#641623]">
-              Handmade
-            </span>
+        {/* Discount Badge (when on sale) */}
+        {product.discount && (
+          <div className="absolute top-2.5 left-2.5 z-20 rounded-full bg-[#E8553A] text-white text-[10px] font-bold px-2.5 py-1 shadow-md">
+            {product.discount}
           </div>
-          {product.discount && (
-            <div className="rounded-full bg-[#E8553A] text-white text-[10px] font-bold px-2 py-0.5 shadow-xs">
-              {product.discount}
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Top Right Circular Wishlist Heart Button */}
         <button
