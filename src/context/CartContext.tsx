@@ -548,7 +548,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           }
 
           const healthyCart = await healNonIndiaCart(activeCart);
-          return applyCart(healthyCart);
+          const nextCount = applyCart(healthyCart);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('knotsnco:cart-added'));
+          }
+          return nextCount;
         } finally {
           setIsLoading(false);
         }
@@ -731,6 +735,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
             },
           ];
         });
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('knotsnco:cart-added'));
+        }
         return;
       }
 

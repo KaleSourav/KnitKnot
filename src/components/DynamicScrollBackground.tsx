@@ -1,75 +1,72 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-type MotifKind = 'petal' | 'floret' | 'sparkle';
+type WinterMotifKind = 'snowflake' | 'crystal' | 'star' | 'flurry';
 
-interface BotanicalParticle {
+interface SnowflakeParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  gravity: number;
+  swayDirX: number;
+  swayDirY: number;
   drag: number;
-  terminalVy: number;
   size: number;
   swaySpeed: number;
   swayAmplitude: number;
   swayOffset: number;
   rotation: number;
   rotationSpeed: number;
-  flipAngle: number;
-  flipSpeed: number;
+  twinklePhase: number;
+  twinkleSpeed: number;
   baseOpacity: number;
   opacity: number;
-  palette: [string, string, string];
-  kind: MotifKind;
-  curve: number;
+  kind: WinterMotifKind;
+  variant: 0 | 1;
 }
 
-interface DynamicScrollBackgroundProps {
-  triggerKey?: number | string;
+const TOTAL_DURATION_SEC = 3.2;
+const FADE_IN_SEC = 0.28;
+const FADE_OUT_START_SEC = 2.1;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
 }
-
-const TOTAL_DURATION_SEC = 3.1;
-const FADE_IN_SEC = 0.35;
-const FADE_OUT_START_SEC = 1.95;
-
-// Warm Knotsnco heirloom palette: [primary, highlight/tip, stitch accent]
-const ARTISAN_PALETTES: Array<[string, string, string]> = [
-  ['#EE9DB3', '#FBE0E7', '#811B2B'], // Dusty rose
-  ['#F6C453', '#FFF0BA', '#9A5B13'], // Butter marigold
-  ['#F4B6C2', '#FFF5F7', '#9F3248'], // Soft peony
-  ['#FAD4C0', '#FFF7F2', '#B45309'], // Warm apricot
-  ['#DF7A8E', '#F9CED8', '#641623'], // Burgundy blush
-];
 
 /**
- * Refined boutique botanical welcome flutter triggered briefly on page entry.
- * Uses stitched crochet petals, scalloped daisy florets, and delicate gold sparkles
- * along graceful side/crown arcs so text remains legible and effortless.
+ * Festive Christmas snowflake flurry triggered strictly on:
+ * 1. Initial website entry (mount)
+ * 2. Adding an item to the cart (`knotsnco:cart-added` window event)
+ * Snowflakes swoop inward from all edges and corners of the viewport before fading out cleanly.
  */
-export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = ({
-  triggerKey = 1,
-}) => {
+export const DynamicScrollBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isBurstActive, setIsBurstActive] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return true;
-  });
+  const [burstSequence, setBurstSequence] = useState<number>(() =>
+    prefersReducedMotion() ? 0 : 1
+  );
+
+  // Trigger a fresh snowflake burst whenever any item is added to cart
+  useEffect(() => {
+    const handleCartAdded = () => {
+      if (prefersReducedMotion()) return;
+      setBurstSequence((prev) => prev + 1);
+    };
+
+    window.addEventListener('knotsnco:cart-added', handleCartAdded);
+    return () => {
+      window.removeEventListener('knotsnco:cart-added', handleCartAdded);
+    };
+  }, []);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setIsBurstActive(false);
-        return;
-      }
+    if (burstSequence <= 0) return;
+    if (prefersReducedMotion()) {
+      setBurstSequence(0);
+      return;
     }
-    setIsBurstActive(true);
-  }, [triggerKey]);
 
-  useEffect(() => {
-    if (!isBurstActive) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -99,177 +96,252 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
     window.addEventListener('resize', sizeCanvas);
 
     const isMobile = width < 768;
-    const count = isMobile ? 18 : 28;
-    const particles: BotanicalParticle[] = [];
+    const count = isMobile ? 36 : 56;
+    const speedScale = isMobile ? 1 : Math.min(1.45, Math.max(1.1, width / 960));
+    const particles: SnowflakeParticle[] = [];
 
     for (let i = 0; i < count; i++) {
-      // Favor graceful left/right framing arcs plus a light high mist across top
-      const lane = i % 5;
+      // Distribute evenly across all 4 edges + all 4 corners (8 sectors around the device)
+      const sector = i % 8;
       let startX = 0;
       let startY = 0;
       let vx = 0;
       let vy = 0;
+      const margin = 16;
+      const baseSpd = (1.9 + Math.random() * 2.1) * speedScale;
 
-      if (lane === 0 || lane === 1) {
-        // Left soft breeze drifting diagonally across top-left frame
-        startX = width * (0.01 + Math.random() * 0.24);
-        startY = height * (0.04 + Math.random() * 0.16);
-        vx = (isMobile ? 1.4 : 2.2) + Math.random() * 1.8;
-        vy = -1.2 + Math.random() * 1.4;
-      } else if (lane === 2 || lane === 3) {
-        // Right soft breeze drifting diagonally across top-right frame
-        startX = width * (0.75 + Math.random() * 0.24);
-        startY = height * (0.04 + Math.random() * 0.16);
-        vx = -((isMobile ? 1.4 : 2.2) + Math.random() * 1.8);
-        vy = -1.2 + Math.random() * 1.4;
+      if (sector === 0) {
+        // Top edge -> downward
+        startX = width * (0.08 + Math.random() * 0.84);
+        startY = -margin - Math.random() * 16;
+        vx = (Math.random() - 0.5) * 1.8 * speedScale;
+        vy = baseSpd;
+      } else if (sector === 1) {
+        // Bottom edge -> rising updraft (snow-globe swirl)
+        startX = width * (0.08 + Math.random() * 0.84);
+        startY = height + margin + Math.random() * 16;
+        vx = (Math.random() - 0.5) * 1.8 * speedScale;
+        vy = -baseSpd;
+      } else if (sector === 2) {
+        // Left edge -> rightward breeze
+        startX = -margin - Math.random() * 16;
+        startY = height * (0.1 + Math.random() * 0.8);
+        vx = baseSpd;
+        vy = (Math.random() - 0.5) * 1.6 * speedScale;
+      } else if (sector === 3) {
+        // Right edge -> leftward breeze
+        startX = width + margin + Math.random() * 16;
+        startY = height * (0.1 + Math.random() * 0.8);
+        vx = -baseSpd;
+        vy = (Math.random() - 0.5) * 1.6 * speedScale;
+      } else if (sector === 4) {
+        // Top-Left corner -> inward down-right
+        startX = -margin + Math.random() * (width * 0.14);
+        startY = -margin + Math.random() * (height * 0.14);
+        vx = baseSpd * (0.72 + Math.random() * 0.35);
+        vy = baseSpd * (0.65 + Math.random() * 0.35);
+      } else if (sector === 5) {
+        // Top-Right corner -> inward down-left
+        startX = width + margin - Math.random() * (width * 0.14);
+        startY = -margin + Math.random() * (height * 0.14);
+        vx = -baseSpd * (0.72 + Math.random() * 0.35);
+        vy = baseSpd * (0.65 + Math.random() * 0.35);
+      } else if (sector === 6) {
+        // Bottom-Left corner -> inward up-right
+        startX = -margin + Math.random() * (width * 0.14);
+        startY = height + margin - Math.random() * (height * 0.14);
+        vx = baseSpd * (0.72 + Math.random() * 0.35);
+        vy = -baseSpd * (0.65 + Math.random() * 0.35);
       } else {
-        // Sparse upper crown cascade
-        startX = width * (0.18 + Math.random() * 0.64);
-        startY = -10 - Math.random() * 18;
-        vx = (Math.random() - 0.5) * 1.4;
-        vy = 0.6 + Math.random() * 1.1;
+        // Bottom-Right corner -> inward up-left
+        startX = width + margin - Math.random() * (width * 0.14);
+        startY = height + margin - Math.random() * (height * 0.14);
+        vx = -baseSpd * (0.72 + Math.random() * 0.35);
+        vy = -baseSpd * (0.65 + Math.random() * 0.35);
       }
 
-      const depth = 0.72 + Math.random() * 0.58;
-      let kind: MotifKind = 'petal';
-      if (i % 7 === 0) kind = 'floret';
-      else if (i % 5 === 0) kind = 'sparkle';
+      // Normalized perpendicular vector so sway oscillates laterally to travel direction
+      const mag = Math.hypot(vx, vy) || 1;
+      const swayDirX = -vy / mag;
+      const swayDirY = vx / mag;
 
+      let kind: WinterMotifKind = 'snowflake';
+      const roll = i % 10;
+      if (roll === 2 || roll === 7) kind = 'crystal';
+      else if (roll === 4 || roll === 9) kind = 'star';
+      else if (roll === 6) kind = 'flurry';
+
+      const depth = 0.78 + Math.random() * 0.52;
       const baseSize =
-        kind === 'floret' ? 9.5 : kind === 'sparkle' ? 6.5 : 10.2;
+        kind === 'snowflake'
+          ? isMobile
+            ? 11
+            : 13.5
+          : kind === 'crystal'
+            ? isMobile
+              ? 9.5
+              : 11.5
+            : kind === 'star'
+              ? isMobile
+                ? 8.5
+                : 10
+              : isMobile
+                ? 4.5
+                : 5.5;
 
       particles.push({
         x: startX,
         y: startY,
         vx,
         vy,
-        gravity: 0.032 + Math.random() * 0.022,
-        drag: 0.986,
-        terminalVy: (1.25 + Math.random() * 0.95) * depth,
+        swayDirX,
+        swayDirY,
+        drag: 0.992,
         size: baseSize * depth,
-        swaySpeed: 1.5 + Math.random() * 1.4,
-        swayAmplitude: 0.35 + Math.random() * 0.55,
+        swaySpeed: 1.8 + Math.random() * 1.6,
+        swayAmplitude: 0.45 + Math.random() * 0.75,
         swayOffset: Math.random() * Math.PI * 2,
         rotation: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.045,
-        flipAngle: Math.random() * Math.PI,
-        flipSpeed: 0.026 + Math.random() * 0.032,
-        baseOpacity: kind === 'sparkle' ? 0.52 + Math.random() * 0.25 : 0.48 + Math.random() * 0.28,
+        rotationSpeed: (Math.random() - 0.5) * 0.032,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.05 + Math.random() * 0.06,
+        baseOpacity:
+          kind === 'flurry' ? 0.72 + Math.random() * 0.22 : 0.85 + Math.random() * 0.15,
         opacity: 0,
-        palette: ARTISAN_PALETTES[Math.floor(Math.random() * ARTISAN_PALETTES.length)],
         kind,
-        curve: (Math.random() - 0.5) * 0.5,
+        variant: (i % 2) as 0 | 1,
       });
     }
 
-    // Soft cupped rose/peony petal with delicate scalloped edge & yarn stitch rib
-    const drawStitchedPetal = (c: CanvasRenderingContext2D, p: BotanicalParticle) => {
+    // Intricate 6-arm Christmas snowflake with icy halo + crisp snow-white core so it pops over cream & photos
+    const drawSnowflake = (c: CanvasRenderingContext2D, p: SnowflakeParticle) => {
       c.save();
       c.translate(p.x, p.y);
       c.rotate(p.rotation);
-      const tilt = Math.cos(p.flipAngle);
-      c.scale(1, Math.abs(tilt) < 0.22 ? 0.22 : tilt);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      const r = p.size;
+      const traceArms = () => {
+        c.beginPath();
+        for (let arm = 0; arm < 6; arm++) {
+          const angle = (arm * Math.PI) / 3;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const px = -sin;
+          const py = cos;
+
+          // Main spine
+          c.moveTo(0, 0);
+          c.lineTo(cos * r, sin * r);
+
+          // Outer & inner chevron branches
+          const b1 = r * 0.44;
+          const len1 = r * (p.variant === 0 ? 0.28 : 0.24);
+          c.moveTo(cos * b1, sin * b1);
+          c.lineTo(cos * (b1 + len1 * 0.72) + px * len1 * 0.72, sin * (b1 + len1 * 0.72) + py * len1 * 0.72);
+          c.moveTo(cos * b1, sin * b1);
+          c.lineTo(cos * (b1 + len1 * 0.72) - px * len1 * 0.72, sin * (b1 + len1 * 0.72) - py * len1 * 0.72);
+
+          const b2 = r * 0.74;
+          const len2 = r * 0.18;
+          c.moveTo(cos * b2, sin * b2);
+          c.lineTo(cos * (b2 + len2 * 0.7) + px * len2 * 0.7, sin * (b2 + len2 * 0.7) + py * len2 * 0.7);
+          c.moveTo(cos * b2, sin * b2);
+          c.lineTo(cos * (b2 + len2 * 0.7) - px * len2 * 0.7, sin * (b2 + len2 * 0.7) - py * len2 * 0.7);
+        }
+      };
+
+      // Pass 1: Cool sky-frost outer aura for high legibility on pale #FBF8CF cream
+      c.globalAlpha = p.opacity * 0.65;
+      c.strokeStyle = p.variant === 0 ? '#60A5FA' : '#38BDF8';
+      c.lineWidth = Math.max(2.2, r * 0.22);
+      traceArms();
+      c.stroke();
+
+      // Pass 2: Crisp snow-white crystal core
+      c.globalAlpha = p.opacity;
+      c.strokeStyle = '#FFFFFF';
+      c.lineWidth = Math.max(1.2, r * 0.12);
+      traceArms();
+      c.stroke();
+
+      // Tiny frosted hexagon core
+      c.beginPath();
+      c.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+      c.fillStyle = '#E0F2FE';
+      c.fill();
+      c.restore();
+    };
+
+    // Delicate 6-point ice crystal star with frosted lattice center
+    const drawCrystal = (c: CanvasRenderingContext2D, p: SnowflakeParticle) => {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.rotation);
+      const r = p.size;
+
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (i * Math.PI) / 3;
+        const innerAngle = angle + Math.PI / 6;
+        const ox = Math.cos(angle) * r;
+        const oy = Math.sin(angle) * r;
+        const ix = Math.cos(innerAngle) * r * 0.36;
+        const iy = Math.sin(innerAngle) * r * 0.36;
+        if (i === 0) c.moveTo(ox, oy);
+        else c.lineTo(ox, oy);
+        c.lineTo(ix, iy);
+      }
+      c.closePath();
+
+      c.globalAlpha = p.opacity * 0.9;
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+      c.lineWidth = 1.25;
+      c.strokeStyle = '#7DD3FC';
+      c.stroke();
+      c.restore();
+    };
+
+    // Warm festive Christmas gold & crimson twinkle star
+    const drawChristmasStar = (c: CanvasRenderingContext2D, p: SnowflakeParticle) => {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.rotation);
+      const pulse = 0.85 + 0.15 * Math.sin(p.twinklePhase);
+      c.scale(pulse, pulse);
 
       const s = p.size;
-      const swayShift = p.curve * s;
-
-      c.beginPath();
-      c.moveTo(0, s * 0.85);
-      c.bezierCurveTo(
-        -s * 0.95,
-        s * 0.45,
-        -s * 0.95,
-        -s * 0.55,
-        -s * 0.22 + swayShift,
-        -s * 0.92
-      );
-      c.quadraticCurveTo(swayShift, -s * 0.72, s * 0.22 + swayShift, -s * 0.92);
-      c.bezierCurveTo(
-        s * 0.95,
-        -s * 0.55,
-        s * 0.95,
-        s * 0.45,
-        0,
-        s * 0.85
-      );
-      c.closePath();
-
-      const grad = c.createLinearGradient(0, -s, 0, s * 0.85);
-      grad.addColorStop(0, p.palette[1]);
-      grad.addColorStop(1, p.palette[0]);
-
-      c.globalAlpha = p.opacity;
-      c.fillStyle = grad;
-      c.fill();
-
-      // Delicate crochet stitch rib along center
-      c.beginPath();
-      c.setLineDash([1.8, 2]);
-      c.moveTo(0, s * 0.55);
-      c.quadraticCurveTo(swayShift * 0.45, -s * 0.1, swayShift * 0.65, -s * 0.58);
-      c.strokeStyle = p.palette[2];
-      c.globalAlpha = p.opacity * 0.26;
-      c.lineWidth = 0.85;
-      c.stroke();
-      c.setLineDash([]);
-      c.restore();
-    };
-
-    // Knotted 6-petal cream crochet floret with warm golden center
-    const drawCrochetFloret = (c: CanvasRenderingContext2D, p: BotanicalParticle) => {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(p.rotation);
-      c.globalAlpha = p.opacity * 0.9;
-
-      const r = p.size * 0.56;
-      const petalW = r * 0.52;
-      const petalH = r * 0.85;
-
-      for (let i = 0; i < 6; i++) {
-        c.save();
-        c.rotate((i * Math.PI * 2) / 6);
-        c.beginPath();
-        c.ellipse(0, -r * 0.88, petalW, petalH, 0, 0, Math.PI * 2);
-        c.fillStyle = '#FFFDF6';
-        c.fill();
-        c.strokeStyle = 'rgba(100, 22, 35, 0.16)';
-        c.lineWidth = 0.75;
-        c.stroke();
-        c.restore();
-      }
-
-      // Warm golden yarn knot center
-      c.beginPath();
-      c.arc(0, 0, r * 0.52, 0, Math.PI * 2);
-      c.fillStyle = '#F7BE44';
-      c.fill();
-      c.strokeStyle = 'rgba(129, 27, 43, 0.25)';
-      c.lineWidth = 0.7;
-      c.stroke();
-      c.restore();
-    };
-
-    // Tiny 4-point handmade butter-gold star glint
-    const drawSparkle = (c: CanvasRenderingContext2D, p: BotanicalParticle) => {
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(p.rotation);
-      const pulse = 0.82 + 0.18 * Math.sin(p.flipAngle * 2);
-      c.scale(pulse, pulse);
-      c.globalAlpha = p.opacity * 0.8;
-
-      const s = p.size * 0.9;
       c.beginPath();
       c.moveTo(0, -s);
-      c.quadraticCurveTo(s * 0.15, -s * 0.15, s, 0);
-      c.quadraticCurveTo(s * 0.15, s * 0.15, 0, s);
-      c.quadraticCurveTo(-s * 0.15, s * 0.15, -s, 0);
-      c.quadraticCurveTo(-s * 0.15, -s * 0.15, 0, -s);
+      c.quadraticCurveTo(s * 0.18, -s * 0.18, s, 0);
+      c.quadraticCurveTo(s * 0.18, s * 0.18, 0, s);
+      c.quadraticCurveTo(-s * 0.18, s * 0.18, -s, 0);
+      c.quadraticCurveTo(-s * 0.18, -s * 0.18, 0, -s);
       c.closePath();
 
-      c.fillStyle = '#F7BE44';
+      c.globalAlpha = p.opacity * 0.92;
+      c.fillStyle = p.variant === 0 ? '#F59E0B' : '#FEF08A';
       c.fill();
+      c.lineWidth = 0.85;
+      c.strokeStyle = p.variant === 0 ? '#B45309' : '#D97706';
+      c.stroke();
+      c.restore();
+    };
+
+    // Soft frosted winter snow puff
+    const drawSnowFlurry = (c: CanvasRenderingContext2D, p: SnowflakeParticle) => {
+      c.save();
+      c.translate(p.x, p.y);
+      c.globalAlpha = p.opacity * 0.88;
+      c.beginPath();
+      c.arc(0, 0, p.size, 0, Math.PI * 2);
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(125, 211, 252, 0.75)';
+      c.stroke();
       c.restore();
     };
 
@@ -293,36 +365,38 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
             );
       const lifeFactor = enterFactor * exitFactor;
 
-      let anyInViewport = false;
+      let anyInBounds = false;
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.vx *= Math.pow(p.drag, frameScale);
-        p.vy = Math.min(p.terminalVy, p.vy + p.gravity * frameScale);
+        p.vy *= Math.pow(p.drag, frameScale);
 
         const sway = Math.sin(elapsedSec * p.swaySpeed + p.swayOffset) * p.swayAmplitude;
-        p.x += (p.vx + sway) * frameScale;
-        p.y += p.vy * frameScale;
+        p.x += (p.vx + p.swayDirX * sway) * frameScale;
+        p.y += (p.vy + p.swayDirY * sway) * frameScale;
         p.rotation += p.rotationSpeed * frameScale;
-        p.flipAngle += p.flipSpeed * frameScale;
+        p.twinklePhase += p.twinkleSpeed * frameScale;
         p.opacity = p.baseOpacity * lifeFactor;
 
-        if (p.y < height + 40 && p.x > -60 && p.x < width + 60) {
-          anyInViewport = true;
+        if (p.y > -80 && p.y < height + 80 && p.x > -80 && p.x < width + 80) {
+          anyInBounds = true;
           if (p.opacity > 0.01) {
-            if (p.kind === 'floret') {
-              drawCrochetFloret(ctx, p);
-            } else if (p.kind === 'sparkle') {
-              drawSparkle(ctx, p);
+            if (p.kind === 'crystal') {
+              drawCrystal(ctx, p);
+            } else if (p.kind === 'star') {
+              drawChristmasStar(ctx, p);
+            } else if (p.kind === 'flurry') {
+              drawSnowFlurry(ctx, p);
             } else {
-              drawStitchedPetal(ctx, p);
+              drawSnowflake(ctx, p);
             }
           }
         }
       }
 
-      if (elapsedSec >= TOTAL_DURATION_SEC || (elapsedSec > FADE_IN_SEC && !anyInViewport)) {
+      if (elapsedSec >= TOTAL_DURATION_SEC || (elapsedSec > FADE_IN_SEC + 0.6 && !anyInBounds)) {
         ctx.clearRect(0, 0, width, height);
-        setIsBurstActive(false);
+        setBurstSequence(0);
         return;
       }
 
@@ -335,7 +409,7 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', sizeCanvas);
     };
-  }, [isBurstActive, triggerKey]);
+  }, [burstSequence]);
 
   return (
     <>
@@ -350,12 +424,12 @@ export const DynamicScrollBackground: React.FC<DynamicScrollBackgroundProps> = (
         <div className="absolute top-[88%] -right-[10%] w-[280px] sm:w-[550px] h-[280px] sm:h-[550px] rounded-full bg-[#FFEDD5]/30 blur-[40px] sm:blur-[90px] transform-gpu" />
       </div>
 
-      {/* 2. One-Shot Welcoming Crochet Botanical Flutter on Page Open */}
-      {isBurstActive && (
+      {/* 2. Christmas Snowflake Flurry (plays only on site entry & cart addition) */}
+      {burstSequence > 0 && (
         <canvas
           ref={canvasRef}
-          data-testid="welcome-petals-canvas"
-          className="fixed inset-0 w-full h-full pointer-events-none select-none z-20"
+          data-testid="christmas-snowflakes-canvas"
+          className="fixed inset-0 w-full h-full pointer-events-none select-none z-[60]"
           style={{ width: '100%', height: '100%' }}
           aria-hidden="true"
         />

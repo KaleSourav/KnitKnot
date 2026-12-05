@@ -71,7 +71,6 @@ function AppInner() {
     }
     return 'home';
   });
-  const [welcomeBurstKey, setWelcomeBurstKey] = useState<number>(1);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(() => {
@@ -402,9 +401,6 @@ function AppInner() {
       lastHandledMarkerRef.current = `${window.location.hash}::${nextKey}`;
       saveScrollY(nextKey, 0, true);
       pendingNavScrollRef.current = { mode: 'push', targetY: 0 };
-      if (page !== currentPage) {
-        setWelcomeBurstKey((prev) => prev + 1);
-      }
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -448,8 +444,8 @@ function AppInner() {
         />
       )}
 
-      {/* One-Shot Welcoming Petal Shower on Page Open (stops automatically) */}
-      <DynamicScrollBackground triggerKey={welcomeBurstKey} />
+      {/* Christmas Snowflake Flurry (plays on site entry and cart add only) */}
+      <DynamicScrollBackground />
 
       {/* 3. Main Content: Dedicated Page Routing */}
       <main className="relative z-10 flex-1">
