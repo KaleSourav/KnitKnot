@@ -1,7 +1,7 @@
 import React from 'react';
 import { REWARD_TIERS, calculateCartRewards } from '../../shared/rewardTiers';
 import { hasCompletedOrderBefore } from '../utils/customerPromo';
-import { DaisyIcon, SparkleIcon, YarnSpoolIcon, CheckStrokeIcon } from './ArtisanIcons';
+import { SparkleIcon, YarnSpoolIcon, CheckStrokeIcon } from './ArtisanIcons';
 
 interface RewardMilestoneBarProps {
   subtotal: number;
@@ -10,9 +10,9 @@ interface RewardMilestoneBarProps {
 }
 
 /**
- * Knotsnco "Stitch & Bloom Reward Trail" Progress Bar:
- * Free Shipping included on all orders · ₹1,499 10% OFF -> ₹2,499 20% OFF
- * Thresholds sit above woven yarn stations with bloom medallions on the track and reward labels below.
+ * Slim Stitch & Bloom Reward Trail Progress Bar:
+ * Compact single-band status + progress track so the cart workable area stays spacious.
+ * Free shipping on all orders · ₹1,499 -> 10% OFF · ₹2,499 -> 20% OFF
  */
 export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   subtotal,
@@ -27,28 +27,27 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   if (subtotal <= 0) {
     statusMessage = (
       <span>
-        Free shipping on all orders! Shop <strong className="text-[#811B2B]">₹1,499+</strong> for up to{' '}
-        <strong className="text-emerald-700">20% OFF</strong>!
+        Free shipping included! Shop <strong className="text-[#811B2B]">₹1,499+</strong> for{' '}
+        <strong className="text-emerald-700">up to 20% OFF</strong>
       </span>
     );
   } else if (rewards.nextTier) {
     const prefix =
       rewards.discountPercent > 0
-        ? `${rewards.discountPercent}% Off active! `
-        : 'Free shipping included! ';
+        ? `${rewards.discountPercent}% OFF active! `
+        : 'Free shipping! ';
     statusMessage = (
       <span>
-        {prefix}
-        Add <strong className="text-[#811B2B]">₹{rewards.amountToNextTier.toLocaleString('en-IN')}</strong> to{' '}
-        <strong className="text-[#641623]">{rewards.nextTier.label}</strong>
+        {prefix}Add <strong className="text-[#811B2B]">₹{rewards.amountToNextTier.toLocaleString('en-IN')}</strong> for{' '}
+        <strong className="text-[#641623]">{rewards.nextTier.shortLabel}</strong>
       </span>
     );
   } else {
     statusMessage = (
       <span className="text-emerald-800 font-bold">
-        Free shipping + 20% OFF unlocked!{' '}
+        20% OFF + Free shipping unlocked!{' '}
         <span className="whitespace-nowrap">
-          Saving <strong className="text-emerald-700">₹{rewards.discountAmount.toLocaleString('en-IN')}</strong>
+          (Save <strong className="text-emerald-700">₹{rewards.discountAmount.toLocaleString('en-IN')}</strong>)
         </span>
       </span>
     );
@@ -56,34 +55,30 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
 
   return (
     <div
-      className={`bg-gradient-to-b from-[#FFFDF4] to-[#FFF9E6]/80 border-b border-[#641623]/12 ${
-        compact ? 'px-3 py-2.5 rounded-2xl border' : 'px-4 sm:px-5 py-3'
+      data-testid="reward-milestone-bar"
+      className={`bg-gradient-to-b from-[#FFFDF4] to-[#FFF9E6]/85 border-b border-[#641623]/12 ${
+        compact ? 'px-3 py-2 rounded-xl border' : 'px-4 sm:px-5 py-2 sm:py-2.5'
       }`}
     >
-      {/* Top Encouraging Prompt */}
+      {/* Line 1: Crisp encouragement copy */}
       <div
         role="status"
         aria-live="polite"
         className={`flex items-center justify-center gap-1.5 text-center font-medium text-[#2D2424] ${
-          compact ? 'text-[11px] mb-2' : 'text-xs sm:text-[13px] mb-2.5'
+          compact ? 'text-[11px] mb-1.5' : 'text-xs mb-1.5'
         }`}
       >
         {rewards.nextTier ? (
-          <YarnSpoolIcon className="w-4 h-4 text-[#811B2B] shrink-0" />
+          <YarnSpoolIcon className="w-3.5 h-3.5 text-[#811B2B] shrink-0" />
         ) : (
-          <SparkleIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+          <SparkleIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
         )}
-        {statusMessage}
+        <span className="truncate">{statusMessage}</span>
       </div>
 
-      {/* Stitch Trail with Thresholds Above, Yarn Track Through Medallions, Labels Below */}
-      <div className="relative">
-        {/* Track anchored along the vertical center of the medallions */}
-        <div
-          className={`relative z-0 px-2 ${
-            compact ? 'translate-y-[38px]' : 'translate-y-[42px]'
-          }`}
-        >
+      {/* Line 2: Slim progress bar + inline milestone pills */}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0">
           <progress
             className="knots-reward-progress"
             value={Math.min(100, Math.max(0, Math.round(rewards.progressPercent)))}
@@ -92,65 +87,23 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
           />
         </div>
 
-        {/* 2 Stitched Discount Milestone Stations */}
-        <div className="relative z-10 grid grid-cols-2 gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {REWARD_TIERS.map((tier) => {
             const isUnlocked = subtotal >= tier.threshold;
             return (
-              <div key={tier.id} className="flex flex-col items-center text-center">
-                {/* Threshold Pill Above Track */}
-                <span
-                  className={`mb-1 px-1.5 py-0.5 rounded-full font-extrabold tracking-tight leading-none transition-colors ${
-                    compact ? 'text-[9px]' : 'text-[10px]'
-                  } ${
-                    isUnlocked
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                      : 'bg-white text-[#811B2B] border border-[#641623]/15'
-                  }`}
-                >
-                  ₹{tier.threshold.toLocaleString('en-IN')}
+              <span
+                key={tier.id}
+                className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold border leading-none transition-colors ${
+                  isUnlocked
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : 'bg-white text-[#641623]/80 border-[#641623]/15'
+                }`}
+              >
+                {isUnlocked && <CheckStrokeIcon className="w-2.5 h-2.5 text-emerald-700" />}
+                <span>
+                  ₹{tier.threshold.toLocaleString('en-IN')} · {tier.id === 'discount-10' ? '10%' : '20%'}
                 </span>
-
-                {/* Circular / Bloom Medallion on Track */}
-                <div
-                  className={`relative flex items-center justify-center rounded-full border-2 transition-all duration-300 shadow-xs ${
-                    compact ? 'w-9 h-9' : 'w-10 h-10'
-                  } ${
-                    isUnlocked
-                      ? 'bg-[#FCE2EB] border-emerald-600 text-emerald-700 scale-105 shadow-[0_2px_10px_rgba(21,128,61,0.22)]'
-                      : 'bg-white border-[#641623]/25 text-[#641623]/75'
-                  }`}
-                >
-                  {tier.id === 'discount-10' ? (
-                    <span className={`font-extrabold ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
-                      10%
-                    </span>
-                  ) : (
-                    <div className="flex flex-col items-center leading-none">
-                      <DaisyIcon className={compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} />
-                      <span className="text-[8px] font-black -mt-0.5">20%</span>
-                    </div>
-                  )}
-
-                  {isUnlocked && (
-                    <span
-                      aria-label={`${tier.label} unlocked`}
-                      className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs"
-                    >
-                      <CheckStrokeIcon className="w-2.5 h-2.5" />
-                    </span>
-                  )}
-                </div>
-
-                {/* Reward Label Below */}
-                <span
-                  className={`mt-1 font-bold leading-tight ${
-                    compact ? 'text-[9.5px]' : 'text-[10.5px]'
-                  } ${isUnlocked ? 'text-emerald-800' : 'text-[#2D2424]/80'}`}
-                >
-                  {tier.shortLabel}
-                </span>
-              </div>
+              </span>
             );
           })}
         </div>

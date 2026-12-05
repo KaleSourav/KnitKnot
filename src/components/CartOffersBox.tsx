@@ -17,7 +17,8 @@ interface CartOffersBoxProps {
 }
 
 /**
- * Interactive Coupon Code Input + Expandable Craft Voucher Offers Sheet.
+ * Calm, Spacious Coupon Code & Craft Offers Panel:
+ * Keeps auto-applied promo status to one crisp row and expands input/offers only on demand.
  */
 export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
   subtotal,
@@ -39,39 +40,84 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
     e.preventDefault();
     if (!couponInput.trim()) return;
     applyPromoCode(couponInput.trim());
-    setIsInputOpen(true);
+    setIsInputOpen(false);
   };
+
+  const hasErrorFeedback =
+    rewards.promoFeedback &&
+    rewards.promoFeedback.status !== 'applied' &&
+    rewards.promoFeedback.status !== 'superseded_by_tier';
 
   return (
     <div
-      className={`rounded-2xl bg-white border border-[#641623]/15 shadow-2xs overflow-hidden ${
+      data-testid="cart-offers-box"
+      className={`rounded-2xl bg-white border border-[#641623]/12 shadow-2xs overflow-hidden ${
         compact ? 'text-xs' : 'text-xs sm:text-sm'
       }`}
     >
-      {/* 1. Collapsible Enter Coupon Code Trigger */}
-      <div className="p-3">
-        <button
-          type="button"
-          onClick={() => setIsInputOpen((prev) => !prev)}
-          className="w-full flex items-center justify-between text-left font-bold text-[#811B2B] cursor-pointer"
-        >
-          <span className="flex items-center gap-1.5 text-xs">
-            <CouponTagIcon className="w-3.5 h-3.5 text-[#811B2B] shrink-0" />
-            <span>Enter coupon code</span>
-            {rewards.discountCode && (
-              <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold">
-                {rewards.discountCode} ACTIVE
+      {/* 1. Clean Single-Row Coupon Bar (expands input only on tap) */}
+      <div className={compact ? 'p-3' : 'px-4 py-3.5'}>
+        {rewards.discountCode && !isInputOpen ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <CheckStrokeIcon className="w-3.5 h-3.5" />
               </span>
-            )}
-          </span>
-          <ChevronIcon
-            direction={isInputOpen ? 'up' : 'down'}
-            className="w-3.5 h-3.5 text-[#641623]/75 shrink-0"
-          />
-        </button>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-[13px] font-bold text-[#2D2424] truncate">
+                  {rewards.discountCode} applied{' '}
+                  <span className="text-emerald-700 font-extrabold">
+                    (-₹{rewards.discountAmount.toLocaleString('en-IN')})
+                  </span>
+                </p>
+              </div>
+            </div>
 
-        {(isInputOpen || appliedPromoCode) && (
-          <form onSubmit={handleApplySubmit} className="mt-2.5 flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setIsInputOpen(true)}
+                className="text-[#641623] hover:underline cursor-pointer"
+              >
+                Change
+              </button>
+              {appliedPromoCode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearPromoCode();
+                    setCouponInput('');
+                  }}
+                  aria-label="Remove coupon code"
+                  className="text-[#641623]/60 hover:text-[#641623] cursor-pointer"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsInputOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between text-left font-bold text-[#641623] cursor-pointer"
+          >
+            <span className="flex items-center gap-2 text-xs sm:text-[13px]">
+              <CouponTagIcon className="w-4 h-4 text-[#811B2B] shrink-0" />
+              <span>Have a coupon code?</span>
+            </span>
+            <span className="text-xs font-semibold text-[#811B2B] flex items-center gap-1">
+              <span>{isInputOpen ? 'Close' : 'Enter code'}</span>
+              <ChevronIcon
+                direction={isInputOpen ? 'up' : 'down'}
+                className="w-3.5 h-3.5 text-[#641623]/75 shrink-0"
+              />
+            </span>
+          </button>
+        )}
+
+        {isInputOpen && (
+          <form onSubmit={handleApplySubmit} className="mt-3 flex items-center gap-2">
             <input
               type="text"
               value={couponInput}
@@ -83,72 +129,54 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
             <button
               type="submit"
               disabled={!couponInput.trim()}
-              className="px-3.5 py-2 rounded-xl bg-[#641623] hover:bg-[#52121c] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 shrink-0"
+              className="px-4 py-2 rounded-xl bg-[#641623] hover:bg-[#52121c] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-45 shrink-0"
             >
               Apply
             </button>
-            {appliedPromoCode && (
-              <button
-                type="button"
-                onClick={() => {
-                  clearPromoCode();
-                  setCouponInput('');
-                }}
-                aria-label="Remove coupon code"
-                className="px-2.5 py-2 rounded-xl border border-[#641623]/20 text-[11px] font-bold text-[#641623] hover:bg-[#FCE2EB]/60 cursor-pointer shrink-0"
-              >
-                Clear
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setIsInputOpen(false)}
+              className="px-2.5 py-2 rounded-xl border border-[#641623]/20 text-[11px] font-semibold text-[#641623] hover:bg-[#FCE2EB]/50 cursor-pointer shrink-0"
+            >
+              Cancel
+            </button>
           </form>
         )}
 
-        {rewards.promoFeedback && (
-          <p
-            className={`mt-2 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg ${
-              rewards.promoFeedback.status === 'applied' ||
-              rewards.promoFeedback.status === 'superseded_by_tier'
-                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'
-            }`}
-          >
+        {hasErrorFeedback && rewards.promoFeedback && (
+          <p className="mt-2.5 text-[11px] font-semibold px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
             {rewards.promoFeedback.message}
           </p>
         )}
       </div>
 
-      {/* 2. View All Craft Offers Trigger & Inline Drawer */}
+      {/* 2. Clean Craft Offers Row */}
       <div className="border-t border-[#641623]/10 bg-[#FFFBF7]">
         <button
           type="button"
           onClick={() => setIsOffersOpen((prev) => !prev)}
-          className="w-full px-3 py-2.5 flex items-center justify-between hover:bg-[#FFF5CC]/50 transition-colors cursor-pointer"
+          className={`w-full flex items-center justify-between hover:bg-[#FFF5CC]/45 transition-colors cursor-pointer ${
+            compact ? 'px-3 py-2.5' : 'px-4 py-3'
+          }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-xl bg-[#FCE2EB] text-[#641623] flex items-center justify-center shrink-0">
-              <CraftOfferTicketIcon className="w-4 h-4" />
-            </span>
-            <div className="text-left min-w-0">
-              <p className="text-xs font-bold text-[#2D2424] leading-tight">View all Craft Offers</p>
-              <p className="text-[10px] text-[#2D2424]/60 truncate">
-                Stitched Tier Rewards &amp; Coupon Passes
-              </p>
-            </div>
-          </div>
+          <span className="flex items-center gap-2 text-xs sm:text-[13px] font-bold text-[#2D2424]">
+            <CraftOfferTicketIcon className="w-4 h-4 text-[#811B2B] shrink-0" />
+            <span>View Craft Offers</span>
+          </span>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-5 h-5 rounded-full bg-[#811B2B] text-white text-[10px] font-bold flex items-center justify-center">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641623]">
+            <span className="px-2 py-0.5 rounded-full bg-[#FCE2EB] text-[#641623] text-[11px] font-bold leading-none">
               {CRAFT_OFFERS.length}
             </span>
             <ChevronIcon
               direction={isOffersOpen ? 'down' : 'right'}
               className="w-3.5 h-3.5 text-[#641623]"
             />
-          </div>
+          </span>
         </button>
 
         {isOffersOpen && (
-          <div className="px-3 pb-3 space-y-2 border-t border-[#641623]/10 pt-2.5 bg-[#FFFDF6]">
+          <div className="px-3.5 sm:px-4 pb-3.5 space-y-2.5 border-t border-[#641623]/10 pt-3 bg-[#FFFDF6]">
             {CRAFT_OFFERS.map((offer) => {
               const isWelcomeLocked = offer.code === 'WELCOME5' && isReturningLocal;
               const isUnlocked = subtotal >= offer.minSubtotal && !isWelcomeLocked;
@@ -158,7 +186,7 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
               return (
                 <div
                   key={offer.code}
-                  className={`p-2.5 rounded-xl border border-dashed flex items-center justify-between gap-2 ${
+                  className={`p-3 rounded-xl border border-dashed flex items-center justify-between gap-2.5 ${
                     isCurrentlyActive
                       ? 'bg-emerald-50/70 border-emerald-400'
                       : isWelcomeLocked
@@ -175,10 +203,10 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
                         {offer.badgeText}
                       </span>
                     </div>
-                    <p className="text-[11px] font-bold text-[#2D2424] mt-1 leading-snug">
+                    <p className="text-xs font-bold text-[#2D2424] mt-1 leading-snug">
                       {offer.title}
                     </p>
-                    <p className="text-[10px] text-[#2D2424]/65 leading-tight">
+                    <p className="text-[11px] text-[#2D2424]/65 leading-tight mt-0.5">
                       {isWelcomeLocked
                         ? 'Available on first order only'
                         : isUnlocked
@@ -193,9 +221,9 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
                     onClick={() => {
                       setCouponInput(offer.code);
                       applyPromoCode(offer.code);
-                      setIsInputOpen(true);
+                      setIsInputOpen(false);
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-all ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition-all ${
                       isCurrentlyActive
                         ? 'bg-emerald-600 text-white cursor-default'
                         : isWelcomeLocked
@@ -210,7 +238,7 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
                     ) : isCurrentlyActive ? (
                       <span className="inline-flex items-center gap-1">
                         <span>Applied</span>
-                        <CheckStrokeIcon className="w-2.5 h-2.5" />
+                        <CheckStrokeIcon className="w-3 h-3" />
                       </span>
                     ) : (
                       'Apply'
