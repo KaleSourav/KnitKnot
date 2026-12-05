@@ -7300,24 +7300,33 @@ async function createShopifyAdminOrder(order, razorpayPaymentId) {
   };
 }
 async function shopifyCustomerHasPriorOrders(email, phone) {
-  const normEmail = (email || "").trim().toLowerCase();
+  const safeEmail = (email || "").replace(/["\\]/g, "").trim().toLowerCase();
   const digits = (phone || "").replace(/\D/g, "");
   const normPhone = digits.length >= 10 ? digits.slice(-10) : "";
-  if (!normEmail && !normPhone) return false;
+  if (!safeEmail && !normPhone) return false;
   try {
     const { storeDomain, apiVersion } = getShopifyAdminConfig();
     const adminAccessToken = await getShopifyAdminAccessToken();
     if (adminAccessToken === "mock_admin_token") {
       return false;
     }
-    const clauses = [];
-    if (normEmail) clauses.push(`email:${normEmail}`);
-    if (normPhone) clauses.push(`phone:*${normPhone}`);
-    const queryStr = clauses.join(" OR ");
     const endpoint = `https://${storeDomain}/admin/api/${apiVersion}/graphql.json`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3500);
     try {
+      const queries = [];
+      const variables = {};
+      const varDecls = [];
+      if (safeEmail) {
+        varDecls.push("$qEmail: String!");
+        variables.qEmail = `status:any -status:cancelled email:"${safeEmail}"`;
+        queries.push(`byEmail: orders(first: 5, query: $qEmail) { edges { node { id displayFinancialStatus } } }`);
+      }
+      if (normPhone) {
+        varDecls.push("$qPhone: String!");
+        variables.qPhone = `status:any -status:cancelled "${normPhone}"`;
+        queries.push(`byPhone: orders(first: 5, query: $qPhone) { edges { node { id displayFinancialStatus phone shippingAddress { phone } } } }`);
+      }
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -7326,25 +7335,24 @@ async function shopifyCustomerHasPriorOrders(email, phone) {
         },
         signal: controller.signal,
         body: JSON.stringify({
-          query: `
-            query checkCustomerOrders($q: String!) {
-              customers(first: 5, query: $q) {
-                edges {
-                  node {
-                    id
-                    numberOfOrders
-                  }
-                }
-              }
-            }
-          `,
-          variables: { q: queryStr }
+          query: `query(${varDecls.join(", ")}) { ${queries.join(" ")} }`,
+          variables
         })
       });
       if (!res.ok) return false;
       const json = await res.json();
-      const edges = json?.data?.customers?.edges || [];
-      return edges.some((edge) => Number(edge?.node?.numberOfOrders || 0) > 0);
+      const isConfirmedFinancialStatus = (st) => st !== "VOIDED" && st !== "REFUNDED" && st !== "EXPIRED";
+      const emailHits = (json?.data?.byEmail?.edges || []).filter(
+        (e) => isConfirmedFinancialStatus(e?.node?.displayFinancialStatus)
+      );
+      if (emailHits.length > 0) return true;
+      const phoneHits = (json?.data?.byPhone?.edges || []).filter((e) => {
+        if (!isConfirmedFinancialStatus(e?.node?.displayFinancialStatus)) return false;
+        const p1 = (e?.node?.phone || "").replace(/\D/g, "").slice(-10);
+        const p2 = (e?.node?.shippingAddress?.phone || "").replace(/\D/g, "").slice(-10);
+        return p1 === normPhone || p2 === normPhone;
+      });
+      return phoneHits.length > 0;
     } finally {
       clearTimeout(timer);
     }
