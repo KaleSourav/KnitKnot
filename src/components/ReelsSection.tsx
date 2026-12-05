@@ -188,12 +188,12 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
             href="https://www.instagram.com/knotsnco._/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 sm:gap-2 text-[#641623] font-semibold text-xs sm:text-base md:text-lg transition-all duration-200 py-1 px-2 sm:px-2.5 rounded-full hover:bg-[#641623]/[0.06] flex-shrink-0"
-            aria-label="Visit @knotsnco._ on Instagram"
+            className="group inline-flex items-center gap-2 sm:gap-2.5 bg-[#FFE9A7] hover:bg-[#F7BE44] text-[#641623] font-semibold text-[11px] sm:text-sm md:text-base transition-all duration-200 py-1.5 px-2.5 sm:py-2 sm:px-3.5 rounded-full shadow-[0_3px_10px_rgba(100,22,35,0.12)] hover:shadow-[0_6px_18px_rgba(100,22,35,0.2)] border border-[#641623]/15 hover:border-[#641623]/30 flex-shrink-0 active:scale-95"
+            aria-label="Join our community on Instagram — @knotsnco._"
           >
-            <div className="w-4 h-4 sm:w-6 sm:h-6 flex items-center justify-center flex-shrink-0">
+            <div className="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center flex-shrink-0">
               <svg
-                className="w-full h-full text-[#641623] transition-transform duration-200 group-hover:scale-105"
+                className="w-full h-full text-[#641623] transition-transform duration-200 group-hover:scale-110"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -206,11 +206,16 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
               </svg>
             </div>
-            <span className="tracking-tight underline decoration-[#811B2B]/45 decoration-[1.5px] underline-offset-4 group-hover:decoration-[#641623]">
-              @knotsnco._
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-['Fredoka'] font-bold tracking-tight whitespace-nowrap">
+                Join our Gram
+              </span>
+              <span className="text-[9px] sm:text-[11px] md:text-xs font-medium text-[#641623]/70 whitespace-nowrap mt-0.5">
+                @knotsnco._
+              </span>
+            </div>
             <ArrowUpRight
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B]/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#641623]"
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#811B2B] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </a>
