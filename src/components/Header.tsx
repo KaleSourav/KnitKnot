@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Gift, HandHeart } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
 import { getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
@@ -31,7 +32,11 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen) {
+      document.body.style.overflow = '';
+      return;
+    }
+    document.body.style.overflow = 'hidden';
     closeMenuBtnRef.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -39,7 +44,10 @@ export const Header: React.FC<HeaderProps> = ({
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileMenuOpen]);
 
   // Dynamic category counts calculated in real-time matching Shopify Collections
@@ -101,7 +109,10 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="relative z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/50">
+    <header
+      data-testid="site-header"
+      className="sticky top-0 z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/60 shadow-[0_4px_14px_rgba(100,22,35,0.08)]"
+    >
       {/* Top Navbar Row: Clean 3-Column Grid for Balanced Mobile & Desktop View (Zero Logo-Icon Overlap) */}
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2.5 sm:pb-3 grid grid-cols-[1fr_auto_1fr] items-center relative min-h-[58px] sm:min-h-[70px]">
         {/* Left: Hamburger Menu Icon */}
@@ -379,14 +390,17 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Left-Side Navigation Menu Drawer (Slide-Over) */}
-      {mobileMenuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-          className="fixed inset-0 z-50 flex"
-        >
+      {/* Left-Side Navigation Menu Drawer (Portaled above sticky header, cart bar & mascot) */}
+      {mobileMenuOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            data-testid="nav-menu-drawer"
+            className="fixed inset-0 z-[70] flex font-['Fredoka']"
+          >
           {/* Backdrop Blur Overlay */}
           <div
             className="fixed inset-0 bg-[#380B12]/40 backdrop-blur-xs transition-opacity duration-300"
@@ -719,7 +733,8 @@ export const Header: React.FC<HeaderProps> = ({
               <p className="text-[11px]">Handcrafted with love by our dadis in Surat.</p>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

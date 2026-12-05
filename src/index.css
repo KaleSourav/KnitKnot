@@ -9,6 +9,14 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 100px;
+  }
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-top: 124px;
+    }
+  }
   body {
     font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #FBF8CF;
