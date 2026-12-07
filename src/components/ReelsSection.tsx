@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
 import { optimizeShopifyImageUrl } from '../utils/priceResolution';
 
@@ -75,8 +75,24 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
     REELS_DATA.reduce((acc, reel) => ({ ...acc, [reel.id]: true }), {})
   );
   const [unmutedReelId, setUnmutedReelId] = useState<string | null>(null);
+  const [activeControlReelId, setActiveControlReelId] = useState<string | null>(null);
+  const userPausedRef = useRef<{ [key: string]: boolean }>({});
+  const unmutedReelIdRef = useRef<string | null>(null);
+  const controlTimerRef = useRef<number | null>(null);
 
-  // Only autoplay visible reels in viewport and pause when scrolled away
+  useEffect(() => {
+    unmutedReelIdRef.current = unmutedReelId;
+  }, [unmutedReelId]);
+
+  useEffect(() => {
+    return () => {
+      if (controlTimerRef.current) {
+        window.clearTimeout(controlTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Only autoplay visible reels (unless user explicitly paused) and pause when scrolled away
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || typeof IntersectionObserver === 'undefined') return;
@@ -85,15 +101,25 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            Object.values(videoRefs.current).forEach((video) => {
-              if (video && video.paused) {
-                video.muted = true;
-                const p = video.play();
-                if (p) p.catch(() => {});
+            const nextPlaying: { [key: string]: boolean } = {};
+            REELS_DATA.forEach((reel) => {
+              const video = videoRefs.current[reel.id];
+              const isUserPaused = Boolean(userPausedRef.current[reel.id]);
+              if (video && !isUserPaused) {
+                video.muted = unmutedReelIdRef.current !== reel.id;
+                if (video.paused) {
+                  const p = video.play();
+                  if (p) p.catch(() => {});
+                }
+                nextPlaying[reel.id] = true;
+              } else {
+                nextPlaying[reel.id] = false;
               }
             });
+            setPlayingStates((prev) => ({ ...prev, ...nextPlaying }));
           } else {
-            Object.values(videoRefs.current).forEach((video) => {
+            REELS_DATA.forEach((reel) => {
+              const video = videoRefs.current[reel.id];
               if (video && !video.paused) {
                 video.pause();
               }
@@ -108,23 +134,41 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const togglePlay = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const flashControlsOverlay = (id: string) => {
+    setActiveControlReelId(id);
+    if (controlTimerRef.current) {
+      window.clearTimeout(controlTimerRef.current);
+    }
+    controlTimerRef.current = window.setTimeout(() => {
+      setActiveControlReelId((prev) => (prev === id ? null : prev));
+    }, 2200);
+  };
+
+  const togglePlay = (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     const video = videoRefs.current[id];
     if (!video) return;
 
-    if (video.paused) {
+    const currentlyPlaying = playingStates[id] ?? !video.paused;
+    if (currentlyPlaying) {
+      video.pause();
+      userPausedRef.current[id] = true;
+      setPlayingStates((prev) => ({ ...prev, [id]: false }));
+      setActiveControlReelId(id);
+      if (controlTimerRef.current) {
+        window.clearTimeout(controlTimerRef.current);
+      }
+    } else {
+      userPausedRef.current[id] = false;
       const p = video.play();
       if (p) p.catch(() => {});
       setPlayingStates((prev) => ({ ...prev, [id]: true }));
-    } else {
-      video.pause();
-      setPlayingStates((prev) => ({ ...prev, [id]: false }));
+      flashControlsOverlay(id);
     }
   };
 
-  const toggleSound = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const toggleSound = (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     const video = videoRefs.current[id];
     if (!video) return;
 
@@ -137,6 +181,9 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
       });
       video.muted = false;
       setUnmutedReelId(id);
+    }
+    if (playingStates[id] ?? true) {
+      flashControlsOverlay(id);
     }
   };
 
@@ -253,58 +300,119 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                 ? matchedProduct?.price ?? reel.fallbackPrice
                 : undefined;
 
+            const showCenterControls = !isPlaying || activeControlReelId === reel.id;
+
             return (
               <div
                 key={reel.id}
-                onClick={() => handleReelNavigate(reel)}
-                role="button"
-                tabIndex={0}
-                aria-label={`${cardTitle} — ${reel.ctaLabel}`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleReelNavigate(reel);
-                  }
-                }}
-                className="flex-shrink-0 w-[250px] sm:w-[270px] md:w-full h-[444px] sm:h-[480px] md:h-[515px] relative rounded-[20px] sm:rounded-[22px] overflow-hidden bg-[#2D2424]/10 border-2 border-[#FAF2E8]/90 shadow-[0_6px_20px_rgba(100,22,35,0.08)] hover:shadow-[0_16px_36px_rgba(100,22,35,0.16)] transition-all duration-300 snap-start group/card cursor-pointer"
+                data-testid={`reel-card-${reel.id}`}
+                className="flex-shrink-0 w-[250px] sm:w-[270px] md:w-full h-[444px] sm:h-[480px] md:h-[515px] relative rounded-[20px] sm:rounded-[22px] overflow-hidden bg-[#2D2424]/10 border-2 border-[#FAF2E8]/90 shadow-[0_6px_20px_rgba(100,22,35,0.08)] hover:shadow-[0_16px_36px_rgba(100,22,35,0.16)] transition-all duration-300 snap-start group/card"
               >
-                <video
-                  ref={(el) => {
-                    videoRefs.current[reel.id] = el;
+                {/* Tapping anywhere on the reel video surface toggles Play/Pause and reveals Play/Pause + Mute options */}
+                <div
+                  data-testid={`reel-tap-surface-${reel.id}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => togglePlay(reel.id, e)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      togglePlay(reel.id);
+                    }
                   }}
-                  src={reel.videoUrl}
-                  aria-label={reel.caption}
-                  preload="auto"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                />
+                  aria-label={`${isPlaying ? 'Pause' : 'Play'} reel: ${cardTitle}`}
+                  className="w-full h-full relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623]"
+                >
+                  <video
+                    ref={(el) => {
+                      videoRefs.current[reel.id] = el;
+                    }}
+                    src={reel.videoUrl}
+                    aria-label={reel.caption}
+                    preload="auto"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                  />
 
-                {/* Top Right Media Controls (Play/Pause + Sound) */}
+                  {/* Center Play/Pause + Mute Controls Overlay (appears cleanly on tap or while paused) */}
+                  {showCenterControls && (
+                    <div
+                      data-testid={`reel-tap-overlay-${reel.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none"
+                    >
+                      <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/25 shadow-xl text-white">
+                        <button
+                          type="button"
+                          data-testid={`reel-overlay-play-${reel.id}`}
+                          onClick={(e) => togglePlay(reel.id, e)}
+                          aria-label={isPlaying ? 'Pause reel' : 'Play reel'}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          {isPlaying ? (
+                            <>
+                              <Pause className="w-3.5 h-3.5 fill-current" />
+                              <span>Pause</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              <span>Play</span>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid={`reel-overlay-mute-${reel.id}`}
+                          onClick={(e) => toggleSound(reel.id, e)}
+                          aria-label={isUnmuted ? 'Mute audio' : 'Unmute audio'}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                            isUnmuted
+                              ? 'bg-[#F7BE44] text-[#641623]'
+                              : 'bg-white/15 hover:bg-white/25 text-white'
+                          }`}
+                        >
+                          {isUnmuted ? (
+                            <>
+                              <Volume2 className="w-3.5 h-3.5" />
+                              <span>Mute</span>
+                            </>
+                          ) : (
+                            <>
+                              <VolumeX className="w-3.5 h-3.5" />
+                              <span>Unmute</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Top Right Media Controls (Always-accessible Play/Pause + Mute) */}
                 <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
                   <button
                     onClick={(e) => togglePlay(reel.id, e)}
                     type="button"
+                    data-testid={`reel-top-play-${reel.id}`}
                     aria-label={isPlaying ? 'Pause reel' : 'Play reel'}
                     className="w-8 h-8 rounded-full bg-black/45 backdrop-blur-md text-white hover:bg-black/65 flex items-center justify-center transition-all duration-200 border border-white/25 hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     {isPlaying ? (
-                      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                        <rect x="6" y="4" width="4" height="16" rx="1" />
-                        <rect x="14" y="4" width="4" height="16" rx="1" />
-                      </svg>
+                      <Pause className="w-3.5 h-3.5 fill-current" />
                     ) : (
-                      <svg className="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M5 3l14 9-14 9V3z" />
-                      </svg>
+                      <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                     )}
                   </button>
 
                   <button
                     onClick={(e) => toggleSound(reel.id, e)}
                     type="button"
+                    data-testid={`reel-top-mute-${reel.id}`}
                     aria-label={isUnmuted ? 'Mute audio' : 'Unmute audio'}
                     className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-200 border border-white/25 hover:scale-105 active:scale-95 cursor-pointer ${
                       isUnmuted
@@ -313,33 +421,9 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                     }`}
                   >
                     {isUnmuted ? (
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                      </svg>
+                      <Volume2 className="w-4 h-4" />
                     ) : (
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
-                        <line x1="23" y1="9" x2="17" y2="15" />
-                        <line x1="17" y1="9" x2="23" y2="15" />
-                      </svg>
+                      <VolumeX className="w-4 h-4" />
                     )}
                   </button>
                 </div>
@@ -347,9 +431,12 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                 {/* Bottom Gradient Legibility Scrim */}
                 <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none" />
 
-                {/* Shoppable Product / Collection Bar */}
-                <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 z-20">
-                  <div className="flex items-center gap-2 sm:gap-2.5 p-2 rounded-xl bg-[#FFE9A7]/95 backdrop-blur-md border border-[#641623]/20 shadow-lg group-hover/card:border-[#641623]/50 transition-colors">
+                {/* Shoppable Product / Collection Bar (redirects ONLY on clicking Shop/View CTA button) */}
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 z-20"
+                >
+                  <div className="flex items-center gap-2 sm:gap-2.5 p-2 rounded-xl bg-[#FFE9A7]/95 backdrop-blur-md border border-[#641623]/20 shadow-lg transition-colors">
                     <img
                       src={cardImage}
                       alt={cardTitle}
@@ -367,10 +454,18 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                           : reel.fallbackSubtitle}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-[#641623] text-[#FFFDF8] text-[11px] font-semibold flex-shrink-0 group-hover/card:bg-[#811B2B] transition-colors">
+                    <button
+                      type="button"
+                      data-testid={`reel-shop-btn-${reel.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleReelNavigate(reel);
+                      }}
+                      className="inline-flex items-center gap-0.5 px-3 py-1.5 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FFFDF8] text-[11px] sm:text-xs font-semibold flex-shrink-0 shadow-xs active:scale-95 transition-all cursor-pointer"
+                    >
                       <span>{reel.ctaLabel}</span>
                       <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
-                    </span>
+                    </button>
                   </div>
                 </div>
               </div>
