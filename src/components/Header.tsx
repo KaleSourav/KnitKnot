@@ -23,8 +23,34 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { products } = useProducts();
   const closeMenuBtnRef = useRef<HTMLButtonElement>(null);
+  const fullHeaderRef = useRef<HTMLDivElement>(null);
+  const fullHeaderHeightRef = useRef<number>(129);
+
+  // Switch seamlessly into minimal fixed bar after scrolling past initial header without layout jump
+  useEffect(() => {
+    const syncScrollState = () => {
+      const y = window.scrollY;
+      setIsScrolled((prev) => {
+        if (!prev && y > 135) {
+          if (fullHeaderRef.current) {
+            fullHeaderHeightRef.current = fullHeaderRef.current.offsetHeight;
+          }
+          return true;
+        }
+        if (prev && y < 70) {
+          return false;
+        }
+        return prev;
+      });
+    };
+
+    syncScrollState();
+    window.addEventListener('scroll', syncScrollState, { passive: true });
+    return () => window.removeEventListener('scroll', syncScrollState);
+  }, []);
 
   const openMenuDrawer = () => {
     setIsShopDropdownOpen(currentPage === 'shop');
@@ -108,287 +134,347 @@ export const Header: React.FC<HeaderProps> = ({
     onNavigate?.('b2b');
   };
 
-  return (
-    <header
-      data-testid="site-header"
-      className="sticky top-0 z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/60 shadow-[0_4px_14px_rgba(100,22,35,0.08)]"
+  const renderHeaderIcons = (compact: boolean) => (
+    <div
+      className={`flex items-center justify-end text-[#641623] z-20 ${
+        compact ? 'gap-0.5 sm:gap-1.5 md:gap-2' : 'gap-0 sm:gap-2.5 md:gap-3.5'
+      }`}
     >
-      {/* Top Navbar Row: Clean 3-Column Grid for Balanced Mobile & Desktop View (Zero Logo-Icon Overlap) */}
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2.5 sm:pb-3 grid grid-cols-[1fr_auto_1fr] items-center relative min-h-[58px] sm:min-h-[70px]">
-        {/* Left: Hamburger Menu Icon */}
-        <div className="flex items-center justify-start z-20">
-          <button
-            onClick={openMenuDrawer}
-            className="p-1.5 sm:p-2 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 cursor-pointer"
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileMenuOpen}
-            title="Open Menu"
-          >
-            <svg
-              className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
-              viewBox="0 0 28 28"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <line x1="4" y1="7" x2="24" y2="7" />
-              <line x1="4" y1="14" x2="24" y2="14" />
-              <line x1="4" y1="21" x2="24" y2="21" />
+      {/* Search Icon */}
+      <button
+        onClick={onSearchClick}
+        className={`${compact ? 'p-1.5' : 'p-1 sm:p-2'} hover:opacity-80 transition-transform active:scale-95 cursor-pointer`}
+        aria-label="Search products"
+        title="Search"
+      >
+        <svg
+          className={compact ? 'w-[18px] h-[18px] sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6'}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </button>
+
+      {/* User Profile Icon */}
+      <button
+        className={`${compact ? 'p-1.5' : 'p-1 sm:p-2'} hover:opacity-80 transition-transform active:scale-95 cursor-pointer`}
+        aria-label="My Account"
+        title="Account"
+      >
+        <svg
+          className={compact ? 'w-[18px] h-[18px] sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6'}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </button>
+
+      {/* Cart Bag Icon with Cute Badge */}
+      <button
+        onClick={onCartClick}
+        className={`${compact ? 'p-1.5' : 'p-1 sm:p-2'} relative hover:opacity-80 transition-transform active:scale-95 cursor-pointer`}
+        aria-label="Shopping Cart"
+        title="Cart"
+      >
+        <svg
+          className={compact ? 'w-[18px] h-[18px] sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7'}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+
+        <span
+          className={`absolute rounded-full bg-[#641623] text-white font-bold flex items-center justify-center shadow-sm ${
+            compact
+              ? 'top-0.5 right-0.5 w-3.5 h-3.5 text-[9px]'
+              : 'top-0.5 right-0.5 sm:top-1 sm:right-1 w-4 h-4 text-[10px]'
+          }`}
+        >
+          {cartCount > 0 ? (
+            cartCount
+          ) : (
+            <svg className="w-2.5 h-2.5 fill-current" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>
-          </button>
-        </div>
+          )}
+        </span>
+      </button>
+    </div>
+  );
 
-        {/* Center: Brand Logo + Subtitle */}
-        <div className="flex flex-col items-center justify-center text-center z-10 px-1.5 sm:px-4">
-          <a
-            href="#/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate?.('home');
-            }}
-            className="inline-block transition-transform hover:scale-[1.03] active:scale-97 cursor-pointer"
+  const renderNavPills = (compact: boolean) => {
+    const pillPad = compact
+      ? 'px-2 py-0.5 md:px-3 md:py-1 text-[11px] md:text-xs'
+      : 'px-2.5 sm:px-3.5 py-1 text-xs sm:text-sm';
+    const iconSize = compact ? 'w-3 h-3 md:w-3.5 md:h-3.5' : 'w-3.5 h-3.5 sm:w-4 sm:h-4';
+
+    return (
+      <>
+        {/* 1. Shop all */}
+        <button
+          type="button"
+          onClick={() => onNavigate?.('shop', 'all')}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
+            currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
+              ? 'bg-[#811B2B] text-white shadow-xs'
+              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
+          }`}
+        >
+          <svg
+            className={`${iconSize} flex-shrink-0 transition-transform duration-300 group-hover:scale-110`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <img
-              src="/logo-knotsnco.png"
-              alt="knotsnco."
-              className="h-[26px] sm:h-11 md:h-13 w-auto object-contain drop-shadow-sm select-none"
-            />
-          </a>
-          <span className="text-[#641623] font-['Fredoka'] font-semibold text-[9.5px] sm:text-xs md:text-sm tracking-wide lowercase -mt-0.5 sm:mt-0.5 whitespace-nowrap select-none">
-            everything crochet
-          </span>
-        </div>
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span>Shop all</span>
+        </button>
 
-        {/* Right: Actions (Search, Profile, Cart) */}
-        <div className="flex items-center justify-end gap-0 sm:gap-2.5 md:gap-3.5 text-[#641623] z-20">
-          {/* Search Icon */}
-          <button
-            onClick={onSearchClick}
-            className="p-1 sm:p-2 hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
-            aria-label="Search products"
-            title="Search"
+        {/* 2. Dadi */}
+        <button
+          type="button"
+          onClick={() => onNavigate?.('artisans')}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
+            currentPage === 'artisans'
+              ? 'bg-[#811B2B] text-white shadow-xs'
+              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
+          }`}
+          title="Dadi - Our Artisans (200+)"
+        >
+          <HandHeart aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
+          <span>Dadi</span>
+        </button>
+
+        {/* 3. B2B Corporate Gifting */}
+        <button
+          type="button"
+          onClick={handleQuoteClick}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
+            currentPage === 'b2b'
+              ? 'bg-[#811B2B] text-white shadow-xs'
+              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
+          }`}
+          title="B2B & Corporate Gifting - Request a Bulk Quote"
+        >
+          <Gift aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
+          <span>B2B Gifting</span>
+        </button>
+
+        {/* 4. Story */}
+        <button
+          type="button"
+          onClick={handleStoryClick}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap`}
+          title="Knotsnco Brand Story"
+        >
+          <span>Story</span>
+        </button>
+
+        {/* 5. Contact us */}
+        <button
+          type="button"
+          onClick={handleContactClick}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap`}
+        >
+          <svg
+            className={`${iconSize} flex-shrink-0`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <svg
-              className="w-5 h-5 sm:w-6 sm:h-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </button>
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <circle cx="9" cy="10" r="1" fill="currentColor" />
+            <circle cx="12" cy="10" r="1" fill="currentColor" />
+            <circle cx="15" cy="10" r="1" fill="currentColor" />
+          </svg>
+          <span>Contact us</span>
+        </button>
 
-          {/* User Profile Icon */}
-          <button
-            className="p-1 sm:p-2 hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
-            aria-label="My Account"
-            title="Account"
+        {/* 6. More */}
+        <button
+          type="button"
+          onClick={openMenuDrawer}
+          aria-expanded={mobileMenuOpen}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap`}
+        >
+          <svg
+            className={`${iconSize} flex-shrink-0 text-[#811B2B] transition-transform duration-300 group-hover:rotate-90`}
+            viewBox="0 0 24 24"
+            fill="currentColor"
           >
-            <svg
-              className="w-5 h-5 sm:w-6 sm:h-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </button>
+            <path d="M12 2a3.5 3.5 0 00-3.5 3.5c0 .35.05.69.15 1A3.5 3.5 0 005.15 8.1 3.5 3.5 0 003.5 12 3.5 3.5 0 005.15 15.9a3.5 3.5 0 003.5 1.6c-.1.31-.15.65-.15 1A3.5 3.5 0 0012 22a3.5 3.5 0 003.5-3.5c0-.35-.05-.69-.15-1a3.5 3.5 0 003.5-1.6A3.5 3.5 0 0020.5 12a3.5 3.5 0 00-1.65-3.9 3.5 3.5 0 00-3.5-1.6c.1-.31.15-.65.15-1A3.5 3.5 0 0012 2zm0 7a3 3 0 100 6 3 3 0 000-6z" />
+          </svg>
+          <span>More</span>
+        </button>
+      </>
+    );
+  };
 
-          {/* Cart Bag Icon with Cute Badge */}
-          <button
-            onClick={onCartClick}
-            className="p-1 sm:p-2 relative hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
-            aria-label="Shopping Cart"
-            title="Cart"
-          >
-            <svg
-              className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-
-            {/* Cute Little Heart Badge */}
-            <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-4 h-4 rounded-full bg-[#641623] text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
-              {cartCount > 0 ? (
-                cartCount
-              ) : (
-                <svg
-                  className="w-2.5 h-2.5 fill-current"
-                  viewBox="0 0 24 24"
+  return (
+    <div style={isScrolled ? { minHeight: `${fullHeaderHeightRef.current}px` } : undefined}>
+      <header
+        ref={fullHeaderRef}
+        data-testid="site-header"
+        className={
+          isScrolled
+            ? 'fixed top-0 inset-x-0 z-30 w-full bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#641623]/15 shadow-[0_4px_18px_rgba(100,22,35,0.08)]'
+            : 'relative z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/60'
+        }
+      >
+        {isScrolled ? (
+          /* Minimal Scrolled Mode: Ultra-slim 1-row bar on Desktop (~56px), compact 2-strip on Mobile (~76px) */
+          <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-2 py-1.5 md:h-14 md:py-0">
+              {/* Left: Hamburger + Compact Brand Logo */}
+              <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <button
+                  onClick={openMenuDrawer}
+                  className="p-1.5 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
+                  aria-label="Toggle navigation menu"
+                  aria-expanded={mobileMenuOpen}
+                  title="Open Menu"
                 >
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-              )}
-            </span>
-          </button>
-        </div>
-      </div>
+                  <svg
+                    className="w-5 h-5 sm:w-6 sm:h-6"
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  >
+                    <line x1="4" y1="7" x2="24" y2="7" />
+                    <line x1="4" y1="14" x2="24" y2="14" />
+                    <line x1="4" y1="21" x2="24" y2="21" />
+                  </svg>
+                </button>
 
-      {/* Floating Pill Navigation Bar: [Shop all] [Story] [Contact us] [More] (Present on both Mobile & Desktop) */}
-      <div className="w-full relative z-20 -mb-4 px-2 sm:px-4 flex justify-center">
-        <div className="inline-flex items-center gap-1 sm:gap-2 bg-[#FFFDF6] border-[1.8px] border-[#641623]/25 rounded-full px-2 sm:px-4 py-1 sm:py-1.5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] max-w-full overflow-x-auto no-scrollbar">
-          
-          {/* 1. Shop all */}
-          <button
-            type="button"
-            onClick={() => onNavigate?.('shop', 'all')}
-            className={`group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
-              currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
-                ? 'bg-[#811B2B] text-white shadow-xs scale-102'
-                : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95'
-            }`}
-          >
-            <svg
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+                <a
+                  href="#/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate?.('home');
+                  }}
+                  className="inline-flex items-center cursor-pointer"
+                >
+                  <img
+                    src="/logo-knotsnco.png"
+                    alt="knotsnco."
+                    className="h-[22px] sm:h-7 w-auto object-contain select-none"
+                  />
+                </a>
+              </div>
+
+              {/* Desktop Inline Center Nav Links (replaces tall stacked second row while scrolled) */}
+              <nav
+                aria-label="Primary navigation"
+                className="hidden md:flex items-center gap-1 bg-[#FBF8CF]/75 border border-[#641623]/15 rounded-full px-2 py-1"
+              >
+                {renderNavPills(true)}
+              </nav>
+
+              {/* Right: Search, Profile, Cart */}
+              {renderHeaderIcons(true)}
+            </div>
+
+            {/* Mobile Scrolled Compact Nav Strip (left-aligned when wider than screen so no edge clipping) */}
+            <nav
+              aria-label="Mobile quick navigation"
+              className="md:hidden pb-1.5 flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar"
             >
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-            <span>Shop all</span>
-          </button>
+              <div className="inline-flex items-center gap-0.5 mx-auto">
+                {renderNavPills(true)}
+              </div>
+            </nav>
+          </div>
+        ) : (
+          /* Full Hero-Top Boutique Striped Header (at top of page) */
+          <>
+            <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2.5 sm:pb-3 grid grid-cols-[1fr_auto_1fr] items-center relative min-h-[58px] sm:min-h-[70px]">
+              {/* Left: Hamburger Menu Icon */}
+              <div className="flex items-center justify-start z-20">
+                <button
+                  onClick={openMenuDrawer}
+                  className="p-1.5 sm:p-2 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 cursor-pointer"
+                  aria-label="Toggle navigation menu"
+                  aria-expanded={mobileMenuOpen}
+                  title="Open Menu"
+                >
+                  <svg
+                    className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  >
+                    <line x1="4" y1="7" x2="24" y2="7" />
+                    <line x1="4" y1="14" x2="24" y2="14" />
+                    <line x1="4" y1="21" x2="24" y2="21" />
+                  </svg>
+                </button>
+              </div>
 
-          {/* 2. Make Your Own Bouquet (Interactive Flower Bar) - Hidden for now per user request */}
-          {/*
-          <button
-            type="button"
-            onClick={() => onNavigate?.('bouquet-builder')}
-            className={`group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
-              currentPage === 'bouquet-builder'
-                ? 'bg-[#811B2B] text-white shadow-xs scale-102'
-                : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95'
-            }`}
-            title="Make Your Own Bouquet - Interactive Flower Bar"
-          >
-            <span className="text-xs sm:text-sm">🌸</span>
-            <span>Make a Bouquet</span>
-          </button>
-          */}
+              {/* Center: Brand Logo + Subtitle */}
+              <div className="flex flex-col items-center justify-center text-center z-10 px-1.5 sm:px-4">
+                <a
+                  href="#/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate?.('home');
+                  }}
+                  className="inline-block transition-transform hover:scale-[1.03] active:scale-97 cursor-pointer"
+                >
+                  <img
+                    src="/logo-knotsnco.png"
+                    alt="knotsnco."
+                    className="h-[26px] sm:h-11 md:h-13 w-auto object-contain drop-shadow-sm select-none"
+                  />
+                </a>
+                <span className="text-[#641623] font-['Fredoka'] font-semibold text-[9.5px] sm:text-xs md:text-sm tracking-wide lowercase -mt-0.5 sm:mt-0.5 whitespace-nowrap select-none">
+                  everything crochet
+                </span>
+              </div>
 
-          {/* 3. Dadi (Dedicated Artisan Story Page) */}
-          <button
-            type="button"
-            onClick={() => onNavigate?.('artisans')}
-            className={`group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
-              currentPage === 'artisans'
-                ? 'bg-[#811B2B] text-white shadow-xs scale-102'
-                : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95'
-            }`}
-            title="Dadi - Our Artisans (200+)"
-          >
-            <HandHeart
-              aria-hidden="true"
-              strokeWidth={2.2}
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6"
-            />
-            <span>Dadi</span>
-          </button>
+              {/* Right: Actions (Search, Profile, Cart) */}
+              {renderHeaderIcons(false)}
+            </div>
 
-          {/* 3. B2B Corporate Gifting */}
-          <button
-            type="button"
-            onClick={handleQuoteClick}
-            className={`group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
-              currentPage === 'b2b'
-                ? 'bg-[#811B2B] text-white shadow-xs scale-102'
-                : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95'
-            }`}
-            title="B2B & Corporate Gifting - Request a Bulk Quote"
-          >
-            <Gift
-              aria-hidden="true"
-              strokeWidth={2.2}
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6"
-            />
-            <span>B2B Gifting</span>
-          </button>
-
-          {/* 4. Story (Scrolls to Brand Story on Homepage) */}
-          <button
-            type="button"
-            onClick={handleStoryClick}
-            className="group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap"
-            title="Knotsnco Brand Story"
-          >
-            <span>Story</span>
-          </button>
-
-          {/* 4. Contact us (Redirects/Scrolls to Footer) */}
-          <button
-            type="button"
-            onClick={handleContactClick}
-            className="group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap"
-          >
-            <svg
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:-translate-y-0.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              <circle cx="9" cy="10" r="1" fill="currentColor" />
-              <circle cx="12" cy="10" r="1" fill="currentColor" />
-              <circle cx="15" cy="10" r="1" fill="currentColor" />
-            </svg>
-            <span>Contact us</span>
-          </button>
-
-          {/* 4. More (Opens Left Side Navigation Menu Drawer) */}
-          <button
-            type="button"
-            onClick={openMenuDrawer}
-            aria-expanded={mobileMenuOpen}
-            className="group relative inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] hover:-translate-y-0.5 hover:shadow-xs active:translate-y-0 active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap"
-          >
-            {/* Cute 4-Petal Daisy Flower Icon that spins on hover */}
-            <svg
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-[#811B2B] transition-transform duration-300 group-hover:rotate-90 group-hover:scale-115"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 2a3.5 3.5 0 00-3.5 3.5c0 .35.05.69.15 1A3.5 3.5 0 005.15 8.1 3.5 3.5 0 003.5 12 3.5 3.5 0 005.15 15.9a3.5 3.5 0 003.5 1.6c-.1.31-.15.65-.15 1A3.5 3.5 0 0012 22a3.5 3.5 0 003.5-3.5c0-.35-.05-.69-.15-1a3.5 3.5 0 003.5-1.6A3.5 3.5 0 0020.5 12a3.5 3.5 0 00-1.65-3.9 3.5 3.5 0 00-3.5-1.6c.1-.31.15-.65.15-1A3.5 3.5 0 0012 2zm0 7a3 3 0 100 6 3 3 0 000-6z" />
-            </svg>
-            <span>More</span>
-            <svg
-              className="w-3 h-3 text-[#641623]/70 transition-transform duration-200 group-hover:translate-x-0.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-      </div>
+            {/* Floating Pill Navigation Bar */}
+            <div className="w-full relative z-20 -mb-4 px-2 sm:px-4 flex justify-center">
+              <div className="inline-flex items-center gap-1 sm:gap-2 bg-[#FFFDF6] border-[1.8px] border-[#641623]/25 rounded-full px-2 sm:px-4 py-1 sm:py-1.5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] max-w-full overflow-x-auto no-scrollbar">
+                {renderNavPills(false)}
+              </div>
+            </div>
+          </>
+        )}
 
       {/* Left-Side Navigation Menu Drawer (Portaled above sticky header, cart bar & mascot) */}
       {mobileMenuOpen &&
@@ -737,5 +823,6 @@ export const Header: React.FC<HeaderProps> = ({
         document.body
       )}
     </header>
+    </div>
   );
 };
