@@ -93,7 +93,8 @@ const SIGN_COPY: Record<
 };
 
 /**
- * Framed oak boutique wall sign matching Knotsnco's signature brand mark and typography.
+ * Framed oak boutique wall sign styled as a tactile atelier poster board featuring
+ * the Knotsnco mascot stamp, brand wordmark logo, taped top accent, and signature font pairing.
  */
 const OakWallSign: React.FC<{
   sign: (typeof SIGN_COPY)[CatalogSection];
@@ -101,49 +102,106 @@ const OakWallSign: React.FC<{
 }> = ({ sign, compact = false }) => (
   <div
     aria-hidden="true"
-    className={`absolute left-[34.8%] top-[7.6%] w-[30.0%] h-[30.5%] flex flex-col items-center justify-center text-center pointer-events-none select-none ${
-      compact ? 'px-2 pb-2.5 sm:px-4 sm:pb-3.5' : 'px-4 pb-[1.8%]'
+    className={`absolute left-[34.8%] top-[7.8%] w-[30.0%] h-[30.2%] flex items-center justify-center pointer-events-none select-none ${
+      compact ? 'px-1.5 pt-1 pb-2 sm:px-2.5 sm:pb-3' : 'px-[1.1%] pt-[0.6%] pb-[1.7%]'
     }`}
   >
-    <img
-      src="/logo-knotsnco.png"
-      alt=""
-      draggable={false}
-      className={
-        compact
-          ? 'h-[20px] sm:h-[27px] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
-          : 'h-[clamp(22px,2.45vw,36px)] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
-      }
-    />
+    {/* Inner Atelier Poster Card pinned inside the oak frame */}
     <div
-      className={
-        compact
-          ? 'w-12 sm:w-16 h-[1.5px] bg-[#641623]/20 rounded-full my-1 sm:my-1.5'
-          : 'w-[clamp(52px,5.6vw,88px)] h-[1.5px] bg-[#641623]/20 rounded-full my-[clamp(4px,0.55vw,8px)]'
-      }
-    />
-    <p
-      className={`font-['Fredoka'] font-bold text-[#641623] tracking-tight leading-[1.02] ${
-        compact
-          ? 'text-[17px] sm:text-[23px]'
-          : 'text-[clamp(19px,2.2vw,32px)]'
+      className={`relative w-full h-full flex items-center justify-center rounded-[6px] border border-dashed border-[#811B2B]/22 bg-gradient-to-br from-[#FFFDF7]/65 via-[#FFF8E8]/45 to-[#FCE8EC]/35 ${
+        compact ? 'px-2 py-1.5 gap-2 sm:px-3 sm:gap-3' : 'px-[3.6%] py-[2%] gap-[3.5%]'
       }`}
     >
-      {sign.prefix ? <span>{sign.prefix} </span> : null}
-      <span className="font-script font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2 mr-1">
-        {sign.scriptWord}
-      </span>
-      <span>{sign.suffix}</span>
-    </p>
-    <span
-      className={`font-['Fredoka'] font-semibold text-[#641623]/80 lowercase tracking-wide ${
-        compact
-          ? 'mt-0.5 sm:mt-1 text-[8.5px] sm:text-[10.5px]'
-          : 'mt-[clamp(3px,0.4vw,6px)] text-[clamp(9.5px,0.85vw,13px)]'
-      }`}
-    >
-      {sign.subtitle}
-    </span>
+      {/* Butter-yellow translucent washi tape strip holding top-center of poster */}
+      <span
+        className={`absolute -top-[5px] left-1/2 -translate-x-1/2 -rotate-1 rounded-[2px] bg-[#FFE24A]/85 border border-[#C69C1E]/35 shadow-[0_1px_2px_rgba(100,22,35,0.14)] ${
+          compact ? 'w-10 h-2 sm:w-12 sm:h-2.5' : 'w-[clamp(44px,5vw,70px)] h-[clamp(8px,0.8vw,11px)]'
+        }`}
+      />
+
+      {/* Four tiny stitch corner pin dots */}
+      <span className="absolute top-1.5 left-1.5 w-1 h-1 rounded-full bg-[#811B2B]/35" />
+      <span className="absolute top-1.5 right-1.5 w-1 h-1 rounded-full bg-[#811B2B]/35" />
+      <span className="absolute bottom-1.5 left-1.5 w-1 h-1 rounded-full bg-[#811B2B]/35" />
+      <span className="absolute bottom-1.5 right-1.5 w-1 h-1 rounded-full bg-[#811B2B]/35" />
+
+      {/* Left Atelier Sticker: Official Knotsnco Flower Mascot Stamp */}
+      <div className="relative shrink-0 flex flex-col items-center -rotate-[5deg]">
+        {/* Soft butter-yellow halo stamp backing */}
+        <span
+          className={`absolute -inset-1 rounded-full bg-[#FFE24A]/65 blur-[0.5px] border border-[#811B2B]/15`}
+        />
+        <img
+          src="/favicon.png"
+          alt=""
+          draggable={false}
+          className={`relative rounded-full shadow-[0_3px_8px_rgba(100,22,35,0.22)] ring-2 ring-[#FFFEF8] object-contain ${
+            compact
+              ? 'w-[46px] h-[46px] sm:w-[64px] sm:h-[64px]'
+              : 'w-[clamp(54px,5.9vw,88px)] h-[clamp(54px,5.9vw,88px)]'
+          }`}
+        />
+        <span
+          className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-['Fredoka'] font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
+            compact ? 'text-[6px] sm:text-[7px]' : 'text-[clamp(6.5px,0.58vw,8.5px)]'
+          }`}
+        >
+          made w/ love
+        </span>
+      </div>
+
+      {/* Right Editorial Stack: Knotsnco Logo + Brand Font Title + Subtitle */}
+      <div className="flex flex-col items-center justify-center text-center min-w-0">
+        <img
+          src="/logo-knotsnco.png"
+          alt=""
+          draggable={false}
+          className={
+            compact
+              ? 'h-[15px] sm:h-[21px] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
+              : 'h-[clamp(17px,2vw,29px)] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
+          }
+        />
+
+        <div
+          className={
+            compact
+              ? 'w-10 sm:w-14 h-[1.5px] bg-[#641623]/18 rounded-full my-0.5 sm:my-1'
+              : 'w-[clamp(44px,4.8vw,74px)] h-[1.5px] bg-[#641623]/18 rounded-full my-[clamp(3px,0.4vw,6px)]'
+          }
+        />
+
+        <p
+          className={`font-['Fredoka'] font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
+            compact
+              ? 'text-[13.5px] sm:text-[18.5px]'
+              : 'text-[clamp(15px,1.72vw,25px)]'
+          }`}
+        >
+          {sign.prefix ? <span>{sign.prefix} </span> : null}
+          <span className="relative inline-block mr-1">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-[10%] h-[38%] bg-[#FFE24A]/75 -rotate-1 rounded-[2px]"
+            />
+            <span className="relative font-script font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2">
+              {sign.scriptWord}
+            </span>
+          </span>
+          <span>{sign.suffix}</span>
+        </p>
+
+        <span
+          className={`font-['Fredoka'] font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
+            compact
+              ? 'mt-0.5 text-[7.5px] sm:text-[9.5px]'
+              : 'mt-[clamp(2px,0.3vw,5px)] text-[clamp(8.5px,0.76vw,11.5px)]'
+          }`}
+        >
+          {sign.subtitle}
+        </span>
+      </div>
+    </div>
   </div>
 );
 
