@@ -24,6 +24,7 @@ const HOME_SCENES: MascotScene[] = [
   { id: 'section-categories', pose: 'point-up-left', caption: 'pick a category', actionLabel: 'shop all' },
   { id: 'section-bestsellers', pose: 'excited-point', caption: 'crowd favs!', showHeart: true },
   { id: 'section-occasions', pose: 'profile-flower', caption: 'gift a bloom' },
+  { id: 'section-knotty-dash', pose: 'excited-point', caption: "let's play!", showHeart: true },
   { id: 'section-story', pose: 'heart-blush', caption: 'by 200+ dadis', showHeart: true },
   { id: 'section-reels', pose: 'wink-point', caption: 'studio reels' },
   { id: 'section-why-choose', pose: 'point-up-left', caption: 'never wilts' },
@@ -706,6 +707,7 @@ export const ScrollMascot: React.FC<ScrollMascotProps> = ({
 
   const isHiddenRoute =
     currentPage === 'bouquet-builder' ||
+    currentPage === 'knotty-dash' ||
     currentPage === 'checkout' ||
     currentPage === 'order-confirmation';
 

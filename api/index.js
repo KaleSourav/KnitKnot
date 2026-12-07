@@ -2030,10 +2030,10 @@ var JsonArrPopCommand = class extends Command {
 };
 var JsonArrTrimCommand = class extends Command {
   constructor(cmd, opts) {
-    const path2 = cmd[1] ?? "$";
+    const path3 = cmd[1] ?? "$";
     const start = cmd[2] ?? 0;
     const stop = cmd[3] ?? 0;
-    super(["JSON.ARRTRIM", cmd[0], path2, start, stop], opts);
+    super(["JSON.ARRTRIM", cmd[0], path3, start, stop], opts);
   }
 };
 var JsonClearCommand = class extends Command {
@@ -3104,9 +3104,9 @@ var Pipeline = class {
     if (this.commands.length === 0) {
       throw new Error("Pipeline is empty");
     }
-    const path2 = this.multiExec ? ["multi-exec"] : ["pipeline"];
+    const path3 = this.multiExec ? ["multi-exec"] : ["pipeline"];
     const res = await this.client.request({
-      path: path2,
+      path: path3,
       body: Object.values(this.commands).map((c) => c.command)
     });
     return options?.keepErrors ? res.map(({ error, result }, i) => {
@@ -7506,6 +7506,370 @@ function calculateCartRewards(rawSubtotal, rawPromoCode, options) {
   };
 }
 
+// server/routes/knottyDash.ts
+import crypto2 from "node:crypto";
+import fs2 from "node:fs";
+import path2 from "node:path";
+
+// src/components/knotty-dash/game/rules.ts
+var SCORE_VALUES = {
+  distancePerMeter: 1,
+  flower: 10,
+  heart: 20,
+  yarn: 5,
+  miniBouquet: 50,
+  pinkBouquet: 65,
+  mixedBouquet: 75,
+  goldenBouquet: 100,
+  signatureBouquet: 100,
+  goldenFlower: 150,
+  nearMiss: 25
+};
+var DAY_PHASE_DISTANCE = 200;
+var NIGHT_PHASE_DISTANCE = 130;
+var DAY_NIGHT_CYCLE_DISTANCE = DAY_PHASE_DISTANCE + NIGHT_PHASE_DISTANCE;
+
+// src/components/knotty-dash/game/scoreValidation.ts
+var MAX_NICKNAME_LEN = 18;
+var PLAYER_ID_REGEX = /^[a-zA-Z0-9_-]{6,64}$/;
+function sanitizeNickname(raw) {
+  if (typeof raw !== "string") return "Crochet Runner";
+  const cleaned = raw.replace(/<[^>]*>/g, "").replace(/[\u0000-\u001F\u007F<>'"`&;\\]/g, "").replace(/\s+/g, " ").trim().slice(0, MAX_NICKNAME_LEN);
+  return cleaned.length >= 2 ? cleaned : "Crochet Runner";
+}
+function isNonNegativeInt(val, max) {
+  return typeof val === "number" && Number.isFinite(val) && val >= 0 && val <= max;
+}
+function validateScoreSubmission(body) {
+  if (!body || typeof body !== "object") {
+    return { ok: false, error: "Invalid payload." };
+  }
+  const raw = body;
+  const playerId = typeof raw.playerId === "string" ? raw.playerId.trim() : "";
+  if (!PLAYER_ID_REGEX.test(playerId)) {
+    return { ok: false, error: "Invalid anonymous player identifier." };
+  }
+  const durationSec = Number(raw.durationSec);
+  const distance = Math.round(Number(raw.distance));
+  const score = Math.round(Number(raw.score));
+  const flowers = Math.round(Number(raw.flowers ?? 0));
+  const bouquets = Math.round(Number(raw.bouquets ?? 0));
+  const rareBouquets = Math.round(Number(raw.rareBouquets ?? 0));
+  const goldenFlowers = Math.round(Number(raw.goldenFlowers ?? 0));
+  const hearts = Math.round(Number(raw.hearts ?? 0));
+  const yarn = Math.round(Number(raw.yarn ?? 0));
+  const nearMisses = Math.round(Number(raw.nearMisses ?? 0));
+  if (!Number.isFinite(durationSec) || durationSec < 1 || durationSec > 7200) {
+    return { ok: false, error: "Run duration out of bounds." };
+  }
+  if (!isNonNegativeInt(distance, 25e4) || !isNonNegativeInt(score, 2e6)) {
+    return { ok: false, error: "Score or distance out of bounds." };
+  }
+  if (!isNonNegativeInt(flowers, 2e4) || !isNonNegativeInt(bouquets, 4e3) || !isNonNegativeInt(rareBouquets, bouquets) || !isNonNegativeInt(goldenFlowers, 500) || !isNonNegativeInt(hearts, 4e3) || !isNonNegativeInt(yarn, 1e4) || !isNonNegativeInt(nearMisses, 4e3)) {
+    return { ok: false, error: "Collectible counts out of bounds." };
+  }
+  const maxAllowedDistance = Math.ceil(durationSec * 45 + 35);
+  if (distance > maxAllowedDistance) {
+    return { ok: false, error: "Distance exceeds physically achievable speed." };
+  }
+  const totalPickups = flowers + bouquets + goldenFlowers + hearts + yarn;
+  if (totalPickups > Math.ceil(durationSec * 6.5 + 15)) {
+    return { ok: false, error: "Collectible rate exceeds gameplay limits." };
+  }
+  const standardBouquets = Math.max(0, bouquets - rareBouquets);
+  const maxTheoreticalScore = distance * SCORE_VALUES.distancePerMeter + flowers * SCORE_VALUES.flower * 2 + standardBouquets * SCORE_VALUES.mixedBouquet * 2 + rareBouquets * SCORE_VALUES.signatureBouquet * 2 + goldenFlowers * SCORE_VALUES.goldenFlower * 2 + hearts * SCORE_VALUES.heart + yarn * SCORE_VALUES.yarn + nearMisses * SCORE_VALUES.nearMiss + 40;
+  if (score > maxTheoreticalScore) {
+    return { ok: false, error: "Submitted score exceeds validated gameplay total." };
+  }
+  if (score < Math.floor(distance * 0.9)) {
+    return { ok: false, error: "Score inconsistent with distance." };
+  }
+  return {
+    ok: true,
+    sanitized: {
+      playerId,
+      nickname: sanitizeNickname(raw.nickname),
+      score,
+      distance,
+      flowers,
+      bouquets,
+      rareBouquets,
+      goldenFlowers,
+      hearts,
+      yarn,
+      nearMisses,
+      durationSec: Number(durationSec.toFixed(1))
+    }
+  };
+}
+var SlidingWindowRateLimiter = class {
+  constructor(maxRequests = 15, windowMs = 5 * 60 * 1e3, minIntervalMs = 2500) {
+    this.hits = /* @__PURE__ */ new Map();
+    this.maxRequests = maxRequests;
+    this.windowMs = windowMs;
+    this.minIntervalMs = minIntervalMs;
+  }
+  check(key, now = Date.now()) {
+    const existing = this.hits.get(key) ?? [];
+    const recent = existing.filter((ts) => now - ts < this.windowMs);
+    if (recent.length > 0) {
+      const sinceLast = now - recent[recent.length - 1];
+      if (sinceLast < this.minIntervalMs) {
+        return {
+          allowed: false,
+          retryAfterSec: Math.ceil((this.minIntervalMs - sinceLast) / 1e3)
+        };
+      }
+    }
+    if (recent.length >= this.maxRequests) {
+      const oldest = recent[0];
+      return {
+        allowed: false,
+        retryAfterSec: Math.max(1, Math.ceil((this.windowMs - (now - oldest)) / 1e3))
+      };
+    }
+    recent.push(now);
+    this.hits.set(key, recent);
+    return { allowed: true };
+  }
+};
+
+// server/routes/knottyDash.ts
+var ROOT_DIR = path2.resolve(process.cwd());
+var DATA_DIR2 = path2.resolve(ROOT_DIR, "server", "data");
+var LOCAL_LB_FILE = path2.resolve(DATA_DIR2, "knotty-dash-leaderboard.json");
+var UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL ?? "").trim().replace(/\/+$/, "");
+var UPSTASH_TOKEN = (process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN ?? "").trim();
+var HAS_UPSTASH = Boolean(UPSTASH_URL && UPSTASH_TOKEN);
+var REDIS_PREFIX = "knotty_dash:v1";
+var ipLimiter = new SlidingWindowRateLimiter(20, 5 * 60 * 1e3, 2e3);
+var playerLimiter = new SlidingWindowRateLimiter(15, 5 * 60 * 1e3, 2500);
+function getIsoWeekKey(date = /* @__PURE__ */ new Date()) {
+  const tmp = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
+  );
+  const dayNum = tmp.getUTCDay() || 7;
+  tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(
+    ((tmp.getTime() - yearStart.getTime()) / 864e5 + 1) / 7
+  );
+  return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+function getDayKey(date = /* @__PURE__ */ new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+function buildSeedEntries() {
+  const now = Date.now();
+  const seeds = [
+    { name: "Riya Stitches", score: 4820, dist: 1480, flowers: 112, bouquets: 14, hoursAgo: 2 },
+    { name: "Aarav Loops", score: 3960, dist: 1210, flowers: 94, bouquets: 11, hoursAgo: 4 },
+    { name: "Meera Blooms", score: 3410, dist: 1090, flowers: 81, bouquets: 9, hoursAgo: 6 },
+    { name: "Zoya Yarn", score: 2890, dist: 920, flowers: 72, bouquets: 7, hoursAgo: 9 },
+    { name: "Kabir Knit", score: 2450, dist: 790, flowers: 61, bouquets: 6, hoursAgo: 12 },
+    { name: "Ananya Rose", score: 1980, dist: 650, flowers: 50, bouquets: 4, hoursAgo: 28 },
+    { name: "Dev Daisy", score: 1640, dist: 540, flowers: 42, bouquets: 4, hoursAgo: 48 },
+    { name: "Tara Tulip", score: 1320, dist: 460, flowers: 33, bouquets: 3, hoursAgo: 72 },
+    { name: "Nikhil Craft", score: 980, dist: 340, flowers: 24, bouquets: 2, hoursAgo: 120 },
+    { name: "Sana Pastel", score: 720, dist: 260, flowers: 19, bouquets: 1, hoursAgo: 210 }
+  ];
+  return seeds.map((s, idx) => ({
+    id: `seed_${idx + 1}`,
+    playerId: `seed_player_${idx + 1}`,
+    nickname: s.name,
+    score: s.score,
+    distance: s.dist,
+    flowers: s.flowers,
+    bouquets: s.bouquets,
+    createdAt: new Date(now - s.hoursAgo * 3600 * 1e3).toISOString()
+  }));
+}
+var memoryEntries = loadLocalEntries();
+function loadLocalEntries() {
+  if (!LOCAL_LB_FILE.startsWith(DATA_DIR2 + path2.sep)) {
+    return buildSeedEntries();
+  }
+  try {
+    if (fs2.existsSync(LOCAL_LB_FILE)) {
+      const raw = fs2.readFileSync(LOCAL_LB_FILE, "utf8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+  }
+  return buildSeedEntries();
+}
+function saveLocalEntries(entries) {
+  if (!LOCAL_LB_FILE.startsWith(DATA_DIR2 + path2.sep)) return;
+  try {
+    fs2.mkdirSync(DATA_DIR2, { recursive: true });
+    fs2.writeFileSync(
+      LOCAL_LB_FILE,
+      JSON.stringify(entries.slice(0, 300), null, 2),
+      "utf8"
+    );
+  } catch {
+  }
+}
+async function upstashCommand(args) {
+  const res = await fetch(UPSTASH_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${UPSTASH_TOKEN}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(args)
+  });
+  if (!res.ok) {
+    throw new Error(`Upstash responded with ${res.status}`);
+  }
+  const data = await res.json();
+  return data.result;
+}
+function getRedisKeyForPeriod(period) {
+  if (period === "daily") return `${REDIS_PREFIX}:lb:daily:${getDayKey()}`;
+  if (period === "weekly") return `${REDIS_PREFIX}:lb:weekly:${getIsoWeekKey()}`;
+  return `${REDIS_PREFIX}:lb:alltime`;
+}
+async function fetchLeaderboard(period) {
+  if (HAS_UPSTASH) {
+    try {
+      const key = getRedisKeyForPeriod(period);
+      const rawList = await upstashCommand([
+        "ZREVRANGE",
+        key,
+        0,
+        9
+      ]);
+      if (Array.isArray(rawList) && rawList.length > 0) {
+        const parsed = [];
+        for (const item of rawList) {
+          try {
+            const entry = JSON.parse(item);
+            if (entry && typeof entry.score === "number") parsed.push(entry);
+          } catch {
+          }
+        }
+        return { entries: parsed.slice(0, 10), storageMode: "upstash-redis" };
+      }
+      return { entries: [], storageMode: "upstash-redis" };
+    } catch {
+    }
+  }
+  const now = /* @__PURE__ */ new Date();
+  const today = getDayKey(now);
+  const week = getIsoWeekKey(now);
+  const filtered = memoryEntries.filter((entry) => {
+    const entryDate = new Date(entry.createdAt);
+    if (Number.isNaN(entryDate.getTime())) return period === "alltime";
+    if (period === "daily") return getDayKey(entryDate) === today;
+    if (period === "weekly") return getIsoWeekKey(entryDate) === week;
+    return true;
+  });
+  const bestByPlayer = /* @__PURE__ */ new Map();
+  for (const entry of filtered) {
+    const existing = bestByPlayer.get(entry.playerId);
+    if (!existing || entry.score > existing.score) {
+      bestByPlayer.set(entry.playerId, entry);
+    }
+  }
+  const sorted = Array.from(bestByPlayer.values()).sort((a, b) => b.score - a.score || b.distance - a.distance).slice(0, 10);
+  return { entries: sorted, storageMode: "local-server" };
+}
+async function persistEntry(entry) {
+  memoryEntries.push(entry);
+  memoryEntries.sort((a, b) => b.score - a.score);
+  if (memoryEntries.length > 300) {
+    memoryEntries = memoryEntries.slice(0, 300);
+  }
+  saveLocalEntries(memoryEntries);
+  if (HAS_UPSTASH) {
+    try {
+      const serialized = JSON.stringify(entry);
+      const dailyKey = getRedisKeyForPeriod("daily");
+      const weeklyKey = getRedisKeyForPeriod("weekly");
+      const alltimeKey = getRedisKeyForPeriod("alltime");
+      await Promise.all([
+        upstashCommand(["ZADD", dailyKey, entry.score, serialized]),
+        upstashCommand(["EXPIRE", dailyKey, 60 * 60 * 48]),
+        upstashCommand(["ZADD", weeklyKey, entry.score, serialized]),
+        upstashCommand(["EXPIRE", weeklyKey, 60 * 60 * 24 * 14]),
+        upstashCommand(["ZADD", alltimeKey, entry.score, serialized])
+      ]);
+      return "upstash-redis";
+    } catch {
+      return "local-server";
+    }
+  }
+  return "local-server";
+}
+function registerKnottyDashRoutes(apiRouter2) {
+  apiRouter2.get("/game/leaderboard", async (req, res) => {
+    const rawPeriod = String(req.query.period ?? "alltime").toLowerCase();
+    const period = rawPeriod === "daily" || rawPeriod === "weekly" ? rawPeriod : "alltime";
+    const { entries, storageMode } = await fetchLeaderboard(period);
+    res.json({
+      period,
+      storageMode,
+      entries: entries.map((e) => ({
+        id: e.id,
+        playerId: e.playerId,
+        nickname: e.nickname,
+        score: e.score,
+        distance: e.distance,
+        flowers: e.flowers,
+        bouquets: e.bouquets,
+        createdAt: e.createdAt
+      }))
+    });
+  });
+  apiRouter2.post("/game/scores", async (req, res) => {
+    const clientIp = String(
+      req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "local"
+    ).split(",")[0].trim();
+    const ipCheck = ipLimiter.check(clientIp);
+    if (!ipCheck.allowed) {
+      res.status(429).json({
+        error: `Too many submissions. Please wait ${ipCheck.retryAfterSec ?? 5}s.`
+      });
+      return;
+    }
+    const validation = validateScoreSubmission(req.body);
+    if (!validation.ok || !validation.sanitized) {
+      res.status(400).json({ error: validation.error ?? "Score validation failed." });
+      return;
+    }
+    const playerCheck = playerLimiter.check(validation.sanitized.playerId);
+    if (!playerCheck.allowed) {
+      res.status(429).json({
+        error: `Please wait ${playerCheck.retryAfterSec ?? 3}s before posting another score.`
+      });
+      return;
+    }
+    const entry = {
+      id: `kd_${crypto2.randomBytes(6).toString("hex")}`,
+      playerId: validation.sanitized.playerId,
+      nickname: validation.sanitized.nickname,
+      score: validation.sanitized.score,
+      distance: validation.sanitized.distance,
+      flowers: validation.sanitized.flowers,
+      bouquets: validation.sanitized.bouquets,
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    const storageMode = await persistEntry(entry);
+    const { entries } = await fetchLeaderboard("alltime");
+    const rankIndex = entries.findIndex((item) => item.id === entry.id);
+    res.status(201).json({
+      ok: true,
+      storageMode,
+      entry,
+      rank: rankIndex >= 0 ? rankIndex + 1 : null
+    });
+  });
+}
+
 // server/app.ts
 var app = express();
 var apiRouter = express.Router();
@@ -8083,6 +8447,7 @@ apiRouter.get("/orders/:orderReference", async (req, res) => {
     }
   });
 });
+registerKnottyDashRoutes(apiRouter);
 app.use("/api", apiRouter);
 app.use("/", apiRouter);
 var app_default = app;

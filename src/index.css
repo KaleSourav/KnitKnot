@@ -370,3 +370,52 @@
     animation: bouquet-bounce 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
+
+/* ============================================================================
+   Knotty Dash — Scoped Arcade Typography, Outlines & Lock Helpers
+   ============================================================================ */
+.knotty-dash-scope {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.knotty-dash-scope .font-display {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+}
+
+.knotty-dash-scope.knotty-dash-fullscreen {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-text-outline {
+  text-shadow:
+    0 2px 0 rgba(42, 22, 26, 0.85),
+    0 4px 12px rgba(42, 22, 26, 0.35);
+}
+
+.hud-light-outline {
+  text-shadow:
+    0 1px 0 rgba(255, 254, 248, 0.9),
+    0 2px 8px rgba(42, 22, 26, 0.16);
+}
+
+.yarn-stitch-border {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(129, 27, 43, 0.22) 0px,
+    rgba(129, 27, 43, 0.22) 8px,
+    transparent 8px,
+    transparent 14px
+  );
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: bottom;
+}

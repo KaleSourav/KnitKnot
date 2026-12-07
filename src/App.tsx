@@ -25,6 +25,8 @@ import { FaqSection } from './components/FaqSection';
 import { FaqPage } from './components/FaqPage';
 import { BouquetBarSection } from './components/bouquet-bar/components/BouquetBarSection';
 import { BouquetBarPage } from './components/bouquet-bar/components/BouquetBarPage';
+import { KnottyDashSection } from './components/knotty-dash/components/KnottyDashSection';
+import { KnottyDashPage } from './components/knotty-dash/components/KnottyDashPage';
 import { AllProductsShopSection } from './components/AllProductsShopSection';
 import { ProductDetailsPage } from './components/ProductDetailsPage';
 import { CheckoutPage } from './components/CheckoutPage';
@@ -53,8 +55,8 @@ function AppInner() {
   const { cartCount, addToShopifyCart, buyNow, openCart, isCheckoutOpen, closeCheckout } = useCart();
   const { products } = useProducts();
 
-  // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'>(() => {
+  // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
+  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'>(() => {
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
       const path = window.location.pathname.toLowerCase();
@@ -68,10 +70,12 @@ function AppInner() {
       if (hash.startsWith('#faq') || hash.startsWith('#/faq')) return 'faq';
       if (hash.startsWith('#shipping') || hash.startsWith('#/shipping') || hash.startsWith('#return') || hash.startsWith('#/return') || hash.startsWith('#policy') || hash.startsWith('#/policy')) return 'policy';
       if (hash.startsWith('#build-your-bouquet') || hash.startsWith('#/build-your-bouquet') || hash.startsWith('#bouquet-builder') || path.includes('build-your-bouquet') || path.includes('bouquet-builder')) return 'bouquet-builder';
+      if (hash.startsWith('#knotty-dash') || hash.startsWith('#/knotty-dash') || path.includes('knotty-dash')) return 'knotty-dash';
       return 'home';
     }
     return 'home';
   });
+  const [knottyDashAutoStart, setKnottyDashAutoStart] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(() => {
@@ -210,6 +214,10 @@ function AppInner() {
       } else if (hash.startsWith('#build-your-bouquet') || hash.startsWith('#/build-your-bouquet') || hash.startsWith('#bouquet-builder') || hash.startsWith('#/bouquet-builder')) {
         setCurrentPage('bouquet-builder');
         setSelectedProductId(null);
+      } else if (hash.startsWith('#knotty-dash') || hash.startsWith('#/knotty-dash')) {
+        setKnottyDashAutoStart(false);
+        setCurrentPage('knotty-dash');
+        setSelectedProductId(null);
       } else if (hash.startsWith('#order-confirmation') || hash.startsWith('#/order-confirmation')) {
         setCurrentPage('order-confirmation');
         setSelectedProductId(null);
@@ -281,6 +289,7 @@ function AppInner() {
       product: 'Product Details | Knotsnco',
       artisans: 'Meet Dadi — Artisan Story | Knotsnco',
       'bouquet-builder': 'Build Your Bouquet | Knotsnco',
+      'knotty-dash': 'Knotty Dash – The Bloom Run | Knotsnco',
       'custom-orders': 'Custom Orders | Knotsnco',
       b2b: 'B2B & Corporate Gifting | Knotsnco',
       policy: 'Shipping & Return Policy | Knotsnco',
@@ -339,7 +348,8 @@ function AppInner() {
   }, [currentPage, selectedProductId, selectedCategory, policyTab, historyEntryKey]);
 
   // Central page navigator
-  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation', param: string = 'all') => {
+  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation', param: string = 'all') => {
+    setKnottyDashAutoStart(page === 'knotty-dash' && param === 'play');
     cancelRestoreRef.current?.();
     cancelRestoreRef.current = null;
     isRestoringScrollRef.current = false;
@@ -387,6 +397,9 @@ function AppInner() {
     } else if (page === 'bouquet-builder') {
       setSelectedProductId(null);
       nextHash = '#/build-your-bouquet';
+    } else if (page === 'knotty-dash') {
+      setSelectedProductId(null);
+      nextHash = '#/knotty-dash';
     } else if (page === 'checkout') {
       setSelectedProductId(null);
       nextHash = '#/checkout';
@@ -430,11 +443,11 @@ function AppInner() {
 
   return (
     <div className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] antialiased flex flex-col font-['Fredoka']">
-      {/* 1. Top Announcement Bar (hidden in full-screen bouquet builder) */}
-      {currentPage !== 'bouquet-builder' && <AnnouncementBar />}
+      {/* 1. Top Announcement Bar (hidden in full-screen bouquet builder & Knotty Dash) */}
+      {currentPage !== 'bouquet-builder' && currentPage !== 'knotty-dash' && <AnnouncementBar />}
 
-      {/* 2. Striped Header with Brand Logo, Actions, and Category Pill Nav (hidden on bouquet builder & dedicated checkout) */}
-      {currentPage !== 'bouquet-builder' && currentPage !== 'checkout' && (
+      {/* 2. Striped Header with Brand Logo, Actions, and Category Pill Nav (hidden on full-screen modes & checkout) */}
+      {currentPage !== 'bouquet-builder' && currentPage !== 'knotty-dash' && currentPage !== 'checkout' && (
         <Header
           currentPage={currentPage}
           activeCategory={selectedCategory}
@@ -497,6 +510,15 @@ function AppInner() {
             <ScrollReveal id="section-occasions" yOffset={24} duration={0.45}>
               <ShopTheOccasionSection
                 onOccasionClick={() => navigateTo('shop', 'all')}
+              />
+            </ScrollReveal>
+
+            {/* Knotty Dash – The Bloom Run (Exact Interactive Front Screen Below Shop The Occasion) */}
+            <ScrollReveal id="section-knotty-dash" yOffset={24} duration={0.45}>
+              <KnottyDashSection
+                onEnterGame={(autoStart) =>
+                  navigateTo('knotty-dash', autoStart ? 'play' : 'title')
+                }
               />
             </ScrollReveal>
 
@@ -653,6 +675,15 @@ function AppInner() {
           <BouquetBarPage
             onNavigateHome={() => navigateTo('home')}
           />
+        ) : currentPage === 'knotty-dash' ? (
+          /* =========================================================================
+             DEDICATED KNOTTY DASH FULLSCREEN GAME VIEW
+             Knotty Dash – The Bloom Run 3D Crochet Endless Runner
+             ========================================================================= */
+          <KnottyDashPage
+            autoStart={knottyDashAutoStart}
+            onBackHome={() => navigateTo('home')}
+          />
         ) : (
           /* =========================================================================
              DEDICATED PRODUCT DETAILS PAGE VIEW
@@ -706,8 +737,8 @@ function AppInner() {
         )}
       </main>
 
-      {/* 4. Footer Section (hidden in full-screen bouquet builder & dedicated checkout) */}
-      {currentPage !== 'bouquet-builder' && currentPage !== 'checkout' && (
+      {/* 4. Footer Section (hidden in full-screen bouquet builder, Knotty Dash & checkout) */}
+      {currentPage !== 'bouquet-builder' && currentPage !== 'knotty-dash' && currentPage !== 'checkout' && (
         <ScrollReveal yOffset={32}>
           <div className={cartCount > 0 && currentPage !== 'order-confirmation' ? 'pb-20 sm:pb-24' : ''}>
             <Footer onNavigate={navigateTo} />
@@ -720,6 +751,7 @@ function AppInner() {
         hidden={
           isSearchOpen ||
           currentPage === 'bouquet-builder' ||
+          currentPage === 'knotty-dash' ||
           currentPage === 'checkout' ||
           currentPage === 'order-confirmation'
         }

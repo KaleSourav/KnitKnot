@@ -12,6 +12,7 @@ import {
 import { createShopifyAdminOrder, shopifyCustomerHasPriorOrders } from './services/shopifyAdmin';
 import { InternalOrder, OrderItem, AddressDetails } from './types';
 import { calculateCartRewards } from '../shared/rewardTiers';
+import { registerKnottyDashRoutes } from './routes/knottyDash';
 
 // Extended Express Request type to include rawBody captured for webhook verification
 export interface ExtendedRequest extends Request {
@@ -746,6 +747,10 @@ apiRouter.get('/orders/:orderReference', async (req: Request, res: Response): Pr
     },
   });
 });
+
+// ─── 7. Knotty Dash Arcade Leaderboard Routes ──────────────────────────────────
+
+registerKnottyDashRoutes(apiRouter);
 
 // ─── Mount Router ────────────────────────────────────────────────────────────
 
