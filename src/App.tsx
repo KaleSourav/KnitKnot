@@ -23,7 +23,8 @@ import { CustomOrdersPage } from './components/CustomOrdersPage';
 import { PolicyPage } from './components/PolicyPage';
 import { FaqSection } from './components/FaqSection';
 import { FaqPage } from './components/FaqPage';
-import { BouquetBuilderPage } from './components/bouquet-builder/BouquetBuilderPage';
+import { BouquetBarSection } from './components/bouquet-bar/components/BouquetBarSection';
+import { BouquetBarPage } from './components/bouquet-bar/components/BouquetBarPage';
 import { AllProductsShopSection } from './components/AllProductsShopSection';
 import { ProductDetailsPage } from './components/ProductDetailsPage';
 import { CheckoutPage } from './components/CheckoutPage';
@@ -487,12 +488,10 @@ function AppInner() {
               />
             </ScrollReveal>
 
-            {/* Interactive "Make Your Own Bouquet" Experience Banner (Hidden for now per user request) */}
-            {/*
+            {/* Interactive "The Bouquet Bar" Custom Bouquet Showcase */}
             <ScrollReveal id="section-make-your-bouquet" yOffset={24} duration={0.45}>
-              <MakeYourOwnBouquetBanner onStartBuilding={() => navigateTo('bouquet-builder')} />
+              <BouquetBarSection onEnterBouquetBar={() => navigateTo('bouquet-builder')} />
             </ScrollReveal>
-            */}
 
             {/* Shop The Occasion Section (Top Stitch with Smiling Flower, 5 Occasion Cards with Hover Crossfade) */}
             <ScrollReveal id="section-occasions" yOffset={24} duration={0.45}>
@@ -651,7 +650,7 @@ function AppInner() {
              DEDICATED BOUQUET BUILDER EXPERIENCE VIEW
              "Make Your Own Bouquet" Retro Flower Boutique Experience
              ========================================================================= */
-          <BouquetBuilderPage
+          <BouquetBarPage
             onNavigateHome={() => navigateTo('home')}
           />
         ) : (

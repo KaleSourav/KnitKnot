@@ -302,7 +302,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   const [cartActionError, setCartActionError] = useState<string | null>(null);
   const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
   const [isBuyingNow, setIsBuyingNow] = useState<boolean>(false);
-  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Safe image index guard in case image count shrinks
   const safeImageIndex = activeImageIndex < images.length ? activeImageIndex : 0;

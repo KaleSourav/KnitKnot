@@ -1,0 +1,1087 @@
+import React, { useId, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Grid2x2,
+  PenTool,
+  X,
+} from 'lucide-react';
+import {
+  CATALOG_MAP,
+  CHARACTER_CATALOG,
+  FILLER_CATALOG,
+  FLOWER_CATALOG,
+  NOTE_CARD_STYLES,
+  RIBBON_MAP,
+  WRAPPING_MAP,
+} from '../data/catalog';
+import { useStudioDrag } from '../hooks/useStudioDrag';
+import {
+  addBouquetToCart,
+  type AddBouquetToCartResult,
+} from '../services/shopifyCart';
+import type {
+  BouquetNote,
+  BouquetState,
+  CartBouquetEntry,
+  CatalogItem,
+  CatalogSection,
+  FlowerCategory,
+  PriceMismatchWarning,
+} from '../types/bouquet';
+import {
+  bouquetReducer,
+  calculateBouquetReceipt,
+  createInitialBouquetState,
+  getFloristEncouragement,
+  validateBouquetForCheckout,
+} from '../utils/bouquetLogic';
+import { STUDIO_ASSETS } from '../utils/studioSprites';
+import { BouquetCanvas } from './BouquetCanvas';
+import { BouquetSummary } from './BouquetSummary';
+import { PhotorealNoteCardArt, RibbonBowArt } from './BouquetWrapperArt';
+import { CashRegister } from './CashRegister';
+import { CrochetStemArt } from './CrochetStemArt';
+import { FlowerCategoryFilter } from './FlowerCategoryFilter';
+import { FlowerProductCard } from './FlowerProductCard';
+import { MessageCardEditor } from './MessageCardEditor';
+import { PriceReceipt } from './PriceReceipt';
+import { RibbonSelector } from './RibbonSelector';
+import { WrappingSelector } from './WrappingSelector';
+
+interface FloristStudioProps {
+  initialCategory?: 'All Flowers' | FlowerCategory;
+  cartCount: number;
+  onBouquetAddedToCart: (entry: CartBouquetEntry) => void;
+  submitBouquetToCart?: (state: BouquetState) => Promise<AddBouquetToCartResult>;
+  onOpenCart: () => void;
+  onBackHome: () => void;
+}
+
+type CounterToolTab = 'ribbon' | 'wrapping' | 'note';
+
+const SIGN_COPY: Record<
+  CatalogSection,
+  { line1: string; line2: string; subtitle: string }
+> = {
+  flowers: {
+    line1: 'THE BOUQUET',
+    line2: 'BAR',
+    subtitle: 'Handcrafted crochet blooms',
+  },
+  fillers: {
+    line1: 'ADD A LITTLE',
+    line2: 'EXTRA',
+    subtitle: 'Leaves, baby’s breath & sticks',
+  },
+  characters: {
+    line1: 'CUTE LITTLE',
+    line2: 'COMPANIONS',
+    subtitle: 'Handmade crochet friends',
+  },
+};
+
+const COUNTER_STICKER_COPY: Record<CounterToolTab, { line1: string; line2: string }> = {
+  ribbon: { line1: 'The finishing', line2: 'touch.' },
+  wrapping: { line1: 'Let’s dress', line2: 'it up!' },
+  note: { line1: 'Make it', line2: 'personal.' },
+};
+
+const CloudStandeeSign: React.FC<{
+  line1: string;
+  line2: string;
+  compact?: boolean;
+}> = ({ line1, line2, compact = false }) => {
+  const uid = useId();
+  const cardGradId = `cloudStandeeCard-${uid}`;
+  const footGradId = `standeeFootGloss-${uid}`;
+
+  return (
+    <div className="relative mb-0.5 -rotate-[2.6deg] select-none pointer-events-none">
+      <div
+        className={`relative flex items-center justify-center ${
+          compact
+            ? 'w-[122px] h-[56px] sm:w-[138px] sm:h-[64px]'
+            : 'w-[150px] h-[70px] xl:w-[166px] xl:h-[78px]'
+        }`}
+      >
+        <svg
+          viewBox="0 0 220 108"
+          className="absolute inset-0 w-full h-full overflow-visible drop-shadow-[0_9px_14px_rgba(30,6,14,0.44)]"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={cardGradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FFFEF9" />
+              <stop offset="68%" stopColor="#FBF3E4" />
+              <stop offset="100%" stopColor="#EFE1CA" />
+            </linearGradient>
+            <linearGradient id={footGradId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FF6B35" />
+              <stop offset="52%" stopColor="#E6390F" />
+              <stop offset="100%" stopColor="#9B180B" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="53" cy="103" rx="14" ry="3.5" fill="rgba(42,8,18,0.28)" />
+          <ellipse cx="167" cy="103" rx="14" ry="3.5" fill="rgba(42,8,18,0.28)" />
+          <path
+            d="M52 84 C47 93, 39 99, 44 103 C50 107, 62 103, 64 94 L66 84 Z"
+            fill={`url(#${footGradId})`}
+            stroke="#8F160A"
+            strokeWidth="2"
+          />
+          <path
+            d="M51 92 C48 96, 46 99, 49 100"
+            fill="none"
+            stroke="rgba(255,235,215,0.65)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M168 84 C173 93, 181 99, 176 103 C170 107, 158 103, 156 94 L154 84 Z"
+            fill={`url(#${footGradId})`}
+            stroke="#8F160A"
+            strokeWidth="2"
+          />
+          <path
+            d="M169 92 C172 96, 174 99, 171 100"
+            fill="none"
+            stroke="rgba(255,235,215,0.65)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M28 27 C34 13, 56 11, 70 17 C82 7, 108 6, 122 15 C138 7, 166 10, 176 22 C194 21, 208 35, 204 51 C212 67, 198 87, 178 86 C166 97, 140 97, 126 89 C110 98, 84 97, 72 88 C54 95, 28 89, 22 73 C8 65, 8 39, 28 27 Z"
+            fill="#DFCBB0"
+          />
+          <path
+            d="M28 24 C34 10, 56 8, 70 14 C82 4, 108 3, 122 12 C138 4, 166 7, 176 19 C194 18, 208 32, 204 48 C212 64, 198 84, 178 83 C166 94, 140 94, 126 86 C110 95, 84 94, 72 85 C54 92, 28 86, 22 70 C8 62, 8 36, 28 24 Z"
+            fill={`url(#${cardGradId})`}
+            stroke="#E2D2BC"
+            strokeWidth="2.2"
+          />
+        </svg>
+        <p
+          className={`relative z-10 -mt-1.5 font-display font-bold leading-[1.02] text-[#8B0822] drop-shadow-[0_1px_0_rgba(255,255,255,0.8)] tracking-tight text-center ${
+            compact
+              ? 'text-[12.5px] sm:text-[14px]'
+              : 'text-[clamp(14px,1.25vw,18px)]'
+          }`}
+        >
+          {line1}
+          <br />
+          {line2}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export const FloristStudio: React.FC<FloristStudioProps> = ({
+  initialCategory = 'All Flowers',
+  cartCount,
+  onBouquetAddedToCart,
+  submitBouquetToCart,
+  onOpenCart,
+  onBackHome,
+}) => {
+  const [state, dispatch] = useReducer(
+    bouquetReducer,
+    undefined,
+    createInitialBouquetState
+  );
+
+  // Shelf & Filter State
+  const [activeSection, setActiveSection] = useState<CatalogSection>('flowers');
+  const [activeCategory, setActiveCategory] = useState<'All Flowers' | FlowerCategory>(
+    initialCategory
+  );
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allCatalogModalOpen, setAllCatalogModalOpen] = useState(false);
+
+  // Studio Counter UI State
+  const [counterTab, setCounterTab] = useState<CounterToolTab>('ribbon');
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [noteModalOpen, setNoteModalOpen] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [sparkleTick, setSparkleTick] = useState(0);
+
+  // Final Full-Screen Summary & Cart Addition State
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [addedEntry, setAddedEntry] = useState<CartBouquetEntry | null>(null);
+  const [priceMismatches, setPriceMismatches] = useState<PriceMismatchWarning[]>([]);
+  const [cartError, setCartError] = useState<string | null>(null);
+
+  const desktopShelfRef = useRef<HTMLDivElement | null>(null);
+  const mobileShelfRef = useRef<HTMLDivElement | null>(null);
+
+  const wrapping = WRAPPING_MAP[state.wrappingId];
+  const ribbon = state.ribbonId ? RIBBON_MAP[state.ribbonId] ?? null : null;
+
+  const receipt = useMemo(
+    () => calculateBouquetReceipt(state.stems, CATALOG_MAP, wrapping, ribbon),
+    [state.stems, wrapping, ribbon]
+  );
+
+  const itemCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const stem of state.stems) {
+      counts[stem.itemId] = (counts[stem.itemId] ?? 0) + 1;
+    }
+    return counts;
+  }, [state.stems]);
+
+  const filteredShelfItems = useMemo(() => {
+    const baseList =
+      activeSection === 'flowers'
+        ? FLOWER_CATALOG
+        : activeSection === 'fillers'
+        ? FILLER_CATALOG
+        : CHARACTER_CATALOG;
+
+    const byCategory =
+      activeSection === 'flowers' && activeCategory !== 'All Flowers'
+        ? baseList.filter((item) => item.category === activeCategory)
+        : baseList;
+
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return byCategory;
+    return byCategory.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.colorLabel.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+    );
+  }, [activeSection, activeCategory, searchQuery]);
+
+  const encouragement = getFloristEncouragement(
+    receipt.flowerCount,
+    receipt.totalStemCount,
+    Boolean(ribbon),
+    state.note.hasContent
+  );
+
+  const scrollShelfTrack = (
+    ref: React.RefObject<HTMLDivElement | null>,
+    direction: 'left' | 'right'
+  ) => {
+    const el = ref.current;
+    if (!el) return;
+    const distance = Math.max(240, el.clientWidth * 0.72);
+    el.scrollBy({
+      left: direction === 'left' ? -distance : distance,
+      behavior: 'smooth',
+    });
+  };
+
+  const handleAddItem = (item: CatalogItem, dropOverride?: { x: number; y: number }) => {
+    setValidationError(null);
+    dispatch({ type: 'ADD_STEM', item, dropOverride });
+    setSparkleTick((t) => t + 1);
+  };
+
+  const handleDecrementItem = (itemId: string) => {
+    dispatch({ type: 'REMOVE_LAST_BY_ITEM', itemId });
+  };
+
+  const handleDropCatalogItem = (
+    itemId: string,
+    dropCoords: { x: number; y: number }
+  ) => {
+    const item = CATALOG_MAP[itemId];
+    if (!item) return;
+    handleAddItem(item, dropCoords);
+  };
+
+  // Unified Pointer + Touch Drag-and-Drop Engine (works seamlessly on Mobile Touch AND Desktop Mouse)
+  const { activeDrag, startPointerDrag, shouldSuppressClick } = useStudioDrag({
+    onDropItem: (item, coords) => handleAddItem(item, coords),
+    onDropRibbon: (ribbonId) => dispatch({ type: 'SET_RIBBON', ribbonId }),
+  });
+
+  const handleOpenSummary = () => {
+    const check = validateBouquetForCheckout(state);
+    if (!check.valid) {
+      setValidationError(check.error ?? 'Please select at least one flower.');
+      return;
+    }
+    setValidationError(null);
+    setAddedEntry(null);
+    setCartError(null);
+    setPriceMismatches([]);
+    setSummaryOpen(true);
+  };
+
+  const handleConfirmAddToCart = async () => {
+    setIsAddingToCart(true);
+    setCartError(null);
+    try {
+      const submitter = submitBouquetToCart ?? addBouquetToCart;
+      const result = await submitter(state);
+      if (!result.ok || !result.entry) {
+        setCartError(result.error ?? 'Could not add bouquet to cart.');
+        return;
+      }
+
+      setAddedEntry(result.entry);
+      setPriceMismatches(result.priceMismatches ?? []);
+      onBouquetAddedToCart(result.entry);
+    } catch (err) {
+      setCartError(
+        err instanceof Error ? err.message : 'Could not add bouquet to cart.'
+      );
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
+
+  const handleStartAgain = () => {
+    dispatch({ type: 'RESET' });
+    setSummaryOpen(false);
+    setAddedEntry(null);
+    setValidationError(null);
+  };
+
+  const handleSaveNote = (note: BouquetNote) => {
+    dispatch({ type: 'SET_NOTE', note });
+  };
+
+  const handleQuickSelectCardStyle = (styleId: string) => {
+    if (!state.note.hasContent) {
+      dispatch({
+        type: 'SET_NOTE',
+        note: { ...state.note, cardStyleId: styleId },
+      });
+    }
+    setNoteModalOpen(true);
+  };
+
+  const signCopy = SIGN_COPY[activeSection];
+  const stickerCopy = COUNTER_STICKER_COPY[counterTab];
+
+  const bouquetCanvasSharedProps = {
+    stems: state.stems,
+    selectedStemId: state.selectedStemId,
+    wrapping,
+    ribbon,
+    note: state.note,
+    encouragement,
+    canUndo: state.history.length > 0,
+    sparkleTick,
+    studioCounter: true,
+    externalDragOver: Boolean(activeDrag?.overBouquet),
+    onSelectStem: (id: string | null) =>
+      dispatch({ type: 'SELECT_STEM', instanceId: id }),
+    onMoveStem: (id: string, x: number, y: number, recordHistory: boolean) =>
+      dispatch({
+        type: 'UPDATE_STEM',
+        instanceId: id,
+        patch: { x, y },
+        recordHistory,
+      }),
+    onRotateStem: (id: string, delta: number) => {
+      const target = state.stems.find((s) => s.instanceId === id);
+      if (!target) return;
+      dispatch({
+        type: 'UPDATE_STEM',
+        instanceId: id,
+        patch: { rotation: target.rotation + delta },
+        recordHistory: true,
+      });
+    },
+    onScaleStem: (id: string, delta: number) => {
+      const target = state.stems.find((s) => s.instanceId === id);
+      if (!target) return;
+      dispatch({
+        type: 'UPDATE_STEM',
+        instanceId: id,
+        patch: { scale: target.scale + delta },
+        recordHistory: true,
+      });
+    },
+    onBringForward: (id: string) =>
+      dispatch({ type: 'BRING_FORWARD', instanceId: id }),
+    onSendBackward: (id: string) =>
+      dispatch({ type: 'SEND_BACKWARD', instanceId: id }),
+    onRemoveStem: (id: string) =>
+      dispatch({ type: 'REMOVE_STEM', instanceId: id }),
+    onDropCatalogItem: handleDropCatalogItem,
+    onDropRibbon: (ribbonId: string) =>
+      dispatch({ type: 'SET_RIBBON', ribbonId }),
+    onUndo: () => dispatch({ type: 'UNDO' }),
+    onReset: () => dispatch({ type: 'RESET' }),
+    onEditNote: () => setNoteModalOpen(true),
+  };
+
+  const renderFinishingTouchContent = (compact = false) => (
+    <>
+      <div
+        className={`w-full flex flex-col items-center justify-end ${
+          compact ? 'min-h-[118px]' : 'min-h-[78px] xl:min-h-[86px]'
+        }`}
+      >
+        {counterTab === 'ribbon' && (
+          <RibbonSelector
+            selectedRibbonId={state.ribbonId}
+            onSelect={(id) => dispatch({ type: 'SET_RIBBON', ribbonId: id })}
+            studioCounter
+            onPointerDragStart={(e, r) =>
+              startPointerDrag(e, { kind: 'ribbon', ribbon: r }, { allowHorizontalScroll: false })
+            }
+            shouldSuppressClick={shouldSuppressClick}
+          />
+        )}
+
+        {counterTab === 'wrapping' && (
+          <WrappingSelector
+            selectedWrappingId={state.wrappingId}
+            onSelect={(id) =>
+              dispatch({ type: 'SET_WRAPPING', wrappingId: id })
+            }
+            studioCounter
+          />
+        )}
+
+        {counterTab === 'note' && (
+          <div className="w-full flex flex-col items-center">
+            <div
+              className={`w-full ${
+                compact
+                  ? 'grid grid-cols-2 gap-1.5'
+                  : 'flex items-end justify-center gap-1.5'
+              }`}
+            >
+              {NOTE_CARD_STYLES.map((style, idx) => {
+                const active =
+                  state.note.cardStyleId === style.id && state.note.hasContent;
+                return (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() => handleQuickSelectCardStyle(style.id)}
+                    className={`group flex flex-col items-center cursor-pointer transition-transform hover:-translate-y-1 flex-1 min-w-0 ${
+                      idx % 2 === 0 ? '-rotate-[2.4deg]' : 'rotate-[2.2deg]'
+                    }`}
+                  >
+                    <div
+                      className={`w-full ${
+                        compact ? 'h-[40px]' : 'h-[50px] xl:h-[58px]'
+                      } flex items-center justify-center rounded-md transition-transform group-hover:scale-105 ${
+                        active ? 'drop-shadow-[0_0_8px_rgba(255,226,59,0.9)]' : ''
+                      }`}
+                    >
+                      <PhotorealNoteCardArt style={style} className="w-full h-full" />
+                    </div>
+                    <span className="mt-0.5 text-[9px] xl:text-[9.5px] font-sans font-bold text-[#3D121D] truncate max-w-full">
+                      {style.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setNoteModalOpen(true)}
+              className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#320D17] hover:bg-[#8B0822] text-[#FFFEF8] font-display font-semibold text-[10px] sm:text-[10.5px] shadow-[0_4px_10px_rgba(32,8,16,0.3)] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <PenTool className="w-3 h-3" />
+              <span>
+                {state.note.hasContent ? 'Edit Personal Note' : 'Write a Note'}
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Quiet Authentic Studio Counter Links */}
+      <div
+        role="tablist"
+        aria-label="Finishing touches"
+        className="mt-1.5 flex items-center justify-center gap-2.5 sm:gap-3.5 text-[11px] sm:text-[11.5px]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={counterTab === 'ribbon'}
+          onClick={() => setCounterTab('ribbon')}
+          className={`cursor-pointer transition-colors whitespace-nowrap ${
+            counterTab === 'ribbon'
+              ? 'font-bold text-[#811B2B] underline decoration-[#811B2B] underline-offset-4'
+              : 'font-medium text-[#5E2A36] hover:text-[#811B2B] underline decoration-[#5E2A36]/40 underline-offset-4'
+          }`}
+        >
+          Ribbon
+        </button>
+        <span className="text-[#811B2B]/35">·</span>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={counterTab === 'wrapping'}
+          onClick={() => setCounterTab('wrapping')}
+          className={`cursor-pointer transition-colors whitespace-nowrap ${
+            counterTab === 'wrapping'
+              ? 'font-bold text-[#811B2B] underline decoration-[#811B2B] underline-offset-4'
+              : 'font-medium text-[#5E2A36] hover:text-[#811B2B] underline decoration-[#5E2A36]/40 underline-offset-4'
+          }`}
+        >
+          Wrap
+        </button>
+        <span className="text-[#811B2B]/35">·</span>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={counterTab === 'note'}
+          onClick={() => setCounterTab('note')}
+          className={`cursor-pointer transition-colors whitespace-nowrap ${
+            counterTab === 'note'
+              ? 'font-bold text-[#811B2B] underline decoration-[#811B2B] underline-offset-4'
+              : 'font-medium text-[#5E2A36] hover:text-[#811B2B] underline decoration-[#5E2A36]/40 underline-offset-4'
+          }`}
+        >
+          Note Card
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="bouquet-bar-scope min-h-screen flex flex-col bg-[#EE8EA6] overflow-x-clip">
+      {/* Compact Studio Category, Section & Search Bar */}
+      <FlowerCategoryFilter
+        activeSection={activeSection}
+        onSectionChange={(sec) => {
+          setActiveSection(sec);
+          setSearchQuery('');
+          desktopShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+          mobileShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+        }}
+        activeCategory={activeCategory}
+        onCategoryChange={(cat) => {
+          setActiveCategory(cat);
+          desktopShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+          mobileShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+        }}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        sectionCounts={{
+          flowers: receipt.flowerCount,
+          fillers: receipt.fillerCount,
+          characters: receipt.characterCount,
+        }}
+        cartCount={cartCount}
+        onOpenCart={onOpenCart}
+        onBackHome={onBackHome}
+      />
+
+      {/* =====================================================================
+          DESKTOP UNIFIED PHOTOREALISTIC BOUTIQUE STUDIO STAGE (lg+)
+         ===================================================================== */}
+      <section
+        aria-label="Knotsnco Virtual Florist Studio"
+        className="hidden lg:flex flex-1 items-center justify-center bg-[#F2C3CE] w-full"
+      >
+        <div className="relative w-[min(100%,1440px,calc((100vh-84px)*16/9))] aspect-[16/9] overflow-hidden shadow-[0_22px_58px_rgba(52,10,22,0.34)]">
+          {/* 1. Photorealistic Boutique Room Backdrop */}
+          <img
+            src={STUDIO_ASSETS.backdrop}
+            alt="Knotsnco crochet florist studio wall with wavy maroon checkerboard, pink display shelf, glossy butter-yellow Zellige ceramic tiles, and matte pink workbench"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none contrast-[1.06] saturate-[1.1] brightness-[1.0]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 88% 82% at 50% 54%, rgba(255,248,236,0.06) 0%, rgba(44,6,16,0.04) 72%, rgba(36,4,14,0.12) 100%)',
+            }}
+          />
+
+          {/* 2. Framed Wooden Oak Wall Sign Typography */}
+          <div
+            aria-hidden="true"
+            className="absolute left-[34.8%] top-[8.2%] w-[30.0%] h-[32.8%] flex flex-col items-center justify-center text-center px-5 pointer-events-none select-none"
+          >
+            <span className="font-display font-bold text-[clamp(9px,0.75vw,11px)] tracking-[0.28em] text-[#9A0D28] uppercase">
+              knotsnco.
+            </span>
+            <p
+              className="font-display font-black text-[clamp(24px,2.75vw,41px)] leading-[0.94] tracking-tight text-[#FFD924] mt-1"
+              style={{
+                WebkitTextStroke: '1.75px #8B0822',
+                textShadow:
+                  '2.5px 3.5px 0px #8B0822, 0px 1px 0px #8B0822, 0px 6px 12px rgba(72,8,22,0.22)',
+              }}
+            >
+              {signCopy.line1}
+              <br />
+              {signCopy.line2}
+            </p>
+            <span className="mt-1.5 text-[clamp(10px,0.8vw,12px)] font-bold text-[#661224]">
+              {signCopy.subtitle}
+            </span>
+          </div>
+
+          {/* 3. Top-Right Floating "View All" Boutique Pill */}
+          <div className="absolute top-[2.8%] right-[2.2%] z-30 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAllCatalogModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFEF8]/96 hover:bg-[#FFF5CC] text-[#2E131A] border border-[#811B2B]/20 shadow-[0_6px_16px_rgba(38,14,20,0.24)] text-xs font-display font-semibold transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Grid2x2 className="w-3.5 h-3.5 text-[#C61E3B]" />
+              <span>View All ({filteredShelfItems.length})</span>
+            </button>
+          </div>
+
+          {/* 4. Flower Crates Row Seated Squarely on Center of Backdrop's Bubblegum-Pink Shelf Ledge */}
+          <div
+            aria-label="Florist flower display shelf"
+            className="absolute left-[11.2%] right-[10.8%] top-[34.6%] xl:top-[35.2%] z-20"
+          >
+            {filteredShelfItems.length === 0 ? (
+              <div className="mx-auto max-w-sm bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-5 py-4 text-center shadow-lg mt-8">
+                <p className="font-display font-bold text-sm text-[#811B2B]">
+                  No matching crochet stems found
+                </p>
+                <p className="text-xs text-[#6E3440] mt-1">
+                  Try clearing your search or choosing another flower category.
+                </p>
+              </div>
+            ) : (
+              <div className="relative flex items-center">
+                <button
+                  type="button"
+                  onClick={() => scrollShelfTrack(desktopShelfRef, 'left')}
+                  aria-label="Scroll shelf left"
+                  className="absolute -left-5 top-[34%] z-30 w-9 h-9 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_6px_14px_rgba(30,12,16,0.28)] cursor-pointer transition-transform hover:scale-105"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+
+                <div
+                  ref={desktopShelfRef}
+                  data-testid="flower-shelf-track"
+                  className="w-full flex items-start gap-3 xl:gap-4 overflow-x-auto no-scrollbar px-5 pb-3 pt-1"
+                >
+                  {filteredShelfItems.map((item, idx) => (
+                    <FlowerProductCard
+                      key={item.id}
+                      item={item}
+                      quantity={itemCounts[item.id] ?? 0}
+                      onAdd={(it) => handleAddItem(it)}
+                      onDecrement={handleDecrementItem}
+                      studioShelf
+                      tiltIndex={idx}
+                      onPointerDragStart={(e, it) =>
+                        startPointerDrag(e, { kind: 'item', item: it })
+                      }
+                      shouldSuppressClick={shouldSuppressClick}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => scrollShelfTrack(desktopShelfRef, 'right')}
+                  aria-label="Scroll shelf right"
+                  className="absolute -right-5 top-[34%] z-30 w-9 h-9 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_6px_14px_rgba(30,12,16,0.28)] cursor-pointer transition-transform hover:scale-105"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* 5. LEFT COUNTER STATION: Photorealistic 3D Vintage Cash Register */}
+          <div className="absolute left-[4.2%] bottom-[2.2%] w-[19.8%] z-30">
+            <CashRegister
+              total={receipt.grandTotal}
+              stemCount={receipt.totalStemCount}
+              flowerCount={receipt.flowerCount}
+              validationError={validationError}
+              receiptOpen={receiptOpen}
+              onToggleReceipt={() => setReceiptOpen((prev) => !prev)}
+              onSendBouquet={handleOpenSummary}
+              onQuickWrap={() => setCounterTab('wrapping')}
+            />
+          </div>
+
+          {/* Floating Vintage Itemized Receipt Popover */}
+          {receiptOpen && (
+            <div className="absolute left-[25.5%] bottom-[5%] z-45 w-[320px] xl:w-[340px] shadow-[0_24px_60px_rgba(24,8,12,0.45)] rounded-2xl">
+              <div className="flex justify-between items-center bg-[#FFF5CC] px-3.5 py-2 rounded-t-2xl border-x border-t border-[#811B2B]/25">
+                <span className="text-[11px] font-display font-bold text-[#811B2B]">
+                  Knotsnco Bouquet Receipt
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReceiptOpen(false)}
+                  className="text-[11px] font-display font-bold text-[#811B2B] hover:underline cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="-mt-1 max-h-[430px] overflow-y-auto">
+                <PriceReceipt
+                  receipt={receipt}
+                  wrapping={wrapping}
+                  ribbon={ribbon}
+                  hasNote={state.note.hasContent}
+                  onAdd={(item) => handleAddItem(item)}
+                  onDecrement={handleDecrementItem}
+                  onReset={() => dispatch({ type: 'RESET' })}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* 6. CENTER COUNTER STATION: Live Photorealistic Crochet Bouquet */}
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-[0.6%] w-[33%] z-30 flex flex-col items-center">
+            <BouquetCanvas {...bouquetCanvasSharedProps} />
+          </div>
+
+          {/* 7. RIGHT COUNTER STATION: Wavy Cloud Standee + Countertop Props */}
+          <div className="absolute right-[4.4%] bottom-[1.2%] w-[31.2%] z-30 flex flex-col items-center">
+            <CloudStandeeSign
+              line1={stickerCopy.line1}
+              line2={stickerCopy.line2}
+            />
+            {renderFinishingTouchContent(false)}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          MOBILE PHOTOREALISTIC BOUTIQUE STUDIO STAGE (< lg)
+          EXACT SAME 3D room, oak wooden sign, wavy maroon checkerboard wall,
+          pink shelf with milk crates & pinned paper price tags, glossy
+          butter-yellow Zellige tiles, sunlit pink workbench, 3D Vintage Cash
+          Register, Cloud Standee & Satin Ribbons + smooth touch drag-and-drop!
+         ===================================================================== */}
+      <section
+        aria-label="Mobile Knotsnco Virtual Florist Studio"
+        className="lg:hidden flex flex-col flex-1 w-full bg-[#ED8BA3]"
+      >
+        {/* Upper Photorealistic Studio Room (Wavy Maroon Checkerboard + Oak Sign + Pink Shelf + Glossy Butter-Yellow Zellige Tiles + Pink Counter Horizon + Live Bouquet) */}
+        <div className="relative w-full h-[468px] sm:h-[540px] overflow-hidden shrink-0">
+          {/* Centered 16:9 Photorealistic Room Backdrop + Pixel-Locked Oak Frame Typography */}
+          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 aspect-[16/9] h-full pointer-events-none select-none">
+            <img
+              src={STUDIO_ASSETS.backdrop}
+              alt="Knotsnco crochet florist studio wall with wavy maroon checkerboard, pink display shelf, glossy butter-yellow Zellige ceramic tiles, and matte pink workbench"
+              draggable={false}
+              className="w-full h-full object-fill contrast-[1.06] saturate-[1.1]"
+            />
+
+            {/* Framed Wooden Oak Wall Sign Typography — Pixel-Locked Inside the Real Oak Frame */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[34.8%] top-[8.2%] w-[30.0%] h-[32.8%] flex flex-col items-center justify-center text-center px-3"
+            >
+              <span className="font-display font-bold text-[8px] sm:text-[10px] tracking-[0.26em] text-[#9A0D28] uppercase">
+                knotsnco.
+              </span>
+              <p
+                className="font-display font-black text-[20px] sm:text-[28px] leading-[0.94] tracking-tight text-[#FFD924] mt-0.5"
+                style={{
+                  WebkitTextStroke: '1.3px #8B0822',
+                  textShadow:
+                    '2px 3px 0px #8B0822, 0px 1px 0px #8B0822, 0px 5px 10px rgba(72,8,22,0.22)',
+                }}
+              >
+                {signCopy.line1}
+                <br />
+                {signCopy.line2}
+              </p>
+              <span className="mt-1 text-[8.5px] sm:text-[10.5px] font-bold text-[#661224]">
+                {signCopy.subtitle}
+              </span>
+            </div>
+          </div>
+
+          {/* Subtle Warm Edge Vignette Matching Desktop Depth */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 92% 84% at 50% 48%, rgba(255,248,236,0.04) 0%, rgba(44,6,16,0.04) 72%, rgba(36,4,14,0.12) 100%)',
+            }}
+          />
+
+          {/* Seamless Bottom Gradient Blend into the Sunlit Pink Counter Extension (eliminates side daylight triangle seam) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent via-[#EE8DA5]/72 to-[#EE8DA5] pointer-events-none z-10"
+          />
+
+          {/* Top-Right Floating "View All" Boutique Pill */}
+          <div className="absolute top-2 right-2 z-30">
+            <button
+              type="button"
+              onClick={() => setAllCatalogModalOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFEF8]/96 hover:bg-[#FFF5CC] text-[#2E131A] border border-[#811B2B]/20 shadow-[0_5px_14px_rgba(38,14,20,0.24)] text-[11px] font-display font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <Grid2x2 className="w-3 h-3 text-[#C61E3B]" />
+              <span>View All ({filteredShelfItems.length})</span>
+            </button>
+          </div>
+
+          {/* Flower Crates Seated Squarely on the Bubblegum-Pink Display Shelf Above the Glossy Butter-Yellow Zellige Tiles */}
+          <div
+            aria-label="Florist flower display shelf"
+            className="absolute inset-x-0 top-[28.8%] sm:top-[31.2%] z-20"
+          >
+            {filteredShelfItems.length === 0 ? (
+              <div className="mx-4 bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-4 py-3 text-center shadow-lg mt-4">
+                <p className="font-display font-bold text-xs text-[#811B2B]">
+                  No matching crochet stems found
+                </p>
+                <p className="text-[11px] text-[#6E3440] mt-0.5">
+                  Try clearing your search or choosing another category.
+                </p>
+              </div>
+            ) : (
+              <div className="relative flex items-center">
+                <button
+                  type="button"
+                  onClick={() => scrollShelfTrack(mobileShelfRef, 'left')}
+                  aria-label="Scroll shelf left"
+                  className="absolute left-1 top-[29%] z-30 w-7 h-7 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_4px_10px_rgba(30,12,16,0.28)] cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div
+                  ref={mobileShelfRef}
+                  data-testid="mobile-flower-shelf-track"
+                  className="w-full flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar px-8 pb-2 pt-1"
+                >
+                  {filteredShelfItems.map((item, idx) => (
+                    <FlowerProductCard
+                      key={item.id}
+                      item={item}
+                      quantity={itemCounts[item.id] ?? 0}
+                      onAdd={(it) => handleAddItem(it)}
+                      onDecrement={handleDecrementItem}
+                      studioShelf
+                      tiltIndex={idx}
+                      onPointerDragStart={(e, it) =>
+                        startPointerDrag(e, { kind: 'item', item: it })
+                      }
+                      shouldSuppressClick={shouldSuppressClick}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => scrollShelfTrack(mobileShelfRef, 'right')}
+                  aria-label="Scroll shelf right"
+                  className="absolute right-1 top-[29%] z-30 w-7 h-7 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_4px_10px_rgba(30,12,16,0.28)] cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* CENTER WORKBENCH BOUQUET: Resting Over the Lower Butter-Yellow Zellige Tiles & Sunlit Pink Counter (Drag flowers straight down into it!) */}
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-[2px] z-30 flex flex-col items-center">
+            <BouquetCanvas {...bouquetCanvasSharedProps} />
+          </div>
+        </div>
+
+        {/* Seamless Sunlit Rose-Pink Countertop Extension: Left = 3D Vintage Cash Register · Right = Wavy Cloud Standee & Satin Ribbons/Wraps/Notes */}
+        <div
+          className="relative z-20 flex-1 px-2.5 sm:px-5 pt-0.5 pb-3"
+          style={{
+            background:
+              'linear-gradient(180deg, #EE8DA5 0%, #EA829C 58%, #E1728F 100%)',
+            boxShadow: 'inset 0 -14px 26px rgba(105, 14, 38, 0.18)',
+          }}
+        >
+          <div className="max-w-xl mx-auto grid grid-cols-12 gap-2 sm:gap-4 items-end">
+            {/* LEFT COUNTER STATION: Photorealistic 3D Vintage Cash Register */}
+            <div className="col-span-5 flex flex-col items-center">
+              <div className="w-full max-w-[148px] sm:max-w-[190px]">
+                <CashRegister
+                  total={receipt.grandTotal}
+                  stemCount={receipt.totalStemCount}
+                  flowerCount={receipt.flowerCount}
+                  validationError={validationError}
+                  receiptOpen={receiptOpen}
+                  onToggleReceipt={() => setReceiptOpen((prev) => !prev)}
+                  onSendBouquet={handleOpenSummary}
+                  onQuickWrap={() => setCounterTab('wrapping')}
+                />
+              </div>
+            </div>
+
+            {/* RIGHT COUNTER STATION: Wavy Scalloped Cloud Standee + Satin Ribbons / Wraps / Note Cards */}
+            <div className="col-span-7 flex flex-col items-center">
+              <CloudStandeeSign
+                line1={stickerCopy.line1}
+                line2={stickerCopy.line2}
+                compact
+              />
+              {renderFinishingTouchContent(true)}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Vintage Receipt Overlay Sheet (opened from 3D Cash Register's paper roll) */}
+        {receiptOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Knotsnco Bouquet Receipt"
+            className="fixed inset-0 z-[95] bg-[#2C141A]/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3"
+            onClick={() => setReceiptOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden"
+            >
+              <div className="flex justify-between items-center bg-[#FFF5CC] px-4 py-2.5 border-x border-t border-[#811B2B]/25 rounded-t-2xl">
+                <span className="text-xs font-display font-bold text-[#811B2B]">
+                  Knotsnco Bouquet Receipt
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReceiptOpen(false)}
+                  aria-label="Close receipt"
+                  className="text-xs font-display font-bold text-[#811B2B] hover:underline cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="-mt-1 max-h-[70vh] overflow-y-auto">
+                <PriceReceipt
+                  receipt={receipt}
+                  wrapping={wrapping}
+                  ribbon={ribbon}
+                  hasNote={state.note.hasContent}
+                  onAdd={(item) => handleAddItem(item)}
+                  onDecrement={handleDecrementItem}
+                  onReset={() => dispatch({ type: 'RESET' })}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Live Floating Photorealistic Drag Ghost (Follows Touch Finger or Mouse Cursor Smoothly at 60fps) */}
+      {activeDrag && (
+        <div
+          aria-hidden="true"
+          data-testid="studio-drag-ghost"
+          className="fixed left-0 top-0 z-[130] pointer-events-none select-none will-change-transform"
+          style={{
+            transform: `translate3d(${activeDrag.clientX}px, ${activeDrag.clientY}px, 0) translate(-50%, -62%) scale(${
+              activeDrag.overBouquet ? 1.14 : 1.02
+            }) rotate(${activeDrag.overBouquet ? -4 : 6}deg)`,
+          }}
+        >
+          {activeDrag.payload.kind === 'item' ? (
+            <div className="w-[104px] h-[136px] drop-shadow-[0_14px_24px_rgba(45,8,18,0.42)]">
+              <CrochetStemArt item={activeDrag.payload.item} />
+            </div>
+          ) : (
+            <div className="w-[96px] h-[84px] drop-shadow-[0_14px_22px_rgba(45,8,18,0.42)]">
+              <RibbonBowArt
+                ribbon={activeDrag.payload.ribbon}
+                className="w-full h-full"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* "View All" Complete Catalogue Overlay Sheet (Shared Desktop & Mobile) */}
+      {allCatalogModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Browse all handmade crochet designs"
+          className="fixed inset-0 z-[100] bg-[#2C141A]/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          onClick={() => setAllCatalogModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl max-h-[84vh] bg-[#FFFEF8] rounded-3xl border-2 border-[#811B2B]/25 shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFF5CC] border-b border-[#811B2B]/15">
+              <div>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#811B2B]">
+                  {signCopy.line1} {signCopy.line2} ({filteredShelfItems.length})
+                </h2>
+                <p className="text-xs text-[#6E3440]">
+                  Tap any crochet stem to add it directly to your bouquet
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAllCatalogModalOpen(false)}
+                aria-label="Close all designs view"
+                className="w-9 h-9 rounded-full bg-[#FFFEF8] border border-[#811B2B]/20 text-[#811B2B] hover:bg-[#F8D9D8] flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4 justify-items-center">
+              {filteredShelfItems.map((item) => (
+                <FlowerProductCard
+                  key={item.id}
+                  item={item}
+                  quantity={itemCounts[item.id] ?? 0}
+                  onAdd={(it) => handleAddItem(it)}
+                  onDecrement={handleDecrementItem}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Handwritten & Typed Note Card Modal */}
+      <MessageCardEditor
+        isOpen={noteModalOpen}
+        initialNote={state.note}
+        onSave={handleSaveNote}
+        onClose={() => setNoteModalOpen(false)}
+      />
+
+      {/* Full-Screen Final Bouquet Preview ("Look What You Created!") */}
+      {summaryOpen && (
+        <BouquetSummary
+          stems={state.stems}
+          wrapping={wrapping}
+          ribbon={ribbon}
+          note={state.note}
+          receipt={receipt}
+          isAdding={isAddingToCart}
+          addedEntry={addedEntry}
+          priceMismatches={priceMismatches}
+          errorMessage={cartError}
+          onAddToCart={handleConfirmAddToCart}
+          onEditBouquet={() => setSummaryOpen(false)}
+          onStartAgain={handleStartAgain}
+          onOpenCart={() => {
+            setSummaryOpen(false);
+            onOpenCart();
+          }}
+          onContinueShopping={() => {
+            setSummaryOpen(false);
+            onBackHome();
+          }}
+        />
+      )}
+    </div>
+  );
+};

@@ -81,7 +81,7 @@ export const SignatureYarnThread: React.FC = () => {
   useEffect(() => {
     measureSections();
 
-    let resizeTimer: NodeJS.Timeout;
+    let resizeTimer: ReturnType<typeof setTimeout>;
     const handleResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(measureSections, 150);
