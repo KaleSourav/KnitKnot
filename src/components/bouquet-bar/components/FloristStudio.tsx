@@ -62,24 +62,90 @@ type CounterToolTab = 'ribbon' | 'wrapping' | 'note';
 
 const SIGN_COPY: Record<
   CatalogSection,
-  { line1: string; line2: string; subtitle: string }
+  {
+    prefix?: string;
+    scriptWord: string;
+    suffix: string;
+    modalTitle: string;
+    subtitle: string;
+  }
 > = {
   flowers: {
-    line1: 'THE BOUQUET',
-    line2: 'BAR',
-    subtitle: 'Handcrafted crochet blooms',
+    scriptWord: 'the',
+    suffix: 'bouquet bar',
+    modalTitle: 'The Bouquet Bar',
+    subtitle: 'handcrafted crochet blooms',
   },
   fillers: {
-    line1: 'ADD A LITTLE',
-    line2: 'EXTRA',
-    subtitle: 'Leaves, baby’s breath & sticks',
+    prefix: 'add',
+    scriptWord: 'a little',
+    suffix: 'extra',
+    modalTitle: 'Add a Little Extra',
+    subtitle: 'leaves, baby’s breath & sticks',
   },
   characters: {
-    line1: 'CUTE LITTLE',
-    line2: 'COMPANIONS',
-    subtitle: 'Handmade crochet friends',
+    prefix: 'cute',
+    scriptWord: 'little',
+    suffix: 'companions',
+    modalTitle: 'Cute Little Companions',
+    subtitle: 'handmade crochet friends',
   },
 };
+
+/**
+ * Framed oak boutique wall sign matching Knotsnco's signature brand mark and typography.
+ */
+const OakWallSign: React.FC<{
+  sign: (typeof SIGN_COPY)[CatalogSection];
+  compact?: boolean;
+}> = ({ sign, compact = false }) => (
+  <div
+    aria-hidden="true"
+    className={`absolute left-[34.8%] top-[7.6%] w-[30.0%] h-[30.5%] flex flex-col items-center justify-center text-center pointer-events-none select-none ${
+      compact ? 'px-2 pb-2.5 sm:px-4 sm:pb-3.5' : 'px-4 pb-[1.8%]'
+    }`}
+  >
+    <img
+      src="/logo-knotsnco.png"
+      alt=""
+      draggable={false}
+      className={
+        compact
+          ? 'h-[20px] sm:h-[27px] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
+          : 'h-[clamp(22px,2.45vw,36px)] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
+      }
+    />
+    <div
+      className={
+        compact
+          ? 'w-12 sm:w-16 h-[1.5px] bg-[#641623]/20 rounded-full my-1 sm:my-1.5'
+          : 'w-[clamp(52px,5.6vw,88px)] h-[1.5px] bg-[#641623]/20 rounded-full my-[clamp(4px,0.55vw,8px)]'
+      }
+    />
+    <p
+      className={`font-['Fredoka'] font-bold text-[#641623] tracking-tight leading-[1.02] ${
+        compact
+          ? 'text-[17px] sm:text-[23px]'
+          : 'text-[clamp(19px,2.2vw,32px)]'
+      }`}
+    >
+      {sign.prefix ? <span>{sign.prefix} </span> : null}
+      <span className="font-script font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2 mr-1">
+        {sign.scriptWord}
+      </span>
+      <span>{sign.suffix}</span>
+    </p>
+    <span
+      className={`font-['Fredoka'] font-semibold text-[#641623]/80 lowercase tracking-wide ${
+        compact
+          ? 'mt-0.5 sm:mt-1 text-[8.5px] sm:text-[10.5px]'
+          : 'mt-[clamp(3px,0.4vw,6px)] text-[clamp(9.5px,0.85vw,13px)]'
+      }`}
+    >
+      {sign.subtitle}
+    </span>
+  </div>
+);
 
 const COUNTER_STICKER_COPY: Record<CounterToolTab, { line1: string; line2: string }> = {
   ribbon: { line1: 'The finishing', line2: 'touch.' },
@@ -599,29 +665,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           />
 
           {/* 2. Framed Wooden Oak Wall Sign Typography */}
-          <div
-            aria-hidden="true"
-            className="absolute left-[34.8%] top-[8.2%] w-[30.0%] h-[32.8%] flex flex-col items-center justify-center text-center px-5 pointer-events-none select-none"
-          >
-            <span className="font-display font-bold text-[clamp(9px,0.75vw,11px)] tracking-[0.28em] text-[#9A0D28] uppercase">
-              knotsnco.
-            </span>
-            <p
-              className="font-display font-black text-[clamp(24px,2.75vw,41px)] leading-[0.94] tracking-tight text-[#FFD924] mt-1"
-              style={{
-                WebkitTextStroke: '1.75px #8B0822',
-                textShadow:
-                  '2.5px 3.5px 0px #8B0822, 0px 1px 0px #8B0822, 0px 6px 12px rgba(72,8,22,0.22)',
-              }}
-            >
-              {signCopy.line1}
-              <br />
-              {signCopy.line2}
-            </p>
-            <span className="mt-1.5 text-[clamp(10px,0.8vw,12px)] font-bold text-[#661224]">
-              {signCopy.subtitle}
-            </span>
-          </div>
+          <OakWallSign sign={signCopy} />
 
           {/* 3. Top-Right Floating "View All" Boutique Pill */}
           <div className="absolute top-[2.8%] right-[2.2%] z-30 flex items-center gap-2">
@@ -776,29 +820,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             />
 
             {/* Framed Wooden Oak Wall Sign Typography — Pixel-Locked Inside the Real Oak Frame */}
-            <div
-              aria-hidden="true"
-              className="absolute left-[34.8%] top-[8.2%] w-[30.0%] h-[32.8%] flex flex-col items-center justify-center text-center px-3"
-            >
-              <span className="font-display font-bold text-[8px] sm:text-[10px] tracking-[0.26em] text-[#9A0D28] uppercase">
-                knotsnco.
-              </span>
-              <p
-                className="font-display font-black text-[20px] sm:text-[28px] leading-[0.94] tracking-tight text-[#FFD924] mt-0.5"
-                style={{
-                  WebkitTextStroke: '1.3px #8B0822',
-                  textShadow:
-                    '2px 3px 0px #8B0822, 0px 1px 0px #8B0822, 0px 5px 10px rgba(72,8,22,0.22)',
-                }}
-              >
-                {signCopy.line1}
-                <br />
-                {signCopy.line2}
-              </p>
-              <span className="mt-1 text-[8.5px] sm:text-[10.5px] font-bold text-[#661224]">
-                {signCopy.subtitle}
-              </span>
-            </div>
+            <OakWallSign sign={signCopy} compact />
           </div>
 
           {/* Subtle Warm Edge Vignette Matching Desktop Depth */}
@@ -1017,7 +1039,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFF5CC] border-b border-[#811B2B]/15">
               <div>
                 <h2 className="font-display text-lg sm:text-xl font-bold text-[#811B2B]">
-                  {signCopy.line1} {signCopy.line2} ({filteredShelfItems.length})
+                  {signCopy.modalTitle} ({filteredShelfItems.length})
                 </h2>
                 <p className="text-xs text-[#6E3440]">
                   Tap any crochet stem to add it directly to your bouquet
