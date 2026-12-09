@@ -26,8 +26,8 @@ const CATEGORIES: CategoryItem[] = [
     id: 'flowers',
     buttonLabel: 'FLOWERS',
     count: 87,
-    image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_ocn7Itf__1791261168121_zatq139exytyux3_889a38be-1947-4be8-9d7c-1c62855d22cc.jpg?v=1793949761',
-    hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_ocn7Itf__1791261168756_ky8iidjl0m9o7ve_2fab5bc4-8918-4d50-8a6e-07fbbbc81c26.jpg?v=1793949762',
+    image: '/categories/flowers-tiger-lily.jpg',
+    hoverImage: '/categories/flowers-rose-hover.jpg',
     icon: <Flower2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={2.2} />,
   },
   {
