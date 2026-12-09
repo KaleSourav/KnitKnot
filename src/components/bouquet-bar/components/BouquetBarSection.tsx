@@ -185,9 +185,9 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
             </h2>
 
             <p className="mt-4 sm:mt-6 text-[14.5px] sm:text-[17px] text-[#5E3841] leading-relaxed max-w-[44ch] pr-2">
-              Build a custom bouquet that never wilts — choose your favourite
-              blooms, pick a glossy wrap &amp; satin bow, and tuck in a
-              handwritten note.
+              Build a handmade crochet bouquet that never wilts — choose your
+              favourite yarn blooms, pick a glossy wrap &amp; satin bow, and
+              tuck in a handwritten note.
             </p>
 
             {/* Primary Dominant Focal CTA */}
@@ -206,7 +206,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
               </button>
 
               <p className="text-xs sm:text-[13px] font-semibold text-[#704952] tracking-wide text-balance">
-                61 blooms · complimentary wrap &amp; satin bow · handmade
+                61 crochet blooms · complimentary wrap &amp; satin bow · handmade
               </p>
             </div>
           </div>

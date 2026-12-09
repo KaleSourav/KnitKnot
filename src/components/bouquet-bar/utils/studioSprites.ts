@@ -15,9 +15,8 @@ import cashRegisterAsset from '../assets/images/vintage_register_knotsnco_179592
 import stemsSheetAAsset from '../assets/images/crochet_stems_sheet_a_1795924661115.jpg';
 import stemsSheetBAsset from '../assets/images/crochet_stems_sheet_b_1795924661787.jpg';
 import stemsSheetCAsset from '../assets/images/crochet_blooms_colored_sheet_1796214400328.jpg';
-import botanicalSheetAAsset from '../assets/images/real_botanical_sheet_a_1796442496232.jpg';
-import botanicalSheetBAsset from '../assets/images/real_botanical_sheet_b_1796442498429.jpg';
-import botanicalSheetCAsset from '../assets/images/real_botanical_sheet_c_1796442499028.jpg';
+import crochetLuxeSheetAsset from '../assets/images/crochet_luxe_blooms_sheet_1796786002929.jpg';
+import crochetSticksSheetAsset from '../assets/images/crochet_specialty_sticks_sheet_1796786002664.jpg';
 import companionsSheetAsset from '../assets/images/crochet_companions_sheet_1795924663910.jpg';
 import propsSheetAsset from '../assets/images/bouquet_props_sheet_1795924665805.jpg';
 import wrappersSheetAsset from '../assets/images/vibrant_bouquet_wrappers_1795928578695.jpg';
@@ -31,9 +30,8 @@ export const STUDIO_ASSETS = {
   stemsSheetA: stemsSheetAAsset,
   stemsSheetB: stemsSheetBAsset,
   stemsSheetC: stemsSheetCAsset,
-  botanicalSheetA: botanicalSheetAAsset,
-  botanicalSheetB: botanicalSheetBAsset,
-  botanicalSheetC: botanicalSheetCAsset,
+  crochetLuxeSheet: crochetLuxeSheetAsset,
+  crochetSticksSheet: crochetSticksSheetAsset,
   companionsSheet: companionsSheetAsset,
   propsSheet: propsSheetAsset,
   wrappersSheet: wrappersSheetAsset,

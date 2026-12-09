@@ -12,39 +12,41 @@ interface CrochetStemArtProps {
   showStem?: boolean;
 }
 
-interface PhotoSpriteMapping {
+export interface CrochetSpriteMapping {
   sheet: string;
   opts: SpriteProcessOptions;
   scaleClass?: string;
 }
 
-function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
+export function resolveCrochetSprite(
+  item: CatalogItem
+): CrochetSpriteMapping | null {
   const k: StemArtKind = item.artKind;
   const p = item.primaryColor;
   const sec = item.secondaryColor;
   const acc = item.accentColor;
 
-  // Shared natural silky editorial botanical macro grading (luminous petals + crisp organic foliage)
-  const botanicalMacro = {
+  // Shared tactile handmade milk-cotton crochet yarn macro grading
+  // Crisp stitch unsharp-mask + sculptural loop crevices + warm hand-dyed vibrancy
+  const crochetMacro: SpriteProcessOptions = {
     maxSize: 520,
     strictWhiteBg: true,
-    removeInteriorPureWhite: true,
-    detailSharpen: 0.24,
-    shadowDeepen: 0.12,
-    highlightLift: 0.08,
-    vibrancyBoost: 1.12,
+    detailSharpen: 0.42,
+    shadowDeepen: 0.22,
+    highlightLift: 0.12,
+    vibrancyBoost: 1.18,
     richnessShift: -0.02,
   };
 
-  // Shared crochet companion macro grading (kept tactile & yarn-sharp for amigurumi characters)
-  const companionMacro = {
+  // Amigurumi companions & topper sticks grading
+  const companionMacro: SpriteProcessOptions = {
     maxSize: 480,
     strictWhiteBg: true,
-    detailSharpen: 0.36,
+    detailSharpen: 0.4,
     shadowDeepen: 0.22,
     highlightLift: 0.12,
-    vibrancyBoost: 1.2,
-    richnessShift: -0.03,
+    vibrancyBoost: 1.16,
+    richnessShift: -0.02,
   };
 
   const pUp = p.toUpperCase();
@@ -60,7 +62,7 @@ function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
     pUp === '#FFF8EE';
 
   switch (k) {
-    // Roses -> Fresh-Cut Dewy Velvety Garden Rose with Serrated Leaves & Rosebud (Botanical Sheet A TL)
+    // Roses -> Handmade Multi-Layered Spiral Milk-Cotton Crochet Rose (Stems Sheet A TL)
     case 'regular-rose':
     case 'xl-rose':
     case 'thai-rose':
@@ -69,206 +71,291 @@ function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
       const baseHex = isShaded ? sec : p;
       const isNativePink =
         !isShaded &&
-        (pUp === '#F6B8C6' || pUp === '#F8B8C8' || pUp === '#EE88A4');
+        (pUp === '#F6B8C6' || pUp === '#F8B8C8');
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetA,
+        sheet: STUDIO_ASSETS.stemsSheetA,
         opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'tl',
           preserveGreen: true,
-          recolorHex: isNativePink ? undefined : isIvoryWhite ? '#F9F5EB' : baseHex,
+          recolorHex: isNativePink
+            ? undefined
+            : isIvoryWhite
+              ? '#F9F5EB'
+              : baseHex,
           ombreAccentHex: isNativePink || isIvoryWhite ? undefined : acc,
-          baseMidL: 0.68,
-          contrastScale: isIvoryWhite ? 0.45 : 0.98,
-          richnessShift: isIvoryWhite ? 0.05 : -0.02,
+          baseMidL: 0.78,
+          contrastScale: isIvoryWhite ? 0.52 : 1.04,
+          richnessShift: isIvoryWhite ? 0.04 : -0.02,
         },
         scaleClass: k === 'xl-rose' ? 'scale-[1.14]' : '',
       };
     }
 
-    // Dahlia, Carnation, Marigold -> Densely Layered Ruffled Pompon Dahlia with Lush Serrated Leaves (Botanical Sheet C TL)
+    // Dahlia, Carnation, Marigold -> Handmade Ruffled Picot-Edge Crochet Carnation / Dahlia (Crochet Luxe Sheet TL)
     case 'dahlia':
     case 'carnation':
     case 'marigold': {
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetC,
+        sheet: STUDIO_ASSETS.crochetLuxeSheet,
         opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'tl',
           preserveGreen: true,
           recolorHex: isIvoryWhite ? '#F9F5EB' : p,
           ombreAccentHex: isIvoryWhite ? undefined : acc,
-          baseMidL: 0.56,
-          contrastScale: isIvoryWhite ? 0.48 : 0.96,
-          richnessShift: isIvoryWhite ? 0.05 : -0.02,
+          baseMidL: 0.48,
+          contrastScale: isIvoryWhite ? 0.48 : 0.98,
+          richnessShift: isIvoryWhite ? 0.05 : -0.01,
         },
         scaleClass: k === 'dahlia' ? 'scale-[1.1]' : '',
       };
     }
 
-    // Sunflowers & Van Gogh -> Lush Golden Multi-Petaled Ranunculus Sunflower (Botanical Sheet A TR)
+    // Sunflowers & Van Gogh -> Handmade Double-Petal Crochet Sunflower with Swirled Cocoa Center (Stems Sheet A TR)
     case 'sunflower':
     case 'xl-sunflower':
     case 'vangogh': {
       const isNativeYellow =
-        pUp === '#F4BC2E' || pUp === '#F3B422' || pUp === '#F4C430' || pUp === '#F5C942';
+        k !== 'vangogh' &&
+        (pUp === '#F4BC2E' ||
+          pUp === '#F3B422' ||
+          pUp === '#F4C430' ||
+          pUp === '#F5C942');
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetA,
+        sheet: STUDIO_ASSETS.stemsSheetA,
         opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'tr',
           preserveGreen: true,
           preserveDarkCenter: true,
           recolorHex: isNativeYellow ? undefined : p,
           ombreAccentHex: k === 'vangogh' ? acc : undefined,
-          baseMidL: 0.58,
-          contrastScale: 0.98,
+          baseMidL: 0.6,
+          contrastScale: 1.02,
         },
         scaleClass: k === 'xl-sunflower' ? 'scale-[1.14]' : '',
       };
     }
 
-    // Tulips -> Twin Velvet Garden Tulips with Sweeping Curved Leaves (Botanical Sheet A BL)
-    case 'regular-tulip':
-    case 'open-tulip':
-    case 'heart-tulip': {
-      const isNativeCrimson = pUp === '#C42034' || pUp === '#B5172C';
+    // Regular Closed Tulip -> Handmade Stuffed Amigurumi Crochet Tulip (Stems Sheet A BL)
+    case 'regular-tulip': {
+      const isNativeButter =
+        pUp === '#F5D76E' || pUp === '#F7DE7E' || pUp === '#F5DC7A';
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetA,
+        sheet: STUDIO_ASSETS.stemsSheetA,
         opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'bl',
           preserveGreen: true,
-          recolorHex: isNativeCrimson ? undefined : isIvoryWhite ? '#FAF5EB' : p,
-          ombreAccentHex: isNativeCrimson || isIvoryWhite ? undefined : acc,
-          baseMidL: 0.36,
-          contrastScale: isIvoryWhite ? 0.46 : 0.96,
+          recolorHex: isNativeButter
+            ? undefined
+            : isIvoryWhite
+              ? '#FAF5EB'
+              : p,
+          ombreAccentHex: isNativeButter || isIvoryWhite ? undefined : acc,
+          baseMidL: 0.75,
+          contrastScale: isIvoryWhite ? 0.48 : 1.02,
           richnessShift: isIvoryWhite ? 0.04 : -0.02,
         },
       };
     }
 
-    // Lilies -> Luminous Recurved Oriental Star Lily with Bud & Glossy Lance Leaves (Botanical Sheet A BR)
-    case 'rapunzel-lily':
-    case 'tiger-lily': {
+    // Open Tulip -> Handmade Wire-Edged Open Blooming Crochet Tulip with Yarn Stamens (Crochet Luxe Sheet TR)
+    case 'open-tulip': {
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetA,
+        sheet: STUDIO_ASSETS.crochetLuxeSheet,
         opts: {
-          ...botanicalMacro,
-          quadrant: 'br',
-          preserveGreen: true,
-          preserveGoldCenter: true,
-          recolorHex: isIvoryWhite ? '#FAF6EE' : p,
-          ombreAccentHex: isIvoryWhite ? undefined : acc,
-          baseMidL: 0.68,
-          contrastScale: isIvoryWhite ? 0.46 : 0.96,
-          richnessShift: isIvoryWhite ? 0.04 : -0.02,
-        },
-      };
-    }
-
-    // Cosmos & Cynthia -> Airy Twin Botanical Cosmos Sprig with Feathery Fern Foliage (Botanical Sheet B TL)
-    case 'cosmos':
-    case 'cynthia': {
-      const isNativePink =
-        pUp === '#F6B2C8' || pUp === '#F6B8C6' || pUp === '#F5A4BE' || pUp === '#F49BB8';
-      return {
-        sheet: STUDIO_ASSETS.botanicalSheetB,
-        opts: {
-          ...botanicalMacro,
-          quadrant: 'tl',
-          preserveGreen: true,
-          preserveGoldCenter: true,
-          recolorHex: isNativePink ? undefined : isIvoryWhite ? '#FAF7F0' : p,
-          ombreAccentHex: isNativePink || isIvoryWhite ? undefined : acc,
-          baseMidL: 0.74,
-          contrastScale: isIvoryWhite ? 0.44 : 0.95,
-          richnessShift: isIvoryWhite ? 0.04 : -0.02,
-        },
-      };
-    }
-
-    // Daisies -> Twin Fresh-Cut Marguerite Daisy Sprig with Serrated Foliage (Botanical Sheet B TR)
-    case 'daisy':
-    case 'mini-daisy': {
-      return {
-        sheet: STUDIO_ASSETS.botanicalSheetB,
-        opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'tr',
           preserveGreen: true,
           preserveGoldCenter: true,
+          recolorHex: isIvoryWhite ? '#FAF5EB' : p,
+          ombreAccentHex: isIvoryWhite ? undefined : acc,
+          baseMidL: 0.72,
+          contrastScale: isIvoryWhite ? 0.48 : 1.02,
+          richnessShift: isIvoryWhite ? 0.04 : -0.02,
+        },
+      };
+    }
+
+    // Heart Tulip & Heart Stick -> Handmade Plush 3D Crochet Puffy Heart on Yarn Stem (Crochet Sticks Sheet TL)
+    case 'heart-tulip':
+    case 'heart-stick': {
+      const isNativeRed = pUp === '#C42034' || pUp === '#B5172C' || pUp === '#C62839';
+      return {
+        sheet: STUDIO_ASSETS.crochetSticksSheet,
+        opts: {
+          ...crochetMacro,
+          quadrant: 'tl',
+          preserveGreen: true,
+          recolorHex: isNativeRed ? undefined : isIvoryWhite ? '#FAF5EB' : p,
+          ombreAccentHex: isNativeRed || isIvoryWhite ? undefined : acc,
+          baseMidL: 0.36,
+          contrastScale: isIvoryWhite ? 0.44 : 0.96,
+          richnessShift: isIvoryWhite ? 0.04 : -0.01,
+        },
+      };
+    }
+
+    // Lilies -> Handmade 6-Petal Wire-Shaped Crochet Lily with Golden Yarn Stamens
+    case 'rapunzel-lily':
+    case 'tiger-lily': {
+      if (isIvoryWhite) {
+        return {
+          sheet: STUDIO_ASSETS.stemsSheetA,
+          opts: {
+            ...crochetMacro,
+            quadrant: 'br',
+            preserveGreen: true,
+            preserveGoldCenter: true,
+            recolorHex: '#FAF6EE',
+            baseMidL: 0.88,
+            contrastScale: 0.56,
+            richnessShift: 0.02,
+          },
+        };
+      }
+      return {
+        sheet: STUDIO_ASSETS.stemsSheetC,
+        opts: {
+          ...crochetMacro,
+          quadrant: 'bl',
+          preserveGreen: true,
+          preserveGoldCenter: true,
+          recolorHex: p,
+          ombreAccentHex: acc,
+          baseMidL: 0.66,
+          contrastScale: 1.02,
+        },
+      };
+    }
+
+    // Cosmos & Cynthia -> Handmade Scalloped-Petal Crochet Cosmos with Yellow Button Center (Stems Sheet C TL)
+    case 'cosmos':
+    case 'cynthia': {
+      return {
+        sheet: STUDIO_ASSETS.stemsSheetC,
+        opts: {
+          ...crochetMacro,
+          quadrant: 'tl',
+          preserveGreen: true,
+          preserveGoldCenter: true,
           recolorHex: isIvoryWhite ? '#FAF6EE' : p,
           ombreAccentHex: isIvoryWhite ? undefined : acc,
-          baseMidL: 0.66,
-          contrastScale: isIvoryWhite ? 0.44 : 0.96,
-          richnessShift: isIvoryWhite ? 0.05 : -0.02,
+          baseMidL: 0.56,
+          contrastScale: isIvoryWhite ? 0.46 : 1.0,
+          richnessShift: isIvoryWhite ? 0.04 : -0.02,
+        },
+      };
+    }
+
+    // Daisies -> Handmade Crochet Daisy (White uses Stems Sheet B TL; Colored uses Stems Sheet C TR)
+    case 'daisy':
+    case 'mini-daisy': {
+      if (isIvoryWhite) {
+        return {
+          sheet: STUDIO_ASSETS.stemsSheetB,
+          opts: {
+            ...crochetMacro,
+            quadrant: 'tl',
+            preserveGreen: true,
+            preserveGoldCenter: true,
+            richnessShift: 0,
+          },
+          scaleClass: k === 'mini-daisy' ? 'scale-[0.88]' : '',
+        };
+      }
+      return {
+        sheet: STUDIO_ASSETS.stemsSheetC,
+        opts: {
+          ...crochetMacro,
+          quadrant: 'tr',
+          preserveGreen: true,
+          preserveGoldCenter: true,
+          recolorHex: p,
+          ombreAccentHex: acc,
+          baseMidL: 0.62,
+          contrastScale: 1.0,
         },
         scaleClass: k === 'mini-daisy' ? 'scale-[0.88]' : '',
       };
     }
 
-    // Lotus & Fairy Lotus -> Luminous Translucent Blooming Peony-Lotus with Inner Gold Glow (Botanical Sheet B BL)
+    // Lotus & Fairy Lotus -> Handmade Sculpted 3D Layered Crochet Lotus (Stems Sheet B TR)
     case 'lotus':
     case 'fairy-lotus': {
       const isNativePink =
-        pUp === '#F7B7C8' || pUp === '#F6AEC2' || pUp === '#F59BB6';
+        pUp === '#F7B7C8' || pUp === '#F6AEC2' || pUp === '#F59BB6' || pUp === '#F4A9BD';
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetB,
+        sheet: STUDIO_ASSETS.stemsSheetB,
         opts: {
-          ...botanicalMacro,
-          quadrant: 'bl',
+          ...crochetMacro,
+          quadrant: 'tr',
           preserveGreen: true,
-          preserveGoldCenter: true,
           recolorHex: isNativePink ? undefined : p,
           ombreAccentHex: isNativePink ? undefined : acc,
-          baseMidL: 0.68,
-          contrastScale: 0.98,
+          baseMidL: 0.78,
+          contrastScale: 1.04,
         },
       };
     }
 
-    // Lavender, Dancing Lady, Forget Me Not -> Airy Ruffled Sweet Pea / Lavender Vine with Curling Tendrils (Botanical Sheet B BR)
+    // Lavender & Lavender Heart Stick -> Handmade Bobble-Stitch Puff Crochet Lavender Spike (Stems Sheet B BL)
     case 'lavender':
-    case 'lavender-heart-stick':
-    case 'dancing-lady':
-    case 'forget-me-not': {
+    case 'lavender-heart-stick': {
       const isNativeLilac =
-        pUp === '#B792DE' || pUp === '#B793E0' || pUp === '#A987CF' || pUp === '#B292D8';
+        pUp === '#B792DE' ||
+        pUp === '#B793E0' ||
+        pUp === '#A987CF' ||
+        pUp === '#B292D8' ||
+        pUp === '#C8AEE2';
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetB,
+        sheet: STUDIO_ASSETS.stemsSheetB,
         opts: {
-          ...botanicalMacro,
-          quadrant: 'br',
+          ...crochetMacro,
+          quadrant: 'bl',
           preserveGreen: true,
-          recolorHex: isNativeLilac ? undefined : isIvoryWhite ? '#FAF6EE' : p,
+          recolorHex: isNativeLilac
+            ? undefined
+            : isIvoryWhite
+              ? '#FAF6EE'
+              : p,
           ombreAccentHex: isNativeLilac || isIvoryWhite ? undefined : acc,
-          baseMidL: 0.76,
-          contrastScale: isIvoryWhite ? 0.44 : 0.96,
+          baseMidL: 0.66,
+          contrastScale: isIvoryWhite ? 0.48 : 1.02,
           richnessShift: isIvoryWhite ? 0.04 : -0.02,
         },
       };
     }
 
-    // Cherry Blossom & Jasmine -> Real Sakura Flowering Branch with Delicate Blossoms & Buds (Botanical Sheet C TR)
+    // Cherry Blossom, Jasmine, Dancing Lady & Forget Me Not -> Handmade Multi-Blossom Crochet Sprig (Stems Sheet C BR)
     case 'jasmine':
-    case 'cherry-blossom': {
-      const isWhiteJasmine = k === 'jasmine';
+    case 'cherry-blossom':
+    case 'dancing-lady':
+    case 'forget-me-not': {
+      const isNativePink = k === 'cherry-blossom';
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetC,
+        sheet: STUDIO_ASSETS.stemsSheetC,
         opts: {
-          ...botanicalMacro,
-          quadrant: 'tr',
+          ...crochetMacro,
+          quadrant: 'br',
           preserveGreen: true,
-          recolorHex: isWhiteJasmine ? '#FAF6EE' : undefined,
-          baseMidL: 0.80,
-          contrastScale: isWhiteJasmine ? 0.46 : 0.98,
-          richnessShift: isWhiteJasmine ? 0.03 : -0.02,
+          recolorHex: isNativePink
+            ? undefined
+            : isIvoryWhite || k === 'jasmine'
+              ? '#FAF6EE'
+              : p,
+          ombreAccentHex:
+            isNativePink || isIvoryWhite || k === 'jasmine' ? undefined : acc,
+          baseMidL: 0.62,
+          contrastScale: isIvoryWhite || k === 'jasmine' ? 0.46 : 1.0,
+          richnessShift: isIvoryWhite || k === 'jasmine' ? 0.04 : -0.02,
         },
       };
     }
 
-    // Botanical Foliage Fillers -> Lush Silver-Dollar Eucalyptus, Olive Leaves & Garden Fern Fronds (Botanical Sheet C BL)
+    // Crochet Foliage Fillers -> Handmade Stitched Eucalyptus & Leaf Sprig (Crochet Luxe Sheet BL)
     case 'regular-leaf':
     case 'round-leaf':
     case 'sage-leaf':
@@ -276,36 +363,43 @@ function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
     case 'pod':
     case 'twisted-line': {
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetC,
+        sheet: STUDIO_ASSETS.crochetLuxeSheet,
         opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'bl',
+          strictWhiteBg: false,
+          removeInteriorPureWhite: true,
           recolorHex: k === 'sage-leaf' || k === 'round-leaf' ? undefined : p,
-          recolorStrength: k === 'sage-leaf' || k === 'round-leaf' ? 0 : 0.35,
-          baseMidL: 0.50,
+          recolorStrength: k === 'sage-leaf' || k === 'round-leaf' ? 0 : 0.42,
+          baseMidL: 0.56,
           contrastScale: 1.0,
         },
       };
     }
 
-    // Baby's Breath Fillers -> Airy Real Gypsophila Spray with Fine Branching Green Stems (Botanical Sheet C BR)
+    // Baby's Breath Fillers -> Handmade Crocheted Puff-Blossom Gypsophila Spray (Crochet Luxe Sheet BR)
     case 'baby-breath':
     case 'baby-breath-pearl': {
       return {
-        sheet: STUDIO_ASSETS.botanicalSheetC,
+        sheet: STUDIO_ASSETS.crochetLuxeSheet,
         opts: {
-          ...botanicalMacro,
+          ...crochetMacro,
           quadrant: 'br',
           preserveGreen: true,
-          recolorHex: isIvoryWhite ? undefined : p,
-          recolorStrength: isIvoryWhite ? 0 : 0.72,
-          baseMidL: 0.86,
-          contrastScale: 0.72,
+          tintWhitePomPomsHex: isIvoryWhite ? undefined : p,
+          richnessShift: 0,
         },
       };
     }
 
-    // Real Macro Crochet Amigurumi Companions (Companions Sheet)
+    // Handmade Crochet Evil Eye Nazar Stick (Crochet Sticks Sheet TR)
+    case 'evil-eye-stick':
+      return {
+        sheet: STUDIO_ASSETS.crochetSticksSheet,
+        opts: { ...companionMacro, quadrant: 'tr' },
+      };
+
+    // Handmade Crochet Amigurumi Companions (Companions Sheet + Specialty Sticks Sheet)
     case 'char-chick':
       return {
         sheet: STUDIO_ASSETS.companionsSheet,
@@ -314,7 +408,7 @@ function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
     case 'char-bunny':
       return {
         sheet: STUDIO_ASSETS.companionsSheet,
-        opts: { ...companionMacro, quadrant: 'tr', richnessShift: -0.02 },
+        opts: { ...companionMacro, quadrant: 'tr' },
       };
     case 'char-penguin': {
       const isBlue = pUp === '#A9D6EC' || pUp === '#93CBE6';
@@ -336,9 +430,19 @@ function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
         sheet: STUDIO_ASSETS.companionsSheet,
         opts: { ...companionMacro, quadrant: 'br' },
       };
+    case 'char-birthday-cake':
+      return {
+        sheet: STUDIO_ASSETS.crochetSticksSheet,
+        opts: { ...companionMacro, quadrant: 'bl' },
+      };
+    case 'char-graduation':
+    case 'char-birthday-bear':
+      return {
+        sheet: STUDIO_ASSETS.crochetSticksSheet,
+        opts: { ...companionMacro, quadrant: 'br' },
+      };
 
-    // Specialty recognizable shapes (Hello Kitty, Birthday Cake, Graduation Bear,
-    // Birthday Bear, Evil Eye Stick, Heart Stick) use rich yarn-textured illustrations
+    // Hello Kitty uses its distinctive bow & whisker yarn-textured character illustration
     default:
       return null;
   }
@@ -346,9 +450,8 @@ function resolvePhotoSprite(item: CatalogItem): PhotoSpriteMapping | null {
 
 /**
  * Renders the verified Shopify/catalogue product photo if mapped (`item.imageUrl`),
- * otherwise renders an editorial fresh-cut botanical studio cutout with silky
- * petals, natural veined foliage, and realistic stem geometry, falling back to
- * custom SVG art for specialty characters/sticks.
+ * otherwise renders an authentic handmade milk-cotton crochet studio cutout with
+ * crisp stitched yarn texture, crocheted leaves, and yarn-wrapped wire stems.
  */
 export const CrochetStemArt: React.FC<CrochetStemArtProps> = ({
   item,
@@ -357,7 +460,7 @@ export const CrochetStemArt: React.FC<CrochetStemArtProps> = ({
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const spriteConfig = useMemo(() => resolvePhotoSprite(item), [item]);
+  const spriteConfig = useMemo(() => resolveCrochetSprite(item), [item]);
   const spriteUrl = useStudioSprite(
     !item.imageUrl && spriteConfig ? spriteConfig.sheet : null,
     spriteConfig?.opts

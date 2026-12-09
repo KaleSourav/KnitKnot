@@ -245,7 +245,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                   {receipt.fillerLines.length > 0 && (
                     <div className="pt-3 border-t border-[#7D1429]/8">
                       <p className="text-[11px] font-semibold text-[#8A4E5B] mb-2">
-                        Botanical Fillers
+                        Crochet Fillers
                       </p>
                       <ul className="space-y-2">
                         {receipt.fillerLines.map((line) => (
