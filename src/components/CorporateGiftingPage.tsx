@@ -61,67 +61,74 @@ interface OccasionData {
 const OCCASIONS: OccasionData[] = [
   {
     id: 'onboarding',
-    name: 'Onboarding Kits',
+    name: 'Team & Onboarding Kits',
     icon: Building2,
-    tagline: 'Everlasting desk flowers & cute tech charms that new hires keep forever, never bin.',
-    curatedItems: ['Mini Potted Sunflowers', 'Custom Logo Daisy Keychains', 'Posy Desk Blooms'],
-    idealFor: 'New hires, intern cohorts, company welcome boxes',
-    turnaround: '7–10 Business Days',
-    perks: ['Free laser-engraved wooden logo tags', 'Custom branded ribbon wrap', 'Personalized welcome notes'],
+    tagline: 'Cheerful crochet desk flowers and keychains that new hires actually keep on their desks, never bin.',
+    curatedItems: ['Mini Potted Sunflowers', 'Sunflower Keychains', 'Single Desk Stems'],
+    idealFor: 'New hires, intern cohorts, team appreciation & welcome boxes',
+    turnaround: 'Scheduled by quantity',
+    perks: ['Tailored brand colour palettes', 'Coordinated satin ribbon wrapping', 'Personalised welcome note cards'],
     accentColor: '#811B2B',
     badgeBg: '#FFF5CC',
   },
   {
     id: 'client-gifts',
-    name: 'Executive Client Keepsakes',
+    name: 'Client & Partner Keepsakes',
     icon: HeartHandshake,
-    tagline: 'High-touch handcrafted bouquets and bespoke tokens that keep deals and relationships blooming.',
-    curatedItems: ['Luxury Hand-Tied Bouquets', 'Bespoke Tulip & Lily Arrangements', 'Everlasting Rose Boxes'],
-    idealFor: 'VIP partners, annual reviews, deal closings, investor appreciation',
-    turnaround: '10–14 Business Days',
-    perks: ['Hand-crocheted premium luxury packaging', 'Gold-foil note cards', 'Direct-to-client doorstep drops'],
+    tagline: 'Handcrafted crochet bouquets and keepsake stems that never wilt — thoughtful tokens built to last.',
+    curatedItems: ['Hand-Tied Rose Bouquets', 'Tulip & Lily Arrangements', 'Curated Gift Sets'],
+    idealFor: 'Clients, partners, executive milestones & thank-you drops',
+    turnaround: 'Scheduled by quantity',
+    perks: ['Boutique paper & satin ribbon wrap', 'Handwritten or printed gift cards', 'Tracked single or multi-office shipping'],
     accentColor: '#811B2B',
     badgeBg: '#DEEEF5',
   },
   {
     id: 'festive',
-    name: 'Festive & Celebration Hampers',
+    name: 'Weddings & Festive Hampers',
     icon: Gift,
-    tagline: 'Celebrate Diwali, Women’s Day, and New Year with meaningful gifts crafted by 200+ daadis.',
-    curatedItems: ['Festive Marigold Garlands', 'Crochet Diya Keepsakes', 'Celebration Posy Boxes'],
-    idealFor: 'Diwali hampers, Women’s Day honors, New Year gifts, company milestones',
-    turnaround: '12–15 Business Days',
-    perks: ['Volume tiered festival discounts', 'Custom gift hampers with eco-packaging', 'Pan-India multi-office dispatch'],
+    tagline: 'Celebrate weddings, Diwali, Women’s Day, and milestones with handmade crochet gifts guests cherish.',
+    curatedItems: ['Mini Mixed Bouquets', 'Crochet Flower Hair Clips', 'Keepsake Gift Boxes'],
+    idealFor: 'Wedding favours, mehendi giveaways, Diwali & Women’s Day hampers',
+    turnaround: 'Advance booking recommended',
+    perks: ['Coordinated wedding & festive themes', 'Ready-to-present boutique wrapping', 'Multi-address pan-India dispatch'],
     accentColor: '#811B2B',
     badgeBg: '#FFF5CC',
   },
   {
     id: 'events-swag',
-    name: 'Events & Conference Swag',
+    name: 'Events & Pop-Up Favours',
     icon: Sparkles,
-    tagline: 'Giveaways and booth drops that attendees genuinely fight over and proudly display on bags & desks.',
-    curatedItems: ['Crochet Flower Bag Charms', 'Petal Bookmarks', 'Mini Blossom Lapel Pins'],
-    idealFor: 'Tech summits, trade show booths, speaker appreciation, hackathons',
-    turnaround: '7–10 Business Days',
-    perks: ['Compact portable travel sizes', 'Quick high-volume scalability', 'Hex-matched corporate brand colors'],
+    tagline: 'Compact crocheted charms and pocket-sized keepsakes attendees love clipping onto bags and totes.',
+    curatedItems: ['Crochet Bag Charms', 'Daisy Keychains', 'Mini Bloom Stems'],
+    idealFor: 'Company offsites, launches, community pop-ups & conferences',
+    turnaround: 'Scheduled by quantity',
+    perks: ['Lightweight pocket-friendly keepsakes', 'Mix-and-match product assortments', 'Coordinated team colour schemes'],
     accentColor: '#811B2B',
     badgeBg: '#DEEEF5',
   },
   {
     id: 'custom-mascot',
-    name: 'Custom Mascot & Plushies',
+    name: 'Custom Plushies & Designs',
     icon: Smile,
-    tagline: 'Turn your corporate mascot, logo emblem, or product character into a 100% bespoke crochet collectible.',
-    curatedItems: ['3D Brand Mascot Plushies', 'Product Miniatures', 'Custom Logo Emblems'],
-    idealFor: 'Product launches, company anniversaries, executive collectible drops',
-    turnaround: '14–18 Business Days',
-    perks: ['Dedicated crochet pattern designer', 'Physical/digital prototype in 48 hrs', '100% exclusive custom pattern'],
+    tagline: 'Have a specific colour combination, plushie character, or custom gifting concept in mind? Let’s craft it.',
+    curatedItems: ['Crochet Plushies', 'Potted Flower Characters', 'Custom Bouquet Concepts'],
+    idealFor: 'Brand launches, milestone gifts, bespoke corporate & special projects',
+    turnaround: 'Confirmed after brief',
+    perks: ['Dedicated design & yarn planning', 'Sample review prior to bulk crafting', 'Handmade cotton yarn finish'],
     accentColor: '#811B2B',
     badgeBg: '#FFF9DA',
   },
 ];
 
 const QUANTITY_PRESETS = ['25-50 pcs', '50-100 pcs', '100-250 pcs', '250-500 pcs', '500+ pcs'];
+
+const HERO_TRUST_CHIPS = [
+  'Custom & Bulk Orders',
+  'Tailored Colour Palettes',
+  'Personal Gift Notes',
+  'Pan-India Delivery',
+] as const;
 
 const FAQ_ITEMS = [
   {
@@ -137,24 +144,24 @@ const FAQ_ITEMS = [
     a: 'Please get in touch as early as possible. Handmade bulk orders need additional planning and production time. Once we understand your quantity and requirements, our team can confirm a feasible timeline.',
   },
   {
-    q: 'What is the minimum order quantity (MOQ) for corporate orders?',
-    a: 'Our corporate gifting begins at just 25 pieces per order. For bespoke 3D custom mascots and new character designs, our prototype threshold is 50 pieces.',
+    q: 'What quantities and budgets do you work with?',
+    a: 'Whether you are planning an intimate celebration or an office-wide hamper drop, share your estimated quantity and budget range in the form above — we will suggest curated crochet options and tiered pricing that fit.',
   },
   {
-    q: 'Can we match our exact company brand hex colors?',
-    a: 'Absolutely! With our extensive library of premium milk-cotton yarns across 140+ dyed shades, our team will match your corporate brand guidelines closely. We share physical yarn swatches before mass production.',
+    q: 'Can we choose custom yarn colours or gift notes?',
+    a: 'Yes! We can tailor yarn colour combinations, bouquet wraps, satin ribbon shades, and personalised gift notes to match your company theme, wedding palette, or event brief.',
   },
   {
-    q: 'Can you include our corporate logo on each item?',
-    a: 'Yes, every bulk order includes complimentary laser-engraved birchwood logo tags, custom printed satin ribbon wraps, and personalized welcome cards with your executive greeting message.',
+    q: 'Do you deliver across India or to multiple addresses?',
+    a: 'Yes, we ship to serviceable pin codes across India. Depending on your requirement, we can arrange either a single consolidated shipment or multi-address delivery.',
   },
   {
-    q: 'Do you offer direct-to-employee doorstep delivery across India?',
-    a: 'Yes! Whether you require a single bulk shipment to your headquarters or multi-city home deliveries to remote employees across 20+ states, we manage end-to-end tracked logistics with insured packaging.',
+    q: 'How long do regular vs bulk orders take?',
+    a: 'Standard in-stock pieces ship within 4–7 days (or 8–10 days if crafted fresh when out of stock). For bulk or customised orders, our team confirms a dedicated crafting & delivery schedule once your brief is reviewed.',
   },
   {
-    q: 'Do you provide GST invoices for corporate tax deduction?',
-    a: 'Yes, all corporate orders are fully GST-compliant with B2B tax invoices provided upon order confirmation.',
+    q: 'How can I reach your team quickly for a bulk requirement?',
+    a: 'You can submit the quote form above, message us on WhatsApp (+91 87804 06864), or email us directly at knotsnco101@gmail.com.',
   },
 ];
 
@@ -170,7 +177,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
     phone: '',
     company: '',
     quantity: '100-250 pcs',
-    occasion: 'Onboarding Kits',
+    occasion: 'Team & Onboarding Kits',
     details: '',
   });
 
@@ -191,11 +198,15 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
 
   const handlePickForQuote = (occasion: OccasionData) => {
     handleOccasionSelect(occasion);
+    scrollToQuoteForm();
+  };
+
+  const scrollToQuoteForm = () => {
     const formCard = document.getElementById('b2b-quote-card');
     if (formCard) {
       formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const input = document.getElementById('b2b-name');
-      if (input) setTimeout(() => input.focus(), 600);
+      if (input) setTimeout(() => input.focus(), 500);
     }
   };
 
@@ -226,8 +237,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `New Corporate Gifting Quote: ${formData.company} (${formData.name})`,
-          _cc: 'princeadwani003@gmail.com',
+          _subject: `New B2B & Bulk Gifting Quote: ${formData.company} (${formData.name})`,
           _template: 'table',
           _captcha: 'false',
           'Client Name': formData.name,
@@ -276,7 +286,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
       phone: '',
       company: '',
       quantity: '100-250 pcs',
-      occasion: 'Onboarding Kits',
+      occasion: 'Team & Onboarding Kits',
       details: '',
     });
     setStatus('idle');
@@ -318,48 +328,133 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
       </div>
 
       {/* =========================================================================
-          2. EDITORIAL HERO HEADER
+          2. B2B & BULK GIFTING HERO BANNER
           ========================================================================= */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-8 sm:pt-14 pb-8 sm:pb-12">
-        {/* Eyebrow Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] text-xs sm:text-sm font-bold tracking-wider uppercase mb-4 shadow-2xs">
-          <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
-          <span>100% CUSTOM CO-BRANDING &amp; CORPORATE GIFTING</span>
-          <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-12">
+        <div className="relative overflow-hidden rounded-[26px] sm:rounded-[34px] border-[2.5px] border-[#641623] bg-[#FFF8E6] shadow-[0_14px_38px_rgba(100,22,35,0.14)]">
+          {/* Desktop / Tablet Full-Bleed Background Photograph */}
+          <div className="hidden md:block relative min-h-[400px] lg:min-h-[450px]">
+            <img
+              src="/banners/b2b-gifting-banner.jpg"
+              alt="Handcrafted Knotsnco crochet bouquets, potted sunflower, and eco gift box with bunny plushie for bulk and corporate gifting"
+              className="absolute inset-0 w-full h-full object-cover object-right select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#FFF9E8] via-[#FFF9E8]/88 md:w-[68%] lg:w-[64%] to-transparent"
+            />
 
-        {/* Page Title with Signature Dual-Font Pairing */}
-        <h1 className="font-['Fredoka'] text-3xl sm:text-5xl lg:text-6xl font-bold text-[#641623] tracking-tight mb-4 leading-tight">
-          <span>meaningful gifts they'll keep on their </span>
-          <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
-            desks forever
-          </span>
-          <CrochetHeartIcon className="w-7 h-7 sm:w-9 sm:h-9 inline-block ml-2 text-[#811B2B] -mt-1" />
-        </h1>
+            <div className="relative z-10 max-w-2xl px-8 lg:px-12 py-12 lg:py-14 text-left flex flex-col items-start">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE24A]/80 border border-[#641623]/25 text-[#641623] text-xs font-bold tracking-wider uppercase mb-4 shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
+                <span>BULK, WEDDING &amp; CORPORATE GIFTING</span>
+              </div>
 
-        <p className="font-['Fredoka'] text-[#2D2424]/80 text-base sm:text-xl max-w-3xl mx-auto font-normal leading-relaxed mb-6">
-          Say goodbye to generic plastic swag and throwaway hampers. Knotsnco partners with companies, HR leaders, and event curators to handcraft everlasting crochet desk flowers, laptop bag charms, and custom collectibles — each made with patience by 200+ artisan daadis and aunties across India.
-        </p>
+              <h1 className="font-['Fredoka'] text-4xl lg:text-5xl font-bold text-[#641623] tracking-tight leading-[1.08] mb-3.5">
+                <span>meaningful gifts crafted </span>
+                <span className="font-script font-normal text-[1.16em] text-[#811B2B] inline-block -rotate-1">
+                  to keep forever
+                </span>
+                <CrochetHeartIcon className="w-8 h-8 inline-block ml-2 text-[#811B2B] -mt-1" />
+              </h1>
 
-        {/* 4 Trust Highlights Chips */}
-        <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap max-w-4xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#641623]/15 text-[#641623] text-xs sm:text-sm font-bold shadow-2xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" /> Low 25 pcs MOQ
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#641623]/15 text-[#641623] text-xs sm:text-sm font-bold shadow-2xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" /> Free Laser-Engraved Logo Tags
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#641623]/15 text-[#641623] text-xs sm:text-sm font-bold shadow-2xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" /> Hex-Matched Company Colors
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#641623]/15 text-[#641623] text-xs sm:text-sm font-bold shadow-2xs">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" /> Pan-India Desk Delivery
-          </span>
+              <p className="font-['Fredoka'] text-[#2D2424]/85 text-base lg:text-lg max-w-xl font-normal leading-relaxed mb-6">
+                Skip forgettable plastic swag and throwaway hampers. Knotsnco partners with companies, teams, and wedding hosts to handcraft lasting crochet bouquets, desk blooms, plushies, and keepsakes — stitched by our community of skilled women artisans.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 mb-6">
+                <button
+                  type="button"
+                  onClick={scrollToQuoteForm}
+                  className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-bold text-sm tracking-wide border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] transition-all cursor-pointer"
+                >
+                  <span>Request a Bulk Quote</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <a
+                  href="https://wa.me/918780406864?text=Hi%20Knotsnco%20team%2C%20I'm%20looking%20for%20a%20bulk%20or%20corporate%20gifting%20quote."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white/95 hover:bg-[#FFF5CC] text-[#641623] border-[2px] border-[#641623]/25 font-bold text-sm transition-colors shadow-2xs"
+                >
+                  <Phone className="w-4 h-4 text-[#811B2B]" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                {HERO_TRUST_CHIPS.map((chip) => (
+                  <span
+                    key={chip}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-[#641623]/15 text-[#641623] text-xs font-bold shadow-2xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" /> {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Stacked Editorial Banner */}
+          <div className="md:hidden flex flex-col">
+            <div className="relative w-full aspect-[16/10] overflow-hidden border-b-[2px] border-[#641623]/15 bg-[#FFF4D6]">
+              <img
+                src="/banners/b2b-gifting-banner.jpg"
+                alt="Handcrafted Knotsnco crochet bouquets, potted sunflower, and eco gift box with bunny plushie for bulk and corporate gifting"
+                className="w-full h-full object-cover object-[76%_52%] select-none"
+              />
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#641623]/90 text-[#FBF8CF] text-[10px] font-bold tracking-wider uppercase shadow-sm">
+                <Sparkles className="w-3 h-3 text-[#FFE24A]" />
+                <span>Handmade in India</span>
+              </span>
+            </div>
+
+            <div className="px-5 py-6 text-center bg-gradient-to-b from-[#FFFDF5] to-[#FFF6DA]">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFE24A]/75 border border-[#641623]/20 text-[#641623] text-[11px] font-bold tracking-wider uppercase mb-3">
+                <span>BULK, WEDDING &amp; CORPORATE GIFTING</span>
+              </div>
+
+              <h1 className="font-['Fredoka'] text-[28px] font-bold text-[#641623] tracking-tight leading-[1.12] mb-2.5">
+                <span>meaningful gifts crafted </span>
+                <span className="font-script font-normal text-[1.16em] text-[#811B2B] inline-block -rotate-1">
+                  to keep forever
+                </span>
+                <CrochetHeartIcon className="w-6 h-6 inline-block ml-1.5 text-[#811B2B] -mt-1" />
+              </h1>
+
+              <p className="font-['Fredoka'] text-[#2D2424]/80 text-sm leading-relaxed mb-5">
+                Skip forgettable plastic swag. Partner with Knotsnco for handcrafted crochet bouquets, desk blooms, plushies, and keepsake favours stitched with care by skilled women artisans.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 mb-5">
+                <button
+                  type="button"
+                  onClick={scrollToQuoteForm}
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-bold text-sm tracking-wide border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] active:translate-y-[2px] transition-all cursor-pointer"
+                >
+                  <span>Request a Bulk Quote</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                {HERO_TRUST_CHIPS.map((chip) => (
+                  <span
+                    key={chip}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/95 border border-[#641623]/15 text-[#641623] text-[11px] font-bold shadow-2xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" /> {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* =========================================================================
-          3. 4 PILLARS GRID: Why Companies Choose Handcrafted Crochet
+          3. 4 PILLARS GRID: Why Companies & Event Hosts Choose Crochet
           ========================================================================= */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -368,9 +463,9 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Custom Colorways &amp; Branding</h3>
+              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Tailored Colours &amp; Wraps</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Color-match your corporate palette across 140+ dyed yarn shades with custom engraved wooden logo tags.
+                Pick yarn shades, bouquet wraps, ribbon tones, and custom gift notes that match your company or celebration theme.
               </p>
             </div>
           </div>
@@ -380,9 +475,9 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <Coins className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Tiered Bulk Pricing</h3>
+              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Flexible Bulk Pricing</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Volume savings from 25 to 2,000+ units with clear milestone schedules, GST invoicing, and flexible PO terms.
+                Share your product idea, quantity, and budget range — we curate practical gifting options and volume pricing.
               </p>
             </div>
           </div>
@@ -392,9 +487,9 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <PackageCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Artisanal Quality &amp; Packaging</h3>
+              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Handmade, Not Mass-Made</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                100% hand-knitted by 200+ trained daadis and aunties. Individually tissue-wrapped in eco-conscious boxes.
+                Crocheted stitch by stitch with soft cotton yarn by our women artisan community, packed ready to gift.
               </p>
             </div>
           </div>
@@ -404,9 +499,9 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Pan-India &amp; Global Delivery</h3>
+              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Planned Pan-India Delivery</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Single headquarters bulk drop or multi-address individual employee doorstep delivery with real-time tracking.
+                Confirmed crafting lead times and tracked delivery across serviceable Indian pin codes, bulk or multi-address.
               </p>
             </div>
           </div>
@@ -562,15 +657,15 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 </div>
                 <div>
                   <h4 className="font-bold text-xs sm:text-sm text-[#641623]">
-                    Need an urgent quote in under 2 hours?
+                    Want to discuss your bulk brief directly?
                   </h4>
                   <p className="text-[11px] text-[#2D2424]/70">
-                    Chat directly with Prince &amp; our B2B team on WhatsApp
+                    Chat directly with our gifting team on WhatsApp
                   </p>
                 </div>
               </div>
               <a
-                href="https://wa.me/919106093866?text=Hi%20Knots%20%26%20Co.%20team%2C%20I'm%20looking%20for%20a%20corporate%20bulk%20gifting%20quote."
+                href="https://wa.me/918780406864?text=Hi%20Knotsnco%20team%2C%20I'm%20looking%20for%20a%20bulk%20or%20corporate%20gifting%20quote."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs whitespace-nowrap transition-all shadow-xs active:scale-95"
@@ -591,13 +686,13 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
             <div className="mb-6">
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#DEEEF5] border border-[#641623]/15 text-[#641623] text-[11px] font-bold uppercase mb-2">
                 <Clock className="w-3 h-3 text-[#811B2B]" />
-                <span>Response Guaranteed within 24 Hours</span>
+                <span>Tailor-Made Options &amp; Timelines</span>
               </div>
               <h3 className="font-['Fredoka'] text-2xl sm:text-3xl font-bold text-[#641623] tracking-tight">
                 Request a Custom Quote
               </h3>
               <p className="text-xs sm:text-sm text-[#2D2424]/70 mt-1">
-                Tell us about your team, volume, and vision. We'll curate digital lookbooks and pricing tiers.
+                Tell us your quantity, budget range, and preferred date — we’ll share curated options and pricing.
               </p>
             </div>
 
@@ -610,7 +705,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   Quote Request Received!
                 </h4>
                 <p className="text-xs sm:text-sm text-[#2D2424]/80 max-w-sm mb-4 leading-relaxed">
-                  Thank you, <strong>{formData.name}</strong>! Our gifting curator has received your inquiry for <strong>{formData.company}</strong>. We'll send a customized PDF catalog and tiered pricing within 24 hours.
+                  Thank you, <strong>{formData.name}</strong>! Our gifting team has received your inquiry for <strong>{formData.company}</strong> and will get back to you shortly with bespoke options and pricing.
                 </p>
                 <div className="p-3 bg-[#FFF5CC] rounded-xl border border-[#811B2B]/20 text-xs text-[#811B2B] font-semibold">
                   Reference: KNTS-CORP-{Math.floor(1000 + Math.random() * 9000)}
@@ -805,7 +900,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 <div className="text-center pt-2">
                   <span className="text-[11px] font-semibold text-[#641623]/60 flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#811B2B]" />
-                    <span>Dispatched directly to knotsnco101@gmail.com &amp; princeadwani003@gmail.com • 24hr response</span>
+                    <span>Sent directly to knotsnco101@gmail.com • Our gifting team will reply promptly</span>
                   </span>
                 </div>
               </form>
