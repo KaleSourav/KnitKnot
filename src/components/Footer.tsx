@@ -548,7 +548,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                         alt=""
                         width={329}
                         height={510}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         draggable={false}
                         className="w-full h-auto block drop-shadow-[0_6px_12px_rgba(35,6,11,0.34)] select-none pointer-events-none"
