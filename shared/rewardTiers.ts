@@ -83,6 +83,23 @@ export const CRAFT_OFFERS: ReadonlyArray<CraftOfferDefinition> = [
   },
 ];
 
+export const SUBSCRIBER_OFFERS: ReadonlyArray<CraftOfferDefinition> = [
+  {
+    code: 'WELCOME10',
+    title: '10% Off First-Order Welcome Gift',
+    description: 'First-time customers only • Save 10% on your first order',
+    minSubtotal: 0,
+    type: 'percent',
+    value: 10,
+    badgeText: '10% OFF',
+  },
+];
+
+export function isFirstOrderPromoCode(rawPromoCode?: string | null): boolean {
+  const code = (rawPromoCode || '').trim().toUpperCase();
+  return code === 'WELCOME5' || code === 'WELCOME10';
+}
+
 export interface CartRewardSummary {
   subtotal: number;
   freeShippingUnlocked: boolean;
@@ -153,18 +170,20 @@ export function calculateCartRewards(
 
   const normalizedPromo = rawPromoCode?.trim().toUpperCase();
   if (normalizedPromo) {
-    const offer = CRAFT_OFFERS.find((o) => o.code === normalizedPromo);
+    const offer =
+      CRAFT_OFFERS.find((o) => o.code === normalizedPromo) ??
+      SUBSCRIBER_OFFERS.find((o) => o.code === normalizedPromo);
     if (!offer) {
       promoFeedback = {
         code: normalizedPromo,
         status: 'invalid',
         message: `"${normalizedPromo}" isn't a valid craft offer code.`,
       };
-    } else if (offer.code === 'WELCOME5' && options?.isReturningCustomer) {
+    } else if (isFirstOrderPromoCode(offer.code) && options?.isReturningCustomer) {
       promoFeedback = {
         code: offer.code,
         status: 'first_time_only',
-        message: 'WELCOME5 is valid for first-time customers only. Try DADILOVE or shop ₹1,499+ for 10% Off!',
+        message: `${offer.code} is valid for first-time customers only. Try DADILOVE or shop ₹1,499+ for 10% Off!`,
       };
     } else if (subtotal < offer.minSubtotal) {
       const gap = Math.ceil(offer.minSubtotal - subtotal);

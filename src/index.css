@@ -419,3 +419,33 @@
   background-repeat: no-repeat;
   background-position: bottom;
 }
+
+/* Native top-layer <dialog> rules for FirstOrderDiscountModal */
+dialog.first-order-dialog:not([open]) {
+  display: none;
+}
+
+dialog.first-order-dialog:modal {
+  display: block;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: min(420px, calc(100vw - 2rem));
+  max-width: min(420px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+  overscroll-behavior: contain;
+}
+
+dialog.first-order-dialog::backdrop {
+  background-color: rgba(45, 10, 18, 0.54);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+:is(input.first-order-email:user-invalid, input.first-order-email.user-invalid-fallback) {
+  border-color: #be123c;
+  background-color: #fff1f2;
+}

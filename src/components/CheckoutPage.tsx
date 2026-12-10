@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
-import { calculateCartRewards } from '../../shared/rewardTiers';
+import { calculateCartRewards, isFirstOrderPromoCode } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { CartOffersBox } from './CartOffersBox';
 import {
@@ -142,10 +142,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const total = rewards.finalTotal + shippingCharge;
   const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
 
-  // Live backend check when WELCOME5 is active and email/phone is entered
+  // Live backend check when a first-order welcome promo is active and email/phone is entered
   useEffect(() => {
     const code = (appliedPromoCode || '').trim().toUpperCase();
-    if (code !== 'WELCOME5') {
+    if (!isFirstOrderPromoCode(code)) {
       setServerReturningBlocked(false);
       return;
     }
@@ -159,7 +159,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         const res = await fetch('/api/checkout/validate-promo', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ promoCode: 'WELCOME5', email, phone: phoneDigits, subtotal }),
+          body: JSON.stringify({ promoCode: code, email, phone: phoneDigits, subtotal }),
         });
         if (!res.ok) return;
         const data = (await res.json()) as { eligible?: boolean; reason?: string };
@@ -168,7 +168,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           recordCompletedOrder({ email, phone: phoneDigits, markDeviceOrdered: false });
           clearPromoCode();
           setErrorMessage(
-            data.reason || 'WELCOME5 is only valid for first-time customers and was removed.'
+            data.reason || `${code} is only valid for first-time customers and was removed.`
           );
         } else {
           setServerReturningBlocked(false);
@@ -330,7 +330,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               }
 
               recordCompletedOrder({ email: formData.email, phone: formData.phone });
-              if ((appliedPromoCode || '').trim().toUpperCase() === 'WELCOME5') {
+              if (isFirstOrderPromoCode(appliedPromoCode)) {
                 clearPromoCode();
               }
               clearCart();
@@ -388,7 +388,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         }
 
         recordCompletedOrder({ email: formData.email, phone: formData.phone });
-        if ((appliedPromoCode || '').trim().toUpperCase() === 'WELCOME5') {
+        if (isFirstOrderPromoCode(appliedPromoCode)) {
           clearPromoCode();
         }
         clearCart();

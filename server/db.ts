@@ -15,6 +15,7 @@ const DATA_DIR = isServerless
 
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const WEBHOOKS_FILE = path.join(DATA_DIR, 'webhooks.json');
+const SUBSCRIBERS_FILE = path.join(DATA_DIR, 'subscribers.json');
 
 function ensureDataDir(): boolean {
   try {
@@ -488,6 +489,48 @@ export class Database {
         console.warn('[Database:Redis] releaseVerificationLock error:', err?.message || err);
       }
     }
+  }
+
+  public async saveNewsletterSubscriber(
+    rawEmail: string,
+    source = 'first-order-10-popup'
+  ): Promise<{ email: string; alreadySubscribed: boolean }> {
+    const email = rawEmail.trim().toLowerCase();
+    const record = {
+      email,
+      source,
+      promoCode: 'WELCOME10',
+      subscribedAt: new Date().toISOString(),
+    };
+
+    let alreadySubscribed = false;
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        const added = await redis.sadd('newsletter:subscribers', email);
+        alreadySubscribed = added === 0;
+        await redis.hset('newsletter:subscriber_records', { [email]: JSON.stringify(record) });
+      } catch (err: any) {
+        console.warn('[Database:Redis] saveNewsletterSubscriber error:', err?.message || err);
+      }
+    }
+
+    if (ensureDataDir()) {
+      try {
+        let subscribers: Record<string, typeof record> = {};
+        if (fs.existsSync(SUBSCRIBERS_FILE)) {
+          const parsed = JSON.parse(fs.readFileSync(SUBSCRIBERS_FILE, 'utf-8'));
+          subscribers = parsed.subscribers || {};
+        }
+        if (subscribers[email]) alreadySubscribed = true;
+        subscribers[email] = record;
+        fs.writeFileSync(SUBSCRIBERS_FILE, JSON.stringify({ subscribers }, null, 2), 'utf-8');
+      } catch {
+        // Ignore read-only file errors in serverless mode
+      }
+    }
+
+    return { email, alreadySubscribed };
   }
 }
 

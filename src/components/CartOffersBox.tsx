@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CRAFT_OFFERS, calculateCartRewards } from '../../shared/rewardTiers';
+import { CRAFT_OFFERS, calculateCartRewards, isFirstOrderPromoCode } from '../../shared/rewardTiers';
 import { useCart } from '../context/CartContext';
 import { hasCompletedOrderBefore } from '../utils/customerPromo';
 import {
@@ -178,7 +178,7 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
         {isOffersOpen && (
           <div className="px-3.5 sm:px-4 pb-3.5 space-y-2.5 border-t border-[#641623]/10 pt-3 bg-[#FFFDF6]">
             {CRAFT_OFFERS.map((offer) => {
-              const isWelcomeLocked = offer.code === 'WELCOME5' && isReturningLocal;
+              const isWelcomeLocked = isFirstOrderPromoCode(offer.code) && isReturningLocal;
               const isUnlocked = subtotal >= offer.minSubtotal && !isWelcomeLocked;
               const isCurrentlyActive = rewards.discountCode === offer.code && !isWelcomeLocked;
               const gap = Math.max(0, Math.ceil(offer.minSubtotal - subtotal));

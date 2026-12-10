@@ -11,7 +11,7 @@ import {
 } from './services/razorpay';
 import { createShopifyAdminOrder, shopifyCustomerHasPriorOrders } from './services/shopifyAdmin';
 import { InternalOrder, OrderItem, AddressDetails } from './types';
-import { calculateCartRewards } from '../shared/rewardTiers';
+import { calculateCartRewards, isFirstOrderPromoCode } from '../shared/rewardTiers';
 import { registerKnottyDashRoutes } from './routes/knottyDash';
 
 // Extended Express Request type to include rawBody captured for webhook verification
@@ -78,19 +78,19 @@ async function checkIsReturningCustomer(email?: string, phone?: string): Promise
   return shopifyCustomerHasPriorOrders(email, phone);
 }
 
-// ─── 1B. Live Promo Code Pre-Validation (WELCOME5 First-Time Check) ──────────
+// ─── 1B. Live Promo Code Pre-Validation (First-Time Customer Check) ──────────
 
 apiRouter.post('/checkout/validate-promo', async (req: Request, res: Response): Promise<void> => {
   try {
     const { promoCode, email, phone, subtotal = 0 } = req.body || {};
     const normalizedCode = String(promoCode || '').trim().toUpperCase();
-    const isReturning =
-      normalizedCode === 'WELCOME5' ? await checkIsReturningCustomer(email, phone) : false;
+    const firstOrderCode = isFirstOrderPromoCode(normalizedCode);
+    const isReturning = firstOrderCode ? await checkIsReturningCustomer(email, phone) : false;
 
     const summary = calculateCartRewards(Number(subtotal) || 0, normalizedCode, {
       isReturningCustomer: isReturning,
     });
-    const eligible = normalizedCode !== 'WELCOME5' || !isReturning;
+    const eligible = !firstOrderCode || !isReturning;
 
     res.json({
       eligible,
@@ -100,6 +100,29 @@ apiRouter.post('/checkout/validate-promo', async (req: Request, res: Response): 
     });
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to validate promo code' });
+  }
+});
+
+// ─── 1C. First-Order 10% Popup Email Signup ───────────────────────────────────
+
+apiRouter.post('/newsletter/subscribe', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const rawEmail = String(req.body?.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
+
+    const result = await db.saveNewsletterSubscriber(rawEmail, 'first-order-10-popup');
+    res.json({
+      ok: true,
+      email: result.email,
+      alreadySubscribed: result.alreadySubscribed,
+      promoCode: 'WELCOME10',
+      discountPercent: 10,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || 'Failed to save signup email' });
   }
 });
 
@@ -191,14 +214,14 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
     }
 
     const normalizedPromo = promoCode ? String(promoCode).trim().toUpperCase() : undefined;
-    const isReturning =
-      normalizedPromo === 'WELCOME5'
-        ? await checkIsReturningCustomer(customer.email, customer.phone)
-        : false;
+    const isFirstOrderCode = isFirstOrderPromoCode(normalizedPromo);
+    const isReturning = isFirstOrderCode
+      ? await checkIsReturningCustomer(customer.email, customer.phone)
+      : false;
 
-    if (normalizedPromo === 'WELCOME5' && isReturning) {
+    if (isFirstOrderCode && isReturning) {
       res.status(400).json({
-        error: 'WELCOME5 is only valid for first-time customers. Please remove WELCOME5 or try DADILOVE.',
+        error: `${normalizedPromo} is only valid for first-time customers. Please remove ${normalizedPromo} or try DADILOVE.`,
       });
       return;
     }

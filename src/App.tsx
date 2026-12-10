@@ -37,6 +37,7 @@ import { DynamicScrollBackground } from './components/DynamicScrollBackground';
 import { ScrollReveal } from './components/ScrollReveal';
 import { ScrollMascot } from './components/ScrollMascot';
 import { SearchOverlay } from './components/SearchOverlay';
+import { FirstOrderDiscountModal } from './components/FirstOrderDiscountModal';
 
 // Mapping from landing page category IDs to Shop category names
 const CATEGORY_MAP: Record<string, string> = {
@@ -52,7 +53,7 @@ const CATEGORY_MAP: Record<string, string> = {
 };
 
 function AppInner() {
-  const { cartCount, addToShopifyCart, buyNow, openCart, isCheckoutOpen, closeCheckout } = useCart();
+  const { cartCount, addToShopifyCart, buyNow, openCart, isCartOpen, isCheckoutOpen, closeCheckout } = useCart();
   const { products } = useProducts();
 
   // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
@@ -782,6 +783,18 @@ function AppInner() {
       <CartDrawer
         onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
         onNavigateProduct={(productId) => navigateTo('product', productId)}
+      />
+
+      {/* 8. First-Order 10% Discount Welcome Popup */}
+      <FirstOrderDiscountModal
+        blocked={
+          isSearchOpen ||
+          isCartOpen ||
+          isCheckoutOpen ||
+          currentPage === 'checkout' ||
+          currentPage === 'order-confirmation' ||
+          currentPage === 'knotty-dash'
+        }
       />
     </div>
   );
