@@ -53,9 +53,14 @@ const BANNER_SLIDES: BannerSlide[] = [
   },
 ];
 
-// Exact 11-slide sequence requested for mobile landing page
-// 1,3,6,9,11 -> Bouquets | 2,4,7 -> Plushies | 5,8 -> Bags | 10 -> Cloud Plushie ("momo cushion" slide) product
+// Mobile hero slideshow sequence (leading with Plushie bouquets launch slide)
 const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
+  {
+    id: 'mob-plushie-bouquets',
+    src: '/banners-mobile/banner-mobile-plushie-bouquets.jpg',
+    alt: 'Plushie bouquets now live — puppy plushies handmade bouquet',
+    category: 'Bouquets',
+  },
   {
     id: 'mob-1',
     src: '/banners-mobile/banner-mobile-1.jpg',
@@ -238,7 +243,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick, onProductCl
         }
       `}</style>
 
-      {/* Mobile View: 11-Slide Automatic Carousel with Silky Crossfade Transition */}
+      {/* Mobile View: 12-Slide Automatic Carousel with Silky Crossfade Transition */}
       <div
         className="block sm:hidden relative w-full aspect-[1086/1448] overflow-hidden bg-[#FBF8CF] select-none"
         onTouchStart={handleMobileTouchStart}
@@ -274,7 +279,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick, onProductCl
                 alt={slide.alt}
                 className="w-full h-full object-cover select-none block"
                 loading={index === 0 ? 'eager' : 'lazy'}
-                fetchPriority={index === 0 ? 'high' : 'auto'}
+                fetchPriority={index === 0 ? 'high' : 'low'}
                 decoding={index === 0 ? 'sync' : 'async'}
                 draggable={false}
               />
@@ -308,7 +313,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick, onProductCl
           <ChevronRight className="w-4 h-4 stroke-[2.4]" />
         </button>
 
-        {/* 11 Slide Indicator Dots for Mobile */}
+        {/* Slide Indicator Dots for Mobile */}
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/55 backdrop-blur-md border border-white/40 shadow-2xs pointer-events-auto">
           {MOBILE_BANNER_SLIDES.map((slide, index) => {
             const isActive = index === mobileIndex;
