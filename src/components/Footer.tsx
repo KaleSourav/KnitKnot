@@ -27,9 +27,30 @@ interface FooterProps {
   onNavigate?: (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', categoryOrTab?: string) => void;
 }
 
+const MASCOT_FOOTER_NOTES = [
+  { text: 'thanks for blooming by!', sub: 'made slow in surat', withHeart: true, isTopPrompt: false },
+  { text: '200+ dadis stitched the love', sub: 'one loop at a time', withHeart: false, isTopPrompt: false },
+  { text: 'take a flower for the road', sub: 'never wilts ✿', withHeart: false, isTopPrompt: false },
+  { text: 'every petal tells a story', sub: '100% handmade', withHeart: false, isTopPrompt: false },
+  { text: 'back to the top, friend?', sub: 'tap to float up ↑', withHeart: false, isTopPrompt: true },
+] as const;
+
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [noteIdx, setNoteIdx] = useState(0);
+  const [hopCount, setHopCount] = useState(0);
+
+  const activeNote = MASCOT_FOOTER_NOTES[noteIdx];
+
+  const handleMascotClick = () => {
+    setHopCount((c) => c + 1);
+    setNoteIdx((idx) => (idx + 1) % MASCOT_FOOTER_NOTES.length);
+  };
+
+  const handleScrollTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,7 +175,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       <div className="w-full bg-[#641623] pt-6 sm:pt-8 pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Main 5-Column Grid Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-10 sm:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-6 sm:pb-8 lg:pb-8">
             {/* Column 1: Brand Info (Spans 4 columns on desktop with vertical divider) */}
             <div className="lg:col-span-4 flex flex-col items-start text-left lg:border-r lg:border-white/20 lg:pr-10">
               {/* Wordmark Logo in White (Exact same custom font as 2nd photo logo) */}
@@ -438,9 +459,161 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           {/* =====================================================================
+              3.5 CREATIVE MASCOT & STITCHED YARN HORIZON SCENE
+             ===================================================================== */}
+          <div className="relative pt-2 lg:-mt-16 pointer-events-none select-none">
+            <div className="relative z-10 flex flex-col sm:flex-row items-center lg:items-end justify-center lg:justify-end lg:pr-[190px] xl:pr-[220px]">
+              <div className="relative flex items-end gap-2.5 sm:gap-3.5 pointer-events-auto">
+                {/* Tiny twinkling studio sparkles around the mascot's daisy bloom */}
+                <span
+                  aria-hidden="true"
+                  className="animate-footerSparkle absolute -top-1 left-[76px] sm:left-[88px] text-[#FFE24A] text-xs sm:text-sm leading-none pointer-events-none"
+                >
+                  ✦
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{ animationDelay: '1.8s' }}
+                  className="animate-footerSparkle absolute top-7 -left-3 text-[#FFF5CC] text-[10px] sm:text-xs leading-none pointer-events-none"
+                >
+                  ✦
+                </span>
+
+                {/* Fixed-aspect curly crochet yarn loop + daisy sprout beside mascot's left shoe */}
+                <svg
+                  viewBox="0 0 64 26"
+                  aria-hidden="true"
+                  className="hidden sm:block w-14 h-6 -mr-2 mb-[1px] flex-shrink-0 overflow-visible"
+                >
+                  <path
+                    d="M2 23 C 16 23, 22 23, 27 23 C 34 23, 36 9, 28 9 C 20 9, 22 23, 35 23 L 62 23"
+                    fill="none"
+                    stroke="#FFE24A"
+                    strokeOpacity="0.8"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M42 23 Q46 13 50 23 M49 23 Q54 11 58 23"
+                    fill="none"
+                    stroke="#FFF5CC"
+                    strokeOpacity="0.78"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="28" cy="9" r="2.3" fill="#FFF9EE" />
+                  <circle cx="54" cy="11" r="2.4" fill="#FFE24A" />
+                </svg>
+
+                {/* Standing Full-Body Die-Cut Mascot Interactive Trigger */}
+                <button
+                  type="button"
+                  onClick={handleMascotClick}
+                  aria-label={`Knotsnco mascot: ${activeNote.text}. Activate to see another handmade studio note.`}
+                  className="group relative z-10 flex-shrink-0 w-[86px] sm:w-[100px] lg:w-[104px] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-[#FFE24A] focus-visible:outline-offset-4 rounded-2xl cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+                >
+                  {/* Transient Bloom Confetti Burst on Click/Tap */}
+                  {hopCount > 0 && (
+                    <span key={`burst-${hopCount}`} aria-hidden="true" className="absolute inset-x-0 top-3 pointer-events-none">
+                      <span
+                        className="animate-footerPetalBurst absolute left-1/2 -top-1 text-[#FFE24A] text-xs sm:text-sm"
+                        style={{ '--tx': '-24px', '--ty': '-34px', '--rot': '-22deg' } as React.CSSProperties}
+                      >
+                        ✿
+                      </span>
+                      <span
+                        className="animate-footerPetalBurst absolute left-[64%] top-0 text-[#FFF5CC] text-xs"
+                        style={{ '--tx': '22px', '--ty': '-40px', '--rot': '28deg', animationDelay: '40ms' } as React.CSSProperties}
+                      >
+                        ✦
+                      </span>
+                      <span
+                        className="animate-footerPetalBurst absolute left-[52%] -top-2 text-[#FDA4AF] text-xs sm:text-sm"
+                        style={{ '--tx': '6px', '--ty': '-44px', '--rot': '12deg', animationDelay: '70ms' } as React.CSSProperties}
+                      >
+                        ♡
+                      </span>
+                    </span>
+                  )}
+
+                  {/* Mascot Artwork (Hop wrapper on click + gentle idle sway) */}
+                  <span
+                    key={`hop-${hopCount}`}
+                    className={`block w-full ${hopCount > 0 ? 'animate-footerMascotHop' : 'animate-footerMascotSway'}`}
+                  >
+                    <picture className="block w-full">
+                      <source srcSet="/mascot/footer-mascot-sticker.webp" type="image/webp" />
+                      <img
+                        src="/mascot/footer-mascot-sticker.png"
+                        alt=""
+                        width={329}
+                        height={510}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="w-full h-auto block drop-shadow-[0_6px_12px_rgba(35,6,11,0.34)] select-none pointer-events-none"
+                      />
+                    </picture>
+                  </span>
+                </button>
+
+                {/* Stitched Butter-Cream Studio Note Bubble Beside Mascot */}
+                <div
+                  aria-live="polite"
+                  className="relative mb-7 sm:mb-9 max-w-[195px] sm:max-w-[225px] bg-[#FFF9EE] text-[#641623] border-[2px] border-[#FFE24A] rounded-2xl px-3 py-2 shadow-[0_4px_0_0_rgba(35,6,11,0.38)] text-left"
+                >
+                  {/* Speech tail pointing left toward mascot's flower & smile */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[7px] bottom-3.5 w-3 h-3 bg-[#FFF9EE] border-l-[2px] border-b-[2px] border-[#FFE24A] rotate-45 rounded-[1px]"
+                  />
+
+                  <p className="font-['Fredoka'] font-bold text-xs sm:text-[13px] leading-snug lowercase">
+                    {activeNote.text}
+                  </p>
+                  <div className="mt-0.5 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 font-hand text-[15px] sm:text-base font-bold text-[#811B2B] leading-none">
+                      <span>{activeNote.sub}</span>
+                      {activeNote.withHeart && (
+                        <svg viewBox="0 0 16 14" aria-hidden="true" className="w-3 h-3 text-[#811B2B] inline-block flex-shrink-0">
+                          <path
+                            d="M8 13C8 13 1.5 8.8 1.5 4.6C1.5 2.4 3.2 1 5.1 1C6.4 1 7.4 1.7 8 2.6C8.6 1.7 9.6 1 10.9 1C12.8 1 14.5 2.4 14.5 4.6C14.5 8.8 8 13 8 13Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                    {activeNote.isTopPrompt ? (
+                      <button
+                        type="button"
+                        onClick={handleScrollTop}
+                        className="text-[11px] font-bold underline underline-offset-2 text-[#641623] hover:text-[#811B2B] focus-visible:outline-[2px] focus-visible:outline-[#641623] focus-visible:outline-offset-2 rounded px-1 py-0.5 cursor-pointer"
+                      >
+                        up
+                      </button>
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="text-[10px] font-semibold text-[#641623]/45 lowercase whitespace-nowrap"
+                      >
+                        tap me
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Hand-Stitched Yarn Horizon Seam resting directly flush beneath mascot's shoes */}
+            <div aria-hidden="true" className="relative -mt-[3px] w-full flex items-center">
+              <div className="w-full border-t-[2px] border-dashed border-[#FFF5CC]/40" />
+            </div>
+          </div>
+
+          {/* =====================================================================
               4. BOTTOM COPYRIGHT & LEGAL BAR
              ===================================================================== */}
-          <div className="border-t border-white/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-white/70 lowercase">
+          <div className="pt-4 sm:pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-white/70 lowercase">
             <p>
               © 2024 knotsnco. all rights reserved.
             </p>
