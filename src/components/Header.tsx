@@ -338,36 +338,113 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
+  const renderScrolledLinks = () => {
+    const linkBase =
+      "relative font-['Fredoka'] font-medium text-[13px] lg:text-[14px] tracking-wide whitespace-nowrap transition-colors duration-150 cursor-pointer select-none focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-4 rounded-sm py-1";
+
+    const isShopActive = currentPage === 'shop' && (!activeCategory || activeCategory === 'all');
+    const isDadiActive = currentPage === 'artisans';
+    const isB2BActive = currentPage === 'b2b';
+
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => onNavigate?.('shop', 'all')}
+          className={`${linkBase} ${
+            isShopActive
+              ? 'text-[#811B2B] underline underline-offset-4 decoration-2 decoration-[#811B2B]'
+              : 'text-[#641623] hover:text-[#811B2B]'
+          }`}
+        >
+          Shop all
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate?.('artisans')}
+          title="Dadi - Our Artisans (200+)"
+          className={`${linkBase} ${
+            isDadiActive
+              ? 'text-[#811B2B] underline underline-offset-4 decoration-2 decoration-[#811B2B]'
+              : 'text-[#641623] hover:text-[#811B2B]'
+          }`}
+        >
+          Dadi
+        </button>
+
+        <button
+          type="button"
+          onClick={handleStoryClick}
+          title="Knotsnco Brand Story"
+          className={`${linkBase} text-[#641623] hover:text-[#811B2B]`}
+        >
+          Story
+        </button>
+
+        <button
+          type="button"
+          onClick={handleQuoteClick}
+          title="B2B & Corporate Gifting"
+          className={`${linkBase} ${
+            isB2BActive
+              ? 'text-[#811B2B] underline underline-offset-4 decoration-2 decoration-[#811B2B]'
+              : 'text-[#641623] hover:text-[#811B2B]'
+          }`}
+        >
+          <span className="hidden lg:inline">B2B Gifting</span>
+          <span className="lg:hidden">B2B</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={openMenuDrawer}
+          aria-expanded={mobileMenuOpen}
+          className={`${linkBase} text-[#641623] hover:text-[#811B2B]`}
+        >
+          More
+        </button>
+      </>
+    );
+  };
+
   return (
     <div style={isScrolled ? { minHeight: `${fullHeaderHeightRef.current}px` } : undefined}>
       <header
         ref={fullHeaderRef}
         data-testid="site-header"
+        data-scrolled={isScrolled ? 'true' : 'false'}
         className={
           isScrolled
-            ? 'fixed top-0 inset-x-0 z-30 w-full bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#641623]/15 shadow-[0_4px_18px_rgba(100,22,35,0.08)]'
+            ? 'fixed top-0 inset-x-0 z-30 w-full animate-scrolledHeader'
             : 'relative z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/60'
         }
       >
         {isScrolled ? (
-          /* Minimal Scrolled Mode: Ultra-slim 1-row bar on Desktop (~56px), compact 2-strip on Mobile (~76px) */
-          <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between gap-2 py-1.5 md:h-14 md:py-0">
-              {/* Left: Hamburger + Compact Brand Logo */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          /* Minimal Editorial Scrolled Header: Seamless single row with left nav/menu, centered logo, right icons */
+          <div className="relative w-full">
+            {/* Soft borderless frosted backdrop layer extending slightly to feather cleanly */}
+            <div
+              aria-hidden="true"
+              className="knots-scrolled-veil absolute inset-x-0 top-0 -bottom-2 pointer-events-none"
+            />
+            <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center h-[52px] sm:h-[58px] gap-2">
+              {/* Left: Inline minimal nav links on tablet/desktop; clean menu icon on mobile */}
+              <div className="flex items-center justify-start min-w-0">
                 <button
+                  type="button"
                   onClick={openMenuDrawer}
-                  className="p-1.5 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 cursor-pointer"
+                  className="md:hidden p-1.5 -ml-1 text-[#641623] hover:opacity-75 transition-transform active:scale-95 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 rounded"
                   aria-label="Toggle navigation menu"
                   aria-expanded={mobileMenuOpen}
                   title="Open Menu"
                 >
                   <svg
-                    className="w-5 h-5 sm:w-6 sm:h-6"
+                    className="w-5 h-5"
                     viewBox="0 0 28 28"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="2.3"
                     strokeLinecap="round"
                   >
                     <line x1="4" y1="7" x2="24" y2="7" />
@@ -376,43 +453,35 @@ export const Header: React.FC<HeaderProps> = ({
                   </svg>
                 </button>
 
+                <nav
+                  aria-label="Primary navigation"
+                  className="hidden md:flex items-center gap-4 lg:gap-6 min-w-0"
+                >
+                  {renderScrolledLinks()}
+                </nav>
+              </div>
+
+              {/* Center: Brand Wordmark Logo (unchanged) */}
+              <div className="flex items-center justify-center shrink-0">
                 <a
                   href="#/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate?.('home');
                   }}
-                  className="inline-flex items-center cursor-pointer"
+                  className="inline-flex items-center transition-transform duration-150 hover:scale-[1.03] active:scale-97 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-4 rounded"
                 >
                   <img
                     src="/logo-knotsnco.png"
                     alt="knotsnco."
-                    className="h-[22px] sm:h-7 w-auto object-contain select-none"
+                    className="h-[24px] sm:h-7 w-auto object-contain select-none"
                   />
                 </a>
               </div>
 
-              {/* Desktop Inline Center Nav Links (replaces tall stacked second row while scrolled) */}
-              <nav
-                aria-label="Primary navigation"
-                className="hidden md:flex items-center gap-1 bg-[#FBF8CF]/75 border border-[#641623]/15 rounded-full px-2 py-1"
-              >
-                {renderNavPills(true)}
-              </nav>
-
-              {/* Right: Search, Profile, Cart */}
+              {/* Right: Clean Minimal Search, Account, Cart Icons */}
               {renderHeaderIcons(true)}
             </div>
-
-            {/* Mobile Scrolled Compact Nav Strip (left-aligned when wider than screen so no edge clipping) */}
-            <nav
-              aria-label="Mobile quick navigation"
-              className="md:hidden pb-1.5 flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar"
-            >
-              <div className="inline-flex items-center gap-0.5 mx-auto">
-                {renderNavPills(true)}
-              </div>
-            </nav>
           </div>
         ) : (
           /* Full Hero-Top Boutique Striped Header (at top of page) */
