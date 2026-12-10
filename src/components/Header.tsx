@@ -233,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => onNavigate?.('shop', 'all')}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
             currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
               ? 'bg-[#811B2B] text-white shadow-xs'
               : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
@@ -259,7 +259,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => onNavigate?.('artisans')}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
             currentPage === 'artisans'
               ? 'bg-[#811B2B] text-white shadow-xs'
               : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
@@ -274,7 +274,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={handleQuoteClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
             currentPage === 'b2b'
               ? 'bg-[#811B2B] text-white shadow-xs'
               : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
@@ -289,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={handleStoryClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap`}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
           title="Knotsnco Brand Story"
         >
           <span>Story</span>
@@ -299,7 +299,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={handleContactClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap`}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
         >
           <svg
             className={`${iconSize} flex-shrink-0`}
@@ -323,7 +323,7 @@ export const Header: React.FC<HeaderProps> = ({
           type="button"
           onClick={openMenuDrawer}
           aria-expanded={mobileMenuOpen}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap`}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-['Fredoka'] font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
         >
           <svg
             className={`${iconSize} flex-shrink-0 text-[#811B2B] transition-transform duration-300 group-hover:rotate-90`}
@@ -338,76 +338,6 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
-  const renderScrolledLinks = () => {
-    const linkBase =
-      "relative font-['Fredoka'] font-medium text-[13px] lg:text-[14px] tracking-wide whitespace-nowrap transition-colors duration-150 cursor-pointer select-none focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-4 rounded-sm py-1";
-
-    const isShopActive = currentPage === 'shop' && (!activeCategory || activeCategory === 'all');
-    const isDadiActive = currentPage === 'artisans';
-    const isB2BActive = currentPage === 'b2b';
-
-    return (
-      <>
-        <button
-          type="button"
-          onClick={() => onNavigate?.('shop', 'all')}
-          className={`${linkBase} ${
-            isShopActive
-              ? 'text-[#811B2B] underline underline-offset-4 decoration-2 decoration-[#811B2B]'
-              : 'text-[#641623] hover:text-[#811B2B]'
-          }`}
-        >
-          Shop all
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate?.('artisans')}
-          title="Dadi - Our Artisans (200+)"
-          className={`${linkBase} ${
-            isDadiActive
-              ? 'text-[#811B2B] underline underline-offset-4 decoration-2 decoration-[#811B2B]'
-              : 'text-[#641623] hover:text-[#811B2B]'
-          }`}
-        >
-          Dadi
-        </button>
-
-        <button
-          type="button"
-          onClick={handleStoryClick}
-          title="Knotsnco Brand Story"
-          className={`${linkBase} text-[#641623] hover:text-[#811B2B]`}
-        >
-          Story
-        </button>
-
-        <button
-          type="button"
-          onClick={handleQuoteClick}
-          title="B2B & Corporate Gifting"
-          className={`${linkBase} ${
-            isB2BActive
-              ? 'text-[#811B2B] underline underline-offset-4 decoration-2 decoration-[#811B2B]'
-              : 'text-[#641623] hover:text-[#811B2B]'
-          }`}
-        >
-          <span className="hidden lg:inline">B2B Gifting</span>
-          <span className="lg:hidden">B2B</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={openMenuDrawer}
-          aria-expanded={mobileMenuOpen}
-          className={`${linkBase} text-[#641623] hover:text-[#811B2B]`}
-        >
-          More
-        </button>
-      </>
-    );
-  };
-
   return (
     <div style={isScrolled ? { minHeight: `${fullHeaderHeightRef.current}px` } : undefined}>
       <header
@@ -416,35 +346,30 @@ export const Header: React.FC<HeaderProps> = ({
         data-scrolled={isScrolled ? 'true' : 'false'}
         className={
           isScrolled
-            ? 'fixed top-0 inset-x-0 z-30 w-full animate-scrolledHeader'
+            ? 'fixed top-0 inset-x-0 z-30 w-full knots-header-stripes border-b border-[#641623]/15 shadow-[0_6px_18px_rgba(100,22,35,0.12)] animate-scrolledHeader'
             : 'relative z-30 w-full knots-header-stripes border-b border-[#E2D8C3]/60'
         }
       >
         {isScrolled ? (
-          /* Minimal Editorial Scrolled Header: Seamless single row with left nav/menu, centered logo, right icons */
-          <div className="relative w-full">
-            {/* Soft borderless frosted backdrop layer extending slightly to feather cleanly */}
-            <div
-              aria-hidden="true"
-              className="knots-scrolled-veil absolute inset-x-0 top-0 -bottom-2 pointer-events-none"
-            />
-            <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center h-[52px] sm:h-[58px] gap-2">
-              {/* Left: Inline minimal nav links on tablet/desktop; clean menu icon on mobile */}
-              <div className="flex items-center justify-start min-w-0">
+          /* Compact Scrolled Branded Header: Signature blue & butter-yellow stripes, centered logo, icons & floating pill nav bar */
+          <>
+            <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-1.5 sm:pt-2 pb-1 sm:pb-1.5 grid grid-cols-[1fr_auto_1fr] items-center relative min-h-[42px] sm:min-h-[48px]">
+              {/* Left: Hamburger Menu Icon */}
+              <div className="flex items-center justify-start z-20">
                 <button
                   type="button"
                   onClick={openMenuDrawer}
-                  className="md:hidden p-1.5 -ml-1 text-[#641623] hover:opacity-75 transition-transform active:scale-95 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 rounded"
+                  className="p-1.5 -ml-1 text-[#641623] hover:opacity-80 transition-transform active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 rounded cursor-pointer"
                   aria-label="Toggle navigation menu"
                   aria-expanded={mobileMenuOpen}
                   title="Open Menu"
                 >
                   <svg
-                    className="w-5 h-5"
+                    className="w-5 h-5 sm:w-6 sm:h-6"
                     viewBox="0 0 28 28"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.3"
+                    strokeWidth="2.4"
                     strokeLinecap="round"
                   >
                     <line x1="4" y1="7" x2="24" y2="7" />
@@ -452,37 +377,43 @@ export const Header: React.FC<HeaderProps> = ({
                     <line x1="4" y1="21" x2="24" y2="21" />
                   </svg>
                 </button>
-
-                <nav
-                  aria-label="Primary navigation"
-                  className="hidden md:flex items-center gap-4 lg:gap-6 min-w-0"
-                >
-                  {renderScrolledLinks()}
-                </nav>
               </div>
 
-              {/* Center: Brand Wordmark Logo (unchanged) */}
-              <div className="flex items-center justify-center shrink-0">
+              {/* Center: Brand Logo + Compact Subtitle */}
+              <div className="flex flex-col items-center justify-center text-center z-10 px-1.5 sm:px-4">
                 <a
                   href="#/"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate?.('home');
                   }}
-                  className="inline-flex items-center transition-transform duration-150 hover:scale-[1.03] active:scale-97 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-4 rounded"
+                  className="inline-block transition-transform hover:scale-[1.03] active:scale-97 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 rounded"
                 >
                   <img
                     src="/logo-knotsnco.png"
                     alt="knotsnco."
-                    className="h-[24px] sm:h-7 w-auto object-contain select-none"
+                    className="h-[22px] sm:h-7 md:h-8 w-auto object-contain drop-shadow-xs select-none"
                   />
                 </a>
+                <span className="text-[#641623] font-['Fredoka'] font-semibold text-[8.5px] sm:text-[10px] tracking-wide lowercase leading-none -mt-0.5 select-none whitespace-nowrap">
+                  everything crochet
+                </span>
               </div>
 
-              {/* Right: Clean Minimal Search, Account, Cart Icons */}
+              {/* Right: Compact Search, Profile, Cart Icons */}
               {renderHeaderIcons(true)}
             </div>
-          </div>
+
+            {/* Compact Floating Pill Navigation Bar */}
+            <div className="w-full relative z-20 -mb-3 sm:-mb-3.5 px-2 sm:px-4 flex justify-center">
+              <nav
+                aria-label="Primary navigation"
+                className="inline-flex items-center gap-0.5 sm:gap-1.5 bg-[#FFFDF6] border-[1.6px] border-[#641623]/25 rounded-full px-1.5 sm:px-3 py-0.5 sm:py-1 shadow-[0_5px_16px_rgba(100,22,35,0.10)] max-w-full overflow-x-auto no-scrollbar"
+              >
+                {renderNavPills(true)}
+              </nav>
+            </div>
+          </>
         ) : (
           /* Full Hero-Top Boutique Striped Header (at top of page) */
           <>
@@ -538,9 +469,12 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Floating Pill Navigation Bar */}
             <div className="w-full relative z-20 -mb-4 px-2 sm:px-4 flex justify-center">
-              <div className="inline-flex items-center gap-1 sm:gap-2 bg-[#FFFDF6] border-[1.8px] border-[#641623]/25 rounded-full px-2 sm:px-4 py-1 sm:py-1.5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] max-w-full overflow-x-auto no-scrollbar">
+              <nav
+                aria-label="Primary navigation"
+                className="inline-flex items-center gap-1 sm:gap-2 bg-[#FFFDF6] border-[1.8px] border-[#641623]/25 rounded-full px-2 sm:px-4 py-1 sm:py-1.5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] max-w-full overflow-x-auto no-scrollbar"
+              >
                 {renderNavPills(false)}
-              </div>
+              </nav>
             </div>
           </>
         )}
