@@ -240,7 +240,7 @@ async function fetchAllShopifyProducts() {
     const after = cursor ? `, after: "${cursor}"` : '';
     const query = `
       query GetCatalog {
-        products(first: 100${after}) {
+        products(first: 100${after}, sortKey: CREATED_AT, reverse: true) {
           pageInfo {
             hasNextPage
             endCursor
@@ -251,6 +251,8 @@ async function fetchAllShopifyProducts() {
               id
               title
               handle
+              createdAt
+              publishedAt
               updatedAt
               productType
               description
@@ -412,6 +414,8 @@ async function syncCatalog() {
       color: existing?.color || colors.primaryColor,
       description: desc,
       tags: node.tags || [],
+      createdAt: node.createdAt,
+      publishedAt: node.publishedAt,
       collectionHandles,
     };
   });
@@ -448,6 +452,8 @@ async function syncCatalog() {
     inStock: p.inStock,
     featuredInHero: index < 8,
     tags: p.tags,
+    createdAt: p.createdAt,
+    publishedAt: p.publishedAt,
     collectionHandles: p.collectionHandles || [],
   }));
   fs.writeFileSync(shopifyCatalogPath, JSON.stringify(catalogList, null, 2), 'utf8');

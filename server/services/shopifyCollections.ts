@@ -185,7 +185,7 @@ async function fetchCollectionProductIds(
   let page = 1;
 
   while (page <= 10) {
-    const url = `https://${storeDomain}/collections/${encodeURIComponent(handle)}/products.json?limit=250&page=${page}`;
+    const url = `https://${storeDomain}/collections/${encodeURIComponent(handle)}/products.json?limit=250&page=${page}&sort_by=created-descending`;
     const payload = await fetchJsonWithTimeout<{ products?: Array<Record<string, unknown>> }>(url);
     const batch = Array.isArray(payload.products) ? payload.products : [];
     for (const item of batch) {

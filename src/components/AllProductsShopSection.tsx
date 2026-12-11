@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ShopProduct } from '../data/allProductsData';
 import { useProducts } from '../context/ProductContext';
 import {
+  compareProductsNewestFirst,
   computeCategoryCounts,
   formatCategoryDisplayName,
   normalizeCategory,
@@ -475,19 +476,21 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
       );
     }
 
-    // Sorting
+    // Sorting: newly added Shopify products appear at the top by default and under "newest"
     if (sortBy === 'price-low') {
       result.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price-high') {
       result.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'newest') {
-      result.sort((a, b) => (b.badge === 'NEW' ? 1 : 0) - (a.badge === 'NEW' ? 1 : 0));
     } else if (sortBy === 'best-selling') {
       result.sort((a, b) => {
         const scoreA = (a.discount ? 2 : 0) + (a.badge ? 1 : 0) + (a.originalPrice ? 1 : 0);
         const scoreB = (b.discount ? 2 : 0) + (b.badge ? 1 : 0) + (b.originalPrice ? 1 : 0);
-        return scoreB - scoreA;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return compareProductsNewestFirst(a, b);
       });
+    } else {
+      // 'featured' & 'newest': surface newest additions on the upper side of every category
+      result.sort(compareProductsNewestFirst);
     }
 
     return result;

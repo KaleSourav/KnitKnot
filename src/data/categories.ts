@@ -28,6 +28,8 @@ export interface ProductLike {
   rawCategory?: string;
   productType?: string;
   tags?: string[];
+  createdAt?: string;
+  publishedAt?: string;
   collectionHandles?: string[];
   collectionIds?: string[];
   collections?: Array<string | { id?: string; handle?: string; title?: string }>;
@@ -167,6 +169,30 @@ export function extractNumericShopifyId(id?: string): string {
   const str = String(id).trim();
   const match = str.match(/(\d+)$/);
   return match ? match[1] : str;
+}
+
+/**
+ * Comparator placing newly added Shopify products at the upper/top side of every category.
+ * Uses `createdAt` / `publishedAt` timestamps first, falling back to monotonic Shopify numeric IDs.
+ */
+export function compareProductsNewestFirst(a: ProductLike, b: ProductLike): number {
+  const timeA = Date.parse(a.createdAt || a.publishedAt || '');
+  const timeB = Date.parse(b.createdAt || b.publishedAt || '');
+  const validA = Number.isFinite(timeA);
+  const validB = Number.isFinite(timeB);
+
+  if (validA && validB && timeA !== timeB) {
+    return timeB - timeA;
+  }
+  if (validB && !validA) return 1;
+  if (validA && !validB) return -1;
+
+  const numA = Number(extractNumericShopifyId(a.shopifyId || a.id)) || 0;
+  const numB = Number(extractNumericShopifyId(b.shopifyId || b.id)) || 0;
+  if (numA !== numB) {
+    return numB - numA;
+  }
+  return 0;
 }
 
 export function isProductExcludedFromCollection(p: ProductLike, targetCategory: string): boolean {

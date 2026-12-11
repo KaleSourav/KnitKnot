@@ -21,6 +21,7 @@ import {
 } from '../services/shopify';
 import {
   BOUQUET_PRODUCT_ID_OVERRIDES,
+  compareProductsNewestFirst,
   extractNumericShopifyId,
   getShopifyHandleForCategory,
   isProductExcludedFromCollection,
@@ -34,7 +35,7 @@ import {
 const LS_CATALOG_KEY = 'knotsnco_live_catalog';
 const LS_CATALOG_TS_KEY = 'knotsnco_catalog_timestamp';
 const LS_CATALOG_SCHEMA_KEY = 'knotsnco_catalog_schema';
-const CURRENT_CATALOG_SCHEMA = '2026-12-11-shopify-collections-v2';
+const CURRENT_CATALOG_SCHEMA = '2026-12-11-shopify-collections-v3';
 
 /**
  * Maximum age (ms) for the localStorage catalog cache.
@@ -69,7 +70,7 @@ const ProductContext = createContext<ProductContextValue | null>(null);
 
 const GET_PRODUCTS_BATCH_QUERY = `
   query GetLiveProducts($cursor: String) {
-    products(first: 100, after: $cursor) {
+    products(first: 100, after: $cursor, sortKey: CREATED_AT, reverse: true) {
       pageInfo {
         hasNextPage
         endCursor
@@ -79,6 +80,8 @@ const GET_PRODUCTS_BATCH_QUERY = `
           id
           title
           handle
+          createdAt
+          publishedAt
           updatedAt
           productType
           description
@@ -137,6 +140,8 @@ const GET_SINGLE_PRODUCT_BY_ID_QUERY = `
       id
       title
       handle
+      createdAt
+      publishedAt
       updatedAt
       productType
       description
@@ -181,6 +186,8 @@ const GET_SINGLE_PRODUCT_BY_HANDLE_QUERY = `
       id
       title
       handle
+      createdAt
+      publishedAt
       updatedAt
       productType
       description
@@ -223,6 +230,8 @@ interface RawShopifyProductNode {
   id: string;
   title: string;
   handle: string;
+  createdAt?: string;
+  publishedAt?: string;
   updatedAt?: string;
   productType: string;
   description: string;
@@ -381,6 +390,8 @@ function transformShopifyNode(
     color: existing?.color || 'Multi',
     description: desc,
     tags: node.tags || existing?.tags || [],
+    createdAt: node.createdAt || existing?.createdAt,
+    publishedAt: node.publishedAt || existing?.publishedAt,
     collectionHandles,
     collectionIds,
   };
@@ -409,7 +420,7 @@ function reconcileProductCategories(items: ShopProduct[]): ShopProduct[] {
       category: resolvedCategory,
     });
   }
-  return Array.from(deduped.values());
+  return Array.from(deduped.values()).sort(compareProductsNewestFirst);
 }
 
 // ─── Initial Hydration Helper ────────────────────────────────────────────────
@@ -691,6 +702,8 @@ export function ProductProvider({ children }: { children: ReactNode }) {
             productBelongsToCollection(p, categoryOrHandle)
           );
         }
+
+        resolvedItems = reconcileProductCategories(resolvedItems);
 
         collectionCacheRef.current.set(handle, {
           items: resolvedItems,

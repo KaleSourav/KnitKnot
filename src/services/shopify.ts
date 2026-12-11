@@ -103,6 +103,8 @@ interface ShopifyProductNode {
   id: string;
   title: string;
   handle: string;
+  createdAt?: string;
+  publishedAt?: string;
   description: string;
   productType: string;
   tags: string[];
@@ -144,6 +146,8 @@ export interface StorefrontCollectionNode {
   id: string;
   title: string;
   handle: string;
+  createdAt?: string;
+  publishedAt?: string;
   updatedAt?: string;
   productType: string;
   description: string;
@@ -173,7 +177,7 @@ const GET_COLLECTION_BY_HANDLE_QUERY = `
       id
       handle
       title
-      products(first: 100, after: $cursor) {
+      products(first: 100, after: $cursor, sortKey: CREATED, reverse: true) {
         pageInfo {
           hasNextPage
           endCursor
@@ -183,6 +187,8 @@ const GET_COLLECTION_BY_HANDLE_QUERY = `
             id
             title
             handle
+            createdAt
+            publishedAt
             updatedAt
             productType
             description
@@ -348,7 +354,7 @@ interface ProductsPageResponse {
 async function fetchProductsBatch(cursor: string | null): Promise<ProductsPageResponse> {
   const query: string = `
     query GetProducts($cursor: String) {
-      products(first: 100, after: $cursor) {
+      products(first: 100, after: $cursor, sortKey: CREATED_AT, reverse: true) {
         pageInfo {
           hasNextPage
           endCursor
@@ -359,6 +365,8 @@ async function fetchProductsBatch(cursor: string | null): Promise<ProductsPageRe
             id
             title
             handle
+            createdAt
+            publishedAt
             description
             productType
             tags
@@ -491,6 +499,8 @@ export async function fetchShopifyProducts(): Promise<{ products: Product[]; isL
           inStock: firstVariant?.availableForSale !== false,
           featuredInHero: index < 8,
           tags: node.tags || [],
+          createdAt: node.createdAt,
+          publishedAt: node.publishedAt,
           collectionHandles,
           collectionIds,
         };

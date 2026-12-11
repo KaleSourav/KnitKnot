@@ -32,6 +32,8 @@ export interface ShopProduct {
   color: string;
   description?: string;
   tags?: string[];
+  createdAt?: string;
+  publishedAt?: string;
   collectionHandles?: string[];
   collectionIds?: string[];
 }

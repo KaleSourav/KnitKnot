@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {
   BOUQUET_PRODUCT_ID_OVERRIDES,
+  compareProductsNewestFirst,
   computeCategoryCounts,
   extractNumericShopifyId,
   formatCategoryDisplayName,
@@ -181,7 +182,41 @@ async function runMockedTests() {
     assert.equal(productBelongsToCollection(item, item.expected), true);
   }
 
-  // Test formatCategoryDisplayName for new future category
+  // Verify newly added Shopify products surface at the upper/top side of their category
+  const oldBouquet = {
+    id: 'gid://shopify/Product/8502147219519',
+    name: 'Bouquet Full Of Sunshine',
+    productType: 'Bouquets',
+    createdAt: '2026-11-06T07:26:00Z',
+    collectionHandles: ['bouquets'],
+  };
+  const newBouquet = {
+    id: 'gid://shopify/Product/8699999999999',
+    name: 'Brand New Rose Bouquet',
+    productType: 'Bouquets',
+    createdAt: '2026-12-11T08:00:00Z',
+    collectionHandles: ['bouquets'],
+  };
+  const midBouquet = {
+    id: HELLO_KITTY_BOUQUET_ID,
+    name: 'Hello kitty plushie bouquet',
+    productType: 'Bouquets',
+    createdAt: '2026-12-09T11:48:06Z',
+    collectionHandles: ['bouquets'],
+  };
+  const sortedBouquets = [oldBouquet, midBouquet, newBouquet].sort(compareProductsNewestFirst);
+  assert.equal(sortedBouquets[0].id, newBouquet.id, 'Newest added product must appear first at top of category');
+  assert.equal(sortedBouquets[1].id, midBouquet.id);
+  assert.equal(sortedBouquets[2].id, oldBouquet.id);
+
+  // Also test fallback ID ordering when createdAt is absent on newly created item
+  const noTimestampSort = [
+    { id: 'gid://shopify/Product/8502147809343', name: 'Snoopy Plushie' },
+    { id: 'gid://shopify/Product/8700000000001', name: 'Newest Standalone Plushie' },
+  ].sort(compareProductsNewestFirst);
+  assert.equal(noTimestampSort[0].name, 'Newest Standalone Plushie');
+
+  // Verify formatCategoryDisplayName for new future category
   assert.equal(formatCategoryDisplayName('gift-sets-bundles'), 'Gift Sets Bundles');
 
   // Verify immutable state & accurate collection counts across mixed catalog
@@ -369,7 +404,16 @@ async function runSnapshotAndLiveVerification() {
     assert.equal(inPlushies, false, `Product ${tid} must be ABSENT from Plushies`);
   }
 
-  // Regular plushies & other categories intact
+  // Verify top 3 Bouquets in synced snapshot are the newest December 2026 additions
+  assert.ok(bouquetItems.length >= 3);
+  const topBouquetTitles = bouquetItems.slice(0, 3).map((b) => b.name.toLowerCase());
+  assert.ok(
+    topBouquetTitles.some((t) => t.includes('hello kitty plushie bouquet')) &&
+      topBouquetTitles.some((t) => t.includes('stitch plushie bouquet')) &&
+      topBouquetTitles.some((t) => t.includes('snoopy plushie bouquet')),
+    `Expected top 3 Bouquets to be newest additions, got: ${JSON.stringify(topBouquetTitles)}`
+  );
+  // Also ensure Regular plushies & other categories intact
   assert.ok(plushieItems.some((p) => p.name === 'Snoopy Plushie'), 'Snoopy Plushie must stay in Plushies');
   assert.ok(plushieItems.some((p) => p.name === 'Heart Plushie'), 'Heart Plushie must stay in Plushies');
   assert.ok(bouquetItems.some((p) => p.name === 'Bouquet Full Of Sunshine'), 'Existing bouquets stay in Bouquets');
