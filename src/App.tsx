@@ -39,7 +39,7 @@ import { ScrollMascot } from './components/ScrollMascot';
 import { SearchOverlay } from './components/SearchOverlay';
 import { FirstOrderDiscountModal } from './components/FirstOrderDiscountModal';
 
-// Mapping from landing page category IDs to Shop category names
+// Mapping from landing page category IDs and Shopify handles to Shop category names
 const CATEGORY_MAP: Record<string, string> = {
   'flowers': 'Flowers',
   'bouquets': 'Bouquets',
@@ -47,6 +47,8 @@ const CATEGORY_MAP: Record<string, string> = {
   'plushies': 'Plushies',
   'bags': 'Bags',
   'keychains': 'Keychains',
+  'keychains-bag-charms': 'Keychains',
+  'keychains-and-bag-charms': 'Keychains',
   'flower-pots': 'Flower Pots',
   'home-decor': 'Home Decor',
   'accessories': 'Accessories',

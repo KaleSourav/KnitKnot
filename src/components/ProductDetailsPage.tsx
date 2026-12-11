@@ -2,6 +2,12 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useProducts } from '../context/ProductContext';
 import { ShopProduct } from '../data/allProductsData';
 import {
+  formatCategoryDisplayName,
+  getShopifyCollection,
+  ProductLike,
+} from '../data/categories';
+import { ProductCard } from './ProductCard';
+import {
   extractBaseAndColor,
   getColorSiblings,
   resolveColorHex,
@@ -38,94 +44,11 @@ interface ProductDetailsPageProps {
   onBuyNow?: (product: ShopProduct, quantity: number) => void | Promise<void>;
 }
 
-// ─── 8 Core Knotsnco Collections Classifier ──────────────────────────────────
-// Maps every product to its canonical collection out of the 8 store collections:
-// 1. Flowers (87)
-// 2. Bouquets (56)
-// 3. Plushies (33)
-// 4. Bags (21)
-// 5. Keychains (57)
-// 6. Flower Pots (40)
-// 7. Home Decor (32)
-// 8. Accessories (28)
-const RAW_CATEGORY_TO_COLLECTION: Record<string, string> = {
-  flowers: 'Flowers',
-  fillers: 'Flowers',
-  bouquets: 'Bouquets',
-  keychains: 'Keychains',
-  'bag charms': 'Keychains',
-  'flower pots': 'Flower Pots',
-  vases: 'Flower Pots',
-  bags: 'Bags',
-  plushies: 'Plushies',
-  characters: 'Plushies',
-  standees: 'Home Decor',
-  'fridge magnets': 'Home Decor',
-  'home decor': 'Home Decor',
-  'hair accessories': 'Accessories',
-  earrings: 'Accessories',
-  bandanas: 'Accessories',
-};
-
-const CATEGORY_NAME_TO_COLLECTION: Record<string, string> = {
-  flowers: 'Flowers',
-  flower: 'Flowers',
-  bouquets: 'Bouquets',
-  bouquet: 'Bouquets',
-  keychains: 'Keychains',
-  keychain: 'Keychains',
-  'flower pots': 'Flower Pots',
-  'flower pot': 'Flower Pots',
-  vases: 'Flower Pots',
-  vase: 'Flower Pots',
-  bags: 'Bags',
-  bag: 'Bags',
-  plushies: 'Plushies',
-  plushie: 'Plushies',
-  characters: 'Plushies',
-  character: 'Plushies',
-  'home decor': 'Home Decor',
-  standees: 'Home Decor',
-  standee: 'Home Decor',
-  accessories: 'Accessories',
-  accessory: 'Accessories',
-};
-
-export function getProductCollection(p: { category?: string; rawCategory?: string; name?: string }): string {
-  const raw = (p.rawCategory || '').trim().toLowerCase();
-  if (raw && RAW_CATEGORY_TO_COLLECTION[raw]) {
-    return RAW_CATEGORY_TO_COLLECTION[raw];
+export function getProductCollection(p: ProductLike): string {
+  const col = getShopifyCollection(p);
+  if (col) {
+    return formatCategoryDisplayName(col);
   }
-
-  const cat = (p.category || '').trim().toLowerCase();
-  if (cat && CATEGORY_NAME_TO_COLLECTION[cat]) {
-    return CATEGORY_NAME_TO_COLLECTION[cat];
-  }
-
-  // Fallback pattern matching on title/handle
-  const title = (p.name || '').toLowerCase();
-  if (title.includes('gajra') || title.includes('clip') || title.includes('earring') || title.includes('bandana') || title.includes('hair') || title.includes('scrunchie')) {
-    return 'Accessories';
-  }
-  if (title.includes('keychain') || title.includes('bag charm') || (title.includes('charm') && !title.includes('bouquet'))) {
-    return 'Keychains';
-  }
-  if (title.includes('flower pot') || title.includes('vase') || title.includes(' pot') || title.endsWith('pot')) {
-    return 'Flower Pots';
-  }
-  if (title.includes('standee') || title.includes('magnet') || title.includes('car hanging') || title.includes('coaster') || title.includes('decor')) {
-    return 'Home Decor';
-  }
-  if (title.includes('tote') || title.includes('sling bag') || title.includes('handbag') || (title.includes('bag') && !title.includes('charm'))) {
-    return 'Bags';
-  }
-  if (title.includes('plushie') || title.includes('amigurumi') || title.includes('chenille') || title.includes('kitty') || title.includes('penguin') || title.includes('doll')) {
-    return 'Plushies';
-  }
-  if (title.includes('bouquet')) {
-    return 'Bouquets';
-  }
-
   return 'Flowers';
 }
 

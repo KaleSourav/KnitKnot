@@ -10,6 +10,10 @@ import {
   getRazorpayConfig,
 } from './services/razorpay';
 import { createShopifyAdminOrder, shopifyCustomerHasPriorOrders } from './services/shopifyAdmin';
+import {
+  getLiveShopifyCollectionByHandle,
+  getLiveShopifyCollectionMembership,
+} from './services/shopifyCollections';
 import { InternalOrder, OrderItem, AddressDetails } from './types';
 import { calculateCartRewards, isFirstOrderPromoCode } from '../shared/rewardTiers';
 import { registerKnottyDashRoutes } from './routes/knottyDash';
@@ -123,6 +127,51 @@ apiRouter.post('/newsletter/subscribe', async (req: Request, res: Response): Pro
     });
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to save signup email' });
+  }
+});
+
+// ─── 1D. Authoritative Shopify Collection Membership Endpoints ────────────────
+
+apiRouter.get('/shopify/collections', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const snapshot = await getLiveShopifyCollectionMembership({ forceRefresh });
+    res.setHeader(
+      'Cache-Control',
+      forceRefresh || snapshot.source !== 'live-shopify'
+        ? 'no-store'
+        : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+    );
+    res.json(snapshot);
+  } catch (err: any) {
+    res.status(502).json({
+      error: err?.message || 'Failed to load Shopify collections',
+    });
+  }
+});
+
+apiRouter.get('/shopify/collections/:handle', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const handle = String(req.params.handle || '').trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/i.test(handle)) {
+      res.status(400).json({ error: 'Invalid collection handle' });
+      return;
+    }
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const collection = await getLiveShopifyCollectionByHandle(handle, { forceRefresh });
+    if (!collection) {
+      res.status(404).json({ error: `Collection "${handle}" not found` });
+      return;
+    }
+    res.setHeader(
+      'Cache-Control',
+      forceRefresh ? 'no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+    );
+    res.json(collection);
+  } catch (err: any) {
+    res.status(502).json({
+      error: err?.message || 'Failed to load Shopify collection',
+    });
   }
 });
 

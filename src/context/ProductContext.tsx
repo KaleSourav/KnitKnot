@@ -12,13 +12,29 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { ALL_PRODUCTS, ProductVariantOption, ShopProduct } from '../data/allProductsData';
-import { shopifyFetch } from '../services/shopify';
-import { mapToMainCategory } from '../data/categories';
+import {
+  fetchShopifyCollectionMemberIds,
+  fetchShopifyCollectionMembershipMap,
+  fetchStorefrontCollectionByHandle,
+  LiveShopifyCollectionSummary,
+  shopifyFetch,
+} from '../services/shopify';
+import {
+  BOUQUET_PRODUCT_ID_OVERRIDES,
+  extractNumericShopifyId,
+  getShopifyHandleForCategory,
+  isProductExcludedFromCollection,
+  mapToMainCategory,
+  normalizeCategory,
+  productBelongsToCollection,
+} from '../data/categories';
 
 // ─── LocalStorage Cache Keys ─────────────────────────────────────────────────
 
 const LS_CATALOG_KEY = 'knotsnco_live_catalog';
 const LS_CATALOG_TS_KEY = 'knotsnco_catalog_timestamp';
+const LS_CATALOG_SCHEMA_KEY = 'knotsnco_catalog_schema';
+const CURRENT_CATALOG_SCHEMA = '2026-12-11-shopify-collections-v2';
 
 /**
  * Maximum age (ms) for the localStorage catalog cache.
@@ -27,16 +43,23 @@ const LS_CATALOG_TS_KEY = 'knotsnco_catalog_timestamp';
  * as a placeholder).  5 minutes balances freshness with API request volume.
  */
 const CACHE_MAX_AGE_MS = 5 * 60 * 1000; // 5 minutes
+const COLLECTION_CACHE_TTL_MS = 60 * 1000; // 1 minute
 
 // ─── Context Interface ───────────────────────────────────────────────────────
 
 interface ProductContextValue {
   products: ShopProduct[];
   totalCount: number;
+  collectionsMeta: LiveShopifyCollectionSummary[];
+  collectionMembershipLoaded: boolean;
   isSyncing: boolean;
   lastSynced: Date | null;
   refreshProducts: () => Promise<void>;
   fetchSingleProduct: (idOrHandle: string) => Promise<ShopProduct | null>;
+  fetchCollectionProducts: (
+    categoryOrHandle: string,
+    options?: { forceRefresh?: boolean }
+  ) => Promise<ShopProduct[]>;
   getProduct: (idOrHandle: string) => ShopProduct | undefined;
 }
 
@@ -60,6 +83,15 @@ const GET_PRODUCTS_BATCH_QUERY = `
           productType
           description
           tags
+          collections(first: 20) {
+            edges {
+              node {
+                id
+                handle
+                title
+              }
+            }
+          }
           images(first: 10) {
             edges {
               node {
@@ -109,6 +141,15 @@ const GET_SINGLE_PRODUCT_BY_ID_QUERY = `
       productType
       description
       tags
+      collections(first: 20) {
+        edges {
+          node {
+            id
+            handle
+            title
+          }
+        }
+      }
       images(first: 10) {
         edges {
           node {
@@ -144,6 +185,15 @@ const GET_SINGLE_PRODUCT_BY_HANDLE_QUERY = `
       productType
       description
       tags
+      collections(first: 20) {
+        edges {
+          node {
+            id
+            handle
+            title
+          }
+        }
+      }
       images(first: 10) {
         edges {
           node {
@@ -173,10 +223,19 @@ interface RawShopifyProductNode {
   id: string;
   title: string;
   handle: string;
-  updatedAt: string;
+  updatedAt?: string;
   productType: string;
   description: string;
   tags: string[];
+  collections?: {
+    edges: Array<{
+      node: {
+        id: string;
+        handle: string;
+        title: string;
+      };
+    }>;
+  };
   images: { edges: Array<{ node: { url: string; altText?: string | null } }> };
   variants: {
     edges: Array<{
@@ -195,9 +254,38 @@ interface RawShopifyProductNode {
 
 // ─── Helpers: Transform Shopify Node to ShopProduct ──────────────────────────
 
+function mergeCollectionHandles(
+  nodeHandles: string[],
+  apiHandles: string[] | undefined,
+  existingHandles: string[] | undefined,
+  productId: string
+): string[] {
+  const numId = extractNumericShopifyId(productId);
+  const isProtectedBouquet = Boolean(numId && BOUQUET_PRODUCT_ID_OVERRIDES.has(numId));
+  const combined: string[] = [];
+
+  const addHandle = (raw: string) => {
+    const clean = String(raw || '').trim().toLowerCase();
+    if (!clean) return;
+    if (isProtectedBouquet && normalizeCategory(clean) === 'plushies') return;
+    if (!combined.includes(clean)) combined.push(clean);
+  };
+
+  for (const h of nodeHandles) addHandle(h);
+  for (const h of apiHandles || []) addHandle(h);
+  if (combined.length === 0) {
+    for (const h of existingHandles || []) addHandle(h);
+  }
+  if (isProtectedBouquet && !combined.includes('bouquets')) {
+    combined.unshift('bouquets');
+  }
+  return combined;
+}
+
 function transformShopifyNode(
   node: RawShopifyProductNode,
-  existingMap: Map<string, ShopProduct>
+  existingMap: Map<string, ShopProduct>,
+  collectionHandlesByProductId?: Record<string, string[]>
 ): ShopProduct {
   const existing = existingMap.get(node.id) || existingMap.get(node.handle);
   const variantEdges = node.variants?.edges || [];
@@ -245,7 +333,27 @@ function transformShopifyNode(
     discount = `${pct}% OFF`;
   }
 
-  const category = mapToMainCategory(node.productType, node.title, node.tags);
+  const storefrontCollectionEdges = node.collections?.edges || [];
+  const storefrontHandles = storefrontCollectionEdges.map((e) => e.node.handle).filter(Boolean);
+  const storefrontCollectionIds = storefrontCollectionEdges.map((e) => e.node.id).filter(Boolean);
+  const numericId = extractNumericShopifyId(node.id);
+  const apiHandles = numericId ? collectionHandlesByProductId?.[numericId] : undefined;
+  const collectionHandles = mergeCollectionHandles(
+    storefrontHandles,
+    apiHandles,
+    existing?.collectionHandles,
+    node.id
+  );
+  const collectionIds =
+    storefrontCollectionIds.length > 0 ? storefrontCollectionIds : existing?.collectionIds;
+
+  const category = mapToMainCategory(
+    node.productType,
+    node.title,
+    node.tags,
+    collectionHandles,
+    node.id
+  );
 
   const desc = (node.description || existing?.description || 'Handmade crochet, crafted with love by our artisans in Surat.')
     .replace(/\r?\n|\r/g, ' ')
@@ -273,21 +381,55 @@ function transformShopifyNode(
     color: existing?.color || 'Multi',
     description: desc,
     tags: node.tags || existing?.tags || [],
+    collectionHandles,
+    collectionIds,
   };
+}
+
+function reconcileProductCategories(items: ShopProduct[]): ShopProduct[] {
+  const deduped = new Map<string, ShopProduct>();
+  for (const item of items) {
+    if (!item?.id || deduped.has(item.id)) continue;
+    const normalizedHandles = mergeCollectionHandles(
+      [],
+      undefined,
+      item.collectionHandles,
+      item.id
+    );
+    const resolvedCategory = mapToMainCategory(
+      item.rawCategory || '',
+      item.name,
+      item.tags || [],
+      normalizedHandles,
+      item.id
+    );
+    deduped.set(item.id, {
+      ...item,
+      collectionHandles: normalizedHandles,
+      category: resolvedCategory,
+    });
+  }
+  return Array.from(deduped.values());
 }
 
 // ─── Initial Hydration Helper ────────────────────────────────────────────────
 
 /**
  * Returns the best available initial product list for instant render:
- *  1. Valid localStorage cache that is fresher than CACHE_MAX_AGE_MS → use it.
+ *  1. Valid localStorage cache matching current schema & fresher than CACHE_MAX_AGE_MS → re-normalize & use it.
  *  2. Otherwise fall back to the bundled allProductsData snapshot so the page
  *     is never blank; ProductProvider will immediately fetch live data in the
  *     background and replace it.
  */
 function getInitialProducts(): ShopProduct[] {
-  if (typeof window === 'undefined') return ALL_PRODUCTS;
+  if (typeof window === 'undefined') return reconcileProductCategories(ALL_PRODUCTS);
   try {
+    const schema = localStorage.getItem(LS_CATALOG_SCHEMA_KEY);
+    if (schema !== CURRENT_CATALOG_SCHEMA) {
+      localStorage.removeItem(LS_CATALOG_KEY);
+      localStorage.removeItem(LS_CATALOG_TS_KEY);
+      return reconcileProductCategories(ALL_PRODUCTS);
+    }
     const ts = localStorage.getItem(LS_CATALOG_TS_KEY);
     const age = ts ? Date.now() - parseInt(ts, 10) : Infinity;
     if (age < CACHE_MAX_AGE_MS) {
@@ -295,20 +437,22 @@ function getInitialProducts(): ShopProduct[] {
       if (cached) {
         const parsed = JSON.parse(cached) as ShopProduct[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return reconcileProductCategories(parsed);
         }
       }
     }
   } catch {}
   // Cache is stale or missing — fall back to bundled snapshot.
   // ProductProvider fires refreshProducts() immediately on mount.
-  return ALL_PRODUCTS;
+  return reconcileProductCategories(ALL_PRODUCTS);
 }
 
 // ─── Provider Component ──────────────────────────────────────────────────────
 
 export function ProductProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<ShopProduct[]>(getInitialProducts);
+  const [collectionsMeta, setCollectionsMeta] = useState<LiveShopifyCollectionSummary[]>([]);
+  const [collectionMembershipLoaded, setCollectionMembershipLoaded] = useState<boolean>(false);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [lastSynced, setLastSynced] = useState<Date | null>(() => {
     if (typeof window === 'undefined') return null;
@@ -321,6 +465,16 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   });
 
   const isSyncingRef = useRef<boolean>(false);
+  const productsRef = useRef<ShopProduct[]>(products);
+  useEffect(() => {
+    productsRef.current = products;
+  }, [products]);
+
+  const productCollectionsMapRef = useRef<Record<string, string[]>>({});
+  const collectionCacheRef = useRef<
+    Map<string, { items: ShopProduct[]; expiresAt: number }>
+  >(new Map());
+  const inFlightCollectionsRef = useRef<Map<string, Promise<ShopProduct[]>>>(new Map());
 
   // Map for fast existing product lookup
   const existingMapRef = useRef<Map<string, ShopProduct>>(new Map());
@@ -335,7 +489,8 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   }, [products]);
 
   /**
-   * Fetches all live products from Shopify Storefront API and updates the state.
+   * Fetches all live products from Shopify Storefront API plus authoritative
+   * Shopify collection membership and updates state immutably.
    */
   const refreshProducts = useCallback(async () => {
     if (isSyncingRef.current) return;
@@ -343,31 +498,59 @@ export function ProductProvider({ children }: { children: ReactNode }) {
     setIsSyncing(true);
 
     try {
-      let hasNext = true;
-      let cursor: string | null = null;
-      const allNodes: RawShopifyProductNode[] = [];
+      const fetchStorefrontProducts = async () => {
+        let hasNext = true;
+        let cursor: string | null = null;
+        const nodeMap = new Map<string, RawShopifyProductNode>();
 
-      while (hasNext && allNodes.length < 500) {
-        const data: {
-          products?: {
-            pageInfo: { hasNextPage: boolean; endCursor: string | null };
-            edges: Array<{ node: RawShopifyProductNode }>;
-          };
-        } = await shopifyFetch(GET_PRODUCTS_BATCH_QUERY, { cursor });
+        while (hasNext && nodeMap.size < 500) {
+          const data: {
+            products?: {
+              pageInfo: { hasNextPage: boolean; endCursor: string | null };
+              edges: Array<{ node: RawShopifyProductNode }>;
+            };
+          } = await shopifyFetch(GET_PRODUCTS_BATCH_QUERY, { cursor });
 
-        const edges = data.products?.edges || [];
-        for (const e of edges) {
-          allNodes.push(e.node);
+          const edges = data.products?.edges || [];
+          for (const e of edges) {
+            if (e.node?.id && !nodeMap.has(e.node.id)) {
+              nodeMap.set(e.node.id, e.node);
+            }
+          }
+
+          hasNext = data.products?.pageInfo?.hasNextPage || false;
+          cursor = data.products?.pageInfo?.endCursor || null;
+          if (!cursor) break;
         }
+        return Array.from(nodeMap.values());
+      };
 
-        hasNext = data.products?.pageInfo?.hasNextPage || false;
-        cursor = data.products?.pageInfo?.endCursor || null;
-        if (!cursor) break;
+      const [storefrontRes, membershipRes] = await Promise.allSettled([
+        fetchStorefrontProducts(),
+        fetchShopifyCollectionMembershipMap(false),
+      ]);
+
+      const membership =
+        membershipRes.status === 'fulfilled' ? membershipRes.value : null;
+
+      if (membership) {
+        productCollectionsMapRef.current = membership.productCollectionsById;
+        setCollectionsMeta(membership.collections);
+        setCollectionMembershipLoaded(true);
+        collectionCacheRef.current.clear();
       }
 
+      const allNodes = storefrontRes.status === 'fulfilled' ? storefrontRes.value : [];
+
       if (allNodes.length > 0) {
-        const transformed = allNodes.map((node) =>
-          transformShopifyNode(node, existingMapRef.current)
+        const transformed = reconcileProductCategories(
+          allNodes.map((node) =>
+            transformShopifyNode(
+              node,
+              existingMapRef.current,
+              productCollectionsMapRef.current
+            )
+          )
         );
 
         setProducts(transformed);
@@ -377,11 +560,29 @@ export function ProductProvider({ children }: { children: ReactNode }) {
         try {
           localStorage.setItem(LS_CATALOG_KEY, JSON.stringify(transformed));
           localStorage.setItem(LS_CATALOG_TS_KEY, String(now.getTime()));
+          localStorage.setItem(LS_CATALOG_SCHEMA_KEY, CURRENT_CATALOG_SCHEMA);
           // Remove any stale version-lock key left from previous deployments
           localStorage.removeItem('knotsnco_catalog_version');
         } catch {}
 
         console.log(`[Shopify Auto-Sync] Successfully synchronized ${transformed.length} live products.`);
+      } else if (membership) {
+        // Even if Storefront batch didn't run or returned empty, reconcile collection membership onto current list
+        setProducts((prev) =>
+          reconcileProductCategories(
+            prev.map((p) => {
+              const numId = extractNumericShopifyId(p.shopifyId || p.id);
+              const apiHandles = numId ? membership.productCollectionsById[numId] : undefined;
+              const merged = mergeCollectionHandles(
+                [],
+                apiHandles,
+                p.collectionHandles,
+                p.id
+              );
+              return { ...p, collectionHandles: merged };
+            })
+          )
+        );
       }
     } catch (err) {
       console.warn('[Shopify Auto-Sync] Could not reach Shopify Storefront API, using cached catalog:', err);
@@ -390,6 +591,173 @@ export function ProductProvider({ children }: { children: ReactNode }) {
       isSyncingRef.current = false;
     }
   }, []);
+
+  /**
+   * Resolves a specific Shopify collection by handle (`2026-10` Storefront `collection(handle: ...)`
+   * with paginated products connection, reconciling live Shopify membership when Headless collection
+   * publishing is inactive). Caches per handle briefly and deduplicates by Shopify ID.
+   */
+  const fetchCollectionProducts = useCallback(
+    async (
+      categoryOrHandle: string,
+      options: { forceRefresh?: boolean } = {}
+    ): Promise<ShopProduct[]> => {
+      const handle = getShopifyHandleForCategory(categoryOrHandle);
+      if (!handle) return productsRef.current;
+
+      const now = Date.now();
+      const cached = collectionCacheRef.current.get(handle);
+      if (!options.forceRefresh && cached && cached.expiresAt > now) {
+        return cached.items;
+      }
+
+      const existingFlight = inFlightCollectionsRef.current.get(handle);
+      if (!options.forceRefresh && existingFlight) {
+        return existingFlight;
+      }
+
+      const task = (async () => {
+        let resolvedItems: ShopProduct[] = [];
+
+        // 1. Primary path: Shopify Storefront API 2026-10 `collection(handle: ...)` query
+        try {
+          const sfCol = await fetchStorefrontCollectionByHandle(handle);
+          if (sfCol && sfCol.nodes.length > 0) {
+            const byId = new Map<string, ShopProduct>();
+            for (const node of sfCol.nodes) {
+              if (isProductExcludedFromCollection({ id: node.id }, handle)) continue;
+              const nodeHandles = [
+                ...(node.collections?.edges || []).map((e) => e.node.handle),
+                handle,
+              ];
+              const transformed = transformShopifyNode(
+                node,
+                existingMapRef.current,
+                {
+                  ...productCollectionsMapRef.current,
+                  [extractNumericShopifyId(node.id)]: nodeHandles,
+                }
+              );
+              if (!byId.has(transformed.id)) {
+                byId.set(transformed.id, transformed);
+              }
+            }
+            resolvedItems = reconcileProductCategories(Array.from(byId.values()));
+          }
+        } catch (err) {
+          console.warn(`[Shopify Collection Query] Storefront lookup skipped for "${handle}":`, err);
+        }
+
+        // 2. Fallback/reconciliation via Shopify Online Store collection endpoint `/api/shopify/collections/:handle`
+        if (resolvedItems.length === 0) {
+          const memberNumIds = await fetchShopifyCollectionMemberIds(
+            handle,
+            Boolean(options.forceRefresh)
+          );
+          if (memberNumIds && memberNumIds.size > 0) {
+            const byId = new Map<string, ShopProduct>();
+            for (const item of productsRef.current) {
+              const numId = extractNumericShopifyId(item.shopifyId || item.id);
+              if (!numId || !memberNumIds.has(numId)) continue;
+              if (isProductExcludedFromCollection(item, handle)) continue;
+              const nextHandles = mergeCollectionHandles(
+                [handle],
+                item.collectionHandles,
+                undefined,
+                item.id
+              );
+              const updatedItem: ShopProduct = {
+                ...item,
+                collectionHandles: nextHandles,
+                category: mapToMainCategory(
+                  item.rawCategory || '',
+                  item.name,
+                  item.tags || [],
+                  nextHandles,
+                  item.id
+                ),
+              };
+              if (!byId.has(updatedItem.id)) {
+                byId.set(updatedItem.id, updatedItem);
+              }
+            }
+            resolvedItems = Array.from(byId.values());
+          }
+        }
+
+        // 3. Final fallback from reconciled in-memory catalog (never cross-polluting categories)
+        if (resolvedItems.length === 0) {
+          resolvedItems = productsRef.current.filter((p) =>
+            productBelongsToCollection(p, categoryOrHandle)
+          );
+        }
+
+        collectionCacheRef.current.set(handle, {
+          items: resolvedItems,
+          expiresAt: Date.now() + COLLECTION_CACHE_TTL_MS,
+        });
+
+        // Immutably enrich global products state & collectionsMeta with freshly resolved collection membership
+        if (resolvedItems.length > 0) {
+          const resolvedIds = resolvedItems
+            .map((p) => extractNumericShopifyId(p.shopifyId || p.id))
+            .filter(Boolean);
+          setCollectionsMeta((prev) => {
+            const idx = prev.findIndex((c) => c.handle === handle);
+            if (idx === -1) {
+              return [
+                ...prev,
+                {
+                  id: handle,
+                  numericId: handle,
+                  handle,
+                  title: categoryOrHandle,
+                  productsCount: resolvedIds.length,
+                  productIds: resolvedIds,
+                },
+              ];
+            }
+            const existing = prev[idx];
+            if (existing.productIds.join(',') === resolvedIds.join(',')) {
+              return prev;
+            }
+            const next = [...prev];
+            next[idx] = {
+              ...existing,
+              productsCount: resolvedIds.length,
+              productIds: resolvedIds,
+            };
+            return next;
+          });
+
+          const resolvedById = new Map(resolvedItems.map((p) => [p.id, p]));
+          setProducts((prev) => {
+            let changed = false;
+            const next = prev.map((existing) => {
+              const updated = resolvedById.get(existing.id);
+              if (!updated) return existing;
+              const prevHandles = (existing.collectionHandles || []).join(',');
+              const nextHandles = (updated.collectionHandles || []).join(',');
+              if (prevHandles === nextHandles && existing.category === updated.category) {
+                return existing;
+              }
+              changed = true;
+              return updated;
+            });
+            return changed ? next : prev;
+          });
+        }
+
+        return resolvedItems;
+      })().finally(() => {
+        inFlightCollectionsRef.current.delete(handle);
+      });
+
+      inFlightCollectionsRef.current.set(handle, task);
+      return task;
+    },
+    []
+  );
 
   /**
    * Fetch a single product by ID or handle for real-time single-item freshness.
@@ -403,7 +771,11 @@ export function ProductProvider({ children }: { children: ReactNode }) {
 
       const data: { product?: RawShopifyProductNode | null } = await shopifyFetch(query, variables);
       if (data.product) {
-        const updated = transformShopifyNode(data.product, existingMapRef.current);
+        const updated = transformShopifyNode(
+          data.product,
+          existingMapRef.current,
+          productCollectionsMapRef.current
+        );
         // Update product in-memory list
         setProducts((prev) => {
           const idx = prev.findIndex((p) => p.id === updated.id || p.handle === updated.handle);
@@ -477,10 +849,13 @@ export function ProductProvider({ children }: { children: ReactNode }) {
       value={{
         products,
         totalCount: products.length,
+        collectionsMeta,
+        collectionMembershipLoaded,
         isSyncing,
         lastSynced,
         refreshProducts,
         fetchSingleProduct,
+        fetchCollectionProducts,
         getProduct,
       }}
     >

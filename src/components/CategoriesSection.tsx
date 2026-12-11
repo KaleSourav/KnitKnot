@@ -10,7 +10,11 @@ import {
   Sprout,
 } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
-import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
+import {
+  computeCategoryCounts,
+  normalizeCategory,
+  SHOPIFY_COLLECTION_COUNTS,
+} from '../data/categories';
 
 interface CategoryItem {
   id: string;
@@ -25,7 +29,7 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: 'flowers',
     buttonLabel: 'FLOWERS',
-    count: 87,
+    count: 101,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/MpOpmvn8_XGXV1GYLDL_2026-09-29_2_a6ae283a-88f0-4d20-ac43-b7f760f7434f.jpg?v=1793949799',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/LblZM5aH_T40Q1WBCHV_2026-09-29_2_99db06c7-ad5e-48c2-90f6-3003bc3725f2.jpg?v=1793949812',
     icon: <Flower2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={2.2} />,
@@ -33,7 +37,7 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: 'bouquets',
     buttonLabel: 'BOUQUETS',
-    count: 42,
+    count: 45,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171133_ppm15wu6ir03zlw.jpg?v=1793949877',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171212_f0o9dx165knbcyv.jpg?v=1793949877',
     icon: <Flower className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} />,
@@ -41,7 +45,7 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: 'plushies',
     buttonLabel: 'PLUSHIES',
-    count: 33,
+    count: 15,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_jNuEnN6i_1791261160491_7m8icj05q4ucs7u.jpg?v=1793949882',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_jNuEnN6i_1791261160774_xuc01si95x02g5m.jpg?v=1793949883',
     icon: <Cat className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} />,
@@ -57,7 +61,7 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: 'keychains',
     buttonLabel: 'KEYCHAINS',
-    count: 48,
+    count: 40,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TpmXihBW_1791261167432_2ekupxrps6ykckj.jpg?v=1793949860',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TpmXihBW_1791261167458_j3kgqq6g5bvdqnu.jpg?v=1793949859',
     icon: <KeyRound className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:rotate-12" strokeWidth={2.2} />,
@@ -65,7 +69,7 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: 'flower-pots',
     buttonLabel: 'FLOWER POTS',
-    count: 40,
+    count: 9,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/KwxIcT8S_TOCR5HPCZ8_2026-09-29_1_50c65584-7dad-4a47-988f-5fe7349b76dd.jpg?v=1793949840',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_MbTBGwFQ_1791261137655_r3ws72hdfmsw1va_48243969-bf74-431e-9e1d-0f3e7e92041b.jpg?v=1793949844',
     icon: <Sprout className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={2.2} />,
@@ -73,7 +77,7 @@ const CATEGORIES: CategoryItem[] = [
   {
     id: 'home-decor',
     buttonLabel: 'HOME DECOR',
-    count: 30,
+    count: 33,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/GzWHNryG_Q71ZCDQ83J_2026-09-29_1.jpg?v=1793949884',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_I4rX4lsE_1791261147784_g4z4qifwy2x2ffo.jpg?v=1793949884',
     icon: <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#641623] flex-shrink-0 transition-transform duration-300 group-hover:scale-110" strokeWidth={2.2} />,
@@ -117,17 +121,11 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   onShopAllClick,
 }) => {
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const { products } = useProducts();
+  const { products, collectionsMeta } = useProducts();
 
   // Dynamically compute real-time counts matching Shopify Collections
   const dynamicCategories = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const p of products) {
-      const col = getShopifyCollection(p);
-      if (col) {
-        counts[col] = (counts[col] || 0) + 1;
-      }
-    }
+    const counts = computeCategoryCounts(products, collectionsMeta);
 
     return CATEGORIES.map((cat) => {
       const colKey = normalizeCategory(cat.id);
@@ -137,7 +135,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
         count: liveCount,
       };
     });
-  }, [products]);
+  }, [products, collectionsMeta]);
 
   const handleAllClick = () => {
     if (onShopAllClick) {

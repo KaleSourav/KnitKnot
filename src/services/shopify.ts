@@ -4,11 +4,22 @@
  */
 
 import { Product, CartItem, PRODUCTS } from '../data/products';
-import { mapToMainCategory } from '../data/categories';
+import {
+  extractNumericShopifyId,
+  getShopifyHandleForCategory,
+  isProductExcludedFromCollection,
+  mapToMainCategory,
+} from '../data/categories';
 
-const SHOPIFY_STORE_DOMAIN = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || '04wv6h-ut.myshopify.com';
-const SHOPIFY_STOREFRONT_TOKEN = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN || '0c626353bdea1d2a4c8f32890eb14565';
-const SHOPIFY_API_VERSION = import.meta.env.VITE_SHOPIFY_API_VERSION || '2026-10';
+const runtimeEnv =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env ??
+  (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env ??
+  {};
+
+const SHOPIFY_STORE_DOMAIN = runtimeEnv.VITE_SHOPIFY_STORE_DOMAIN || '04wv6h-ut.myshopify.com';
+const SHOPIFY_STOREFRONT_TOKEN = runtimeEnv.VITE_SHOPIFY_STOREFRONT_TOKEN || '0c626353bdea1d2a4c8f32890eb14565';
+const SHOPIFY_API_VERSION = runtimeEnv.VITE_SHOPIFY_API_VERSION || '2026-10';
 
 const GRAPHQL_ENDPOINT = `https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
 
@@ -95,6 +106,9 @@ interface ShopifyProductNode {
   description: string;
   productType: string;
   tags: string[];
+  collections?: {
+    edges: Array<{ node: { id: string; handle: string; title: string } }>;
+  };
   images: { edges: Array<{ node: { url: string; altText: string } }> };
   variants: {
     edges: Array<{
@@ -109,6 +123,217 @@ interface ShopifyProductNode {
   };
 }
 
+export interface LiveShopifyCollectionSummary {
+  id: string;
+  numericId: string;
+  handle: string;
+  title: string;
+  productsCount: number;
+  updatedAt?: string;
+  productIds: string[];
+}
+
+export interface ShopifyCollectionMembershipResponse {
+  collections: LiveShopifyCollectionSummary[];
+  collectionsByHandle: Record<string, LiveShopifyCollectionSummary>;
+  productCollectionsById: Record<string, string[]>;
+  fetchedAt: string;
+}
+
+export interface StorefrontCollectionNode {
+  id: string;
+  title: string;
+  handle: string;
+  updatedAt?: string;
+  productType: string;
+  description: string;
+  tags: string[];
+  collections?: {
+    edges: Array<{ node: { id: string; handle: string; title: string } }>;
+  };
+  images: { edges: Array<{ node: { url: string; altText?: string | null } }> };
+  variants: {
+    edges: Array<{
+      node: {
+        id: string;
+        title: string;
+        price: { amount: string; currencyCode: string };
+        compareAtPrice?: { amount: string; currencyCode: string } | null;
+        availableForSale: boolean;
+        image?: { url: string; altText?: string | null } | null;
+        selectedOptions?: Array<{ name: string; value: string }>;
+      };
+    }>;
+  };
+}
+
+const GET_COLLECTION_BY_HANDLE_QUERY = `
+  query GetCollectionByHandle($handle: String!, $cursor: String) {
+    collection(handle: $handle) {
+      id
+      handle
+      title
+      products(first: 100, after: $cursor) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          node {
+            id
+            title
+            handle
+            updatedAt
+            productType
+            description
+            tags
+            collections(first: 20) {
+              edges {
+                node {
+                  id
+                  handle
+                  title
+                }
+              }
+            }
+            images(first: 10) {
+              edges {
+                node {
+                  url
+                  altText
+                }
+              }
+            }
+            variants(first: 20) {
+              edges {
+                node {
+                  id
+                  title
+                  price { amount currencyCode }
+                  compareAtPrice { amount currencyCode }
+                  availableForSale
+                  image { url altText }
+                  selectedOptions { name value }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export async function fetchStorefrontCollectionByHandle(
+  categoryOrHandle: string
+): Promise<{
+  collectionId: string;
+  handle: string;
+  title: string;
+  nodes: StorefrontCollectionNode[];
+} | null> {
+  const handle = getShopifyHandleForCategory(categoryOrHandle);
+  if (!handle) return null;
+
+  let hasNextPage = true;
+  let cursor: string | null = null;
+  let collectionMeta: { id: string; handle: string; title: string } | null = null;
+  const nodeMap = new Map<string, StorefrontCollectionNode>();
+
+  while (hasNextPage && nodeMap.size < 500) {
+    const data: {
+      collection?: {
+        id: string;
+        handle: string;
+        title: string;
+        products: {
+          pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          edges: Array<{ node: StorefrontCollectionNode }>;
+        };
+      } | null;
+    } = await shopifyFetch(GET_COLLECTION_BY_HANDLE_QUERY, { handle, cursor });
+
+    if (!data.collection) {
+      return null;
+    }
+
+    if (!collectionMeta) {
+      collectionMeta = {
+        id: data.collection.id,
+        handle: data.collection.handle,
+        title: data.collection.title,
+      };
+    }
+
+    const edges = data.collection.products?.edges || [];
+    for (const edge of edges) {
+      if (edge.node?.id && !nodeMap.has(edge.node.id)) {
+        nodeMap.set(edge.node.id, edge.node);
+      }
+    }
+
+    hasNextPage = Boolean(data.collection.products?.pageInfo?.hasNextPage);
+    cursor = data.collection.products?.pageInfo?.endCursor || null;
+    if (!cursor) break;
+  }
+
+  if (!collectionMeta) return null;
+
+  return {
+    collectionId: collectionMeta.id,
+    handle: collectionMeta.handle,
+    title: collectionMeta.title,
+    nodes: Array.from(nodeMap.values()).filter(
+      (n) => !isProductExcludedFromCollection({ id: n.id }, handle)
+    ),
+  };
+}
+
+export async function fetchShopifyCollectionMembershipMap(
+  forceRefresh = false
+): Promise<ShopifyCollectionMembershipResponse | null> {
+  if (typeof window === 'undefined') return null;
+  try {
+    const qs = forceRefresh ? '?refresh=1' : '';
+    const res = await fetch(`/api/shopify/collections${qs}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as ShopifyCollectionMembershipResponse;
+    if (!json || typeof json !== 'object' || !json.productCollectionsById) {
+      return null;
+    }
+    return json;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchShopifyCollectionMemberIds(
+  categoryOrHandle: string,
+  forceRefresh = false
+): Promise<Set<string> | null> {
+  if (typeof window === 'undefined') return null;
+  const handle = getShopifyHandleForCategory(categoryOrHandle);
+  if (!handle) return null;
+  try {
+    const qs = forceRefresh ? '?refresh=1' : '';
+    const res = await fetch(`/api/shopify/collections/${encodeURIComponent(handle)}${qs}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as LiveShopifyCollectionSummary;
+    if (!json || !Array.isArray(json.productIds)) return null;
+    return new Set(
+      json.productIds
+        .map((id) => extractNumericShopifyId(id))
+        .filter((numId) => !isProductExcludedFromCollection({ id: numId }, handle))
+    );
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Fetches all products from Shopify Storefront API with cursor pagination.
  * Falls back to pre-compiled local catalog if network or API is unreachable.
@@ -121,10 +346,9 @@ interface ProductsPageResponse {
 }
 
 async function fetchProductsBatch(cursor: string | null): Promise<ProductsPageResponse> {
-  const afterClause: string = cursor ? `, after: "${cursor}"` : '';
   const query: string = `
-    query GetProducts {
-      products(first: 100${afterClause}) {
+    query GetProducts($cursor: String) {
+      products(first: 100, after: $cursor) {
         pageInfo {
           hasNextPage
           endCursor
@@ -138,6 +362,15 @@ async function fetchProductsBatch(cursor: string | null): Promise<ProductsPageRe
             description
             productType
             tags
+            collections(first: 20) {
+              edges {
+                node {
+                  id
+                  handle
+                  title
+                }
+              }
+            }
             images(first: 2) {
               edges {
                 node {
@@ -169,7 +402,7 @@ async function fetchProductsBatch(cursor: string | null): Promise<ProductsPageRe
     }
   `;
 
-  return shopifyFetch<ProductsPageResponse>(query);
+  return shopifyFetch<ProductsPageResponse>(query, { cursor });
 }
 
 /**
@@ -217,7 +450,20 @@ export async function fetchShopifyProducts(): Promise<{ products: Product[]; isL
           .replace(/\\n/g, ' ')
           .trim();
 
-        const mappedCategory = mapToMainCategory(node.productType, node.title);
+        const collectionHandles = (node.collections?.edges || [])
+          .map((e) => e.node.handle)
+          .filter(Boolean);
+        const collectionIds = (node.collections?.edges || [])
+          .map((e) => e.node.id)
+          .filter(Boolean);
+
+        const mappedCategory = mapToMainCategory(
+          node.productType,
+          node.title,
+          node.tags || [],
+          collectionHandles,
+          node.id
+        );
 
         return {
           id: node.id,
@@ -245,6 +491,8 @@ export async function fetchShopifyProducts(): Promise<{ products: Product[]; isL
           inStock: firstVariant?.availableForSale !== false,
           featuredInHero: index < 8,
           tags: node.tags || [],
+          collectionHandles,
+          collectionIds,
         };
       });
 

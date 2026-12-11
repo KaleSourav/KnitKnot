@@ -1,5 +1,6 @@
 import { ShopProduct } from '../data/allProductsData';
 import { CartItemDetails } from '../context/CartContext';
+import { formatCategoryDisplayName, getShopifyCollection } from '../data/categories';
 import { calculateCartRewards } from '../../shared/rewardTiers';
 import { parsePositivePrice } from './priceResolution';
 
@@ -87,10 +88,30 @@ export interface CartRecommendation {
 }
 
 export function normalizeToCollection(product: {
+  id?: string;
+  shopifyId?: string;
   rawCategory?: string;
   category?: string;
   name?: string;
+  tags?: string[];
+  collectionHandles?: string[];
 }): CanonicalCollection {
+  const resolved = getShopifyCollection({
+    id: product.shopifyId || product.id,
+    shopifyId: product.shopifyId || product.id,
+    productType: product.rawCategory,
+    rawCategory: product.rawCategory,
+    category: product.category,
+    name: product.name,
+    tags: product.tags,
+    collectionHandles: product.collectionHandles,
+  });
+  if (resolved) {
+    const display = formatCategoryDisplayName(resolved);
+    const mapped = CATEGORY_NORMALIZATION[display.toLowerCase()];
+    if (mapped) return mapped;
+  }
+
   const raw = (product.rawCategory || '').trim().toLowerCase();
   if (raw && CATEGORY_NORMALIZATION[raw]) return CATEGORY_NORMALIZATION[raw];
 

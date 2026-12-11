@@ -2,7 +2,13 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ShopProduct } from '../data/allProductsData';
 import { useProducts } from '../context/ProductContext';
-import { normalizeCategory, getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
+import {
+  computeCategoryCounts,
+  formatCategoryDisplayName,
+  normalizeCategory,
+  productBelongsToCollection,
+  SHOPIFY_COLLECTION_COUNTS,
+} from '../data/categories';
 import { ProductCard } from './ProductCard';
 import { CloseXIcon } from './ArtisanIcons';
 import { getSavedShopFilters, saveShopFilters } from '../utils/scrollHistory';
@@ -110,20 +116,113 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     sortBy,
   ]);
 
-  // Live products automatically synced from Shopify Storefront API
-  const { products, isSyncing, refreshProducts } = useProducts();
+  // Live products & authoritative collections synced from Shopify
+  const {
+    products,
+    collectionsMeta,
+    isSyncing,
+    refreshProducts,
+    fetchCollectionProducts,
+  } = useProducts();
 
-  // Dynamic counts derived from real Shopify products matching Shopify Collections
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
+  // Deduplicated base catalog (stable Shopify product ID as unique identifier)
+  const dedupedProducts = useMemo(() => {
+    const seen = new Set<string>();
+    const unique: ShopProduct[] = [];
     for (const p of products) {
-      const col = getShopifyCollection(p);
-      if (col) {
-        counts[col] = (counts[col] || 0) + 1;
-      }
+      if (!p?.id || seen.has(p.id)) continue;
+      seen.add(p.id);
+      unique.push(p);
     }
-    return counts;
+    return unique;
   }, [products]);
+
+  // Dynamic counts derived from real Shopify collections & exclusions
+  const categoryCounts = useMemo(
+    () => computeCategoryCounts(dedupedProducts, collectionsMeta),
+    [dedupedProducts, collectionsMeta]
+  );
+
+  // Core 8 category tabs + any newly published live Shopify collections with products
+  const availableCategories = useMemo(() => {
+    const knownKeys = new Set(
+      CATEGORIES.filter((c) => c.id !== 'all').map((c) => normalizeCategory(c.id))
+    );
+    const extras: Array<{ id: string; label: string }> = [];
+
+    for (const col of collectionsMeta) {
+      const key = normalizeCategory(col.handle || col.title);
+      if (!key || knownKeys.has(key) || key === 'all' || key === 'frontpage') continue;
+      if ((categoryCounts[key] || 0) <= 0) continue;
+      knownKeys.add(key);
+      extras.push({
+        id: formatCategoryDisplayName(col.handle || col.title),
+        label: (col.title || col.handle).toLowerCase(),
+      });
+    }
+
+    for (const [key, count] of Object.entries(categoryCounts)) {
+      if (!key || knownKeys.has(key) || key === 'all' || count <= 0) continue;
+      knownKeys.add(key);
+      const label = formatCategoryDisplayName(key);
+      extras.push({ id: label, label: label.toLowerCase() });
+    }
+
+    return [...CATEGORIES, ...extras];
+  }, [collectionsMeta, categoryCounts]);
+
+  // Active single-collection live fetch state with stale-response race protection
+  const activeSingleCategory = selectedCategories.length === 1 ? selectedCategories[0] : null;
+  const activeSingleCategoryKey = activeSingleCategory ? normalizeCategory(activeSingleCategory) : null;
+  const collectionRequestSeqRef = useRef<number>(0);
+  const [collectionFetchState, setCollectionFetchState] = useState<{
+    key: string | null;
+    items: ShopProduct[];
+    loading: boolean;
+    error: string | null;
+  }>({ key: null, items: [], loading: false, error: null });
+
+  const loadSelectedCollection = React.useCallback(
+    async (categoryId: string, forceRefresh = false) => {
+      const targetKey = normalizeCategory(categoryId);
+      const reqId = ++collectionRequestSeqRef.current;
+      setCollectionFetchState((prev) => ({
+        key: targetKey,
+        items: prev.key === targetKey ? prev.items : [],
+        loading: true,
+        error: null,
+      }));
+      try {
+        const items = await fetchCollectionProducts(categoryId, { forceRefresh });
+        if (collectionRequestSeqRef.current !== reqId) return;
+        const deduped = Array.from(new Map(items.map((item) => [item.id, item])).values());
+        setCollectionFetchState({
+          key: targetKey,
+          items: deduped,
+          loading: false,
+          error: null,
+        });
+      } catch (err: any) {
+        if (collectionRequestSeqRef.current !== reqId) return;
+        setCollectionFetchState({
+          key: targetKey,
+          items: [],
+          loading: false,
+          error: err?.message || 'Unable to load collection from Shopify',
+        });
+      }
+    },
+    [fetchCollectionProducts]
+  );
+
+  useEffect(() => {
+    if (!activeSingleCategory) {
+      collectionRequestSeqRef.current++;
+      setCollectionFetchState({ key: null, items: [], loading: false, error: null });
+      return;
+    }
+    loadSelectedCollection(activeSingleCategory);
+  }, [activeSingleCategory, dedupedProducts, loadSelectedCollection]);
 
   const BUDGET_TIERS = useMemo(
     () => [
@@ -137,16 +236,16 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
   const budgetCounts = useMemo(
     () => ({
-      'under-499': products.filter((p) => p.price <= 499).length,
-      'under-999': products.filter((p) => p.price <= 999).length,
-      'under-1499': products.filter((p) => p.price <= 1499).length,
-      'above-1499': products.filter((p) => p.price >= 1499).length,
+      'under-499': dedupedProducts.filter((p) => p.price <= 499).length,
+      'under-999': dedupedProducts.filter((p) => p.price <= 999).length,
+      'under-1499': dedupedProducts.filter((p) => p.price <= 1499).length,
+      'above-1499': dedupedProducts.filter((p) => p.price >= 1499).length,
     }),
-    [products]
+    [dedupedProducts]
   );
 
-  const inStockCount = useMemo(() => products.filter((p) => p.inStock).length, [products]);
-  const outOfStockCount = useMemo(() => products.filter((p) => !p.inStock).length, [products]);
+  const inStockCount = useMemo(() => dedupedProducts.filter((p) => p.inStock).length, [dedupedProducts]);
+  const outOfStockCount = useMemo(() => dedupedProducts.filter((p) => !p.inStock).length, [dedupedProducts]);
 
   // Sync when initialCategory prop changes from outside (e.g. navbar click)
   useEffect(() => {
@@ -309,18 +408,33 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     setSortBy('featured');
   };
 
-  // Filter & Sort Logic
+  // Filter & Sort Logic (immutable; never mutates original Shopify catalog arrays)
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let sourceList: ShopProduct[];
 
-    // Category filter with exact Shopify Collection comparison
-    if (selectedCategories.length > 0) {
-      const normalizedTargets = selectedCategories.map(normalizeCategory);
-      result = result.filter((p) => {
-        const col = getShopifyCollection(p);
-        return col ? normalizedTargets.includes(col) : false;
-      });
+    if (selectedCategories.length === 1) {
+      const targetCat = selectedCategories[0];
+      const targetKey = normalizeCategory(targetCat);
+      const hasFetchedForActive =
+        collectionFetchState.key === targetKey && collectionFetchState.items.length > 0;
+      const basePool = hasFetchedForActive ? collectionFetchState.items : dedupedProducts;
+      sourceList = basePool.filter((p) => productBelongsToCollection(p, targetCat));
+    } else if (selectedCategories.length > 1) {
+      sourceList = dedupedProducts.filter((p) =>
+        selectedCategories.some((cat) => productBelongsToCollection(p, cat))
+      );
+    } else {
+      sourceList = [...dedupedProducts];
     }
+
+    // Ensure unique products by stable Shopify ID
+    const uniqueById = new Map<string, ShopProduct>();
+    for (const item of sourceList) {
+      if (item?.id && !uniqueById.has(item.id)) {
+        uniqueById.set(item.id, item);
+      }
+    }
+    let result = Array.from(uniqueById.values());
 
     // Price filter
     result = result.filter((p) => {
@@ -378,7 +492,9 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
     return result;
   }, [
-    products,
+    dedupedProducts,
+    collectionFetchState.key,
+    collectionFetchState.items,
     selectedCategories,
     minPrice,
     maxPrice,
@@ -529,7 +645,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
           className="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {CATEGORIES.map((cat) => {
+          {availableCategories.map((cat) => {
             const isAll = cat.id === 'all';
             const isActive = isAll
               ? selectedCategories.length === 0
@@ -537,7 +653,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                   (sc) => normalizeCategory(sc) === normalizeCategory(cat.id)
                 );
             const count = isAll
-              ? products.length
+              ? dedupedProducts.length
               : categoryCounts[normalizeCategory(cat.id)] ??
                 SHOPIFY_COLLECTION_COUNTS[normalizeCategory(cat.id)] ??
                 0;
@@ -791,8 +907,37 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
             </div>
           )}
 
-          {/* Empty State when 0 products match */}
-          {filteredProducts.length === 0 ? (
+          {/* Loading / Error / Empty / Product Grid States */}
+          {activeSingleCategoryKey &&
+          collectionFetchState.key === activeSingleCategoryKey &&
+          collectionFetchState.loading &&
+          filteredProducts.length === 0 ? (
+            <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/10 flex flex-col items-center justify-center">
+              <div className="w-9 h-9 rounded-full border-3 border-[#641623]/20 border-t-[#641623] animate-spin mb-3" />
+              <p className="font-['Fredoka'] font-semibold text-base text-[#641623]">
+                Loading Shopify collection...
+              </p>
+            </div>
+          ) : activeSingleCategoryKey &&
+            collectionFetchState.key === activeSingleCategoryKey &&
+            collectionFetchState.error &&
+            filteredProducts.length === 0 ? (
+            <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/15 flex flex-col items-center justify-center">
+              <h3 className="font-['Fredoka'] font-bold text-xl text-[#641623]">
+                Could not sync this collection
+              </h3>
+              <p className="text-sm text-[#2D2424]/70 max-w-md mt-2">
+                {collectionFetchState.error}
+              </p>
+              <button
+                onClick={() => activeSingleCategory && loadSelectedCollection(activeSingleCategory, true)}
+                type="button"
+                className="mt-5 px-6 py-2.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-['Fredoka'] font-bold text-sm transition-all shadow-xs cursor-pointer active:scale-95"
+              >
+                Retry collection fetch
+              </button>
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/10 flex flex-col items-center justify-center">
               <div className="text-[#F7BE44] mb-4">
                 <svg className="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 48 48" fill="none">
@@ -899,7 +1044,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                     Category
                   </p>
                   <div className="flex flex-wrap gap-2 text-xs">
-                    {CATEGORIES.filter((c) => c.id !== 'all').map((cat) => {
+                    {availableCategories.filter((c) => c.id !== 'all').map((cat) => {
                       const isChecked = selectedCategories.some(
                         (sc) => normalizeCategory(sc) === normalizeCategory(cat.id)
                       );

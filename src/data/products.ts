@@ -26,6 +26,8 @@ export interface Product {
   inStock: boolean;
   featuredInHero?: boolean;
   tags?: string[];
+  collectionHandles?: string[];
+  collectionIds?: string[];
 }
 
 export interface CartItem {

@@ -2,7 +2,10 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Gift, HandHeart } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
-import { getShopifyCollection, SHOPIFY_COLLECTION_COUNTS } from '../data/categories';
+import {
+  computeCategoryCounts,
+  SHOPIFY_COLLECTION_COUNTS,
+} from '../data/categories';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -24,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { products } = useProducts();
+  const { products, collectionsMeta } = useProducts();
   const closeMenuBtnRef = useRef<HTMLButtonElement>(null);
   const fullHeaderRef = useRef<HTMLDivElement>(null);
   const fullHeaderHeightRef = useRef<number>(129);
@@ -77,26 +80,20 @@ export const Header: React.FC<HeaderProps> = ({
   }, [mobileMenuOpen]);
 
   // Dynamic category counts calculated in real-time matching Shopify Collections
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const p of products) {
-      const col = getShopifyCollection(p);
-      if (col) {
-        counts[col] = (counts[col] || 0) + 1;
-      }
-    }
-    return counts;
-  }, [products]);
+  const categoryCounts = useMemo(
+    () => computeCategoryCounts(products, collectionsMeta),
+    [products, collectionsMeta]
+  );
 
   // 8 Main Product Categories for Menu Drawer with live dynamic counts matching Shopify
   const categories = useMemo(() => [
-    { id: 'flowers', label: 'flowers', count: categoryCounts['flowers'] ?? SHOPIFY_COLLECTION_COUNTS['flowers'] ?? 87, category: 'Flowers' },
-    { id: 'bouquets', label: 'bouquets', count: categoryCounts['bouquets'] ?? SHOPIFY_COLLECTION_COUNTS['bouquets'] ?? 42, category: 'Bouquets' },
-    { id: 'plushies', label: 'plushies', count: categoryCounts['plushies'] ?? SHOPIFY_COLLECTION_COUNTS['plushies'] ?? 33, category: 'Plushies' },
+    { id: 'flowers', label: 'flowers', count: categoryCounts['flowers'] ?? SHOPIFY_COLLECTION_COUNTS['flowers'] ?? 101, category: 'Flowers' },
+    { id: 'bouquets', label: 'bouquets', count: categoryCounts['bouquets'] ?? SHOPIFY_COLLECTION_COUNTS['bouquets'] ?? 45, category: 'Bouquets' },
+    { id: 'plushies', label: 'plushies', count: categoryCounts['plushies'] ?? SHOPIFY_COLLECTION_COUNTS['plushies'] ?? 15, category: 'Plushies' },
     { id: 'bags', label: 'bags', count: categoryCounts['bags'] ?? SHOPIFY_COLLECTION_COUNTS['bags'] ?? 21, category: 'Bags' },
-    { id: 'keychains', label: 'keychains', count: categoryCounts['keychains'] ?? SHOPIFY_COLLECTION_COUNTS['keychains'] ?? 48, category: 'Keychains' },
-    { id: 'flower-pots', label: 'flower pots', count: categoryCounts['flower pots'] ?? SHOPIFY_COLLECTION_COUNTS['flower pots'] ?? 40, category: 'Flower Pots' },
-    { id: 'home-decor', label: 'home decor', count: categoryCounts['home decor'] ?? SHOPIFY_COLLECTION_COUNTS['home decor'] ?? 30, category: 'Home Decor' },
+    { id: 'keychains', label: 'keychains', count: categoryCounts['keychains'] ?? SHOPIFY_COLLECTION_COUNTS['keychains'] ?? 40, category: 'Keychains' },
+    { id: 'flower-pots', label: 'flower pots', count: categoryCounts['flower pots'] ?? SHOPIFY_COLLECTION_COUNTS['flower pots'] ?? 9, category: 'Flower Pots' },
+    { id: 'home-decor', label: 'home decor', count: categoryCounts['home decor'] ?? SHOPIFY_COLLECTION_COUNTS['home decor'] ?? 33, category: 'Home Decor' },
     { id: 'accessories', label: 'accessories', count: categoryCounts['accessories'] ?? SHOPIFY_COLLECTION_COUNTS['accessories'] ?? 28, category: 'Accessories' },
   ], [categoryCounts]);
 

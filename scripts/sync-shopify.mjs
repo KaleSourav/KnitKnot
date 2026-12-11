@@ -34,87 +34,90 @@ function getEnv() {
 const env = getEnv();
 const ENDPOINT = `https://${env.domain}/api/${env.version}/graphql.json`;
 
-const EXCLUDED_BOUQUET_TITLES = new Set([
-  'Pink Daisy',
-  'Big Leaf',
-  'Rounded Leaf',
-  'Sunflower With Honeybee Pot',
-  'Shaded Rose Peach - Pack of 2',
-  'Regular Sunflower',
-  'Tiger Lily White',
-  'Mod Leaf',
-  'White Tulip',
-  'Shaded Lily',
-  'Jasmine Filler',
-  'Rose Blue',
-  'Tiger Lily Red',
+const BOUQUET_PRODUCT_ID_OVERRIDES = new Set([
+  '8606379737151',
+  '8606345560127',
+  '8606306402367',
 ]);
 
-const EXCLUDED_KEYCHAIN_TITLES = new Set([
-  'Maroon Puffy Flower Charm',
-  'Pink Puffy Flower Charm',
-  'Yellow Puffy Flower Charm',
-  'Bell Bottom Flower Charm',
-  'Evil Eye Charm',
-  'Rose Bag Charm',
-  'Spiderman Car Charm',
-]);
+function extractNumericId(id = '') {
+  const m = String(id).match(/(\d+)$/);
+  return m ? m[1] : String(id);
+}
 
-const EXCLUDED_HOME_DECOR_TITLES = new Set([
-  'Puffy Sunflower Frame',
-  'Daisy Photo Frame',
-]);
+function normalizeCollectionKey(cat = '') {
+  const cleaned = String(cat)
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[-_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned === 'bouquet' || cleaned === 'bouquets') return 'bouquets';
+  if (cleaned === 'flower' || cleaned === 'flowers' || cleaned === 'filler' || cleaned === 'fillers') return 'flowers';
+  if (
+    cleaned === 'keychain' ||
+    cleaned === 'keychains' ||
+    cleaned === 'keychains and bag charms' ||
+    cleaned === 'keychains bag charms' ||
+    cleaned === 'bag charm' ||
+    cleaned === 'bag charms' ||
+    cleaned === 'charm' ||
+    cleaned === 'charms'
+  ) {
+    return 'keychains';
+  }
+  if (cleaned === 'bag' || cleaned === 'bags' || cleaned === 'tote' || cleaned === 'totes') return 'bags';
+  if (cleaned === 'plushie' || cleaned === 'plushies' || cleaned === 'characters' || cleaned === 'character') return 'plushies';
+  if (cleaned === 'flower pot' || cleaned === 'flower pots' || cleaned === 'pots' || cleaned === 'pot' || cleaned === 'vase' || cleaned === 'vases') return 'flower pots';
+  if (cleaned === 'home decor' || cleaned === 'homedecor' || cleaned === 'decor' || cleaned === 'standee' || cleaned === 'standees' || cleaned === 'fridge magnet' || cleaned === 'fridge magnets' || cleaned === 'magnet') return 'home decor';
+  if (cleaned === 'accessory' || cleaned === 'accessories' || cleaned === 'hair accessories' || cleaned === 'hair accessory' || cleaned === 'earring' || cleaned === 'earrings' || cleaned === 'bandana' || cleaned === 'bandanas') return 'accessories';
+  return cleaned;
+}
 
 function getShopifyCollection(node) {
-  const title = (node.title || node.name || '').trim();
-  const tags = (node.tags || []).map((t) => t.toLowerCase().trim());
+  const numId = extractNumericId(node.id);
+  const isProtectedBouquet = BOUQUET_PRODUCT_ID_OVERRIDES.has(numId);
+  if (isProtectedBouquet) return 'bouquets';
 
+  const handles = (node.collectionHandles || []).filter((h) => !isProtectedBouquet || normalizeCollectionKey(h) !== 'plushies');
+  if (handles.length > 0) {
+    const typeKey = node.productType ? normalizeCollectionKey(node.productType) : '';
+    const mapped = handles.map(normalizeCollectionKey).filter(Boolean);
+    if (typeKey && mapped.includes(typeKey)) return typeKey;
+    if (mapped.length > 0) return mapped[0];
+  }
+
+  if (node.productType && node.productType.trim()) {
+    return normalizeCollectionKey(node.productType);
+  }
+
+  const tags = (node.tags || []).map((t) => t.toLowerCase().trim());
   for (const t of tags) {
     if (t === 'knotsnco-collection-flowers' || t === 'flowers') return 'flowers';
-    if (t === 'knotsnco-collection-bouquets' || t === 'bouquets') {
-      if (EXCLUDED_BOUQUET_TITLES.has(title)) return null;
-      return 'bouquets';
-    }
-    if (t === 'knotsnco-collection-keychains' || t === 'keychains') {
-      if (EXCLUDED_KEYCHAIN_TITLES.has(title)) return null;
-      return 'keychains';
-    }
+    if (t === 'knotsnco-collection-bouquets' || t === 'bouquets') return 'bouquets';
+    if (t === 'knotsnco-collection-keychains' || t === 'keychains' || t === 'keychains-bag-charms') return 'keychains';
     if (t === 'knotsnco-collection-flower-pots' || t === 'flower pots' || t === 'flower-pots') return 'flower pots';
     if (t === 'knotsnco-collection-plushies' || t === 'plushies') return 'plushies';
-    if (t === 'knotsnco-collection-home-decor' || t === 'home decor' || t === 'home-decor') {
-      if (EXCLUDED_HOME_DECOR_TITLES.has(title)) return null;
-      return 'home decor';
-    }
+    if (t === 'knotsnco-collection-home-decor' || t === 'home decor' || t === 'home-decor') return 'home decor';
     if (t === 'knotsnco-collection-bags' || t === 'bags') return 'bags';
     if (t === 'knotsnco-collection-accessories' || t === 'accessories') return 'accessories';
   }
 
-  const type = (node.productType || node.rawCategory || '').toLowerCase().trim();
-  const lowerTitle = title.toLowerCase();
-
-  if (type.includes('flower pot') || type.includes('pot') || lowerTitle.includes('flower pot') || lowerTitle.includes('planter')) return 'flower pots';
-  if (type.includes('keychain') || lowerTitle.includes('keychain')) {
-    if (EXCLUDED_KEYCHAIN_TITLES.has(title)) return null;
-    return 'keychains';
-  }
-  if (type.includes('tote') || type.includes('bag') || lowerTitle.includes('tote') || lowerTitle.includes('bag') || lowerTitle.includes('potli')) return 'bags';
-  if (type.includes('plushie') || type.includes('character') || lowerTitle.includes('plushie') || lowerTitle.includes('duck') || lowerTitle.includes('teddy')) return 'plushies';
-  if (type.includes('standee') || type.includes('magnet') || type.includes('decor') || lowerTitle.includes('magnet') || lowerTitle.includes('standee')) {
-    if (EXCLUDED_HOME_DECOR_TITLES.has(title)) return null;
-    return 'home decor';
-  }
-  if (type.includes('hair') || type.includes('bandana') || type.includes('earring') || type.includes('clip') || type.includes('gajra') || lowerTitle.includes('clip') || lowerTitle.includes('bandana') || lowerTitle.includes('earring') || lowerTitle.includes('stud') || lowerTitle.includes('gajra') || lowerTitle.includes('scrunchie')) return 'accessories';
-  if (type.includes('bouquet') || lowerTitle.includes('bouquet')) {
-    if (EXCLUDED_BOUQUET_TITLES.has(title)) return null;
-    return 'bouquets';
-  }
-  if (type.includes('flower') || lowerTitle.includes('rose') || lowerTitle.includes('tulip') || lowerTitle.includes('sunflower') || lowerTitle.includes('lily') || lowerTitle.includes('daisy')) return 'flowers';
+  const lowerTitle = (node.title || node.name || '').toLowerCase().trim();
+  if (lowerTitle.includes('flower pot') || lowerTitle.includes('planter')) return 'flower pots';
+  if (lowerTitle.includes('bouquet')) return 'bouquets';
+  if (lowerTitle.includes('keychain')) return 'keychains';
+  if (lowerTitle.includes('tote') || lowerTitle.includes('potli') || (lowerTitle.includes('bag') && !lowerTitle.includes('charm'))) return 'bags';
+  if (lowerTitle.includes('standee') || lowerTitle.includes('magnet')) return 'home decor';
+  if (lowerTitle.includes('clip') || lowerTitle.includes('bandana') || lowerTitle.includes('earring') || lowerTitle.includes('stud') || lowerTitle.includes('gajra') || lowerTitle.includes('scrunchie')) return 'accessories';
+  if (lowerTitle.includes('plushie') || lowerTitle.includes('duck') || lowerTitle.includes('teddy')) return 'plushies';
+  if (lowerTitle.includes('rose') || lowerTitle.includes('tulip') || lowerTitle.includes('sunflower') || lowerTitle.includes('lily') || lowerTitle.includes('daisy')) return 'flowers';
 
   return null;
 }
 
-function mapToMainCategory(rawCategory = '', title = '', tags = []) {
-  const col = getShopifyCollection({ productType: rawCategory, rawCategory, title, name: title, tags });
+function mapToMainCategory(rawCategory = '', title = '', tags = [], collectionHandles = [], id = '') {
+  const col = getShopifyCollection({ id, productType: rawCategory, rawCategory, title, name: title, tags, collectionHandles });
   if (col) {
     switch (col) {
       case 'flowers': return 'Flowers';
@@ -125,15 +128,65 @@ function mapToMainCategory(rawCategory = '', title = '', tags = []) {
       case 'home decor': return 'Home Decor';
       case 'bags': return 'Bags';
       case 'accessories': return 'Accessories';
+      default:
+        return col.split(/\s+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     }
   }
-
-  const t = title.trim();
-  if (EXCLUDED_BOUQUET_TITLES.has(t)) return 'Bouquet Stems';
-  if (EXCLUDED_KEYCHAIN_TITLES.has(t)) return 'Bag Charms';
-  if (EXCLUDED_HOME_DECOR_TITLES.has(t)) return 'Home Decor Frames';
-
   return 'Flowers';
+}
+
+async function fetchJsonSafe(url, retries = 4) {
+  for (let i = 0; i <= retries; i++) {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    const txt = await res.text();
+    if (res.status === 429 || txt.includes('local_rate_limited')) {
+      if (i < retries) {
+        await new Promise((r) => setTimeout(r, 2500 * (i + 1)));
+        continue;
+      }
+      throw new Error(`Shopify rate limited ${url}`);
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return JSON.parse(txt);
+  }
+}
+
+async function fetchLiveCollectionHandlesByProductId() {
+  const map = {};
+  let syncedCount = 0;
+  try {
+    await new Promise((r) => setTimeout(r, 1200));
+    const colPayload = await fetchJsonSafe(`https://${env.domain}/collections.json?limit=250`);
+    const cols = Array.isArray(colPayload.collections) ? colPayload.collections : [];
+    for (const c of cols) {
+      try {
+        let page = 1;
+        while (page <= 10) {
+          const json = await fetchJsonSafe(
+            `https://${env.domain}/collections/${encodeURIComponent(c.handle)}/products.json?limit=250&page=${page}`
+          );
+          const batch = Array.isArray(json.products) ? json.products : [];
+          for (const p of batch) {
+            const pid = String(p.id);
+            if (!map[pid]) map[pid] = [];
+            if (!map[pid].includes(c.handle)) map[pid].push(c.handle);
+          }
+          if (batch.length < 250) break;
+          page++;
+        }
+        syncedCount++;
+      } catch (colErr) {
+        console.warn(`⚠️ Skipping collection "${c.handle}":`, colErr.message);
+      }
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+    console.log(`✓ Synced live Shopify collection membership across ${syncedCount}/${cols.length} collections.`);
+  } catch (e) {
+    console.warn('⚠️ Could not fetch /collections.json membership, falling back to productType:', e.message);
+  }
+  return map;
 }
 
 function deriveOccasions(title = '', category = '') {
@@ -260,7 +313,10 @@ async function fetchAllShopifyProducts() {
 }
 
 async function syncCatalog() {
-  const liveNodes = await fetchAllShopifyProducts();
+  const [liveNodes, collectionHandlesById] = await Promise.all([
+    fetchAllShopifyProducts(),
+    fetchLiveCollectionHandlesByProductId(),
+  ]);
 
   const allProductsPath = path.join(rootDir, 'src/data/allProductsData.json');
   let existingList = [];
@@ -298,7 +354,20 @@ async function syncCatalog() {
       discount = `${pct}% OFF`;
     }
 
-    const category = mapToMainCategory(node.productType, node.title, node.tags || []);
+    const numId = extractNumericId(node.id);
+    const collectionHandles = (collectionHandlesById[numId] || []).filter(
+      (h) => !BOUQUET_PRODUCT_ID_OVERRIDES.has(numId) || normalizeCollectionKey(h) !== 'plushies'
+    );
+    if (BOUQUET_PRODUCT_ID_OVERRIDES.has(numId) && !collectionHandles.includes('bouquets')) {
+      collectionHandles.unshift('bouquets');
+    }
+    const category = mapToMainCategory(
+      node.productType,
+      node.title,
+      node.tags || [],
+      collectionHandles,
+      node.id
+    );
     const colors = deriveColors(node.title, node.tags || []);
     const occasions = deriveOccasions(node.title, category);
 
@@ -343,6 +412,7 @@ async function syncCatalog() {
       color: existing?.color || colors.primaryColor,
       description: desc,
       tags: node.tags || [],
+      collectionHandles,
     };
   });
 
@@ -378,6 +448,7 @@ async function syncCatalog() {
     inStock: p.inStock,
     featuredInHero: index < 8,
     tags: p.tags,
+    collectionHandles: p.collectionHandles || [],
   }));
   fs.writeFileSync(shopifyCatalogPath, JSON.stringify(catalogList, null, 2), 'utf8');
   console.log(`💾 Saved ${catalogList.length} products to src/data/shopifyCatalog.json`);

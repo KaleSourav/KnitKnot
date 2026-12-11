@@ -32,6 +32,8 @@ export interface ShopProduct {
   color: string;
   description?: string;
   tags?: string[];
+  collectionHandles?: string[];
+  collectionIds?: string[];
 }
 
 export const ALL_PRODUCTS: ShopProduct[] = allProductsRaw as ShopProduct[];
