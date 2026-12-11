@@ -39,6 +39,11 @@
   font-family: 'Kalam', cursive, sans-serif;
 }
 
+.font-swash-serif {
+  font-family: 'Elsie Swash Caps', Georgia, serif;
+  font-size-adjust: from-font;
+}
+
 /* Header vertical stripes matching Screenshot 2026-11-02 at 7.53.20 PM */
 .knots-header-stripes {
   background-color: #FBF8CF;

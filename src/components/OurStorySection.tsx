@@ -47,32 +47,35 @@ const StoryPhotoTile: React.FC<{
 
 export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }) => {
   return (
-    <section id="section-story" className="w-full bg-[#FBF8CF] pt-10 sm:pt-14 pb-16 sm:pb-24 lg:pb-28 text-[#2D2424] overflow-hidden font-['Fredoka']">
+    <section id="section-story" className="w-full scroll-mt-28 bg-[#FBF8CF] pt-10 sm:pt-14 pb-8 sm:pb-12 lg:pb-14 text-[#2D2424] overflow-hidden font-['Fredoka']">
       {/* Full-Screen Section Coverage Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-16 xl:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 xl:gap-18 items-center">
-          {/* Left Column: Brand Heading, Illustrated Dadi Doodle & Story */}
+          {/* Left Column: Swash Serif Heading, Made-by-Hand Sticker & Story */}
           <div className="lg:col-span-5 flex flex-col justify-start pt-2 lg:pt-4">
-            {/* Headline + Cute Crocheting Dadi Sticker Lockup */}
-            <div className="flex items-center justify-between gap-3 sm:gap-5 max-w-[490px] mb-5 sm:mb-7">
-              <h2 className="font-['Fredoka'] font-black text-[28px] sm:text-4xl md:text-5xl lg:text-[48px] text-[#641623] leading-[1.15] tracking-tight">
+            {/* Headline + Background-less "Made by Hand" Crochet Hook & Flower Sticker */}
+            <div className="flex items-center justify-between gap-2 sm:gap-5 max-w-[540px] mb-5 sm:mb-7">
+              <h2
+                className="font-swash-serif font-black text-[clamp(1.75rem,4.9vw,3.05rem)] text-[#641623] leading-[1.08] tracking-[-0.015em]"
+                style={{ textWrap: 'balance' }}
+              >
                 <span>Handmade,</span>
                 <br />
-                <span>by </span>
-                <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2 px-0.5">
-                  sweet
-                </span>{' '}
-                <span>dadis</span>
+                <span className="whitespace-nowrap">
+                  by <span className="text-[#811B2B]">sweet</span> dadis
+                </span>
               </h2>
 
-              {/* Illustrated Smiling Dadi Crocheting Doodle right after the heading */}
-              <div className="relative flex-shrink-0 pr-2 sm:pr-3">
+              {/* Background-less Pastel "made by hand" Crochet Hook & Flower Sticker */}
+              <div className="relative flex-shrink-0 pr-0.5 sm:pr-2">
                 <picture className="block">
-                  <source srcSet="/stories/dadi-doodle.webp" type="image/webp" />
+                  <source srcSet="/stories/sticker-made-by-hand.webp" type="image/webp" />
                   <img
-                    src="/stories/dadi-doodle.png"
-                    alt="Illustrated smiling dadi crocheting with a ball of yarn"
-                    className="h-32 sm:h-40 lg:h-44 w-auto object-contain select-none drop-shadow-[0_6px_14px_rgba(100,22,35,0.12)] transition-transform duration-300 hover:scale-[1.04]"
+                    src="/stories/sticker-made-by-hand.png"
+                    alt="Made by hand crochet hook and flower sticker"
+                    width={690}
+                    height={616}
+                    className="h-20 sm:h-28 lg:h-32 w-auto object-contain select-none rotate-[4deg] transition-transform duration-300 hover:scale-[1.05]"
                     loading="eager"
                     decoding="async"
                   />
@@ -142,6 +145,38 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
               />
             </div>
           </div>
+        </div>
+
+        {/* Bottom Editorial Sticker Row: Yarn Ball (left) & Artisan Crocheting Hands (right) */}
+        <div
+          className="mt-6 sm:mt-8 lg:mt-4 flex items-end justify-between gap-4 sm:gap-8 lg:pr-36 xl:pr-44"
+          aria-hidden="true"
+        >
+          <picture className="block w-36 sm:w-52 lg:w-64 flex-shrink-0">
+            <source srcSet="/stories/sticker-yarn-ball.webp" type="image/webp" />
+            <img
+              src="/stories/sticker-yarn-ball.png"
+              alt=""
+              width={760}
+              height={282}
+              className="w-full h-auto object-contain select-none transition-transform duration-300 hover:scale-[1.03]"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+
+          <picture className="block w-40 sm:w-56 lg:w-64 flex-shrink-0">
+            <source srcSet="/stories/sticker-crochet-hands.webp" type="image/webp" />
+            <img
+              src="/stories/sticker-crochet-hands.png"
+              alt=""
+              width={760}
+              height={485}
+              className="w-full h-auto object-contain select-none transition-transform duration-300 hover:scale-[1.03]"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </div>
       </div>
     </section>
