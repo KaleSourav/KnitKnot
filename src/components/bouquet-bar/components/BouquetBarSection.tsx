@@ -120,117 +120,202 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
   return (
     <section
       aria-label="The Bouquet Bar"
-      className="bouquet-bar-scope relative w-full flex items-center bg-[#FFF9EB] text-[#3B1820] overflow-hidden py-14 sm:py-20 lg:py-24 border-y border-[#811B2B]/12"
+      className="bouquet-bar-scope relative w-full bg-[#FFFDF2] text-[#3B1820] overflow-hidden border-y border-[#641623]/14"
+      style={{
+        backgroundImage:
+          'linear-gradient(to right, rgba(100, 22, 35, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(100, 22, 35, 0.055) 1px, transparent 1px)',
+        backgroundSize: '46px 46px',
+      }}
     >
-      {/* Right-side Architectural Maroon Checkerboard Accent Field with Crisp Wavy Edge */}
+      {/* Soft warm edge glow over the architectural grid */}
       <div
         aria-hidden="true"
-        className="hidden lg:block absolute inset-y-0 right-0 w-[44%] knots-checker-wall"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_48%,rgba(255,244,196,0.42),transparent_62%)]"
+      />
+
+      {/* Minimal Hand-Inked Floating Craft Doodles in Margins (Desktop) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 64 64"
+        className="hidden md:block pointer-events-none absolute top-24 left-[36%] w-10 h-10 text-[#641623] opacity-85 -rotate-6"
+        fill="none"
       >
-        {/* Crisp Wavy Cream-to-Checker Edge */}
-        <svg
-          viewBox="0 0 48 900"
-          preserveAspectRatio="none"
-          className="absolute inset-y-0 -left-px h-full w-9 text-[#FFF9EB]"
-        >
-          <path
-            d="M0,0 L28,0 C44,75 10,150 28,225 C46,300 10,375 28,450 C46,525 10,600 28,675 C46,750 10,825 28,900 L0,900 Z"
-            fill="currentColor"
-          />
-          <path
-            d="M28,0 C44,75 10,150 28,225 C46,300 10,375 28,450 C46,525 10,600 28,675 C46,750 10,825 28,900"
-            fill="none"
-            stroke="#6B0D22"
-            strokeWidth="3"
-          />
-        </svg>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#3B0613]/22 via-transparent to-[#3B0613]/8 pointer-events-none" />
-      </div>
+        <path
+          d="M32 27c-4-11-18-8-14 2-11-3-12 12-1 11-5 10 9 14 13 4 5 10 18 6 12-4 11 1 11-14 0-11 4-10-10-13-10-2Z"
+          fill="#FAD7DE"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <circle cx="32" cy="34" r="5" fill="#FBE79C" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
 
-      {/* Subtle Warm Sunlit Radial Bloom on Left Studio Field */}
-      <div
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full bg-[#FFE98A]/45 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 left-[22%] w-[360px] h-[360px] rounded-full bg-[#F8C2CF]/40 blur-3xl"
-      />
+        viewBox="0 0 64 64"
+        className="hidden lg:block pointer-events-none absolute top-[44%] right-6 xl:right-12 w-11 h-11 text-[#641623] opacity-85 rotate-6"
+        fill="none"
+      >
+        <path
+          d="M32 30c-9-9-20-6-18 3 2 8 13 4 18-3Zm0 0c9-9 20-6 18 3-2 8-13 4-18-3Z"
+          fill="#D2E8EF"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M29 33 21 50M35 33l8 17"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <circle cx="32" cy="31" r="4" fill="#FAD7DE" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-2 sm:py-4 lg:py-2">
-        <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
-          {/* Left Column: Expressive Gen-Z Typography & The Star CTA */}
-          <div className="lg:col-span-6 flex flex-col items-start">
-            <p className="font-hand text-[22px] sm:text-[28px] text-[#811B2B] leading-none mb-2 sm:mb-3 -rotate-1">
-              knotsnco. · the bouquet bar
+      {/* Main Content Stage */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 lg:pt-16 pb-8 sm:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
+          {/* Left Column: Clean Editorial Hierarchy & CTA */}
+          <div className="lg:col-span-5 flex flex-col items-start">
+            <p className="font-['Fredoka'] text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-[#641623]/75 mb-2.5 sm:mb-3.5">
+              THE BOUQUET BAR
             </p>
 
-            <h2 className="font-display text-[38px] sm:text-[54px] lg:text-[64px] font-bold text-[#4A0B1B] leading-[0.98] tracking-[-0.025em] text-balance">
-              pick stems,
+            <h2
+              className="font-swash-serif font-black text-[clamp(2.55rem,1.8rem+3vw,4.35rem)] text-[#7C1429] leading-[0.98] tracking-[-0.015em]"
+              style={{ textWrap: 'balance' }}
+            >
+              The
               <br />
-              wrap pretty,
+              Bouquet
               <br />
-              <span className="relative inline-block mt-1">
-                <span
-                  aria-hidden="true"
-                  className="absolute -inset-x-2 bottom-1 sm:bottom-1.5 h-[42%] bg-[#FFE24A] -rotate-[1.2deg] rounded-sm"
-                />
-                <span
-                  style={{ fontFamily: 'var(--font-editorial)' }}
-                  className="relative italic font-bold text-[#6B0D22]"
-                >
-                  gift forever.
-                </span>
-              </span>
+              Bar.
             </h2>
 
-            <p className="mt-4 sm:mt-6 text-[14.5px] sm:text-[17px] text-[#5E3841] leading-relaxed max-w-[44ch] pr-2">
-              Build a handmade crochet bouquet that never wilts — choose your
-              favourite yarn blooms, pick a glossy wrap &amp; satin bow, and
-              tuck in a handwritten note.
+            <p className="mt-4 sm:mt-6 font-['Fredoka'] text-base sm:text-[19px] font-medium text-[#542832] leading-relaxed max-w-[34ch]">
+              Pick stems. Wrap pretty. Gift forever.
             </p>
 
-            {/* Primary Dominant Focal CTA */}
-            <div className="mt-6 sm:mt-9 flex flex-col items-start gap-3.5 sm:gap-4">
+            <p className="mt-2 font-['Fredoka'] text-xs sm:text-[14px] text-[#641623]/75 leading-relaxed max-w-[40ch]">
+              Handcraft a crochet bouquet from 61 blooms with complimentary ribbon &amp; a handwritten note.
+            </p>
+
+            {/* Primary Dominant CTA */}
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 onClick={() => onEnterBouquetBar('All Flowers')}
-                className="group relative inline-flex items-center gap-3.5 pl-6 sm:pl-8 pr-2.5 sm:pr-3.5 py-2.5 sm:py-3.5 rounded-full bg-[#6B0D22] text-[#FFFEF8] border-2 border-[#360612] shadow-[6px_6px_0_#FFE24A] hover:bg-[#84142E] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_#FFE24A] active:translate-x-1 active:translate-y-1 active:shadow-[2px_2px_0_#FFE24A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6B0D22] transition-all duration-150 cursor-pointer whitespace-nowrap"
+                className="group inline-flex items-center gap-3 pl-6 sm:pl-7 pr-2.5 sm:pr-3 py-2.5 sm:py-3 rounded-full bg-[#641623] text-[#FBF8CF] border-2 border-[#3E0812] shadow-[4px_4px_0_#FBE79C] hover:bg-[#7C1429] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#FBE79C] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#FBE79C] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#641623] whitespace-nowrap"
               >
-                <span className="font-display text-[17px] sm:text-[21px] font-bold tracking-[-0.01em]">
-                  Let&apos;s Make a Bouquet
+                <span className="font-['Fredoka'] text-[15px] sm:text-[17px] font-bold tracking-wide">
+                  Build Your Bouquet
                 </span>
-                <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#FFE24A] text-[#4A0B1B] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-rotate-6">
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.6} />
+                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FBE79C] text-[#641623] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:translate-x-0.5">
+                  <ArrowRight className="w-4 h-4" strokeWidth={2.6} />
                 </span>
               </button>
-
-              <p className="text-xs sm:text-[13px] font-semibold text-[#704952] tracking-wide text-balance">
-                61 crochet blooms · complimentary wrap &amp; satin bow · handmade
-              </p>
             </div>
           </div>
 
-          {/* Right Column: Tilted Editorial Polaroid Bouquet Showcase */}
-          <div className="lg:col-span-6 flex items-center justify-center lg:justify-end">
-            <div className="relative w-full max-w-[330px] sm:max-w-[436px]">
-              {/* Back Graphic Butter-Yellow Sticker Card Offset */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 rounded-[28px] bg-[#FFE24A] border-2 border-[#4A0B1B]/22 -rotate-[3.2deg] translate-y-2 shadow-[0_18px_36px_rgba(74,11,27,0.16)]"
-              />
+          {/* Right Column: Bespoke Knotsnco Flower Cart Stage Holding Live Stems & Bouquet */}
+          <div className="lg:col-span-7 flex flex-col items-center">
+            <div className="relative w-full max-w-[420px] sm:max-w-[540px] lg:max-w-[580px] aspect-[788/824]">
+              {/* Layer 1 (Stage Interior): Crochet Bouquets & Florist Buckets resting cleanly inside Cart Window */}
+              <div className="absolute inset-0 z-10 pointer-events-none">
+                {/* Left Florist Bucket Holding Trio of Real Crochet Blooms */}
+                <div className="hidden sm:flex sm:left-[20%] sm:bottom-[45.3%] sm:w-[21%] sm:h-[26%] absolute items-end justify-center">
+                  {/* Left Baby Pink Rose */}
+                  <img
+                    src="/bouquet-cutouts/44296315338815.png"
+                    alt="Baby pink crochet rose"
+                    width={160}
+                    height={220}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[62%] h-auto -rotate-[16deg] -mr-8 mb-3 object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
+                  />
+                  {/* Center Butter Yellow Rose */}
+                  <img
+                    src="/bouquet-cutouts/44296315633727.png"
+                    alt="Butter yellow crochet rose"
+                    width={160}
+                    height={220}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[62%] h-auto z-10 mb-6 object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
+                  />
+                  {/* Right Crimson Open Tulip */}
+                  <img
+                    src="/bouquet-cutouts/44296316780607.png"
+                    alt="Crimson crochet tulip"
+                    width={160}
+                    height={220}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[64%] h-auto rotate-[16deg] -ml-8 mb-3 object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
+                  />
+                  {/* Striped Blue & Butter-Yellow Ceramic Florist Bucket on Shelf */}
+                  <div
+                    className="absolute bottom-0 z-20 w-[46%] h-[32%] rounded-t-[4px] rounded-b-2xl border-[2px] border-[#641623] shadow-sm"
+                    style={{
+                      backgroundImage:
+                        'repeating-linear-gradient(90deg, #CBE7EF 0px, #CBE7EF 7px, #FBE79C 7px, #FBE79C 14px)',
+                    }}
+                  />
+                </div>
 
-              {/* Main Editorial Polaroid Frame */}
-              <div className="relative rounded-[28px] bg-[#FFFEF9] border-2 border-[#4A0B1B]/18 p-3.5 sm:p-5 shadow-[0_24px_52px_rgba(59,10,22,0.2)] rotate-[1.4deg] hover:rotate-0 transition-transform duration-300">
-                {/* Inner Sunlit Stage Displaying the Real Wrapped Bouquet */}
-                <div className="relative rounded-[20px] bg-gradient-to-b from-[#FFF4D1]/70 via-[#FFFDF6] to-[#FDE8EE]/55 border border-[#811B2B]/10 py-2 sm:py-3 flex items-center justify-center overflow-hidden">
+                {/* Mobile Left Trio (kept crisp inside 420px cart) */}
+                <div className="flex sm:hidden left-[20%] bottom-[45.3%] w-[20%] h-[25%] absolute items-end justify-center">
+                  <img
+                    src="/bouquet-cutouts/44296315338815.png"
+                    alt="Baby pink crochet rose"
+                    width={140}
+                    height={190}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[64%] h-auto -rotate-[14deg] -mr-6 mb-2.5 object-contain"
+                  />
+                  <img
+                    src="/bouquet-cutouts/44296316780607.png"
+                    alt="Crimson crochet tulip"
+                    width={140}
+                    height={190}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[66%] h-auto rotate-[14deg] -ml-6 mb-2.5 object-contain"
+                  />
+                  <div
+                    className="absolute bottom-0 z-20 w-[50%] h-[32%] rounded-t-[3px] rounded-b-xl border-[1.8px] border-[#641623] shadow-sm"
+                    style={{
+                      backgroundImage:
+                        'repeating-linear-gradient(90deg, #CBE7EF 0px, #CBE7EF 5px, #FBE79C 5px, #FBE79C 10px)',
+                    }}
+                  />
+                </div>
+
+                {/* Right Mini Golden Sunflower Pot */}
+                <div className="flex right-[20%] bottom-[45.3%] w-[16%] h-[25%] absolute items-end justify-center">
+                  <img
+                    src="/bouquet-cutouts/44296316387391.png"
+                    alt="Golden crochet sunflower"
+                    width={160}
+                    height={210}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[95%] h-auto mb-3.5 sm:mb-4 rotate-[6deg] object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
+                  />
+                  <div className="absolute bottom-0 z-20 w-[50%] h-[30%] rounded-t-[3px] sm:rounded-t-[4px] rounded-b-xl bg-[#F7C9D4] border-[1.8px] sm:border-[2px] border-[#641623] shadow-sm" />
+                </div>
+
+                {/* Star Centerpiece: Live Interactive Wrapped Hero Bouquet sitting cleanly inside Cart Window */}
+                <div className="absolute left-[38%] sm:left-[39%] bottom-[45.1%] w-[28%] h-[30%] flex items-end justify-center pointer-events-auto">
                   <button
                     type="button"
                     onClick={() => onEnterBouquetBar('All Flowers')}
-                    aria-label="Open The Bouquet Bar to build this bouquet"
-                    className="w-full flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811B2B] rounded-[18px]"
+                    aria-label="Open The Bouquet Bar to customise this bouquet"
+                    className="group relative w-full h-full flex items-end justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623] rounded-2xl"
                   >
-                    <div className="scale-[0.76] sm:scale-[0.88] -my-8 sm:-my-5 pointer-events-none">
+                    <div className="scale-[0.31] sm:scale-[0.42] lg:scale-[0.45] origin-bottom transition-transform duration-300 group-hover:scale-[0.34] sm:group-hover:scale-[0.45] lg:group-hover:scale-[0.48] pointer-events-none">
                       <BouquetCanvas
                         stems={HERO_BOUQUET_STEMS}
                         selectedStemId={null}
@@ -247,48 +332,65 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
                     </div>
                   </button>
                 </div>
-
-                {/* Polaroid Bottom Margin: Handwritten Caption + Interactive Wrap Vibe Switcher */}
-                <div className="mt-3 sm:mt-3.5 px-1.5 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-hand text-[22px] sm:text-[26px] font-bold text-[#6B0D22] leading-none">
-                      wrapped with love
-                    </p>
-                    <p className="text-[11px] font-semibold text-[#704952] mt-1 tabular-nums">
-                      Custom stems from ₹200
-                    </p>
-                  </div>
-
-                  {/* Interactive Wrap Paper Preview Swatches */}
-                  <div
-                    role="group"
-                    aria-label="Preview wrap paper colour"
-                    className="flex items-center gap-2"
-                  >
-                    {WRAP_PREVIEW_PRESETS.map((preset) => {
-                      const isSelected = preset.id === activePreset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => setActivePresetId(preset.id)}
-                          aria-label={preset.label}
-                          aria-pressed={isSelected}
-                          style={{ backgroundColor: preset.swatch }}
-                          className={`w-7 h-7 rounded-full border-2 transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B0D22] ${
-                            isSelected
-                              ? 'border-[#6B0D22] scale-115 shadow-[0_2px_6px_rgba(107,13,34,0.3)]'
-                              : 'border-[#6B0D22]/25 hover:scale-105'
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
+
+              {/* Layer 2 (Foreground Frame): Transparent Bespoke Knotsnco Flower Cart */}
+              <picture className="relative z-20 block w-full h-full pointer-events-none">
+                <source srcSet="/stories/byob-flower-cart.webp" type="image/webp" />
+                <img
+                  src="/stories/byob-flower-cart.png"
+                  alt="Illustrated Knotsnco Flower Market Cart displaying crochet bouquets"
+                  width={788}
+                  height={824}
+                  loading="eager"
+                  decoding="async"
+                  className="w-full h-full object-contain select-none"
+                />
+              </picture>
+            </div>
+
+            {/* Interactive Wrap Preview Controls below Cart */}
+            <div className="mt-1 sm:mt-2 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-full bg-[#FFFEF8]/95 border border-[#641623]/18 shadow-sm">
+              <span className="font-['Fredoka'] text-xs sm:text-[13px] font-semibold text-[#641623]">
+                Preview wrap:
+              </span>
+              <div
+                role="group"
+                aria-label="Preview wrap paper colour"
+                className="flex items-center gap-2"
+              >
+                {WRAP_PREVIEW_PRESETS.map((preset) => {
+                  const isSelected = preset.id === activePreset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setActivePresetId(preset.id)}
+                      aria-label={preset.label}
+                      aria-pressed={isSelected}
+                      style={{ backgroundColor: preset.swatch }}
+                      className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623] ${
+                        isSelected
+                          ? 'border-[#641623] scale-115 shadow-[0_2px_6px_rgba(100,22,35,0.28)]'
+                          : 'border-[#641623]/30 hover:scale-105'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="text-[11px] font-medium text-[#641623]/70 hidden sm:inline">
+                · Stems from ₹200
+              </span>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Quiet Editorial Bottom Strip */}
+      <div className="w-full bg-[#E3F2F6]/60 border-t border-[#641623]/12 py-3 sm:py-3.5 px-4 text-center">
+        <p className="font-['Fredoka'] text-xs sm:text-sm font-medium text-[#641623]/80 tracking-wide">
+          Made by hand. Wrapped forever. &#9825;
+        </p>
       </div>
     </section>
   );
