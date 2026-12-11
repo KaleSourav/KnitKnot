@@ -150,9 +150,8 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
       <div className="w-full max-w-[1340px] mx-auto flex flex-col items-center">
         {/* Heading */}
         <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 text-center">
-          <h2 className="font-['Fredoka'] font-bold text-3xl sm:text-4xl md:text-5xl text-[#641623] tracking-tight">
-            <span className="font-script font-normal text-[1.18em] text-[#811B2B] lowercase mr-2 sm:mr-3 inline-block -rotate-2">our</span>
-            <span>bestsellers</span>
+          <h2 className="font-kalam font-bold text-[36px] sm:text-[44px] md:text-[52px] leading-[1.08] text-[#641623] tracking-tight">
+            <span>our bestsellers</span>
           </h2>
 
           {/* Subtitle Link */}

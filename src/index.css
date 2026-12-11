@@ -35,6 +35,10 @@
   font-family: 'Dancing Script', cursive, sans-serif;
 }
 
+.font-kalam {
+  font-family: 'Kalam', cursive, sans-serif;
+}
+
 /* Header vertical stripes matching Screenshot 2026-11-02 at 7.53.20 PM */
 .knots-header-stripes {
   background-color: #FBF8CF;
