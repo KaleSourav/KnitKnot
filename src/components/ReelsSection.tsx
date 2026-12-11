@@ -210,12 +210,10 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
     <section ref={sectionRef} className="relative w-full bg-[#FBF8CF] py-12 md:py-16 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header: "from our community ♡" + @knotsnco._ */}
-        <div className="flex items-center justify-between mb-5 sm:mb-8">
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <h2 className="font-['Fredoka'] text-lg sm:text-3xl md:text-4xl font-bold text-[#641623] tracking-tight whitespace-nowrap">
-              <span>from </span>
-              <span className="font-script text-[1.22em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">our</span>
-              <span> community</span>
+        <div className="flex items-center justify-between gap-2.5 mb-5 sm:mb-8">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <h2 className="font-groovy text-[clamp(1.05rem,0.55rem+2.1vw,2.5rem)] font-normal text-[#641623] tracking-[0.01em] leading-tight whitespace-nowrap">
+              from <span className="text-[#811B2B]">our</span> community
             </h2>
             <svg
               className="w-4 h-4 sm:w-6 sm:h-6 md:w-7 md:h-7 text-[#641623] flex-shrink-0"
