@@ -368,10 +368,8 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
         <div className="w-full max-w-[1240px] mx-auto relative z-10">
           {/* Header */}
           <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 md:mb-10 text-center">
-            <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[42px] text-[#641623] tracking-tight whitespace-nowrap">
-              <span>shop </span>
-              <span className="font-script text-[1.25em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">by</span>
-              <span> category</span>
+            <h2 className="font-ouroboros font-normal text-[clamp(1.6rem,1.05rem+2.2vw,2.85rem)] text-[#641623] tracking-[0.015em] leading-[1.1] whitespace-nowrap">
+              shop <span className="text-[#811B2B]">by</span> category
             </h2>
           </div>
 

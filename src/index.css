@@ -15,6 +15,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Ouroboros';
+  src: url('/fonts/Ouroboros-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   html {
     scroll-padding-top: 92px;
@@ -46,6 +54,11 @@
 
 .font-groovy {
   font-family: 'Cherry Bomb One', cursive, sans-serif;
+  font-size-adjust: from-font;
+}
+
+.font-ouroboros {
+  font-family: 'Ouroboros', Georgia, serif;
   font-size-adjust: from-font;
 }
 
