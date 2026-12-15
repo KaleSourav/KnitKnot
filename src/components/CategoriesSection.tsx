@@ -193,7 +193,6 @@ const OCCASION_CATEGORIES: CategoryItem[] = [
 interface CategoriesSectionProps {
   onCategorySelect?: (categoryId: string) => void;
   onOccasionSelect?: (occasionId: string) => void;
-  onShopAllClick?: () => void;
 }
 
 // Scalloped Cloud Boundary Paths (1440w)
@@ -218,7 +217,6 @@ const optimizeShopifyUrl = (url: string, width = 450) => {
 export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   onCategorySelect,
   onOccasionSelect,
-  onShopAllClick,
 }) => {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'collections' | 'occasions'>('all');
@@ -271,14 +269,6 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
       return;
     }
     onCategorySelect?.(cat.id);
-  };
-
-  const handleAllClick = () => {
-    if (onShopAllClick) {
-      onShopAllClick();
-    } else if (onCategorySelect) {
-      onCategorySelect('all');
-    }
   };
 
   const renderCard = (cat: CategoryItem, idx: number, copyId: 'a' | 'b') => {
@@ -414,7 +404,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
       </div>
 
       {/* 2. Main Cloud Body in Theme's Pastel Blue (#D4EFF4) */}
-      <section className="w-full bg-[#D4EFF4] py-5 sm:py-8 md:py-11 relative overflow-hidden">
+      <section className="w-full bg-[#D4EFF4] pt-5 pb-7 sm:pt-8 sm:pb-10 md:pt-11 md:pb-12 relative overflow-hidden">
         <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Header + Filter Switcher */}
           <div className="flex flex-col items-center justify-center mb-5 sm:mb-7 text-center">
@@ -507,36 +497,6 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             <div className="flex shrink-0 items-stretch gap-4 sm:gap-5 lg:gap-6 pr-4 sm:pr-5 lg:pr-6" aria-hidden="true">
               {marqueeHalf.map((cat, idx) => renderCard(cat, idx, 'b'))}
             </div>
-          </div>
-        </div>
-
-        {/* =========================================================================
-            FINAL INVITATION STATION
-            ========================================================================= */}
-        <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="relative mt-6 sm:mt-9 flex flex-col items-center justify-center text-center">
-            {/* Final Invitation Speech Bubble */}
-            <div className="max-w-[560px] bg-[#FFF5CC] border-[2px] border-[#641623] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] mb-4 relative">
-              <p className="font-handwritten font-semibold text-[clamp(1.1875rem,1.05rem+0.45vw,1.4375rem)] text-[#811B2B]">
-                &ldquo;There&apos;s something special waiting for you!&rdquo;
-              </p>
-              <p className="font-body text-xs sm:text-sm text-[#641623]/80 mt-1">
-                Find your favourite little handmade thing.
-              </p>
-            </div>
-
-            {/* Clear Call-To-Action Button: Explore all collections */}
-            <button
-              onClick={handleAllClick}
-              className="group relative inline-flex items-center gap-2.5 py-3 sm:py-3.5 px-6 sm:px-8 rounded-full bg-[#FBF8CF] hover:bg-[#FFF5CC] border-[2.2px] border-[#641623] shadow-[0_5px_0_0_#641623] hover:shadow-[0_2px_0_0_#641623] hover:translate-y-[3px] active:translate-y-1 active:shadow-[0_0_0_0_#641623] transition-all duration-150 cursor-pointer focus:outline-none"
-            >
-              <span className="font-ui font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] text-[#641623]">
-                Explore all collections
-              </span>
-              <span className="text-base sm:text-lg font-bold text-[#641623] transition-transform group-hover:translate-x-1">
-                →
-              </span>
-            </button>
           </div>
         </div>
       </section>
