@@ -30,7 +30,7 @@ interface CategoryItem {
 const CATEGORIES: CategoryItem[] = [
   {
     id: 'flowers',
-    buttonLabel: 'FLOWERS',
+    buttonLabel: 'Flowers',
     count: 101,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/MpOpmvn8_XGXV1GYLDL_2026-09-29_2_a6ae283a-88f0-4d20-ac43-b7f760f7434f.jpg?v=1793949799',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/LblZM5aH_T40Q1WBCHV_2026-09-29_2_99db06c7-ad5e-48c2-90f6-3003bc3725f2.jpg?v=1793949812',
@@ -38,7 +38,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'bouquets',
-    buttonLabel: 'BOUQUETS',
+    buttonLabel: 'Bouquets',
     count: 45,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171133_ppm15wu6ir03zlw.jpg?v=1793949877',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DkNdEIUO_1791261171212_f0o9dx165knbcyv.jpg?v=1793949877',
@@ -46,7 +46,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'plushies',
-    buttonLabel: 'PLUSHIES',
+    buttonLabel: 'Plushies',
     count: 15,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_jNuEnN6i_1791261160491_7m8icj05q4ucs7u.jpg?v=1793949882',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_jNuEnN6i_1791261160774_xuc01si95x02g5m.jpg?v=1793949883',
@@ -54,7 +54,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'bags',
-    buttonLabel: 'BAGS',
+    buttonLabel: 'Bags',
     count: 21,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/e3wpWmZB_3TNMZBM166_2026-09-29_1_c05a608f-9693-4e83-958b-f353a48288d3.jpg?v=1793949720',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/e3wpWmZB_9PC0EUHCYP_2026-09-29_2_d7d43cb9-5d03-4835-bcfd-439dd06240b2.jpg?v=1793949720',
@@ -62,7 +62,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'keychains',
-    buttonLabel: 'KEYCHAINS',
+    buttonLabel: 'Keychains',
     count: 40,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TpmXihBW_1791261167432_2ekupxrps6ykckj.jpg?v=1793949860',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_TpmXihBW_1791261167458_j3kgqq6g5bvdqnu.jpg?v=1793949859',
@@ -70,7 +70,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'flower-pots',
-    buttonLabel: 'FLOWER POTS',
+    buttonLabel: 'Flower Pots',
     count: 9,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/KwxIcT8S_TOCR5HPCZ8_2026-09-29_1_50c65584-7dad-4a47-988f-5fe7349b76dd.jpg?v=1793949840',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_MbTBGwFQ_1791261137655_r3ws72hdfmsw1va_48243969-bf74-431e-9e1d-0f3e7e92041b.jpg?v=1793949844',
@@ -78,7 +78,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'home-decor',
-    buttonLabel: 'HOME DECOR',
+    buttonLabel: 'Home Decor',
     count: 33,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/GzWHNryG_Q71ZCDQ83J_2026-09-29_1.jpg?v=1793949884',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_I4rX4lsE_1791261147784_g4z4qifwy2x2ffo.jpg?v=1793949884',
@@ -86,7 +86,7 @@ const CATEGORIES: CategoryItem[] = [
   },
   {
     id: 'accessories',
-    buttonLabel: 'ACCESSORIES',
+    buttonLabel: 'Accessories',
     count: 28,
     image: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/yIeeMt1B_UHTT3669DS_2026-09-29_1_6fbf59d8-b422-46c9-831f-50b9737956e7.jpg?v=1793949750',
     hoverImage: 'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/yIeeMt1B_8LZ4YJUZLG_2026-09-29_2_2474a603-a2a9-4d75-ae0e-974f8c2d4b33.jpg?v=1793949749',
@@ -464,10 +464,10 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 
                     {/* 2. Sleek 3D Offset Pill Button Matching the Card Width */}
                     <div className="w-full mt-2 sm:mt-3 flex justify-center">
-                      <div className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-full border-[1.8px] sm:border-[2.2px] border-[#641623] shadow-[0_3px_0_0_#641623] sm:shadow-[0_5px_0_0_#641623] flex items-center justify-center gap-1.5 text-center font-rounded font-semibold tracking-[0.01em] text-[11px] sm:text-xs md:text-[13.5px] capitalize transition-all duration-200 bg-[#FBF8CF] group-hover:bg-[#FFF5CC] text-[#641623] group-hover:translate-y-[2px] group-hover:shadow-[0_3px_0_0_#641623] active:translate-y-1 active:shadow-[0_1px_0_0_#641623] select-none">
+                      <div className="w-full py-1.5 sm:py-2 px-2.5 sm:px-3.5 rounded-full border-[1.8px] sm:border-[2.2px] border-[#641623] shadow-[0_3px_0_0_#641623] sm:shadow-[0_5px_0_0_#641623] flex items-center justify-center gap-1.5 text-center font-handwritten font-bold text-[15px] sm:text-[18px] md:text-[19px] leading-none transition-all duration-200 bg-[#FBF8CF] group-hover:bg-[#FFF5CC] text-[#641623] group-hover:translate-y-[2px] group-hover:shadow-[0_3px_0_0_#641623] active:translate-y-1 active:shadow-[0_1px_0_0_#641623] select-none">
                         {cat.icon}
-                        <span className="leading-tight truncate">{cat.buttonLabel}</span>
-                        <span className="text-[10px] sm:text-[11px] font-bold opacity-80 flex-shrink-0">({cat.count})</span>
+                        <span className="leading-none truncate pb-0.5">{cat.buttonLabel}</span>
+                        <span className="font-ui text-[10px] sm:text-[11px] font-semibold opacity-75 flex-shrink-0">({cat.count})</span>
                       </div>
                     </div>
                   </div>
