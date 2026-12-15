@@ -109,7 +109,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                 video.muted = unmutedReelIdRef.current !== reel.id;
                 if (video.paused) {
                   const p = video.play();
-                  if (p) p.catch(() => {});
+                  if (p) p.catch(() => { });
                 }
                 nextPlaying[reel.id] = true;
               } else {
@@ -161,7 +161,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
     } else {
       userPausedRef.current[id] = false;
       const p = video.play();
-      if (p) p.catch(() => {});
+      if (p) p.catch(() => { });
       setPlayingStates((prev) => ({ ...prev, [id]: true }));
       flashControlsOverlay(id);
     }
@@ -209,23 +209,28 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
   return (
     <section ref={sectionRef} className="relative w-full bg-[#FBF8CF] py-12 md:py-16 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header: "FROM our COMMUNITY ♡" graphic + @knotsnco._ */}
-        <div className="flex items-center justify-between gap-2.5 sm:gap-4 mb-5 sm:mb-8">
-          <h2 className="m-0 flex items-center min-w-0 flex-1">
-            <picture className="block w-full">
-              <source srcSet="/reels/from-our-community-heading.webp" type="image/webp" />
-              <img
-                src="/reels/from-our-community-heading.png"
-                alt="from our community"
-                width={1600}
-                height={189}
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className="w-full max-w-[205px] sm:max-w-[340px] md:max-w-[430px] lg:max-w-[480px] h-auto object-contain object-left select-none block"
-              />
-            </picture>
-          </h2>
+        {/* Header: "From our Community ♡" (Bouquet Bar Lobster Two styling) + @knotsnco._ */}
+        <div className="flex items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-8">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <h2 className="font-script font-bold text-[24px] sm:text-[clamp(1.9rem,1rem+2vw,3rem)] text-[#7C1429] leading-[1.06] tracking-[-0.025em] sm:whitespace-nowrap">
+              From our <br className="sm:hidden" />
+              <span className="inline-flex items-center gap-1.5 sm:gap-2.5">
+                <span>Community</span>
+                <svg
+                  className="w-4 h-4 sm:w-6 sm:h-6 md:w-7 md:h-7 text-[#7C1429] flex-shrink-0 inline-block"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </span>
+            </h2>
+          </div>
 
           <a
             href="https://www.instagram.com/knotsnco._/"
@@ -366,11 +371,10 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                           data-testid={`reel-overlay-mute-${reel.id}`}
                           onClick={(e) => toggleSound(reel.id, e)}
                           aria-label={isUnmuted ? 'Mute audio' : 'Unmute audio'}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                            isUnmuted
-                              ? 'bg-[#F7BE44] text-[#641623]'
-                              : 'bg-white/15 hover:bg-white/25 text-white'
-                          }`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${isUnmuted
+                            ? 'bg-[#F7BE44] text-[#641623]'
+                            : 'bg-white/15 hover:bg-white/25 text-white'
+                            }`}
                         >
                           {isUnmuted ? (
                             <>
@@ -410,11 +414,10 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                     type="button"
                     data-testid={`reel-top-mute-${reel.id}`}
                     aria-label={isUnmuted ? 'Mute audio' : 'Unmute audio'}
-                    className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-200 border border-white/25 hover:scale-105 active:scale-95 cursor-pointer ${
-                      isUnmuted
-                        ? 'bg-[#F7BE44] text-[#641623]'
-                        : 'bg-black/45 text-white hover:bg-black/65'
-                    }`}
+                    className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-200 border border-white/25 hover:scale-105 active:scale-95 cursor-pointer ${isUnmuted
+                      ? 'bg-[#F7BE44] text-[#641623]'
+                      : 'bg-black/45 text-white hover:bg-black/65'
+                      }`}
                   >
                     {isUnmuted ? (
                       <Volume2 className="w-4 h-4" />
