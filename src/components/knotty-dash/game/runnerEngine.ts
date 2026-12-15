@@ -1597,8 +1597,10 @@ export class KnottyRunnerEngine {
     }
 
     // Scroll runway textures, picket fences, instanced flower beds, clouds & roadside scenery
-    this.textures.trackMap.offset.y -= distDelta * 0.064;
-    this.textures.meadowMap.offset.y -= distDelta * 0.064;
+    // Positive offset scroll moves the ground toward the camera (-Y local = +Z world),
+    // matching the obstacles/scenery and the mascot's forward run — no backwards illusion.
+    this.textures.trackMap.offset.y += distDelta * 0.064;
+    this.textures.meadowMap.offset.y += distDelta * 0.064;
     this.updateAmbientLandscape(dt, distDelta);
 
     for (const arch of this.archRings) {
@@ -1792,8 +1794,9 @@ export class KnottyRunnerEngine {
     const t = this.titleClock;
 
     // Gentle sunlit runway scroll & ambient drifting clouds/balloons/windmills
-    this.textures.trackMap.offset.y -= dt * 0.28;
-    this.textures.meadowMap.offset.y -= dt * 0.28;
+    // Same direction as in-game so the ground never reads as running backwards.
+    this.textures.trackMap.offset.y += dt * 0.28;
+    this.textures.meadowMap.offset.y += dt * 0.28;
     this.updateAmbientLandscape(dt, dt * 4.2);
     this.mascot.root.position.set(0, 0, 0);
     // Cheerful idle pose matching Front & subtle 3/4 turnaround angles, holding the daisy flower
