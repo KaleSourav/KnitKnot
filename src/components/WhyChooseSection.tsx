@@ -1,227 +1,120 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 
-interface ReasonCard {
+interface Reason {
   number: string;
   title: string;
   description: string;
-  type: 'blue' | 'yellow';
-  rotationDesktop: string;
-  rotationMobile: string;
-  zIndex: string;
-  overlapDesktop: string;
-  contentPaddingDesktop: string;
-  titleMaxWidthDesktop: string;
+  accent: 'maroon' | 'red';
 }
 
-const REASONS: ReasonCard[] = [
+const REASONS: Reason[] = [
   {
     number: '01',
     title: '100% handmade with love',
     description:
-      'Every single petal, plushie, and knot is patiently crocheted by hand. No factory machines, no shortcuts — just genuine warmth in every stitch.',
-    type: 'blue',
-    rotationDesktop: 'lg:-rotate-[6deg]',
-    rotationMobile: '-rotate-[2deg]',
-    zIndex: 'z-10',
-    overlapDesktop: '',
-    contentPaddingDesktop: 'lg:pr-14 xl:pr-18 2xl:pr-20',
-    titleMaxWidthDesktop: 'max-w-[260px] xl:max-w-[310px] 2xl:max-w-[340px]',
+      'Every single petal, plushie, and knot is patiently crocheted by hand — no factory machines, no shortcuts. Just genuine warmth in every stitch.',
+    accent: 'maroon',
   },
   {
     number: '02',
     title: 'empowering 200+ daadis',
     description:
       'Your orders bring flexible, independent work to 200+ daadis and aunties across homes in India, giving their golden skills the pride they deserve.',
-    type: 'yellow',
-    rotationDesktop: 'lg:-rotate-[2deg]',
-    rotationMobile: 'rotate-[1.5deg]',
-    zIndex: 'z-30',
-    overlapDesktop: 'lg:-ml-12 xl:-ml-16 2xl:-ml-20',
-    contentPaddingDesktop: '',
-    titleMaxWidthDesktop: 'max-w-[300px] xl:max-w-[360px] 2xl:max-w-[390px]',
+    accent: 'red',
   },
   {
     number: '03',
     title: 'blooms that never wilt',
     description:
       'Real flowers wither away in a few days. Our crochet treasures stay vibrant year after year — a forever keepsake of your sweetest moments.',
-    type: 'blue',
-    rotationDesktop: 'lg:rotate-[2.5deg]',
-    rotationMobile: '-rotate-[1.5deg]',
-    zIndex: 'z-20',
-    overlapDesktop: 'lg:-ml-12 xl:-ml-16 2xl:-ml-20',
-    contentPaddingDesktop: 'lg:pl-14 xl:pl-18 2xl:pl-20',
-    titleMaxWidthDesktop: 'max-w-[260px] xl:max-w-[310px] 2xl:max-w-[340px]',
+    accent: 'red',
   },
   {
     number: '04',
     title: 'thoughtful & custom gifting',
     description:
-      'Packed like a parcel from home with custom handwritten note cards, lovely ribbon wraps, and bespoke color choices for every celebration.',
-    type: 'yellow',
-    rotationDesktop: 'lg:rotate-[6deg]',
-    rotationMobile: 'rotate-[2deg]',
-    zIndex: 'z-10',
-    overlapDesktop: 'lg:-ml-12 xl:-ml-16 2xl:-ml-20',
-    contentPaddingDesktop: 'lg:pl-14 xl:pl-18 2xl:pl-20',
-    titleMaxWidthDesktop: 'max-w-[260px] xl:max-w-[310px] 2xl:max-w-[340px]',
+      'Packed like a parcel from home with custom handwritten note cards, lovely ribbon wraps, and bespoke colours for every celebration.',
+    accent: 'maroon',
   },
 ];
 
+const ReasonCard: React.FC<{ reason: Reason }> = ({ reason }) => (
+  <article className="group relative cursor-pointer rounded-[20px] border-[3px] border-[#641623] bg-[#FFFDF3] px-5 py-5 shadow-[7px_7px_0_0_#641623] transition-all duration-300 ease-out lg:hover:-translate-x-[3px] lg:hover:-translate-y-[6px] lg:hover:rotate-[-1.2deg] lg:hover:shadow-[14px_14px_0_0_#641623]">
+    <div className="flex items-start gap-3">
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-black shadow-[2px_2px_0_0_#641623] ${
+          reason.accent === 'maroon'
+            ? 'bg-[#641623] text-[#FBF3D6]'
+            : 'bg-[#B11226] text-[#FFFDF3]'
+        }`}
+      >
+        {reason.number}
+      </span>
+      <h3 className="font-heading-playful text-[clamp(1rem,1.45vw,1.7rem)] font-black uppercase leading-[1.03] tracking-[-0.01em] text-[#641623]">
+        {reason.title}
+      </h3>
+    </div>
+    <p className="mt-2.5 font-body text-[clamp(0.74rem,0.82vw,0.98rem)] font-medium leading-relaxed text-[#5A2A33]">
+      {reason.description}
+    </p>
+  </article>
+);
+
 export const WhyChooseSection: React.FC = () => {
-  const [activeDot, setActiveDot] = useState<number>(0);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const handleScroll = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      const maxScroll = scrollWidth - clientWidth;
-      if (maxScroll <= 0) return;
-      const progress = scrollLeft / maxScroll;
-      const dotIndex = Math.min(
-        REASONS.length - 1,
-        Math.max(0, Math.round(progress * (REASONS.length - 1)))
-      );
-      setActiveDot(dotIndex);
-    }
-  };
-
-  const scrollToCard = (index: number) => {
-    if (scrollRef.current) {
-      const { scrollWidth, clientWidth } = scrollRef.current;
-      const maxScroll = scrollWidth - clientWidth;
-      scrollRef.current.scrollTo({
-        left: (maxScroll / (REASONS.length - 1)) * index,
-        behavior: 'smooth',
-      });
-      setActiveDot(index);
-    }
-  };
-
   return (
-    <section className="w-full bg-[#FBF8CF] pt-10 pb-20 sm:pt-16 sm:pb-28 overflow-hidden font-body select-none">
-      <div className="w-full max-w-[1780px] 2xl:max-w-[1900px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-16">
-          <h2 className="font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B] inline-flex items-baseline justify-center gap-2 sm:gap-3 flex-wrap leading-[1.15]">
-            <span>why choose</span>
-            <img
-              src="/logo-knotsnco.png"
-              alt="knotsnco"
-              className="h-[1.02em] w-auto inline-block object-contain translate-y-[0.06em] select-none"
-            />
-          </h2>
-          <p className="font-body text-sm sm:text-base md:text-lg text-[#641623]/80 mt-2.5 max-w-md font-medium">
-            Here are all the reasons you need
-          </p>
-        </div>
+    <section
+      aria-label="Why choose Knotsnco"
+      className="relative w-full overflow-hidden bg-[#FBF3D6] font-body"
+    >
+      <h2 className="sr-only">Why choose Knotsnco</h2>
 
-        {/* The 4 Big Fanned Cards — Replicating the Russian Reference Exactly */}
-        <div className="w-full flex justify-center py-4 sm:py-8">
-          <div
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="w-full flex lg:justify-center items-center overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 sm:px-6 py-10 sm:py-16"
-          >
-            {REASONS.map((card, index) => {
-              const isBlue = card.type === 'blue';
-              const isCard2 = card.number === '02';
+      {/* ---------- Desktop: full-bleed artwork with flanking 3D cards ---------- */}
+      <div className="relative mx-auto hidden aspect-[1920/1250] w-full max-w-[1920px] lg:block">
+        <picture aria-hidden="true" className="absolute inset-0 block h-full w-full">
+          <source srcSet="/stories/why-choose-knotsnco.webp" type="image/webp" />
+          <img
+            src="/stories/why-choose-knotsnco.png"
+            alt=""
+            width={1920}
+            height={1250}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
 
-              return (
-                <div
-                  key={card.number}
-                  className={`group relative flex-shrink-0 w-[84vw] max-w-[340px] sm:w-[350px] md:w-[370px] lg:w-[325px] xl:w-[385px] 2xl:w-[430px] h-[520px] sm:h-[550px] lg:h-[570px] xl:h-[620px] 2xl:h-[660px] rounded-[34px] sm:rounded-[40px] xl:rounded-[46px] p-6 sm:p-8 xl:p-10 flex flex-col justify-between overflow-hidden border border-[#641623]/12 transition-all duration-400 ease-out snap-center lg:snap-none ${card.zIndex} ${card.overlapDesktop} ${card.rotationMobile} ${card.rotationDesktop} lg:hover:rotate-0 lg:hover:-translate-y-8 lg:hover:scale-[1.04] lg:hover:z-50 shadow-[0_20px_50px_rgba(100,22,35,0.11)] lg:hover:shadow-[0_32px_70px_rgba(100,22,35,0.24)] cursor-pointer ${
-                    isBlue
-                      ? 'bg-gradient-to-b from-[#E2F0F6] via-[#D6EBF4] to-[#C9E4EF] text-[#641623]'
-                      : 'bg-gradient-to-b from-[#FFF9DA] via-[#FEF4C5] to-[#FCEEB2] text-[#641623]'
-                  }`}
-                >
-                  {/* Organic Wave SVGs (Matching Reference Curves) */}
-                  <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                    {index === 0 && (
-                      <svg viewBox="0 0 300 460" preserveAspectRatio="none" className="w-full h-full text-[#B9DCEB]">
-                        <path d="M -20 180 C 80 140, 160 250, 320 190 L 320 480 L -20 480 Z" fill="currentColor" opacity="0.5" />
-                        <path d="M -20 280 C 90 240, 190 330, 320 280 L 320 480 L -20 480 Z" fill="currentColor" opacity="0.38" />
-                      </svg>
-                    )}
-                    {index === 1 && (
-                      <svg viewBox="0 0 300 460" preserveAspectRatio="none" className="w-full h-full text-[#F4E396]">
-                        <path d="M -20 140 C 110 190, 210 110, 320 160 L 320 480 L -20 480 Z" fill="currentColor" opacity="0.5" />
-                        <circle cx="260" cy="70" r="85" fill="currentColor" opacity="0.3" />
-                      </svg>
-                    )}
-                    {index === 2 && (
-                      <svg viewBox="0 0 300 460" preserveAspectRatio="none" className="w-full h-full text-[#B9DCEB]">
-                        <path d="M 120 -20 C 190 120, 130 280, 320 440 L 320 480 L 140 480 C 60 300, 110 140, 70 -20 Z" fill="currentColor" opacity="0.4" />
-                        <path d="M -20 290 C 90 250, 180 340, 320 290 L 320 480 L -20 480 Z" fill="currentColor" opacity="0.45" />
-                      </svg>
-                    )}
-                    {index === 3 && (
-                      <svg viewBox="0 0 300 460" preserveAspectRatio="none" className="w-full h-full text-[#F4E396]">
-                        <path d="M 60 -20 C 190 60, 260 200, 320 250 L 320 -20 Z" fill="currentColor" opacity="0.3" />
-                        <path d="M -20 210 C 130 170, 160 330, 320 270 L 320 480 L -20 480 Z" fill="currentColor" opacity="0.45" />
-                        <circle cx="240" cy="380" r="95" fill="currentColor" opacity="0.25" />
-                      </svg>
-                    )}
-                  </div>
-
-                  {/* Top Area: Number Badge + Large Chunky Title */}
-                  <div className={`relative z-10 flex flex-col text-left ${card.contentPaddingDesktop}`}>
-                    {/* Top-Left Circular Number Badge */}
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 xl:w-14 xl:h-14 rounded-full flex items-center justify-center font-black text-sm sm:text-base xl:text-lg shadow-sm ring-1 ring-[#641623]/10 bg-[#FFFDF9] text-[#641623]">
-                      {card.number}
-                    </div>
-
-                    {/* Decorative Swash Serif Title */}
-                    <h3 className={`font-swash font-black text-[26px] sm:text-[30px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-[1.05] tracking-[-0.015em] text-[#641623] mt-5 sm:mt-6 ${card.titleMaxWidthDesktop}`}>
-                      {card.title}
-                    </h3>
-
-                    {/* On Card 2: Description sits right underneath title, followed by bottom sticker */}
-                    {isCard2 && (
-                      <p className="font-body text-[13px] sm:text-sm xl:text-[15.5px] 2xl:text-base leading-relaxed text-[#641623]/85 mt-4 sm:mt-5 font-medium max-w-[280px] xl:max-w-[340px]">
-                        {card.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* On Card 2: Die-Cut Cutout Sticker Popping Out at the Bottom Edge */}
-                  {isCard2 ? (
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1 sm:translate-y-2 pointer-events-none select-none z-20 w-[94%] max-w-[320px] sm:max-w-[360px] xl:max-w-[400px] 2xl:max-w-[440px] flex justify-center items-end">
-                      <img
-                        src="/story/crochet-sticker-card2.png"
-                        alt="Handmade crochet craft sticker"
-                        className="w-full h-auto object-contain drop-shadow-[0_18px_32px_rgba(100,22,35,0.22)] transition-transform duration-400 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    </div>
-                  ) : (
-                    /* On Cards 1, 3, 4: Spacious Middle Area & Description Sits at the Bottom */
-                    <div className={`relative z-10 mt-auto pt-6 text-left ${card.contentPaddingDesktop}`}>
-                      <p className="font-body text-[13px] sm:text-sm xl:text-[15.5px] 2xl:text-base leading-relaxed text-[#641623]/85 font-medium">
-                        {card.description}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+        <div className="absolute inset-0 flex items-stretch justify-between px-[3%] pb-[7%] pt-[15%]">
+          <div className="flex w-[24%] min-w-[230px] flex-col justify-between gap-6">
+            <ReasonCard reason={REASONS[0]} />
+            <ReasonCard reason={REASONS[1]} />
+          </div>
+          <div className="flex-1" />
+          <div className="flex w-[24%] min-w-[230px] flex-col justify-between gap-6">
+            <ReasonCard reason={REASONS[2]} />
+            <ReasonCard reason={REASONS[3]} />
           </div>
         </div>
+      </div>
 
-        {/* Mobile Carousel Pagination Indicator Dots */}
-        <div className="flex lg:hidden items-center justify-center gap-2 mt-4">
-          {REASONS.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => scrollToCard(idx)}
-              className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                activeDot === idx
-                  ? 'bg-[#641623] w-5'
-                  : 'w-2.5 border-[1.8px] border-[#641623]/50 bg-transparent'
-              }`}
-              aria-label={`Why choose slide ${idx + 1}`}
-            />
+      {/* ---------- Mobile / tablet: artwork banner + stacked 3D cards ---------- */}
+      <div className="lg:hidden">
+        <picture className="block w-full">
+          <source srcSet="/stories/why-choose-knotsnco.webp" type="image/webp" />
+          <img
+            src="/stories/why-choose-knotsnco.png"
+            alt="Why choose Knotsnco — a hand-crocheted sunflower bouquet."
+            width={1920}
+            height={1250}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="block h-auto w-full"
+          />
+        </picture>
+        <div className="mx-auto grid max-w-[560px] grid-cols-1 gap-5 px-5 pb-14 pt-8 sm:grid-cols-2">
+          {REASONS.map((reason) => (
+            <ReasonCard key={reason.number} reason={reason} />
           ))}
         </div>
       </div>
