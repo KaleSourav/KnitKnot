@@ -13,7 +13,6 @@ import { Header } from './components/Header';
 import { HeroBanner } from './components/HeroBanner';
 import { CategoriesSection } from './components/CategoriesSection';
 import { BestsellersSection } from './components/BestsellersSection';
-import { ShopTheOccasionSection } from './components/ShopTheOccasionSection';
 import { OurStorySection } from './components/OurStorySection';
 import { BehindTheStitchesPage } from './components/BehindTheStitchesPage';
 import { ReelsSection } from './components/ReelsSection';
@@ -486,6 +485,7 @@ function AppInner() {
                   const targetCat = CATEGORY_MAP[id] || id;
                   navigateTo('shop', targetCat);
                 }}
+                onOccasionSelect={() => navigateTo('shop', 'all')}
               />
             </ScrollReveal>
 
@@ -509,14 +509,7 @@ function AppInner() {
               <BouquetBarSection onEnterBouquetBar={() => navigateTo('bouquet-builder')} />
             </ScrollReveal>
 
-            {/* Shop The Occasion Section (Top Stitch with Smiling Flower, 5 Occasion Cards with Hover Crossfade) */}
-            <ScrollReveal id="section-occasions" yOffset={24} duration={0.45}>
-              <ShopTheOccasionSection
-                onOccasionClick={() => navigateTo('shop', 'all')}
-              />
-            </ScrollReveal>
-
-            {/* Knotty Dash – The Bloom Run (Exact Interactive Front Screen Below Shop The Occasion) */}
+            {/* Knotty Dash – The Bloom Run */}
             <ScrollReveal id="section-knotty-dash" yOffset={24} duration={0.45}>
               <KnottyDashSection
                 onEnterGame={(autoStart) =>

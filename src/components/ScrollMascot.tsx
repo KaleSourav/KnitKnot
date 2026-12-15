@@ -23,7 +23,7 @@ const HOME_SCENES: MascotScene[] = [
   { id: 'section-hero', pose: 'welcome', caption: 'welcome!', showHeart: true },
   { id: 'section-categories', pose: 'point-up-left', caption: 'pick a category', actionLabel: 'shop all' },
   { id: 'section-bestsellers', pose: 'excited-point', caption: 'crowd favs!', showHeart: true },
-  { id: 'section-occasions', pose: 'profile-flower', caption: 'gift a bloom' },
+  { id: 'section-make-your-bouquet', pose: 'profile-flower', caption: 'custom bouquet!' },
   { id: 'section-knotty-dash', pose: 'excited-point', caption: "let's play!", showHeart: true },
   { id: 'section-story', pose: 'heart-blush', caption: 'by 200+ dadis', showHeart: true },
   { id: 'section-reels', pose: 'wink-point', caption: 'studio reels' },
