@@ -78,7 +78,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
 
       {/* ── Dialog Card matching Annie's "Where's the love going?" (media_1794989621305_04e4230d.jpg) ── */}
       <div
-        className="relative w-full max-w-3xl rounded-[36px] bg-[#FBF8CF] border border-[#641623]/20 shadow-[0_25px_60px_rgba(0,0,0,0.3)] font-body z-10 animate-scaleIn overflow-hidden max-h-[92vh] flex flex-col md:flex-row"
+        className="relative w-full max-w-3xl rounded-[36px] bg-[#FBF8CF] border border-[#641623]/20 shadow-[0_25px_60px_rgba(0,0,0,0.3)] font-ui z-10 animate-scaleIn overflow-hidden max-h-[92vh] flex flex-col md:flex-row"
         role="dialog"
         aria-modal="true"
       >
@@ -169,7 +169,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
                 style={{ bottom: '185px', left: 'calc(50% + 28px)' }}
               >
                 <div className="bg-[#FFFDF9] border-2 border-[#811B2B] rounded-lg px-2.5 py-1.5 w-[90px] shadow-md">
-                  <p className="font-script text-[10px] text-[#811B2B] leading-tight truncate">
+                  <p className="font-handwritten text-[10px] text-[#811B2B] leading-tight truncate">
                     "{note.message}"
                   </p>
                   <div className="flex items-center justify-between text-[7px] text-[#811B2B]/70 font-mono mt-0.5">
@@ -218,7 +218,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
           </div>
 
           <div className="text-center mt-1">
-            <span className="font-body font-black text-xs text-[#811B2B]">
+            <span className="font-ui font-black text-xs text-[#811B2B]">
               {totalStems} {totalStems === 1 ? 'Handmade Bloom' : 'Handmade Blooms'}
             </span>
             <span className="text-[10px] text-[#641623]/70 block">
@@ -236,14 +236,14 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
                 alt="knotsnco."
                 className="h-5 sm:h-5.5 w-auto object-contain select-none"
               />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-body">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-ui">
                 • Flower Boutique
               </span>
             </div>
-            <h3 className="font-body font-black text-2xl sm:text-[26px] text-[#641623] tracking-tight leading-tight">
+            <h3 className="font-ui font-black text-2xl sm:text-[26px] text-[#641623] tracking-tight leading-tight">
               Where’s the love going?
             </h3>
-            <p className="font-body text-xs text-[#641623]/70 mt-0.5 inline-flex items-center gap-1 flex-wrap">
+            <p className="font-ui text-xs text-[#641623]/70 mt-0.5 inline-flex items-center gap-1 flex-wrap">
               <span>Handmade with patience by 200+ artisan daadis in India</span>
               <CrochetHeartIcon className="w-3 h-3 text-[#811B2B]" />
             </p>
@@ -320,7 +320,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
               type="button"
               disabled={isSubmitting}
               onClick={handleConfirmAddToCart}
-              className="w-full py-3.5 px-6 rounded-full font-body font-black text-sm text-white uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg active:scale-95 hover:brightness-110"
+              className="w-full py-3.5 px-6 rounded-full font-ui font-black text-sm text-white uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg active:scale-95 hover:brightness-110"
               style={{
                 background: 'linear-gradient(135deg, #811B2B 0%, #641623 100%)',
               }}

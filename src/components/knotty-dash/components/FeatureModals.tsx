@@ -90,7 +90,7 @@ function ModalHeader({
   return (
     <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 bg-[#811B2B] border-b-2 border-[#F5D76E] shrink-0">
       <div>
-        <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#FFF5CC]">
+        <h2 className="font-rounded text-xl sm:text-2xl font-extrabold text-[#FFF5CC]">
           {title}
         </h2>
         <p className="text-xs sm:text-sm text-[#FFF5CC]/85">{subtitle}</p>
@@ -178,7 +178,7 @@ function LeaderboardContent({
                 key={p.id}
                 type="button"
                 onClick={() => setPeriod(p.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-rounded font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   period === p.id
                     ? 'bg-[#811B2B] text-[#FFF5CC] shadow-sm'
                     : 'text-[#5C111E] hover:text-[#2A161A]'
@@ -227,7 +227,7 @@ function LeaderboardContent({
                       {rank}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-display font-bold text-sm sm:text-base text-[#2A161A] truncate">
+                      <div className="font-rounded font-bold text-sm sm:text-base text-[#2A161A] truncate">
                         {entry.nickname}
                         {entry.isCurrentPlayer && (
                           <span className="ml-2 text-xs font-semibold text-[#811B2B]">(You)</span>
@@ -318,7 +318,7 @@ function MissionsContent({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-rounded font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 tab === t.id
                   ? 'bg-[#811B2B] text-[#FFF5CC]'
                   : 'text-[#5C111E] hover:text-[#2A161A]'
@@ -341,7 +341,7 @@ function MissionsContent({
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display font-bold text-sm sm:text-base text-[#2A161A]">
+                      <span className="font-rounded font-bold text-sm sm:text-base text-[#2A161A]">
                         {m.title}
                       </span>
                       <span className="font-mono-num text-xs font-bold text-[#6C4D53]">
@@ -359,7 +359,7 @@ function MissionsContent({
                     type="button"
                     disabled={!canClaim}
                     onClick={() => onClaimMission(m.id)}
-                    className={`px-4 py-2 rounded-xl text-xs font-display font-bold whitespace-nowrap shrink-0 transition-colors ${
+                    className={`px-4 py-2 rounded-xl text-xs font-rounded font-bold whitespace-nowrap shrink-0 transition-colors ${
                       m.claimed
                         ? 'bg-[#C5E7D4] text-[#2A161A] cursor-default'
                         : canClaim
@@ -395,7 +395,7 @@ function MissionsContent({
                           unlocked ? 'text-[#811B2B]' : 'text-[#6C4D53]/60'
                         }`}
                       />
-                      <h3 className="font-display font-bold text-sm text-[#2A161A]">{ach.title}</h3>
+                      <h3 className="font-rounded font-bold text-sm text-[#2A161A]">{ach.title}</h3>
                     </div>
                     <span className="font-mono-num text-xs font-bold text-[#811B2B] whitespace-nowrap">
                       +{ach.rewardYarn} Yarn
@@ -482,7 +482,7 @@ function CustomizeContent({
               key={s.id}
               type="button"
               onClick={() => setActiveSlot(s.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-rounded font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 activeSlot === s.id
                   ? 'bg-[#811B2B] text-[#FFF5CC] shadow-sm'
                   : 'text-[#5C111E] hover:bg-[#F5D76E]/50 hover:text-[#2A161A]'
@@ -519,7 +519,7 @@ function CustomizeContent({
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-display font-bold text-sm text-[#2A161A] truncate">
+                    <div className="font-rounded font-bold text-sm text-[#2A161A] truncate">
                       {item.name}
                     </div>
                     <p className="text-xs text-[#6C4D53] line-clamp-2">{item.description}</p>
@@ -530,7 +530,7 @@ function CustomizeContent({
                   type="button"
                   disabled={!unlocked && !canAfford}
                   onClick={() => onSelectCosmetic(item.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-display font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-rounded font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
                     equipped
                       ? 'bg-[#C5E7D4] text-[#2A161A] cursor-default'
                       : unlocked
@@ -593,7 +593,7 @@ function HowToPlayContent({ onClose }: { onClose: () => void }) {
             />
           </div>
           <div className="text-sm text-[#2A161A] space-y-1.5">
-            <div className="font-display font-bold text-base text-[#811B2B]">
+            <div className="font-rounded font-bold text-base text-[#811B2B]">
               Controls (Desktop & Mobile)
             </div>
             <p className="text-xs sm:text-sm text-[#6C4D53]">
@@ -607,7 +607,7 @@ function HowToPlayContent({ onClose }: { onClose: () => void }) {
 
         {/* Scoring Guide */}
         <div>
-          <h3 className="font-display font-bold text-base text-[#811B2B] mb-2">
+          <h3 className="font-rounded font-bold text-base text-[#811B2B] mb-2">
             Collectibles & Scoring
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
@@ -640,7 +640,7 @@ function HowToPlayContent({ onClose }: { onClose: () => void }) {
 
         {/* Power-Ups */}
         <div>
-          <h3 className="font-display font-bold text-base text-[#811B2B] mb-2">Power-Ups</h3>
+          <h3 className="font-rounded font-bold text-base text-[#811B2B] mb-2">Power-Ups</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {powerUps.map((p) => {
               const spec = POWERUP_SPECS[p];
@@ -651,7 +651,7 @@ function HowToPlayContent({ onClose }: { onClose: () => void }) {
                 >
                   <PowerUpIcon type={p} className="w-6 h-6 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-display font-bold text-xs sm:text-sm text-[#2A161A]">
+                    <div className="font-rounded font-bold text-xs sm:text-sm text-[#2A161A]">
                       {spec.name}
                     </div>
                     <p className="text-xs text-[#6C4D53]">{spec.description}</p>
@@ -664,7 +664,7 @@ function HowToPlayContent({ onClose }: { onClose: () => void }) {
 
         {/* 4 Worlds */}
         <div>
-          <h3 className="font-display font-bold text-base text-[#811B2B] mb-2">
+          <h3 className="font-rounded font-bold text-base text-[#811B2B] mb-2">
             Four Connected Crochet Worlds
           </h3>
           <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -675,7 +675,7 @@ function HowToPlayContent({ onClose }: { onClose: () => void }) {
               >
                 <div className="h-2.5 w-full" style={{ backgroundColor: w.skyColor }} />
                 <div className="p-2.5">
-                  <div className="font-display font-bold text-[#2A161A]">
+                  <div className="font-rounded font-bold text-[#2A161A]">
                     {w.id + 1}. {w.name}
                   </div>
                   <div className="text-[#6C4D53] mt-0.5">{w.subtitle}</div>

@@ -127,11 +127,11 @@ export const ShopTheOccasionSection: React.FC<ShopTheOccasionSectionProps> = ({
   };
 
   return (
-    <section className="w-full bg-[#FBF8CF] pt-8 pb-10 sm:pt-12 sm:pb-14 overflow-hidden font-body">
+    <section className="w-full bg-[#FBF8CF] pt-8 pb-10 sm:pt-12 sm:pb-14 overflow-hidden font-ui">
       <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}
         <div className="flex items-center justify-center mb-5 sm:mb-7 text-center">
-          <h2 className="font-display font-bold text-[clamp(1.75rem,1.2rem+2vw,2.75rem)] text-[#641623] tracking-[-0.02em] leading-[1.05]">
+          <h2 className="font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B] leading-[1.15]">
             <span>shop </span>
             <span className="font-script text-[1.25em] text-[#811B2B] font-bold lowercase px-1 inline-block -rotate-2">the</span>
             <span> occasion</span>
@@ -199,7 +199,7 @@ export const ShopTheOccasionSection: React.FC<ShopTheOccasionSectionProps> = ({
                     {/* Cute Occasion Floating Badge in Top-Right Corner */}
                     <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 bg-white/95 backdrop-blur-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-[#641623]/15 shadow-sm flex items-center gap-1.5 transition-transform duration-300 group-hover:scale-105 group-hover:bg-white">
                       <span className="scale-90 sm:scale-100">{item.badgeIcon}</span>
-                      <span className="font-body text-[10px] sm:text-[11px] font-semibold text-[#641623] tracking-[0.05em] uppercase">
+                      <span className="font-label text-[10px] sm:text-[11px] font-medium text-[#641623] tracking-[0.08em] uppercase">
                         {item.badgeLabel}
                       </span>
                     </div>
@@ -208,7 +208,7 @@ export const ShopTheOccasionSection: React.FC<ShopTheOccasionSectionProps> = ({
                   {/* Bottom Occasion Pill Banner */}
                   <div className="w-full p-2.5 sm:p-3.5 flex justify-center items-center bg-[#FAF2E8]">
                     <div className="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-full bg-[#FFFDF9] group-hover:bg-[#F7BE44] border-[1.8px] sm:border-2 border-[#641623]/25 group-hover:border-[#641623] shadow-sm flex items-center justify-center gap-1.5 transition-all duration-300">
-                      <span className="font-mali font-bold text-xs sm:text-sm text-[#641623] capitalize tracking-wide leading-none pt-0.5 whitespace-nowrap">
+                      <span className="font-rounded font-semibold text-xs sm:text-sm text-[#641623] capitalize tracking-wide leading-none pt-0.5 whitespace-nowrap">
                         {item.title}
                       </span>
                       {/* Animated Arrow on Hover */}

@@ -294,7 +294,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
   };
 
   return (
-    <div className="relative z-10 w-full bg-[#FBF8CF] min-h-screen font-body select-none overflow-x-hidden">
+    <div className="relative z-10 w-full bg-[#FBF8CF] min-h-screen font-ui select-none overflow-x-hidden">
       {/* =========================================================================
           1. TOP BREADCRUMBS & NAVIGATION (cleared below Header floating nav)
           ========================================================================= */}
@@ -345,12 +345,12 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
             />
 
             <div className="relative z-10 max-w-2xl px-8 lg:px-12 py-12 lg:py-14 text-left flex flex-col items-start">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE24A]/80 border border-[#641623]/25 text-[#641623] font-body text-xs font-semibold tracking-[0.12em] uppercase mb-4 shadow-2xs">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE24A]/80 border border-[#641623]/25 text-[#641623] font-label text-xs font-medium tracking-[0.08em] uppercase mb-4 shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
                 <span>BULK, WEDDING &amp; CORPORATE GIFTING</span>
               </div>
 
-              <h1 className="font-display text-4xl lg:text-5xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-3.5">
+              <h1 className="font-editorial text-4xl lg:text-5xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-3.5">
                 <span>meaningful gifts crafted </span>
                 <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
                   to keep forever
@@ -411,11 +411,11 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
             </div>
 
             <div className="px-5 py-6 text-center bg-gradient-to-b from-[#FFFDF5] to-[#FFF6DA]">
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFE24A]/75 border border-[#641623]/20 text-[#641623] font-body text-[11px] font-semibold tracking-[0.12em] uppercase mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFE24A]/75 border border-[#641623]/20 text-[#641623] font-label text-[11px] font-medium tracking-[0.08em] uppercase mb-3">
                 <span>BULK, WEDDING &amp; CORPORATE GIFTING</span>
               </div>
 
-              <h1 className="font-display text-[28px] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-2.5">
+              <h1 className="font-editorial text-[28px] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-2.5">
                 <span>meaningful gifts crafted </span>
                 <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
                   to keep forever
@@ -463,7 +463,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Tailored Colours &amp; Wraps</h3>
+              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Tailored Colours &amp; Wraps</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
                 Pick yarn shades, bouquet wraps, ribbon tones, and custom gift notes that match your company or celebration theme.
               </p>
@@ -475,7 +475,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <Coins className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Flexible Bulk Pricing</h3>
+              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Flexible Bulk Pricing</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
                 Share your product idea, quantity, and budget range — we curate practical gifting options and volume pricing.
               </p>
@@ -487,7 +487,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <PackageCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Handmade, Not Mass-Made</h3>
+              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Handmade, Not Mass-Made</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
                 Crocheted stitch by stitch with soft cotton yarn by our women artisan community, packed ready to gift.
               </p>
@@ -499,7 +499,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm sm:text-base text-[#641623]">Planned Pan-India Delivery</h3>
+              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Planned Pan-India Delivery</h3>
               <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
                 Confirmed crafting lead times and tracked delivery across serviceable Indian pin codes, bulk or multi-address.
               </p>
@@ -540,7 +540,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
               <span className="text-xs font-bold uppercase tracking-wider text-[#811B2B] bg-[#FFF5CC] px-3 py-1 rounded-full border border-[#811B2B]/20">
                 CHOOSE AN OCCASION
               </span>
-              <h2 className="font-body text-2xl sm:text-3xl lg:text-4xl font-bold text-[#641623] mt-2 tracking-tight">
+              <h2 className="font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] mt-2 leading-[1.15]">
                 Curated Hampers &amp; Custom Swag
               </h2>
               <p className="text-xs sm:text-sm text-[#2D2424]/75 mt-1.5">
@@ -593,7 +593,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   >
                     <activeOccasion.icon className="w-4 h-4 text-[#811B2B]" />
                   </div>
-                  <h3 className="font-bold text-base sm:text-lg text-[#641623]">
+                  <h3 className="font-ui font-bold text-base sm:text-lg text-[#641623]">
                     {activeOccasion.name}
                   </h3>
                 </div>
@@ -688,7 +688,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 <Clock className="w-3 h-3 text-[#811B2B]" />
                 <span>Tailor-Made Options &amp; Timelines</span>
               </div>
-              <h3 className="font-body text-2xl sm:text-3xl font-bold text-[#641623] tracking-tight">
+              <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#6E122B] tracking-[-0.02em]">
                 Request a Custom Quote
               </h3>
               <p className="text-xs sm:text-sm text-[#2D2424]/70 mt-1">
@@ -701,7 +701,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 <div className="w-16 h-16 rounded-full bg-[#DEEEF5] border-2 border-[#811B2B] flex items-center justify-center text-[#811B2B] mb-4 shadow-sm animate-bounce">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h4 className="font-body text-2xl font-bold text-[#641623] mb-2">
+                <h4 className="font-ui text-2xl font-bold text-[#641623] mb-2">
                   Quote Request Received!
                 </h4>
                 <p className="text-xs sm:text-sm text-[#2D2424]/80 max-w-sm mb-4 leading-relaxed">
@@ -732,7 +732,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   <div>
                     <label
                       htmlFor="b2b-name"
-                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                      className="block font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-1.5"
                     >
                       Your Name *
                     </label>
@@ -745,7 +745,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                         placeholder="e.g. Shreya Verma"
                         value={formData.name}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-ui text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                       />
                       <User className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -754,7 +754,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   <div>
                     <label
                       htmlFor="b2b-email"
-                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                      className="block font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-1.5"
                     >
                       Work Email *
                     </label>
@@ -767,7 +767,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                         placeholder="shreya@company.com"
                         value={formData.email}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-ui text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                       />
                       <Mail className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -779,7 +779,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   <div>
                     <label
                       htmlFor="b2b-company"
-                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                      className="block font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-1.5"
                     >
                       Company / Brand Name *
                     </label>
@@ -792,7 +792,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                         placeholder="e.g. Razorpay, Swiggy"
                         value={formData.company}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-ui text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                       />
                       <Building className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -801,7 +801,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                   <div>
                     <label
                       htmlFor="b2b-phone"
-                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                      className="block font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-1.5"
                     >
                       Phone / WhatsApp
                     </label>
@@ -813,7 +813,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                         placeholder="+91 98765 43210"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-ui text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                       />
                       <Phone className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -822,7 +822,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
 
                 {/* Estimated Quantity Preset Pills */}
                 <div>
-                  <label className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5">
+                  <label className="block font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-1.5">
                     Estimated Quantity
                   </label>
                   <div className="flex items-center gap-2 flex-wrap mb-2">
@@ -849,7 +849,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                       placeholder="e.g. 150 pcs"
                       value={formData.quantity}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-ui text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                     />
                     <Package className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -859,7 +859,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 <div>
                   <label
                     htmlFor="b2b-details"
-                    className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                    className="block font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-1.5"
                   >
                     Tell Us About Your Gifting
                   </label>
@@ -871,7 +871,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                       placeholder="Occasion, target delivery date, branding ideas, custom flower preference, or multi-address shipping..."
                       value={formData.details}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors resize-none"
+                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-ui text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors resize-none"
                     />
                     <MessageSquare className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-4 pointer-events-none" />
                   </div>
@@ -881,7 +881,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full py-4 rounded-2xl bg-[#811B2B] text-white font-body font-black text-base sm:text-lg uppercase tracking-wider hover:bg-[#641623] transition-all duration-200 cursor-pointer shadow-[0_6px_20px_rgba(129,27,43,0.3)] hover:shadow-[0_8px_24px_rgba(129,27,43,0.4)] active:scale-[0.99] flex items-center justify-center gap-2 group disabled:opacity-75 disabled:cursor-not-allowed"
+                  className="w-full py-4 rounded-2xl bg-[#811B2B] text-white font-ui font-semibold text-base sm:text-lg uppercase tracking-[0.05em] hover:bg-[#641623] transition-all duration-200 cursor-pointer shadow-[0_6px_20px_rgba(129,27,43,0.3)] hover:shadow-[0_8px_24px_rgba(129,27,43,0.4)] active:scale-[0.99] flex items-center justify-center gap-2 group disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {status === 'submitting' ? (
                     <>
@@ -916,7 +916,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
             <span className="text-xs font-bold uppercase tracking-wider text-[#811B2B] bg-[#FFF5CC] px-3 py-1 rounded-full border border-[#811B2B]/20">
               FREQUENTLY ASKED QUESTIONS
             </span>
-            <h2 className="font-body text-2xl sm:text-3xl font-bold text-[#641623] mt-2">
+            <h2 className="font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] mt-2 leading-[1.15]">
               Everything You Need to Know
             </h2>
           </div>

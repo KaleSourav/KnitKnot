@@ -149,7 +149,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       {/* 2. Slide-Over Panel */}
       <aside
         data-testid="cart-drawer"
-        className="relative w-full max-w-md knots-cart-bg text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-body z-10 transition-transform duration-300 ease-out transform translate-x-0"
+        className="relative w-full max-w-md knots-cart-bg text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-ui z-10 transition-transform duration-300 ease-out transform translate-x-0"
         aria-label="Shopping Cart Drawer"
       >
         {/* Floating decorative daisy accents */}
@@ -162,7 +162,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           className="relative px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#641623]/12 bg-gradient-to-r from-[#FFFDF8] to-[#FFF5CC] shrink-0 flex items-center justify-between"
         >
           <div className="flex items-center gap-2">
-            <h2 className="font-bold text-base sm:text-lg text-[#641623] flex items-center gap-1.5">
+            <h2 className="font-ui font-semibold text-base sm:text-lg text-[#641623] flex items-center gap-1.5">
               <span>Your Bag</span>
               <CrochetHeartIcon className="w-4 h-4 text-[#811B2B]/80 animate-heartPop" />
             </h2>
@@ -218,7 +218,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="w-16 h-16 rounded-full bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center mb-3">
                 <YarnSpoolIcon className="w-8 h-8 text-[#641623]/75" />
               </div>
-              <h3 className="font-bold text-base sm:text-lg mb-1">Your bag is empty</h3>
+              <h3 className="font-handwritten font-semibold text-[23px] mb-1">Your bag is empty</h3>
               <p className="text-xs text-[#2D2424]/70 max-w-xs mb-4">
                 Fill it with everlasting handmade bouquets, keychains, and adorable plushies!
               </p>
@@ -594,7 +594,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
                 <span className="absolute top-0 left-0 h-full w-1/3 bg-white/20 blur-[2px] animate-cartShimmer" />
               </span>
-              <span className="relative flex items-center gap-2 font-body font-semibold uppercase tracking-[0.05em]">
+              <span className="relative flex items-center gap-2 font-ui font-semibold uppercase tracking-[0.05em]">
                 <CrochetHeartIcon className="w-4 h-4" />
                 <span>CHECKOUT • ₹{cartTotal.toLocaleString('en-IN')}</span>
                 <svg

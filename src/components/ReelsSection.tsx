@@ -212,7 +212,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
         {/* Header: "from our community ♡" + @knotsnco._ */}
         <div className="flex items-center justify-between gap-2.5 mb-5 sm:mb-8">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-            <h2 className="font-groovy text-[clamp(1.15rem,0.65rem+2.1vw,2.6rem)] font-normal text-[#641623] tracking-[0.01em] leading-tight whitespace-nowrap">
+            <h2 className="font-groovy text-[clamp(1.35rem,0.75rem+2.2vw,2.6rem)] font-normal text-[#7D1935] tracking-[0.01em] leading-tight whitespace-nowrap">
               from <span className="text-[#811B2B]">our</span> community
             </h2>
             <svg
@@ -260,7 +260,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
             <div className="relative flex flex-col leading-none">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block w-2 h-2 rounded-full bg-white animate-livePulse flex-shrink-0" />
-                <span className="font-body font-semibold tracking-[0.05em] text-xs sm:text-sm uppercase whitespace-nowrap">
+                <span className="font-ui font-semibold tracking-[0.05em] text-xs sm:text-sm uppercase whitespace-nowrap">
                   Follow us
                 </span>
               </span>
@@ -443,7 +443,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                       className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg object-cover bg-[#FBF8CF] flex-shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-script text-[15px] sm:text-base font-bold text-[#641623] truncate leading-tight">
+                      <p className="font-handwritten text-[19px] sm:text-[21px] font-semibold text-[#641623] truncate leading-tight">
                         {cardTitle}
                       </p>
                       <p className="text-[11px] sm:text-xs text-[#2D2424]/75 font-medium truncate mt-0.5">
@@ -459,7 +459,7 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
                         e.stopPropagation();
                         handleReelNavigate(reel);
                       }}
-                      className="inline-flex items-center gap-0.5 px-3 py-1.5 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FFFDF8] font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.05em] flex-shrink-0 shadow-xs active:scale-95 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-0.5 px-3 py-1.5 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FFFDF8] font-ui text-[11px] sm:text-xs font-semibold uppercase tracking-[0.05em] flex-shrink-0 shadow-xs active:scale-95 transition-all cursor-pointer"
                     >
                       <span>{reel.ctaLabel}</span>
                       <ArrowUpRight className="w-3 h-3" aria-hidden="true" />

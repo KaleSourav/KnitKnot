@@ -70,7 +70,7 @@ export const GiftNoteModal: React.FC<GiftNoteModalProps> = ({
 
       {/* Pink Modal Dialog (Petal Post Reference Style) */}
       <div
-        className="relative w-full max-w-md sm:max-w-lg rounded-[36px] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.25)] font-body z-10 animate-scaleIn border border-white/60"
+        className="relative w-full max-w-md sm:max-w-lg rounded-[36px] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.25)] font-ui z-10 animate-scaleIn border border-white/60"
         style={{
           background: 'linear-gradient(to bottom, #FCE7F3 0%, #FBCFE8 100%)',
         }}
@@ -95,14 +95,14 @@ export const GiftNoteModal: React.FC<GiftNoteModalProps> = ({
               alt="knotsnco."
               className="h-5 w-auto object-contain select-none"
             />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-body">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-ui">
               • Stationery &amp; Notes
             </span>
           </div>
-          <h3 className="font-body font-black text-xl sm:text-2xl text-[#811B2B] tracking-tight">
+          <h3 className="font-ui font-black text-xl sm:text-2xl text-[#811B2B] tracking-tight">
             A little note. A lot of love.
           </h3>
-          <p className="font-body text-xs sm:text-[13px] text-[#811B2B]/75 mt-0.5">
+          <p className="font-ui text-xs sm:text-[13px] text-[#811B2B]/75 mt-0.5">
             Write on the card with your pen, or type below.
           </p>
         </div>
@@ -114,7 +114,7 @@ export const GiftNoteModal: React.FC<GiftNoteModalProps> = ({
 
           {/* Top recipient greeting */}
           <div className="relative z-10 flex justify-between items-center text-xs">
-            <span className="font-body font-bold text-[#811B2B] inline-flex items-center gap-1">
+            <span className="font-ui font-bold text-[#811B2B] inline-flex items-center gap-1">
               {recipient ? (
                 `For: ${recipient}`
               ) : (
@@ -129,14 +129,14 @@ export const GiftNoteModal: React.FC<GiftNoteModalProps> = ({
 
           {/* Customer's handwritten message */}
           <div className="relative z-10 my-auto py-2">
-            <p className="font-script text-2xl sm:text-3xl text-[#811B2B] leading-relaxed drop-shadow-xs italic">
+            <p className="font-handwritten text-2xl sm:text-3xl text-[#811B2B] leading-relaxed drop-shadow-xs italic">
               {message || 'Love Annie'}
             </p>
           </div>
 
           {/* Sender sign-off */}
           <div className="relative z-10 text-right">
-            <span className="font-script text-base text-[#811B2B]/80 italic">
+            <span className="font-handwritten text-base text-[#811B2B]/80 italic">
               {sender ? `— ${sender}` : 'xoxo'}
             </span>
           </div>
@@ -176,7 +176,7 @@ export const GiftNoteModal: React.FC<GiftNoteModalProps> = ({
             <button
               type="button"
               onClick={handleTuckIn}
-              className="px-5 py-2.5 rounded-full bg-[#3D2529] hover:bg-[#231518] text-white font-body font-bold text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 rounded-full bg-[#3D2529] hover:bg-[#231518] text-white font-ui font-bold text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer whitespace-nowrap"
             >
               Tuck it in →
             </button>

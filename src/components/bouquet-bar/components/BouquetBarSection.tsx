@@ -177,12 +177,12 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
           {/* Left Column: Clean Editorial Hierarchy & CTA */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            <p className="font-body text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-[#641623]/75 mb-2.5 sm:mb-3.5">
+            <p className="font-label text-[11px] sm:text-xs font-medium tracking-[0.08em] uppercase text-[#641623]/75 mb-2.5 sm:mb-3.5">
               THE BOUQUET BAR
             </p>
 
             <h2
-              className="font-lobster font-bold text-[clamp(2.65rem,1.95rem+3.2vw,4.6rem)] text-[#7C1429] leading-[1.06] tracking-[-0.025em]"
+              className="font-script font-bold text-[clamp(2.65rem,1.95rem+3.2vw,4.6rem)] text-[#7C1429] leading-[1.06] tracking-[-0.025em]"
               style={{ textWrap: 'balance' }}
             >
               The
@@ -207,7 +207,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
                 onClick={() => onEnterBouquetBar('All Flowers')}
                 className="group inline-flex items-center gap-3 pl-6 sm:pl-7 pr-2.5 sm:pr-3 py-2.5 sm:py-3 rounded-full bg-[#641623] text-[#FBF8CF] border-2 border-[#3E0812] shadow-[4px_4px_0_#FBE79C] hover:bg-[#7C1429] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#FBE79C] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_#FBE79C] transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#641623] whitespace-nowrap"
               >
-                <span className="font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.05em]">
+                <span className="font-ui text-xs sm:text-sm font-semibold uppercase tracking-[0.05em]">
                   Build Your Bouquet
                 </span>
                 <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FBE79C] text-[#641623] flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:translate-x-0.5">
@@ -351,7 +351,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
 
             {/* Interactive Wrap Preview Controls below Cart */}
             <div className="mt-1 sm:mt-2 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-full bg-[#FFFEF8]/95 border border-[#641623]/18 shadow-sm">
-              <span className="font-body text-xs sm:text-[13px] font-semibold text-[#641623]">
+              <span className="font-ui text-xs sm:text-[13px] font-semibold text-[#641623]">
                 Preview wrap:
               </span>
               <div
@@ -388,7 +388,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
 
       {/* Quiet Editorial Bottom Strip */}
       <div className="w-full bg-[#E3F2F6]/60 border-t border-[#641623]/12 py-3 sm:py-3.5 px-4 text-center">
-        <p className="font-body text-xs sm:text-sm font-medium text-[#641623]/80 tracking-wide">
+        <p className="font-ui text-xs sm:text-sm font-medium text-[#641623]/80 tracking-wide">
           Made by hand. Wrapped forever. &#9825;
         </p>
       </div>

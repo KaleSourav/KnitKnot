@@ -478,13 +478,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // Empty cart state when directly visiting #/checkout without items
   if (!isLoading && activeItems.length === 0) {
     return (
-      <section className="min-h-[82vh] bg-[#FBF8CF] text-[#2D2424] font-body flex flex-col">
+      <section className="min-h-[82vh] bg-[#FBF8CF] text-[#2D2424] font-ui flex flex-col">
         {renderCheckoutHeader()}
         <div className="flex-1 max-w-lg mx-auto px-4 py-16 flex flex-col items-center justify-center text-center">
           <div className="w-16 h-16 rounded-3xl bg-[#FFFDF8] border border-[#641623]/15 flex items-center justify-center text-[#641623] shadow-xs mb-4">
             <ShoppingBag className="w-8 h-8" strokeWidth={2} />
           </div>
-          <h1 className="text-2xl font-bold text-[#641623]">Your bag is empty</h1>
+          <h1 className="font-editorial text-2xl font-bold text-[#6E122B] tracking-[-0.02em]">Your bag is empty</h1>
           <p className="text-sm text-[#2D2424]/75 mt-1.5 mb-6">
             Add handcrafted crochet blooms, plushies, or keychains to begin your checkout.
           </p>
@@ -708,7 +708,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   return (
     <section
       data-testid="checkout-page"
-      className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] font-body pb-24 lg:pb-14"
+      className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] font-ui pb-24 lg:pb-14"
     >
       {renderCheckoutHeader()}
 
@@ -716,10 +716,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         {/* Page Heading */}
         <div className="mb-5 sm:mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <p className="font-body text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]/80">
+            <p className="font-label text-xs font-medium uppercase tracking-[0.08em] text-[#811B2B]/80">
               Final Step Before Payment
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mt-0.5">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mt-0.5">
               Complete Your Handmade Order
             </h1>
           </div>
@@ -790,7 +790,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             {/* Section 1: Contact Information */}
             <div className="bg-[#FFFDF8] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#641623]/12 shadow-xs space-y-4">
               <div className="border-b border-[#641623]/10 pb-3 flex items-center justify-between">
-                <h2 className="font-bold text-base sm:text-lg text-[#641623]">
+                <h2 className="font-ui font-bold text-base sm:text-lg text-[#641623]">
                   1. Contact Details
                 </h2>
                 <span className="text-xs font-semibold text-[#641623]/65">
@@ -865,7 +865,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             {/* Section 2: Delivery Address */}
             <div className="bg-[#FFFDF8] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#641623]/12 shadow-xs space-y-4">
               <div className="border-b border-[#641623]/10 pb-3 flex items-center justify-between">
-                <h2 className="font-bold text-base sm:text-lg text-[#641623] flex items-center gap-2">
+                <h2 className="font-ui font-bold text-base sm:text-lg text-[#641623] flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#811B2B]" />
                   <span>2. Delivery Address</span>
                 </h2>
@@ -963,7 +963,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
             {/* Section 3: Transparent Shipping & Dispatch */}
             <div className="bg-[#FFFDF8] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#641623]/12 shadow-xs space-y-3">
-              <h2 className="font-bold text-base sm:text-lg text-[#641623] flex items-center gap-2">
+              <h2 className="font-ui font-bold text-base sm:text-lg text-[#641623] flex items-center gap-2">
                 <Truck className="w-4 h-4 text-[#811B2B]" />
                 <span>3. Delivery Method</span>
               </h2>
@@ -992,7 +992,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             {/* Section 4: Payment Gateway Clarity Card */}
             <div className="bg-[#FFFDF8] p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-[#641623]/12 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-bold text-base sm:text-lg text-[#641623] flex items-center gap-2">
+                <h2 className="font-ui font-bold text-base sm:text-lg text-[#641623] flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-[#811B2B]" />
                   <span>4. Secure Payment via Razorpay</span>
                 </h2>
@@ -1048,7 +1048,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           <aside className="hidden lg:block lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <div className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#641623]/14 shadow-sm space-y-5">
               <div className="flex items-center justify-between border-b border-[#641623]/10 pb-3">
-                <h2 className="font-bold text-lg text-[#641623]">
+                <h2 className="font-ui font-bold text-lg text-[#641623]">
                   Order Summary ({totalQty} {totalQty === 1 ? 'item' : 'items'})
                 </h2>
                 <button

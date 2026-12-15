@@ -70,7 +70,7 @@ export const RibbonSelector: React.FC<RibbonSelectorProps> = ({
                 </div>
 
                 <span
-                  className={`relative z-10 text-[9px] xl:text-[9.5px] font-sans leading-tight truncate max-w-full ${
+                  className={`relative z-10 text-[9px] xl:text-[9.5px] font-ui leading-tight truncate max-w-full ${
                     isSelected
                       ? 'font-bold text-[#6E1022]'
                       : 'font-semibold text-[#4E1B28]'
@@ -100,7 +100,7 @@ export const RibbonSelector: React.FC<RibbonSelectorProps> = ({
     <div className="w-full">
       <div className="flex items-start justify-between gap-2 mb-3">
         <div>
-          <h3 className="font-display text-lg font-bold text-[#811B2B]">
+          <h3 className="font-rounded text-lg font-bold text-[#811B2B]">
             The Finishing Touch
           </h3>
           <p className="text-xs text-[#5E3841]">
@@ -149,7 +149,7 @@ export const RibbonSelector: React.FC<RibbonSelectorProps> = ({
                 <RibbonBowArt ribbon={ribbon} className="w-16 h-14" />
               </div>
 
-              <span className="mt-1 text-[11px] font-display font-semibold text-[#3B1820] leading-tight">
+              <span className="mt-1 text-[11px] font-rounded font-semibold text-[#3B1820] leading-tight">
                 {ribbon.shortName}
               </span>
             </button>

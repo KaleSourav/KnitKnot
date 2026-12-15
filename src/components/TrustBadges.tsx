@@ -53,7 +53,7 @@ export const TrustBadges: React.FC = () => {
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                 </svg>
               </div>
-              <p className="font-body font-bold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
+              <p className="font-ui font-semibold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
                 handmade
                 <br />
                 with love
@@ -84,7 +84,7 @@ export const TrustBadges: React.FC = () => {
                   <path d="M 27 5 Q 29 3 27 2" />
                 </svg>
               </div>
-              <p className="font-body font-bold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
+              <p className="font-ui font-semibold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
                 made by
                 <br />
                 dadis in surat
@@ -111,7 +111,7 @@ export const TrustBadges: React.FC = () => {
                   <path d="M 14 17 C 8 13 6 7 9 5 C 13 5 18 9 16 16 Z" />
                 </svg>
               </div>
-              <p className="font-body font-bold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
+              <p className="font-ui font-semibold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
                 sustainable
                 <br />
                 yarn & materials
@@ -140,7 +140,7 @@ export const TrustBadges: React.FC = () => {
                   <path d="M 16 9 C 19 4 24 4 23 7 C 22 9 18 9 16 9 Z" />
                 </svg>
               </div>
-              <p className="font-body font-bold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
+              <p className="font-ui font-semibold text-xs sm:text-base md:text-lg text-[#641623] leading-snug">
                 perfect
                 <br />
                 for gifting

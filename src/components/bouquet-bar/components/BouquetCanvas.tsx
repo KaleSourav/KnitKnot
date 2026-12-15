@@ -178,7 +178,7 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
             aria-hidden="true"
             className="absolute inset-x-4 top-1 z-70 flex justify-center pointer-events-none"
           >
-            <span className="px-3 py-1 rounded-full bg-[#FFE23B] text-[#4C101C] text-[11px] font-display font-bold shadow-[0_6px_14px_rgba(45,14,22,0.28)] border border-[#FFFEF8] whitespace-nowrap">
+            <span className="px-3 py-1 rounded-full bg-[#FFE23B] text-[#4C101C] text-[11px] font-rounded font-bold shadow-[0_6px_14px_rgba(45,14,22,0.28)] border border-[#FFFEF8] whitespace-nowrap">
               Drop into your bouquet
             </span>
           </div>
@@ -193,7 +193,7 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
         {stems.length === 0 && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-3 sm:px-6 text-center pointer-events-none">
             <div className="bg-[#FFFEF8]/96 border border-[#811B2B]/25 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_8px_18px_rgba(48,10,20,0.22)] mt-1 sm:mt-2 max-w-[214px] sm:max-w-[238px]">
-              <p className="font-display font-bold text-[10.5px] sm:text-xs text-[#6B0D22] leading-snug">
+              <p className="font-rounded font-bold text-[10.5px] sm:text-xs text-[#6B0D22] leading-snug">
                 {studioCounter && encouragement
                   ? encouragement
                   : 'Your bouquet is waiting for its first bloom.'}
@@ -310,7 +310,7 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
               aria-label={`Arrange ${selectedItem.name}`}
               className="flex items-center justify-center gap-0.5 bg-[#FFFEF8]/96 border border-[#811B2B]/22 rounded-full px-2.5 py-0.5 shadow-[0_6px_14px_rgba(45,18,24,0.2)] max-w-[330px] overflow-x-auto no-scrollbar"
             >
-              <span className="text-[10.5px] font-display font-semibold text-[#811B2B] px-1 max-w-[96px] truncate shrink-0">
+              <span className="text-[10.5px] font-rounded font-semibold text-[#811B2B] px-1 max-w-[96px] truncate shrink-0">
                 {selectedItem.name}
               </span>
               <button

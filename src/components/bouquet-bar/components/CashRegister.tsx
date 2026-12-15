@@ -78,7 +78,7 @@ export const CashRegister: React.FC<CashRegisterProps> = ({
           title={receiptOpen ? 'Hide itemized receipt' : 'Click paper roll to view receipt'}
           className="group absolute left-[34%] top-[2%] w-[36%] h-[22%] rounded-t-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-[#811B2B] flex items-end justify-center pb-0.5 sm:pb-1"
         >
-          <span className="px-2 py-0.5 rounded-full bg-[#2B1218]/92 text-[#FFE23B] text-[8.5px] sm:text-[9px] font-display font-bold tracking-wide opacity-95 group-hover:opacity-100 group-hover:-translate-y-0.5 transition-all shadow-sm whitespace-nowrap">
+          <span className="px-2 py-0.5 rounded-full bg-[#2B1218]/92 text-[#FFE23B] text-[8.5px] sm:text-[9px] font-rounded font-bold tracking-wide opacity-95 group-hover:opacity-100 group-hover:-translate-y-0.5 transition-all shadow-sm whitespace-nowrap">
             {receiptOpen ? 'Hide' : 'Receipt'}
           </span>
         </button>
@@ -115,7 +115,7 @@ export const CashRegister: React.FC<CashRegisterProps> = ({
               y="19.5"
               textAnchor="middle"
               fill="#4A0F1A"
-              fontFamily="var(--font-display)"
+              fontFamily="var(--font-rounded)"
               fontWeight="800"
               fontSize="16.8"
               letterSpacing="0.4"

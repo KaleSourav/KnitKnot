@@ -56,7 +56,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             {/* Headline + Background-less "Made by Hand" Crochet Hook & Flower Sticker */}
             <div className="flex items-center justify-between gap-2 sm:gap-5 max-w-[540px] mb-5 sm:mb-7">
               <h2
-                className="font-swash font-black text-[clamp(1.75rem,4.9vw,3.05rem)] text-[#641623] leading-[1.08] tracking-[-0.015em]"
+                className="font-swash font-black text-[clamp(1.75rem,4.9vw,3.05rem)] text-[#6E122B] leading-[1.08] tracking-[-0.015em]"
                 style={{ textWrap: 'balance' }}
               >
                 <span>Handmade,</span>
@@ -103,7 +103,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             </div>
 
             {/* Welcome Tagline with Dual Font Accent (matches ONAI story editorial italic sign-off) */}
-            <div className="font-editorial italic text-base sm:text-[21px] leading-[1.45] text-[#811B2B] font-semibold mb-6 sm:mb-7 max-w-[520px]">
+            <div className="font-tagline italic text-base sm:text-[21px] leading-[1.45] text-[#811B2B] font-normal mb-6 sm:mb-7 max-w-[520px]">
               <p>
                 <span>welcome to knotsnco &mdash; where every product has a story behind it</span>
                 <CrochetHeartIcon className="w-4 h-4 text-[#811B2B] inline-block align-middle ml-1.5 -mt-0.5" />
@@ -115,7 +115,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
               <button
                 type="button"
                 onClick={onStoryClick}
-                className="group inline-flex items-center justify-center gap-2.5 min-w-[220px] sm:min-w-[260px] min-h-[46px] py-3 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-body font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
+                className="group inline-flex items-center justify-center gap-2.5 min-w-[220px] sm:min-w-[260px] min-h-[46px] py-3 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-ui font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
               >
                 <span>know more about dadi</span>
                 <span

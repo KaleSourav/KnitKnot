@@ -60,7 +60,7 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
                   role="tab"
                   aria-selected={activeSection === 'flowers'}
                   onClick={() => onSectionChange('flowers')}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-display font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-rounded font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     activeSection === 'flowers'
                       ? 'bg-[#811B2B] text-[#FFFEF8] shadow-sm'
                       : 'text-[#5E3841] hover:text-[#811B2B]'
@@ -79,7 +79,7 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
                   role="tab"
                   aria-selected={activeSection === 'fillers'}
                   onClick={() => onSectionChange('fillers')}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-display font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-rounded font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     activeSection === 'fillers'
                       ? 'bg-[#811B2B] text-[#FFFEF8] shadow-sm'
                       : 'text-[#5E3841] hover:text-[#811B2B]'
@@ -99,7 +99,7 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
                   role="tab"
                   aria-selected={activeSection === 'characters'}
                   onClick={() => onSectionChange('characters')}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-display font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-rounded font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     activeSection === 'characters'
                       ? 'bg-[#811B2B] text-[#FFFEF8] shadow-sm'
                       : 'text-[#5E3841] hover:text-[#811B2B]'

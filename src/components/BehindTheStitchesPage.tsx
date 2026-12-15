@@ -288,12 +288,12 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
           {/* Editorial Intro */}
           <div className="lg:col-span-6 text-left space-y-4">
-            <p className="font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]">
+            <p className="font-label text-[11px] sm:text-xs font-medium uppercase tracking-[0.08em] text-[#811B2B]">
               handmade by 200+ dadis in Surat
             </p>
 
             <h1
-              className="font-display font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
+              className="font-editorial font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
               style={{ fontSize: 'clamp(2.05rem, 1.2rem + 3.3vw, 3.8rem)' }}
             >
               <span>Empowering </span>
@@ -352,7 +352,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 </picture>
               </div>
               <figcaption className="mt-3 sm:mt-4 px-1 flex items-baseline justify-between gap-2">
-                <span className="font-script text-lg sm:text-xl text-[#641623]">
+                <span className="font-handwritten font-semibold text-xl sm:text-2xl text-[#641623]">
                   Forty years of craft in every loop.
                 </span>
                 <span className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#811B2B]/60 flex-shrink-0">
@@ -379,7 +379,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             onClick={() => scrollToSection('craft')}
             className="group inline-flex flex-col items-center gap-1 pt-0.5 text-[#641623]/80 hover:text-[#641623] transition-colors cursor-pointer focus:outline-none"
           >
-            <span className="font-script text-lg sm:text-xl text-[#811B2B] leading-snug">
+            <span className="font-handwritten font-semibold text-xl sm:text-2xl text-[#811B2B] leading-snug">
               scroll to see how it&apos;s made
             </span>
             <span className="w-7 h-7 rounded-full border border-[#641623]/20 bg-[#FFFDF8]/80 flex items-center justify-center transition-transform duration-300 group-hover:translate-y-0.5 motion-safe:animate-bounce">
@@ -394,10 +394,10 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           ===================================================================== */}
       <section ref={sectionRefs.craft} className="max-w-5xl mx-auto px-3.5 sm:px-8 lg:px-10 py-10 sm:py-16 border-t border-[#641623]/10 scroll-mt-14">
         <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
-          <p className="font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]">
+          <p className="font-label text-[11px] sm:text-xs font-medium uppercase tracking-[0.08em] text-[#811B2B]">
             Before vs After
           </p>
-          <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
+          <h2 className="font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B] leading-[1.15]">
             <span>From loose cotton thread to </span>
             <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
               your room
@@ -599,7 +599,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
                   In Three Voices · Surat
                 </p>
-                <h2 className="mt-1 font-display font-bold text-2xl sm:text-3xl text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
+                <h2 className="mt-1 font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B] leading-[1.15]">
                   Why we chose homes over factories
                 </h2>
               </div>
@@ -632,7 +632,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             </div>
 
             <div className="pt-4 space-y-3 text-left">
-              <p className="font-script text-xl sm:text-2xl text-[#811B2B] leading-snug">
+              <p className="font-tagline italic text-xl sm:text-2xl text-[#811B2B] leading-snug">
                 {currentVoice.salutation}
               </p>
               <div className="space-y-2.5 text-xs sm:text-sm text-[#2D2424]/85 leading-relaxed">
@@ -649,7 +649,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
               Practical Guide
             </p>
-            <h2 className="mt-1 font-display font-bold text-2xl sm:text-3xl text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-4">
+            <h2 className="mt-1 font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B] leading-[1.15] mb-4">
               Before you gift handmade
             </h2>
 

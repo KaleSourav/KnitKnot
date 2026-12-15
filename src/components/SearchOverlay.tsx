@@ -470,7 +470,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                                   </span>
                                 )}
                               </div>
-                              <h3 className="font-script font-bold text-[19px] sm:text-[21px] text-[#2D2424] group-hover:text-[#641623] line-clamp-2 leading-[1.15] mt-0.5">
+                              <h3 className="font-handwritten font-semibold text-[clamp(1.1875rem,1.05rem+0.45vw,1.4375rem)] text-[#2D2424] group-hover:text-[#641623] line-clamp-2 leading-[1.15] pb-0.5 mt-0.5">
                                 {product.name}
                               </h3>
                             </div>
@@ -493,7 +493,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                                   onClick={(e) => handleQuickAdd(e, product)}
                                   disabled={isAdding}
                                   aria-label={`Add ${product.name} to cart`}
-                                  className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full font-body text-xs font-semibold uppercase tracking-[0.05em] transition-all cursor-pointer ${
+                                  className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full font-ui text-xs font-semibold uppercase tracking-[0.05em] transition-all cursor-pointer ${
                                     isAdded
                                       ? 'bg-emerald-700 text-white'
                                       : 'bg-[#FBF8CF] text-[#641623] border border-[#641623]/25 hover:bg-[#641623] hover:text-[#FFFDF8]'

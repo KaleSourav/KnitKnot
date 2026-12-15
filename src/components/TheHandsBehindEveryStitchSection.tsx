@@ -218,7 +218,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-body text-xs sm:text-sm font-semibold tracking-[0.05em] uppercase mb-3.5 shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-label text-xs sm:text-sm font-medium tracking-[0.08em] uppercase mb-3.5 shadow-sm"
         >
           <DaadiIcon className="w-4 h-4 shrink-0" />
           <span>MEET NANI</span>
@@ -230,7 +230,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-[clamp(1.9rem,1.3rem+2.5vw,3.5rem)] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
+          className="font-editorial text-[clamp(1.9rem,1.3rem+2.5vw,3.5rem)] font-extrabold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
         >
           <span>The hands behind </span>
           <span className="font-script font-bold text-[1.24em] text-[#811B2B] inline-block -rotate-2 px-1">
@@ -387,7 +387,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
                   <span className="font-bold text-xs text-[#811B2B] uppercase tracking-wider">Chapter {chapter.step}</span>
                   <span className="flex-1 h-px bg-[#811B2B]/20" />
                 </div>
-                <h3 className="font-bold text-xl text-[#641623] leading-tight">{chapter.title}</h3>
+                <h3 className="font-editorial font-bold tracking-[-0.02em] text-xl text-[#641623] leading-tight">{chapter.title}</h3>
 
                 {/* Pull quote */}
                 <div className="bg-[#FFF5CC] rounded-xl px-3.5 py-3 border-l-4 border-[#F7BE44]">
@@ -522,7 +522,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
                     <span className="flex-1 h-px bg-[#811B2B]/30" />
                   </div>
 
-                  <h3 className="font-bold text-2xl lg:text-3xl text-[#641623] tracking-tight mb-3.5">{item.title}</h3>
+                  <h3 className="font-editorial font-bold tracking-[-0.02em] text-2xl lg:text-3xl text-[#641623] mb-3.5">{item.title}</h3>
 
                   {/* Pull-quote card */}
                   <div className="relative mb-5 bg-[#FFF5CC] rounded-2xl px-5 py-4 border-l-4 border-[#F7BE44] shadow-sm">
@@ -570,7 +570,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
               <div className="font-black text-6xl sm:text-8xl text-[#811B2B] tracking-tight leading-none mb-2">
                 200+
               </div>
-              <h3 className="font-bold text-2xl sm:text-3xl lg:text-4xl text-[#641623] tracking-tight leading-tight mb-4">
+              <h3 className="font-editorial font-bold tracking-[-0.02em] text-2xl sm:text-3xl lg:text-4xl text-[#641623] leading-tight mb-4">
                 Nanis, daadis, aunties & artisans
               </h3>
               <p className="font-normal text-sm sm:text-base lg:text-lg text-[#2D2424]/80 leading-relaxed max-w-xl">
@@ -603,7 +603,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="space-y-4 sm:space-y-5"
         >
-          <h3 className="font-bold text-2xl sm:text-3xl md:text-4xl text-[#641623] tracking-tight">
+          <h3 className="font-editorial font-bold tracking-[-0.02em] text-2xl sm:text-3xl md:text-4xl text-[#641623]">
             <span>More than crochet. It&apos;s a </span>
             <span className="font-script font-normal text-[1.22em] text-[#811B2B] inline-block -rotate-2">
               community.

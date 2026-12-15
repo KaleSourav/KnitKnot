@@ -526,7 +526,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
   const hasActiveFilters = activeFilterCount > 0;
 
   return (
-    <section id="all-products-shop" className="relative w-full bg-[#FBF8CF]/90 text-[#2D2424] font-body pt-6 pb-12 sm:pb-16">
+    <section id="all-products-shop" className="relative w-full bg-[#FBF8CF]/90 text-[#2D2424] font-ui pt-6 pb-12 sm:pb-16">
       {/* =========================================================================
           1. BREADCRUMB NAVIGATION ("home / shop all products")
          ========================================================================= */}
@@ -597,13 +597,13 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
             {/* Desktop / Mobile Title */}
             <div className="w-full sm:w-auto text-center">
-              <h2 className="hidden sm:block font-display text-3xl sm:text-4xl md:text-5xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] lowercase">
+              <h2 className="hidden sm:block font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] leading-[1.1] lowercase">
                 all products
               </h2>
-              <h2 className="sm:hidden font-display text-2xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
+              <h2 className="sm:hidden font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] leading-[1.1]">
                 Shop all products
               </h2>
-              <p className="sm:hidden text-xs text-[#2D2424]/70 font-normal mt-0.5">
+              <p className="sm:hidden font-body text-xs text-[#2D2424]/70 font-normal mt-0.5">
                 Explore all the little things, handmade with love.
               </p>
             </div>
@@ -917,7 +917,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
           filteredProducts.length === 0 ? (
             <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/10 flex flex-col items-center justify-center">
               <div className="w-9 h-9 rounded-full border-3 border-[#641623]/20 border-t-[#641623] animate-spin mb-3" />
-              <p className="font-body font-semibold text-base text-[#641623]">
+              <p className="font-ui font-semibold text-base text-[#641623]">
                 Loading Shopify collection...
               </p>
             </div>
@@ -926,16 +926,16 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
             collectionFetchState.error &&
             filteredProducts.length === 0 ? (
             <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/15 flex flex-col items-center justify-center">
-              <h3 className="font-body font-bold text-xl text-[#641623]">
+              <h3 className="font-handwritten font-semibold text-[23px] text-[#641623]">
                 Could not sync this collection
               </h3>
-              <p className="text-sm text-[#2D2424]/70 max-w-md mt-2">
+              <p className="font-body text-sm text-[#2D2424]/70 max-w-md mt-2">
                 {collectionFetchState.error}
               </p>
               <button
                 onClick={() => activeSingleCategory && loadSelectedCollection(activeSingleCategory, true)}
                 type="button"
-                className="mt-5 px-6 py-2.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-body font-bold text-sm transition-all shadow-xs cursor-pointer active:scale-95"
+                className="mt-5 px-6 py-2.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-ui font-semibold text-sm transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 Retry collection fetch
               </button>
@@ -955,16 +955,16 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                   <path d="M22 27 Q24 25 26 27" stroke="#641623" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               </div>
-              <h3 className="font-body font-bold text-xl sm:text-2xl text-[#641623]">
+              <h3 className="font-handwritten font-semibold text-[23px] sm:text-[26px] text-[#641623]">
                 No crochet goodies found
               </h3>
-              <p className="text-sm text-[#2D2424]/70 max-w-md mt-2">
+              <p className="font-body text-sm text-[#2D2424]/70 max-w-md mt-2">
                 We couldn&apos;t find any items matching your selected filters. Try broadening your price range or resetting filters.
               </p>
               <button
                 onClick={clearAllFilters}
                 type="button"
-                className="mt-6 px-6 py-2.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-body font-bold text-sm transition-all shadow-xs cursor-pointer active:scale-95"
+                className="mt-6 px-6 py-2.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-ui font-semibold text-sm transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 Reset all filters
               </button>
@@ -999,7 +999,7 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
         createPortal(
           <div
             data-testid="filter-drawer-root"
-            className="fixed inset-0 z-[70] flex items-end sm:items-stretch sm:justify-end font-body"
+            className="fixed inset-0 z-[70] flex items-end sm:items-stretch sm:justify-end font-ui"
           >
             {/* Backdrop */}
             <div

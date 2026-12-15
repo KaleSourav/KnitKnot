@@ -70,7 +70,7 @@ export function GameHUD({
             </span>
             {hud.multiplier > 1 && (
               <span
-                className={`font-display text-xs sm:text-sm font-extrabold px-1.5 py-0.5 rounded-md ${
+                className={`font-rounded text-xs sm:text-sm font-extrabold px-1.5 py-0.5 rounded-md ${
                   dark ? 'text-[#151D38] bg-[#F5D76E]' : 'text-[#FFF5CC] bg-[#811B2B]'
                 }`}
               >
@@ -243,7 +243,7 @@ export function GameHUD({
       <div className="flex-1 flex flex-col items-center justify-start pt-4 gap-2">
         {hud.bannerText && (
           <div
-            className="px-5 py-2 rounded-2xl border-2 border-[#F5D76E] text-[#FFF5CC] font-display font-bold text-sm sm:text-base tracking-wide shadow-lg"
+            className="px-5 py-2 rounded-2xl border-2 border-[#F5D76E] text-[#FFF5CC] font-rounded font-bold text-sm sm:text-base tracking-wide shadow-lg"
             style={{ backgroundColor: 'rgba(129, 27, 43, 0.94)' }}
           >
             {hud.bannerText}
@@ -253,7 +253,7 @@ export function GameHUD({
         {hud.floatingEvent && (
           <div
             key={hud.floatingEvent.id}
-            className="px-3.5 py-1 rounded-xl font-display font-bold text-sm sm:text-base shadow-md border border-[#2A161A]/15"
+            className="px-3.5 py-1 rounded-xl font-rounded font-bold text-sm sm:text-base shadow-md border border-[#2A161A]/15"
             style={{
               backgroundColor:
                 hud.floatingEvent.tone === 'gold'

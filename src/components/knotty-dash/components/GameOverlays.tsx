@@ -61,7 +61,7 @@ export function TitleOverlay({
         <button
           type="button"
           onClick={onBackToKnotsnco}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-display font-bold text-[#811B2B] bg-[#FFFEF8] border-2 border-[#811B2B] hover:bg-[#FFF5CC] active:translate-y-0.5 transition-all shadow-[0_3px_0_rgba(129,27,43,0.88)] whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-rounded font-bold text-[#811B2B] bg-[#FFFEF8] border-2 border-[#811B2B] hover:bg-[#FFF5CC] active:translate-y-0.5 transition-all shadow-[0_3px_0_rgba(129,27,43,0.88)] whitespace-nowrap shrink-0 cursor-pointer"
         >
           {embedded ? <Maximize2 className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
           <span>{topActionLabel ?? (embedded ? 'Open Arcade' : 'Back to Knotsnco')}</span>
@@ -83,7 +83,7 @@ export function TitleOverlay({
           {/* Vibrant Stitched Header Band */}
           <div className="bg-[#FFF5CC] px-4 pt-3.5 pb-3 border-b-2 border-[#811B2B]/20 text-center">
             <KnottyDashEmblem className="w-full max-w-[290px] sm:max-w-[340px] mx-auto" />
-            <p className="font-display text-xs sm:text-sm font-bold text-[#5C111E] tracking-wide mt-0.5">
+            <p className="font-rounded text-xs sm:text-sm font-bold text-[#5C111E] tracking-wide mt-0.5">
               Run wild. Gather blooms. Make it yours.
             </p>
           </div>
@@ -129,7 +129,7 @@ export function TitleOverlay({
               type="button"
               data-start="true"
               onClick={onStart}
-              className="w-full py-3 sm:py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-display font-extrabold text-lg sm:text-xl tracking-wide border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+              className="w-full py-3 sm:py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-rounded font-extrabold text-lg sm:text-xl tracking-wide border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
             >
               <Play className="w-5 h-5 fill-current" />
               <span>Play Now</span>
@@ -146,7 +146,7 @@ export function TitleOverlay({
                   <Palette className="w-4 h-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
+                  <span className="block font-rounded font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
                     Customize
                   </span>
                   <span className="hidden sm:block text-[11px] font-medium text-[#6C4D53] truncate">
@@ -164,7 +164,7 @@ export function TitleOverlay({
                   <Award className="w-4 h-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
+                  <span className="block font-rounded font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
                     Missions
                   </span>
                   <span className="hidden sm:block text-[11px] font-medium text-[#6C4D53] truncate">
@@ -182,7 +182,7 @@ export function TitleOverlay({
                   <Trophy className="w-4 h-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
+                  <span className="block font-rounded font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
                     Leaderboard
                   </span>
                   <span className="hidden sm:block text-[11px] font-medium text-[#6C4D53] truncate">
@@ -200,7 +200,7 @@ export function TitleOverlay({
                   <HelpCircle className="w-4 h-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
+                  <span className="block font-rounded font-bold text-xs sm:text-sm text-[#2A161A] leading-tight">
                     How to Play
                   </span>
                   <span className="hidden sm:block text-[11px] font-medium text-[#6C4D53] truncate">
@@ -257,7 +257,7 @@ export function PauseModal({
     >
       <div className="w-full max-w-sm rounded-3xl bg-[#FFFEF8] border-2 border-[#811B2B] shadow-[0_10px_0_rgba(92,17,30,0.92)] overflow-hidden">
         <div className="bg-[#811B2B] px-6 py-4 border-b-2 border-[#F5D76E] text-center">
-          <h2 id="pause-title" className="font-display text-2xl font-extrabold text-[#FFF5CC]">
+          <h2 id="pause-title" className="font-rounded text-2xl font-extrabold text-[#FFF5CC]">
             Run Paused
           </h2>
           <p className="text-xs sm:text-sm text-[#FFF5CC]/90 mt-0.5">
@@ -335,7 +335,7 @@ export function PauseModal({
             <button
               type="button"
               onClick={onResume}
-              className="w-full py-3 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-display font-extrabold text-base border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-rounded font-extrabold text-base border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Resume</span>
@@ -344,7 +344,7 @@ export function PauseModal({
             <button
               type="button"
               onClick={onRestart}
-              className="w-full py-2.5 rounded-2xl bg-[#F5D76E] hover:bg-[#ecc74b] active:translate-y-0.5 text-[#2A161A] font-display font-bold text-sm inline-flex items-center justify-center gap-2 border-2 border-[#811B2B]/30 shadow-[0_3px_0_rgba(129,27,43,0.2)] transition-all cursor-pointer"
+              className="w-full py-2.5 rounded-2xl bg-[#F5D76E] hover:bg-[#ecc74b] active:translate-y-0.5 text-[#2A161A] font-rounded font-bold text-sm inline-flex items-center justify-center gap-2 border-2 border-[#811B2B]/30 shadow-[0_3px_0_rgba(129,27,43,0.2)] transition-all cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Restart Run</span>
@@ -353,7 +353,7 @@ export function PauseModal({
             <button
               type="button"
               onClick={onExitHome}
-              className="w-full py-2.5 rounded-2xl bg-[#FFFEF8] hover:bg-[#F8D9D8]/60 text-[#6C4D53] font-display font-bold text-sm inline-flex items-center justify-center gap-2 border-2 border-[#811B2B]/20 transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-2xl bg-[#FFFEF8] hover:bg-[#F8D9D8]/60 text-[#6C4D53] font-rounded font-bold text-sm inline-flex items-center justify-center gap-2 border-2 border-[#811B2B]/20 transition-colors cursor-pointer"
             >
               <Home className="w-4 h-4" />
               <span>Exit to Game Home</span>
@@ -430,12 +430,12 @@ export function GameOverModal({
           </div>
           <div>
             {isNewRecord && (
-              <div className="mb-0.5 inline-flex items-center gap-1.5 text-xs font-display font-extrabold text-[#F5D76E] uppercase tracking-wider">
+              <div className="mb-0.5 inline-flex items-center gap-1.5 text-xs font-rounded font-extrabold text-[#F5D76E] uppercase tracking-wider">
                 <Sparkles className="w-4 h-4" />
                 <span>New Personal Record!</span>
               </div>
             )}
-            <h2 id="gameover-title" className="font-display text-2xl sm:text-3xl font-extrabold text-[#FFF5CC] leading-tight">
+            <h2 id="gameover-title" className="font-rounded text-2xl sm:text-3xl font-extrabold text-[#FFF5CC] leading-tight">
               Bloom Run Complete
             </h2>
           </div>
@@ -494,7 +494,7 @@ export function GameOverModal({
 
           {newlyUnlockedAchievements.length > 0 && (
             <div className="mt-3 rounded-2xl bg-[#C5E7D4] border-2 border-[#2D6E4E]/30 p-3 text-xs text-[#2A161A]">
-              <div className="font-display font-extrabold text-[#1F4F38]">
+              <div className="font-rounded font-extrabold text-[#1F4F38]">
                 Achievements Unlocked ({newlyUnlockedAchievements.length})
               </div>
               <div className="mt-1 space-y-0.5">
@@ -527,7 +527,7 @@ export function GameOverModal({
               <button
                 type="submit"
                 disabled={submitting || submittedRank !== undefined}
-                className="px-4 py-2 rounded-xl bg-[#F5D76E] hover:bg-[#ecc74b] disabled:opacity-65 text-[#2A161A] font-display font-bold text-sm border-2 border-[#811B2B]/30 whitespace-nowrap transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#F5D76E] hover:bg-[#ecc74b] disabled:opacity-65 text-[#2A161A] font-rounded font-bold text-sm border-2 border-[#811B2B]/30 whitespace-nowrap transition-colors cursor-pointer"
               >
                 {submittedRank !== undefined ? (
                   <span className="inline-flex items-center gap-1">
@@ -558,7 +558,7 @@ export function GameOverModal({
                 setSubmitError(null);
                 onPlayAgain();
               }}
-              className="w-full py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-display font-extrabold text-base border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-rounded font-extrabold text-base border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Play Again</span>
@@ -568,7 +568,7 @@ export function GameOverModal({
               <button
                 type="button"
                 onClick={onOpenLeaderboard}
-                className="py-2.5 rounded-2xl bg-[#FFF5CC] hover:bg-[#F5D76E] text-[#2A161A] font-display font-bold text-sm inline-flex items-center justify-center gap-1.5 border-2 border-[#811B2B]/25 cursor-pointer transition-colors"
+                className="py-2.5 rounded-2xl bg-[#FFF5CC] hover:bg-[#F5D76E] text-[#2A161A] font-rounded font-bold text-sm inline-flex items-center justify-center gap-1.5 border-2 border-[#811B2B]/25 cursor-pointer transition-colors"
               >
                 <Trophy className="w-4 h-4 text-[#811B2B]" />
                 <span>Leaderboard</span>
@@ -576,7 +576,7 @@ export function GameOverModal({
               <button
                 type="button"
                 onClick={onReturnHome}
-                className="py-2.5 rounded-2xl bg-[#FFFEF8] hover:bg-[#F8D9D8]/60 text-[#2A161A] font-display font-bold text-sm inline-flex items-center justify-center gap-1.5 border-2 border-[#811B2B]/25 cursor-pointer transition-colors"
+                className="py-2.5 rounded-2xl bg-[#FFFEF8] hover:bg-[#F8D9D8]/60 text-[#2A161A] font-rounded font-bold text-sm inline-flex items-center justify-center gap-1.5 border-2 border-[#811B2B]/25 cursor-pointer transition-colors"
               >
                 <Home className="w-4 h-4 text-[#811B2B]" />
                 <span>Home</span>

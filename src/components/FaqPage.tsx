@@ -97,7 +97,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
   };
 
   return (
-    <div className="relative z-10 w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-body overflow-x-hidden">
+    <div className="relative z-10 w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-ui overflow-x-hidden">
       {/* Top Breadcrumb Bar (cleared below Header floating pills) */}
       <div className="relative z-10 w-full bg-[#FFFDF8] border-b border-[#641623]/10 pt-6 sm:pt-7 pb-3.5 px-4 sm:px-8 lg:px-12">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
@@ -128,13 +128,13 @@ export const FaqPage: React.FC<FaqPageProps> = ({
 
       {/* Hero Header */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 pb-8 text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-body text-xs font-semibold tracking-[0.12em] uppercase mb-4">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-label text-xs font-medium tracking-[0.08em] uppercase mb-4">
           <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Frequently Asked Questions</span>
         </div>
 
         <h1
-          className="font-display font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
+          className="font-editorial font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
           style={{ fontSize: 'clamp(2.1rem, 1.3rem + 3.5vw, 3.75rem)' }}
         >
           <span>Everything about </span>
@@ -258,7 +258,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
               className="bg-[#FFFDF8] rounded-[24px] sm:rounded-[30px] border border-[#641623]/15 p-5 sm:p-8 shadow-xs"
             >
               <div className="pb-4 mb-2 border-b border-[#641623]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h2 id={`faq-cat-${cat.id}`} className="font-black text-xl sm:text-2xl text-[#641623]">
+                <h2 id={`faq-cat-${cat.id}`} className="font-ui font-bold text-xl sm:text-2xl text-[#641623]">
                   {cat.title}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#2D2424]/70 max-w-md">{cat.description}</p>
@@ -310,7 +310,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
 
         {/* Still Have a Question Card */}
         <div className="bg-[#FFF5CC] rounded-[28px] border-2 border-[#811B2B]/25 p-6 sm:p-10 text-center space-y-4">
-          <h2 className="font-black text-2xl sm:text-3xl text-[#641623]">
+          <h2 className="font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B]">
             Still have a question?
           </h2>
           <p className="text-sm sm:text-base text-[#2D2424]/85 max-w-xl mx-auto">

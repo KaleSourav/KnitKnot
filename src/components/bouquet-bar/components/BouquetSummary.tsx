@@ -91,7 +91,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
 
           <span
             className="hidden sm:inline-block text-lg font-semibold tracking-tight text-[#7D1429] select-none"
-            style={{ fontFamily: 'var(--font-display)' }}
+            style={{ fontFamily: 'var(--font-script)' }}
           >
             knotsnco.
           </span>
@@ -188,7 +188,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                 <h2
                   id="bouquet-summary-heading"
                   className="text-2xl sm:text-[32px] font-semibold leading-[1.15] tracking-tight text-[#4A0E1B] mt-1 text-balance"
-                  style={{ fontFamily: 'var(--font-display)' }}
+                  style={{ fontFamily: 'var(--font-script)' }}
                 >
                   {addedEntry
                     ? 'Saved to Your Bag'
@@ -335,7 +335,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                       {note.typedMessage.trim() && (
                         <p
                           className="text-lg leading-snug text-[#4A0E1B] truncate mt-0.5"
-                          style={{ fontFamily: 'var(--font-script)' }}
+                          style={{ fontFamily: 'var(--font-handwritten)' }}
                         >
                           &ldquo;{note.typedMessage.trim()}&rdquo;
                         </p>
@@ -356,7 +356,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                   <div>
                     <span
                       className="text-lg font-semibold text-[#4A0E1B]"
-                      style={{ fontFamily: 'var(--font-display)' }}
+                      style={{ fontFamily: 'var(--font-script)' }}
                     >
                       Grand Total
                     </span>

@@ -39,7 +39,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
       {/* Artisan Florist Receipt Header */}
       <div className="px-5 py-3.5 bg-gradient-to-r from-[#8B0822] via-[#A6102E] to-[#8B0822] border-b-2 border-[#FFE042]/70 flex items-center justify-between gap-2">
         <div>
-          <h3 className="font-display text-base font-bold text-[#FFE24A] tracking-tight leading-tight">
+          <h3 className="font-rounded text-base font-bold text-[#FFE24A] tracking-tight leading-tight">
             Your Bouquet Receipt
           </h3>
           <p className="text-[11px] font-mono text-[#FFEDE8]/90 mt-0.5">
@@ -72,7 +72,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
           <>
             {receipt.flowerLines.length > 0 && (
               <div>
-                <p className="font-display font-bold text-[11.5px] text-[#8B0822] mb-2">
+                <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
                   Crochet Flowers ({formatINR(receipt.flowerSubtotal)})
                 </p>
                 <ul className="space-y-2">
@@ -93,7 +93,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
 
             {receipt.fillerLines.length > 0 && (
               <div className="pt-2.5 border-t border-dashed border-[#8B0822]/22">
-                <p className="font-display font-bold text-[11.5px] text-[#8B0822] mb-2">
+                <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
                   Optional Fillers ({formatINR(receipt.fillerSubtotal)})
                 </p>
                 <ul className="space-y-2">
@@ -114,7 +114,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
 
             {receipt.characterLines.length > 0 && (
               <div className="pt-2.5 border-t border-dashed border-[#8B0822]/22">
-                <p className="font-display font-bold text-[11.5px] text-[#8B0822] mb-2">
+                <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
                   Cute Companions ({formatINR(receipt.characterSubtotal)})
                 </p>
                 <ul className="space-y-2">
@@ -162,7 +162,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
         </div>
 
         <div className="pt-2.5 mt-2 border-t-2 border-dashed border-[#8B0822]/32 flex items-baseline justify-between">
-          <span className="font-display text-base font-bold text-[#4A0916]">
+          <span className="font-rounded text-base font-bold text-[#4A0916]">
             Grand Total
           </span>
           <span

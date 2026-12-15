@@ -142,7 +142,7 @@ const OakWallSign: React.FC<{
           }`}
         />
         <span
-          className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-body font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
+          className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-ui font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
             compact ? 'text-[6px] sm:text-[7px]' : 'text-[clamp(6.5px,0.58vw,8.5px)]'
           }`}
         >
@@ -172,7 +172,7 @@ const OakWallSign: React.FC<{
         />
 
         <p
-          className={`font-body font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
+          className={`font-ui font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
             compact
               ? 'text-[13.5px] sm:text-[18.5px]'
               : 'text-[clamp(15px,1.72vw,25px)]'
@@ -184,7 +184,7 @@ const OakWallSign: React.FC<{
               aria-hidden="true"
               className="absolute inset-x-0 bottom-[10%] h-[38%] bg-[#FFE24A]/75 -rotate-1 rounded-[2px]"
             />
-            <span className="relative font-script font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2">
+            <span className="relative font-handwritten font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2">
               {sign.scriptWord}
             </span>
           </span>
@@ -192,7 +192,7 @@ const OakWallSign: React.FC<{
         </p>
 
         <span
-          className={`font-body font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
+          className={`font-ui font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
             compact
               ? 'mt-0.5 text-[7.5px] sm:text-[9.5px]'
               : 'mt-[clamp(2px,0.3vw,5px)] text-[clamp(8.5px,0.76vw,11.5px)]'
@@ -286,7 +286,7 @@ const CloudStandeeSign: React.FC<{
           />
         </svg>
         <p
-          className={`relative z-10 -mt-1.5 font-display font-bold leading-[1.02] text-[#8B0822] drop-shadow-[0_1px_0_rgba(255,255,255,0.8)] tracking-tight text-center ${
+          className={`relative z-10 -mt-1.5 font-script font-bold leading-[1.02] text-[#8B0822] drop-shadow-[0_1px_0_rgba(255,255,255,0.8)] tracking-tight text-center ${
             compact
               ? 'text-[12.5px] sm:text-[14px]'
               : 'text-[clamp(14px,1.25vw,18px)]'
@@ -597,7 +597,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                     >
                       <PhotorealNoteCardArt style={style} className="w-full h-full" />
                     </div>
-                    <span className="mt-0.5 text-[9px] xl:text-[9.5px] font-sans font-bold text-[#3D121D] truncate max-w-full">
+                    <span className="mt-0.5 text-[9px] xl:text-[9.5px] font-ui font-bold text-[#3D121D] truncate max-w-full">
                       {style.name}
                     </span>
                   </button>
@@ -607,7 +607,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             <button
               type="button"
               onClick={() => setNoteModalOpen(true)}
-              className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#320D17] hover:bg-[#8B0822] text-[#FFFEF8] font-display font-semibold text-[10px] sm:text-[10.5px] shadow-[0_4px_10px_rgba(32,8,16,0.3)] transition-colors cursor-pointer whitespace-nowrap"
+              className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#320D17] hover:bg-[#8B0822] text-[#FFFEF8] font-script font-semibold text-[10px] sm:text-[10.5px] shadow-[0_4px_10px_rgba(32,8,16,0.3)] transition-colors cursor-pointer whitespace-nowrap"
             >
               <PenTool className="w-3 h-3" />
               <span>
@@ -730,7 +730,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             <button
               type="button"
               onClick={() => setAllCatalogModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFEF8]/96 hover:bg-[#FFF5CC] text-[#2E131A] border border-[#811B2B]/20 shadow-[0_6px_16px_rgba(38,14,20,0.24)] text-xs font-display font-semibold transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFEF8]/96 hover:bg-[#FFF5CC] text-[#2E131A] border border-[#811B2B]/20 shadow-[0_6px_16px_rgba(38,14,20,0.24)] text-xs font-script font-semibold transition-all cursor-pointer whitespace-nowrap"
             >
               <Grid2x2 className="w-3.5 h-3.5 text-[#C61E3B]" />
               <span>View All ({filteredShelfItems.length})</span>
@@ -744,7 +744,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           >
             {filteredShelfItems.length === 0 ? (
               <div className="mx-auto max-w-sm bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-5 py-4 text-center shadow-lg mt-8">
-                <p className="font-display font-bold text-sm text-[#811B2B]">
+                <p className="font-script font-bold text-sm text-[#811B2B]">
                   No matching crochet stems found
                 </p>
                 <p className="text-xs text-[#6E3440] mt-1">
@@ -814,13 +814,13 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           {receiptOpen && (
             <div className="absolute left-[25.5%] bottom-[5%] z-45 w-[320px] xl:w-[340px] shadow-[0_24px_60px_rgba(24,8,12,0.45)] rounded-2xl">
               <div className="flex justify-between items-center bg-[#FFF5CC] px-3.5 py-2 rounded-t-2xl border-x border-t border-[#811B2B]/25">
-                <span className="text-[11px] font-display font-bold text-[#811B2B]">
+                <span className="text-[11px] font-script font-bold text-[#811B2B]">
                   Knotsnco Bouquet Receipt
                 </span>
                 <button
                   type="button"
                   onClick={() => setReceiptOpen(false)}
-                  className="text-[11px] font-display font-bold text-[#811B2B] hover:underline cursor-pointer"
+                  className="text-[11px] font-script font-bold text-[#811B2B] hover:underline cursor-pointer"
                 >
                   Close
                 </button>
@@ -902,7 +902,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             <button
               type="button"
               onClick={() => setAllCatalogModalOpen(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFEF8]/96 hover:bg-[#FFF5CC] text-[#2E131A] border border-[#811B2B]/20 shadow-[0_5px_14px_rgba(38,14,20,0.24)] text-[11px] font-display font-semibold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFEF8]/96 hover:bg-[#FFF5CC] text-[#2E131A] border border-[#811B2B]/20 shadow-[0_5px_14px_rgba(38,14,20,0.24)] text-[11px] font-script font-semibold cursor-pointer whitespace-nowrap"
             >
               <Grid2x2 className="w-3 h-3 text-[#C61E3B]" />
               <span>View All ({filteredShelfItems.length})</span>
@@ -916,7 +916,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           >
             {filteredShelfItems.length === 0 ? (
               <div className="mx-4 bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-4 py-3 text-center shadow-lg mt-4">
-                <p className="font-display font-bold text-xs text-[#811B2B]">
+                <p className="font-script font-bold text-xs text-[#811B2B]">
                   No matching crochet stems found
                 </p>
                 <p className="text-[11px] text-[#6E3440] mt-0.5">
@@ -1026,14 +1026,14 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
               className="w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden"
             >
               <div className="flex justify-between items-center bg-[#FFF5CC] px-4 py-2.5 border-x border-t border-[#811B2B]/25 rounded-t-2xl">
-                <span className="text-xs font-display font-bold text-[#811B2B]">
+                <span className="text-xs font-script font-bold text-[#811B2B]">
                   Knotsnco Bouquet Receipt
                 </span>
                 <button
                   type="button"
                   onClick={() => setReceiptOpen(false)}
                   aria-label="Close receipt"
-                  className="text-xs font-display font-bold text-[#811B2B] hover:underline cursor-pointer"
+                  className="text-xs font-script font-bold text-[#811B2B] hover:underline cursor-pointer"
                 >
                   Close
                 </button>
@@ -1096,7 +1096,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           >
             <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFF5CC] border-b border-[#811B2B]/15">
               <div>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#811B2B]">
+                <h2 className="font-script text-lg sm:text-xl font-bold text-[#811B2B]">
                   {signCopy.modalTitle} ({filteredShelfItems.length})
                 </h2>
                 <p className="text-xs text-[#6E3440]">

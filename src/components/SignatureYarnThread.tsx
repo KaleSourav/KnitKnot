@@ -587,7 +587,7 @@ export const SignatureYarnThread: React.FC = () => {
       {activeTooltip && (
         <foreignObject x={xBase + 12} y={Math.max(60, tooltipPos.y - 45)} width="180" height="40" className="pointer-events-none">
           <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#FFF5CC] border border-[#641623] shadow-md animate-bounce">
-            <span className="font-body font-bold text-xs text-[#811B2B] whitespace-nowrap">
+            <span className="font-ui font-semibold text-xs text-[#811B2B] whitespace-nowrap">
               {activeTooltip}
             </span>
           </div>

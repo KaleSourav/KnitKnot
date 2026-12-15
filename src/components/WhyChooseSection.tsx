@@ -103,7 +103,7 @@ export const WhyChooseSection: React.FC = () => {
       <div className="w-full max-w-[1780px] 2xl:max-w-[1900px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-16">
-          <h2 className="font-display font-bold text-[clamp(1.85rem,1.2rem+2.2vw,3rem)] text-[#6E122B] tracking-[-0.02em] inline-flex items-baseline justify-center gap-2 sm:gap-3 flex-wrap leading-[1.05]">
+          <h2 className="font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] text-[#6E122B] inline-flex items-baseline justify-center gap-2 sm:gap-3 flex-wrap leading-[1.15]">
             <span>why choose</span>
             <img
               src="/logo-knotsnco.png"

@@ -134,7 +134,7 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
             aria-hidden="true"
             className="absolute top-[3px] left-1/2 -translate-x-1/2 w-[5px] h-[5px] rounded-full bg-gradient-to-br from-[#FFFFFF] via-[#B8B8B8] to-[#565656] shadow-[0_1px_1px_rgba(0,0,0,0.48)]"
           />
-          <p className="font-sans font-bold text-[9.5px] sm:text-[10px] lg:text-[10.5px] xl:text-[11px] leading-[1.18] text-[#1E0A10] line-clamp-2">
+          <p className="font-ui font-bold text-[9.5px] sm:text-[10px] lg:text-[10.5px] xl:text-[11px] leading-[1.18] text-[#1E0A10] line-clamp-2">
             {item.name}
           </p>
           <p className="font-mono tabular-nums text-[10px] lg:text-[10.5px] xl:text-[11px] font-bold text-[#7A0A22] mt-0.5">
@@ -188,7 +188,7 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
 
       <div className="relative z-10 mt-1 w-full bg-[#FFFEF8] rounded-lg border border-[#811B2B]/16 shadow-[0_4px_10px_rgba(45,18,24,0.14)] px-2.5 py-1.5 flex flex-col justify-between min-h-[76px]">
         <div>
-          <p className="font-display font-semibold text-[11.5px] leading-tight text-[#3B1820] line-clamp-2">
+          <p className="font-rounded font-semibold text-[11.5px] leading-tight text-[#3B1820] line-clamp-2">
             {item.name}
           </p>
           <p className="text-[10px] text-[#704952] mt-0.5 truncate">

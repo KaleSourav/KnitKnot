@@ -67,7 +67,7 @@ export const FlowerShelf: React.FC<FlowerShelfProps> = ({
           </div>
 
           <div className="mx-auto bg-[#FFFEF8] border-[3px] border-[#811B2B] rounded-2xl px-5 py-1.5 shadow-[0_8px_20px_rgba(59,24,32,0.22)] text-center">
-            <p className="font-display font-bold text-base sm:text-lg tracking-wide text-[#811B2B] leading-tight">
+            <p className="font-rounded font-bold text-base sm:text-lg tracking-wide text-[#811B2B] leading-tight">
               {info.title}
             </p>
             <p className="text-[11px] font-semibold text-[#704952]">
@@ -101,7 +101,7 @@ export const FlowerShelf: React.FC<FlowerShelfProps> = ({
         {/* Flower Crates on the Pink Studio Display Shelf */}
         {items.length === 0 ? (
           <div className="bg-[#FFFEF8]/95 rounded-2xl border border-[#811B2B]/20 p-6 text-center max-w-md mx-auto my-4">
-            <p className="font-display font-semibold text-[#811B2B]">
+            <p className="font-rounded font-semibold text-[#811B2B]">
               No matching crochet stems found
             </p>
             <p className="text-xs text-[#704952] mt-1">

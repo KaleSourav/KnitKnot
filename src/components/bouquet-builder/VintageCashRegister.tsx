@@ -51,7 +51,7 @@ export const VintageCashRegister: React.FC<VintageCashRegisterProps> = ({
             className="relative text-xs sm:text-[13px] font-black tracking-tight text-[#4ADE80] tabular-nums"
             style={{
               textShadow: '0 0 8px rgba(74, 222, 128, 0.85), 0 0 2px #4ADE80',
-              fontFamily: "var(--font-body)",
+              fontFamily: "var(--font-ui)",
             }}
           >
             ₹{totalPrice.toLocaleString('en-IN')}.00
@@ -76,7 +76,7 @@ export const VintageCashRegister: React.FC<VintageCashRegisterProps> = ({
       </div>
 
       {/* ── Subtitle Status ── */}
-      <div className="mt-2 text-center text-xs font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] font-body">
+      <div className="mt-2 text-center text-xs font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] font-ui">
         {stemCount === 0 ? (
           <span className="italic text-white/95 inline-flex items-center gap-1">
             <span>Pick blooms from shelf to start</span>
@@ -94,7 +94,7 @@ export const VintageCashRegister: React.FC<VintageCashRegisterProps> = ({
         type="button"
         disabled={!isReady}
         onClick={onCheckoutClick}
-        className={`w-full mt-3 py-3 rounded-2xl font-body font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 active:scale-95 border-2 ${
+        className={`w-full mt-3 py-3 rounded-2xl font-ui font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 active:scale-95 border-2 ${
           isReady
             ? 'bg-[#FBBF24] hover:bg-[#F59E0B] text-black border-[#D97706] shadow-[0_6px_0_#B45309,0_12px_20px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 cursor-pointer'
             : 'bg-white/40 text-gray-700 border-white/60 cursor-not-allowed opacity-60'

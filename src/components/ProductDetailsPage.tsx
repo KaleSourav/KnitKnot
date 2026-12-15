@@ -594,7 +594,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   }, [product.description, product.name]);
 
   return (
-    <article className="relative z-10 w-full bg-[#FBF8CF]/90 text-[#2D2424] font-body pt-7 sm:pt-6 pb-4 sm:pb-8">
+    <article className="relative z-10 w-full bg-[#FBF8CF]/90 text-[#2D2424] font-ui pt-7 sm:pt-6 pb-4 sm:pb-8">
       {/* =========================================================================
           1. BREADCRUMBS NAVIGATION: home / shop all / [category] / [product name]
          ========================================================================= */}
@@ -782,7 +782,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
              ===================================================================== */}
           <div className="w-full text-left flex flex-col lg:col-start-2 lg:row-start-1">
             {/* Quiet Category & Stock Eyebrow */}
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap font-body text-xs font-semibold text-[#811B2B]/80">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap font-label text-xs font-medium uppercase tracking-[0.08em] text-[#811B2B]/80">
               <span className="uppercase tracking-[0.12em]">{product.category}</span>
               <span className="text-[#641623]/30">•</span>
               <span className="inline-flex items-center gap-1.5 text-emerald-800">
@@ -792,31 +792,31 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             </div>
 
             {/* Clean Display Serif Title */}
-            <h1 className="font-display font-bold text-[clamp(1.65rem,1.25rem+1.6vw,2.5rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
+            <h1 className="font-editorial font-bold text-[clamp(1.65rem,1.25rem+1.6vw,2.5rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
               {product.name}
             </h1>
 
             {/* Price & Savings Badge Row */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 flex-wrap mt-2 sm:mt-2.5 font-body">
+            <div className="flex items-center gap-2.5 sm:gap-3.5 flex-wrap mt-2 sm:mt-2.5 font-ui">
               {/* Current Price */}
-              <span className="font-body font-bold text-2xl sm:text-3xl lg:text-[32px] text-[#641623]">
+              <span className="font-ui font-semibold text-2xl sm:text-3xl lg:text-[32px] text-[#641623]">
                 ₹{currentPrice.toLocaleString('en-IN')}
               </span>
 
               {/* Original Compare-At Price (Strikethrough) */}
               {originalPrice && originalPrice > currentPrice && (
-                <span className="font-body font-medium text-lg sm:text-xl text-[#2D2424]/45 line-through">
+                <span className="font-ui font-medium text-lg sm:text-xl text-[#2D2424]/45 line-through">
                   ₹{originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
 
               {/* Discount Pill Badge */}
               {savings > 0 ? (
-                <span className="px-3 py-1 rounded-full bg-[#FCE2EB] text-[#811B2B] font-body font-semibold text-xs uppercase tracking-[0.05em]">
+                <span className="px-3 py-1 rounded-full bg-[#FCE2EB] text-[#811B2B] font-ui font-semibold text-xs uppercase tracking-[0.05em]">
                   Save ₹{savings.toLocaleString('en-IN')} ({savingsPct}% off)
                 </span>
               ) : product.discount ? (
-                <span className="px-3 py-1 rounded-full bg-[#FCE2EB] text-[#811B2B] font-body font-semibold text-xs uppercase tracking-[0.05em]">
+                <span className="px-3 py-1 rounded-full bg-[#FCE2EB] text-[#811B2B] font-ui font-semibold text-xs uppercase tracking-[0.05em]">
                   {product.discount}
                 </span>
               ) : null}
@@ -880,7 +880,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                               }
                             }}
                             aria-pressed={isSelected}
-                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-body font-semibold border transition-all cursor-pointer ${
+                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-ui font-semibold border transition-all cursor-pointer ${
                               isSelected
                                 ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
                                 : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 hover:border-[#641623]/60'
@@ -907,7 +907,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                             }
                           }}
                           aria-pressed={sib.isCurrent}
-                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-body font-semibold border transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-ui font-semibold border transition-all cursor-pointer ${
                             sib.isCurrent
                               ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-xs'
                               : 'bg-[#FFFDF8] text-[#641623] border-[#641623]/20 hover:border-[#641623]/60'
@@ -928,7 +928,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
             {/* QUANTITY Stepper Section */}
             <div className="mt-4 sm:mt-5">
-              <p className="font-body font-bold text-xs uppercase tracking-[0.05em] text-[#641623] mb-2">
+              <p className="font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-2">
                 QUANTITY
               </p>
               <div className="inline-flex items-center justify-between w-36 h-10 px-3.5 rounded-full border border-[#641623]/30 bg-white shadow-2xs text-[#641623]">
@@ -959,7 +959,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 onClick={handleAddToCartClick}
                 type="button"
                 disabled={isAddingToCart}
-                className={`w-full py-3.5 sm:py-4 rounded-full active:scale-[0.99] text-white font-body font-semibold text-sm sm:text-base uppercase tracking-[0.05em] flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed ${
+                className={`w-full py-3.5 sm:py-4 rounded-full active:scale-[0.99] text-white font-ui font-semibold text-sm sm:text-base uppercase tracking-[0.05em] flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed ${
                   addedToast
                     ? 'bg-[#2E7D32] shadow-[0_4px_16px_rgba(46,125,50,0.28)]'
                     : 'bg-[#641623] hover:bg-[#52121c] shadow-[0_4px_16px_rgba(100,22,35,0.2)]'
@@ -1013,7 +1013,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 onClick={handleBuyNow}
                 type="button"
                 disabled={isBuyingNow}
-                className="w-full py-3 sm:py-3.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-[0.99] text-[#641623] font-body font-semibold text-sm sm:text-base uppercase tracking-[0.05em] flex items-center justify-center gap-2.5 transition-all border border-[#641623]/15 shadow-2xs cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full py-3 sm:py-3.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-[0.99] text-[#641623] font-ui font-semibold text-sm sm:text-base uppercase tracking-[0.05em] flex items-center justify-center gap-2.5 transition-all border border-[#641623]/15 shadow-2xs cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isBuyingNow ? (
                   <>
@@ -1054,7 +1054,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <button
                 onClick={toggleWishlist}
                 type="button"
-                className="w-full py-2 text-[#641623]/65 font-body font-medium text-sm flex items-center justify-center gap-1.5 hover:text-[#641623] transition-colors cursor-pointer"
+                className="w-full py-2 text-[#641623]/65 font-ui font-medium text-sm flex items-center justify-center gap-1.5 hover:text-[#641623] transition-colors cursor-pointer"
               >
                 <svg
                   className="w-3.5 h-3.5"
@@ -1101,7 +1101,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             data-testid="pdp-design-details"
             className="w-full pt-4 border-t border-[#641623]/12 lg:col-start-1 lg:row-start-2"
           >
-            <h2 className="font-body font-bold text-sm uppercase tracking-wider text-[#641623]/80 mb-2">
+            <h2 className="font-label font-medium text-xs sm:text-sm uppercase tracking-[0.08em] text-[#641623]/80 mb-2">
               Handcrafted in Surat
             </h2>
             <p className="text-xs sm:text-[13.5px] text-[#2D2424]/80 leading-relaxed">
@@ -1117,7 +1117,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFDF8] border border-[#641623]/12">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="font-body font-semibold text-sm text-[#641623]">
+                  <p className="font-ui font-semibold text-sm text-[#641623]">
                     Free handwritten gift note
                   </p>
                   <p className="text-xs text-[#641623]/65 mt-0.5">
@@ -1127,7 +1127,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsGiftNoteOpen(!isGiftNoteOpen)}
-                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-body font-semibold text-xs cursor-pointer border border-[#641623]/15 transition-all inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0"
+                  className="px-3 py-1.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-95 text-[#641623] font-ui font-semibold text-xs cursor-pointer border border-[#641623]/15 transition-all inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0"
                 >
                   {isGiftNoteOpen ? (
                     <>
@@ -1227,7 +1227,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                     <button
                       type="button"
                       onClick={handleSaveGiftNote}
-                      className="px-4 py-1.5 rounded-full bg-[#641623] hover:bg-[#7D1D2E] text-[#FFFDF9] font-body font-semibold text-xs cursor-pointer active:scale-95 transition-all inline-flex items-center gap-1.5"
+                      className="px-4 py-1.5 rounded-full bg-[#641623] hover:bg-[#7D1D2E] text-[#FFFDF9] font-ui font-semibold text-xs cursor-pointer active:scale-95 transition-all inline-flex items-center gap-1.5"
                     >
                       {giftNoteSaved ? (
                         <>
@@ -1254,7 +1254,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   onClick={() => toggleAccordion('details')}
                   type="button"
                   aria-expanded={openAccordions.details}
-                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-body font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-ui font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
                   <span>Product Details &amp; Care</span>
                   <svg
@@ -1298,7 +1298,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   onClick={() => toggleAccordion('shipping')}
                   type="button"
                   aria-expanded={openAccordions.shipping}
-                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-body font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-ui font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
                   <span>Delivery &amp; Pincode Check</span>
                   <svg
@@ -1328,7 +1328,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       />
                       <button
                         type="submit"
-                        className="px-3.5 py-1.5 rounded-lg bg-[#641623] hover:bg-[#7D1D2E] text-white font-body font-semibold text-xs cursor-pointer transition-all"
+                        className="px-3.5 py-1.5 rounded-lg bg-[#641623] hover:bg-[#7D1D2E] text-white font-ui font-semibold text-xs cursor-pointer transition-all"
                       >
                         {pincodeStatus === 'checking' ? '...' : 'Check'}
                       </button>
@@ -1375,7 +1375,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   onClick={() => toggleAccordion('returns')}
                   type="button"
                   aria-expanded={openAccordions.returns}
-                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-body font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-ui font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
                   <span>Returns &amp; Exchanges</span>
                   <svg
@@ -1420,7 +1420,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   onClick={() => toggleAccordion('faq')}
                   type="button"
                   aria-expanded={openAccordions.faq}
-                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-body font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
+                  className="w-full py-3.5 px-4 sm:px-5 flex items-center justify-between text-[#641623] font-ui font-semibold text-sm sm:text-[15px] cursor-pointer hover:bg-[#FBF8CF]/40 transition-colors"
                 >
                   <span>Quick FAQs</span>
                   <svg
@@ -1467,7 +1467,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
          ========================================================================= */}
       <section className="relative w-full max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 overflow-x-clip">
         <div className="flex items-center justify-center mb-6 sm:mb-8 text-[#641623]">
-          <h2 className="font-kalam font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight leading-tight text-[#641623]">
+          <h2 className="font-heading-playful font-bold text-[clamp(1.5rem,2.5vw,1.875rem)] leading-[1.15] text-[#6E122B]">
             You might also like
           </h2>
         </div>
@@ -1561,7 +1561,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                             console.error('Failed to add recommended item:', err);
                           }
                         }}
-                        className={`w-full py-2 px-4 font-body font-semibold text-xs tracking-[0.05em] uppercase rounded-full shadow-md transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
+                        className={`w-full py-2 px-4 font-ui font-semibold text-xs tracking-[0.05em] uppercase rounded-full shadow-md transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
                           addedRecommendedId === item.id
                             ? 'bg-[#7FE5BD] text-[#2D2424]'
                             : 'bg-[#641623] text-white hover:bg-[#7D1D2E]'
@@ -1581,12 +1581,12 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
                   {/* Clean Compact Details Below Photo */}
                   <div className="w-full mt-2.5 px-0.5 flex flex-col items-start text-left">
-                    <h3 className="font-script font-bold text-[19px] sm:text-[21px] text-[#641623] leading-[1.2] pb-0.5 line-clamp-1">
+                    <h3 className="font-handwritten font-semibold text-[clamp(1.1875rem,1.05rem+0.45vw,1.4375rem)] text-[#641623] leading-[1.15] pb-0.5 line-clamp-1">
                       {item.name}
                     </h3>
 
                     <div className="mt-1 flex items-center justify-between w-full">
-                      <span className="font-body font-bold text-xs sm:text-sm text-[#2D2424]">
+                      <span className="font-ui font-semibold text-xs sm:text-sm text-[#2D2424]">
                         ₹{item.price.toLocaleString('en-IN')}
                       </span>
                       <button

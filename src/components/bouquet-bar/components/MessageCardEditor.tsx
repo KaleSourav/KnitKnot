@@ -256,7 +256,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
 
         <h2
           id="note-editor-heading"
-          className="font-display text-2xl sm:text-[26px] font-bold text-[#3B1820] pr-10 leading-tight"
+          className="font-script text-2xl sm:text-[26px] font-bold text-[#3B1820] pr-10 leading-tight"
         >
           A Little Note. A Lot of Love.
         </h2>
@@ -332,7 +332,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
               <div
                 className="absolute bottom-3 inset-x-5 text-center pointer-events-none z-20"
                 style={{
-                  fontFamily: 'var(--font-script)',
+                  fontFamily: 'var(--font-handwritten)',
                   color: activeStyle.accentColor,
                 }}
               >
@@ -410,7 +410,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#3B1820] text-[#FFFEF8] font-display font-semibold text-sm hover:bg-[#811B2B] transition-colors shadow-md cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#3B1820] text-[#FFFEF8] font-script font-semibold text-sm hover:bg-[#811B2B] transition-colors shadow-md cursor-pointer"
           >
             <span>Add This Note</span>
             <ArrowUpRight className="w-4 h-4" />

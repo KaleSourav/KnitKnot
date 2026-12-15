@@ -50,7 +50,7 @@ export const WrappingSelector: React.FC<WrappingSelectorProps> = ({
                 </div>
 
                 <span
-                  className={`relative z-10 text-[9px] xl:text-[9.5px] font-sans leading-tight truncate max-w-full ${
+                  className={`relative z-10 text-[9px] xl:text-[9.5px] font-ui leading-tight truncate max-w-full ${
                     isSelected
                       ? 'font-bold text-[#6E1022]'
                       : 'font-semibold text-[#4E1B28]'
@@ -69,7 +69,7 @@ export const WrappingSelector: React.FC<WrappingSelectorProps> = ({
   return (
     <div className="w-full">
       <div className="mb-3">
-        <h3 className="font-display text-lg font-bold text-[#811B2B]">
+        <h3 className="font-rounded text-lg font-bold text-[#811B2B]">
           Let&apos;s Dress It Up!
         </h3>
         <p className="text-xs text-[#5E3841]">
@@ -103,7 +103,7 @@ export const WrappingSelector: React.FC<WrappingSelectorProps> = ({
                 <MiniWrappingConeArt wrapping={wrap} className="w-full h-full" />
               </div>
 
-              <span className="text-[11px] font-display font-semibold text-[#3B1820] leading-tight">
+              <span className="text-[11px] font-rounded font-semibold text-[#3B1820] leading-tight">
                 {wrap.shortName}
               </span>
             </button>

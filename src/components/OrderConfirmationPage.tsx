@@ -145,9 +145,9 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-body text-center">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-ui text-center">
         <div className="w-16 h-16 rounded-full border-4 border-[#641623]/20 border-t-[#641623] animate-spin mb-4" />
-        <h2 className="text-2xl font-bold text-[#641623] flex items-center justify-center gap-2">
+        <h2 className="font-heading-playful text-2xl font-bold text-[#6E122B] flex items-center justify-center gap-2">
           <span>Confirming your order...</span>
           <DaisyIcon className="w-6 h-6" />
         </h2>
@@ -160,11 +160,11 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
   if (errorMessage || !order) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-body text-center">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-ui text-center">
         <div className="w-16 h-16 rounded-3xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
           <AlertTriangleIcon className="w-8 h-8" />
         </div>
-        <h2 className="text-2xl font-bold text-[#641623]">Order Not Found</h2>
+        <h2 className="font-heading-playful text-2xl font-bold text-[#6E122B]">Order Not Found</h2>
         <p className="text-sm text-[#2D2424]/70 mt-2 max-w-md">
           {errorMessage || "We couldn't locate this order reference. If you recently completed payment, your receipt has been emailed to you."}
         </p>
@@ -182,7 +182,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
   const isPaid = order.status === 'PAID' || order.status === 'PAYMENT_CAPTURED_SHOPIFY_PENDING';
 
   return (
-    <div className="min-h-screen bg-[#FBF8CF] py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-body text-[#2D2424]">
+    <div className="min-h-screen bg-[#FBF8CF] py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-ui text-[#2D2424]">
       <div className="max-w-3xl mx-auto space-y-8">
         {/* Top Celebration Hero Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border-2 border-[#641623]/15 shadow-[0_15px_40px_rgba(100,22,35,0.08)] text-center space-y-4 relative overflow-hidden">
@@ -199,7 +199,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               {isPaid ? 'Payment Confirmed' : order.status}
             </span>
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] pt-2 inline-flex flex-wrap items-center justify-center gap-2">
+            <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] pt-2 inline-flex flex-wrap items-center justify-center gap-2">
               <span>Yay! Your little bundle of happiness is on its way.</span>
               <DaisyIcon className="w-7 h-7 inline-block" />
             </h1>
@@ -235,7 +235,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
               <DeliveryTruckIcon className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-[#641623]">Expected Delivery Timeline</h3>
+              <h3 className="font-ui font-bold text-sm text-[#641623]">Expected Delivery Timeline</h3>
               <p className="text-xs text-[#2D2424]/75 flex items-center gap-1.5">
                 <StitchAsteriskIcon className="w-3 h-3 text-[#811B2B] shrink-0" />
                 <span>Delivered in 4–7 days · 8–10 days if crafted fresh (out of stock)</span>
@@ -251,7 +251,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
         {/* Items & Price Breakdown */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#641623]/15 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-[#641623]/15 pb-4">
-            <h2 className="text-lg font-bold text-[#641623] flex items-center gap-2">
+            <h2 className="font-ui text-lg font-bold text-[#641623] flex items-center gap-2">
               <span>Ordered Items</span>
               <span className="text-xs font-normal text-[#2D2424]/60">
                 ({order.items.reduce((acc, it) => acc + it.quantity, 0)} pieces)
@@ -271,7 +271,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-sm text-[#641623] truncate">{item.title}</h3>
+                  <h3 className="font-ui font-bold text-sm text-[#641623] truncate">{item.title}</h3>
                   {item.subtitle && <p className="text-xs text-[#2D2424]/60 truncate">{item.subtitle}</p>}
                   <p className="text-xs text-[#2D2424]/75 mt-0.5">
                     Qty: <span className="font-semibold">{item.quantity}</span> × ₹{item.unitPrice.toLocaleString('en-IN')}
@@ -323,7 +323,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
         {/* Customer & Shipping Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="bg-white rounded-3xl p-6 border border-[#641623]/15 shadow-sm space-y-2">
-            <h3 className="font-bold text-sm text-[#641623] border-b border-[#641623]/10 pb-2">
+            <h3 className="font-ui font-bold text-sm text-[#641623] border-b border-[#641623]/10 pb-2">
               Delivery Address
             </h3>
             <div className="text-xs text-[#2D2424]/85 space-y-0.5 leading-relaxed">
@@ -339,7 +339,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
           </div>
 
           <div className="bg-white rounded-3xl p-6 border border-[#641623]/15 shadow-sm space-y-2">
-            <h3 className="font-bold text-sm text-[#641623] border-b border-[#641623]/10 pb-2">
+            <h3 className="font-ui font-bold text-sm text-[#641623] border-b border-[#641623]/10 pb-2">
               Contact & Updates
             </h3>
             <div className="text-xs text-[#2D2424]/85 space-y-1.5 leading-relaxed">

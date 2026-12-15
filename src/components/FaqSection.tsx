@@ -60,7 +60,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
     <section
       id="section-faq"
       aria-labelledby="home-faq-heading"
-      className={`w-full bg-[#FBF8CF] px-4 sm:px-6 lg:px-8 font-body ${
+      className={`w-full bg-[#FBF8CF] px-4 sm:px-6 lg:px-8 font-ui ${
         isFaqExpanded ? 'pt-8 pb-16 sm:pt-12 sm:pb-24' : 'py-8 sm:py-12'
       }`}
     >
@@ -73,7 +73,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
             aria-expanded={isFaqExpanded}
             aria-controls="home-faq-content"
             onClick={() => setIsFaqExpanded((prev) => !prev)}
-            className="group inline-flex items-center gap-2.5 sm:gap-3 px-6 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[#FFFDF8] border border-[#641623]/20 shadow-[0_6px_20px_rgba(100,22,35,0.07)] hover:border-[#641623]/50 hover:shadow-[0_10px_26px_rgba(100,22,35,0.12)] transition-all duration-200 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 font-body font-bold text-lg sm:text-2xl md:text-[26px] text-[#641623] tracking-tight"
+            className="group inline-flex items-center gap-2.5 sm:gap-3 px-6 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[#FFFDF8] border border-[#641623]/20 shadow-[0_6px_20px_rgba(100,22,35,0.07)] hover:border-[#641623]/50 hover:shadow-[0_10px_26px_rgba(100,22,35,0.12)] transition-all duration-200 cursor-pointer focus-visible:outline-3 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 font-ui font-semibold text-lg sm:text-2xl md:text-[26px] text-[#641623] tracking-tight"
           >
             <span>Frequently asked questions</span>
             <ChevronDown
@@ -90,7 +90,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
           <div id="home-faq-content" className="mt-7 sm:mt-10">
             {/* Heading */}
             <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
-              <h3 className="font-display font-bold text-[clamp(1.65rem,1.1rem+1.8vw,2.625rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
+              <h3 className="font-editorial font-bold text-[clamp(1.65rem,1.1rem+1.8vw,2.625rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
                 <span>Before your gift arrives, </span>
                 <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
                   quick answers
@@ -142,7 +142,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
           className="bg-[#FFFDF8] rounded-[24px] sm:rounded-[32px] border border-[#641623]/15 p-4 sm:p-7 shadow-[0_14px_38px_rgba(100,22,35,0.06)] focus-visible:outline-3 focus-visible:outline-[#811B2B]"
         >
           <div className="pb-4 mb-2 border-b border-[#641623]/10">
-            <h3 className="font-black text-lg sm:text-xl text-[#641623]">
+            <h3 className="font-ui font-bold text-lg sm:text-xl text-[#641623]">
               {currentCategory.title}
             </h3>
             <p className="text-xs sm:text-sm text-[#2D2424]/70">

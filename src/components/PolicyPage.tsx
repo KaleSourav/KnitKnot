@@ -40,7 +40,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
   }, [initialTab]);
 
   return (
-    <div className="relative z-10 w-full bg-[#FBF8CF] min-h-screen font-body select-none overflow-x-hidden">
+    <div className="relative z-10 w-full bg-[#FBF8CF] min-h-screen font-ui select-none overflow-x-hidden">
       {/* =========================================================================
           1. TOP BREADCRUMBS & NAVIGATION (cleared below Header floating nav)
           ========================================================================= */}
@@ -82,14 +82,14 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           ========================================================================= */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-8 sm:pt-14 pb-8 sm:pb-10">
         {/* Eyebrow Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-body text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase mb-4 shadow-2xs">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-label text-xs sm:text-sm font-medium tracking-[0.08em] uppercase mb-4 shadow-2xs">
           <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
           <span>KNOTSNCO POLICIES &amp; CUSTOMER CARE</span>
           <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
         </div>
 
         {/* Page Title with Signature Dual-Font Pairing */}
-        <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-[#6E122B] tracking-[-0.02em] mb-4 leading-[1.05]">
+        <h1 className="font-editorial text-3xl sm:text-5xl lg:text-6xl font-bold text-[#6E122B] tracking-[-0.02em] mb-4 leading-[1.05]">
           <span>handcrafted with love, backed by </span>
           <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
             care
@@ -106,7 +106,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('returns')}
-            className={`flex-1 py-2.5 px-4 rounded-full font-body font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 py-2.5 px-4 rounded-full font-ui font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'returns'
                 ? 'bg-[#811B2B] text-white shadow-xs scale-102'
                 : 'text-[#641623] hover:bg-[#FFF5CC]'
@@ -119,7 +119,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('shipping')}
-            className={`flex-1 py-2.5 px-4 rounded-full font-body font-bold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 py-2.5 px-4 rounded-full font-ui font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'shipping'
                 ? 'bg-[#811B2B] text-white shadow-xs scale-102'
                 : 'text-[#641623] hover:bg-[#FFF5CC]'
@@ -146,7 +146,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <span className="w-10 h-10 rounded-2xl bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center text-[#811B2B] flex-shrink-0">
                   <Heart className="w-5 h-5" />
                 </span>
-                <h2 className="font-body text-xl sm:text-2xl font-bold text-[#641623]">
+                <h2 className="font-ui text-xl sm:text-2xl font-bold text-[#641623]">
                   Handcrafted Products &amp; Uniqueness
                 </h2>
               </div>
@@ -173,7 +173,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   <Clock className="w-5 h-5" />
                 </span>
                 <div>
-                  <h2 className="font-body text-xl sm:text-2xl font-bold text-[#641623]">
+                  <h2 className="font-ui text-xl sm:text-2xl font-bold text-[#641623]">
                     24-Hour Return &amp; Exchange Window
                   </h2>
                   <p className="text-xs text-[#811B2B] font-semibold">
@@ -196,7 +196,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   <span className="inline-block px-3 py-0.5 rounded-full bg-[#811B2B] text-white text-[11px] font-bold uppercase tracking-wider mb-2">
                     MANDATORY FOR CLAIMS
                   </span>
-                  <h3 className="font-body text-lg sm:text-xl font-bold text-[#641623] mb-2">
+                  <h3 className="font-ui text-lg sm:text-xl font-bold text-[#641623] mb-2">
                     Unboxing Video Required
                   </h3>
                   <p className="text-xs sm:text-sm text-[#2D2424]/85 leading-relaxed">
@@ -213,7 +213,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <div>
                   <div className="flex items-center gap-2.5 mb-3 text-[#811B2B]">
                     <ShieldAlert className="w-5 h-5 flex-shrink-0" />
-                    <h3 className="font-body text-lg font-bold text-[#641623]">
+                    <h3 className="font-ui text-lg font-bold text-[#641623]">
                       Returns Eligibility
                     </h3>
                   </div>
@@ -243,7 +243,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <div>
                   <div className="flex items-center gap-2.5 mb-3 text-[#811B2B]">
                     <Package className="w-5 h-5 flex-shrink-0" />
-                    <h3 className="font-body text-lg font-bold text-[#641623]">
+                    <h3 className="font-ui text-lg font-bold text-[#641623]">
                       Exchanges Eligibility
                     </h3>
                   </div>
@@ -267,7 +267,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
             {/* How to Initiate & Return Address Card */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#641623]/20 shadow-sm text-left">
-              <h3 className="font-body text-lg sm:text-xl font-bold text-[#641623] mb-3 flex items-center gap-2">
+              <h3 className="font-ui text-lg sm:text-xl font-bold text-[#641623] mb-3 flex items-center gap-2">
                 <Mail className="w-5 h-5 text-[#811B2B]" />
                 <span>How to Initiate a Return or Exchange</span>
               </h3>
@@ -297,7 +297,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
             {/* Refunds Section */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#641623]/20 shadow-sm text-left">
-              <h3 className="font-body text-lg sm:text-xl font-bold text-[#641623] mb-3 flex items-center gap-2">
+              <h3 className="font-ui text-lg sm:text-xl font-bold text-[#641623] mb-3 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                 <span>Refund Process &amp; Timelines</span>
               </h3>
@@ -316,7 +316,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
             {/* Thank You Note */}
             <div className="text-center pt-4">
-              <p className="text-sm font-script text-2xl text-[#811B2B] inline-flex items-center justify-center gap-2 flex-wrap">
+              <p className="font-handwritten font-semibold text-2xl sm:text-3xl text-[#811B2B] inline-flex items-center justify-center gap-2 flex-wrap">
                 <span>Thank you for supporting handmade products and the incredible women behind every Knotsnco creation!</span>
                 <CrochetHeartIcon className="w-5 h-5" />
               </p>
@@ -336,7 +336,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   <Calendar className="w-5 h-5" />
                 </span>
                 <div>
-                  <h2 className="font-body text-xl sm:text-2xl font-bold text-[#641623]">
+                  <h2 className="font-ui text-xl sm:text-2xl font-bold text-[#641623]">
                     1. Order Processing &amp; Handmade Production Time
                   </h2>
                   <p className="text-xs text-[#811B2B] font-semibold">
@@ -355,7 +355,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 block mb-1">
                       IN-STOCK PIECES
                     </span>
-                    <span className="font-body text-xl sm:text-2xl font-bold text-[#811B2B] block">
+                    <span className="font-ui text-xl sm:text-2xl font-bold text-[#811B2B] block">
                       4–7 Days
                     </span>
                     <span className="text-[11px] text-[#2D2424]/70 mt-1 block">
@@ -367,7 +367,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 block mb-1">
                       IF OUT OF STOCK
                     </span>
-                    <span className="font-body text-xl sm:text-2xl font-bold text-[#811B2B] block">
+                    <span className="font-ui text-xl sm:text-2xl font-bold text-[#811B2B] block">
                       8–10 Days
                     </span>
                     <span className="text-[11px] text-[#2D2424]/70 mt-1 block">
@@ -379,7 +379,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#641623]/70 block mb-1">
                       CUSTOM &amp; BULK ORDERS
                     </span>
-                    <span className="font-body text-xl sm:text-2xl font-bold text-[#811B2B] block">
+                    <span className="font-ui text-xl sm:text-2xl font-bold text-[#811B2B] block">
                       8–12 Days
                     </span>
                     <span className="text-[11px] text-[#2D2424]/70 mt-1 block">
@@ -400,7 +400,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <span className="w-10 h-10 rounded-2xl bg-[#DEEEF5] border border-[#641623]/15 flex items-center justify-center text-[#811B2B] flex-shrink-0">
                   <Truck className="w-5 h-5" />
                 </span>
-                <h2 className="font-body text-xl sm:text-2xl font-bold text-[#641623]">
+                <h2 className="font-ui text-xl sm:text-2xl font-bold text-[#641623]">
                   2. Shipping &amp; Courier Delivery
                 </h2>
               </div>
@@ -426,7 +426,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <span className="w-10 h-10 rounded-2xl bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center text-[#811B2B] flex-shrink-0">
                   <Clock className="w-5 h-5" />
                 </span>
-                <h2 className="font-body text-xl sm:text-2xl font-bold text-[#641623]">
+                <h2 className="font-ui text-xl sm:text-2xl font-bold text-[#641623]">
                   3. Delayed Deliveries
                 </h2>
               </div>
@@ -457,7 +457,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <span className="w-10 h-10 rounded-2xl bg-[#DEEEF5] border border-[#641623]/15 flex items-center justify-center text-[#811B2B] flex-shrink-0">
                   <Package className="w-5 h-5" />
                 </span>
-                <h2 className="font-body text-xl sm:text-2xl font-bold text-[#641623]">
+                <h2 className="font-ui text-xl sm:text-2xl font-bold text-[#641623]">
                   4. Order Tracking
                 </h2>
               </div>
@@ -469,7 +469,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             {/* 5. Contact Us Box */}
             <div className="bg-[#FFFDF6] rounded-3xl p-6 sm:p-8 border-2 border-[#641623]/25 shadow-sm text-left flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <h3 className="font-body text-lg sm:text-xl font-bold text-[#641623] mb-1">
+                <h3 className="font-ui text-lg sm:text-xl font-bold text-[#641623] mb-1">
                   Questions About Shipping or Delivery?
                 </h3>
                 <p className="text-xs sm:text-sm text-[#2D2424]/75">
@@ -489,7 +489,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               <p className="text-xs sm:text-sm text-[#2D2424]/80 italic">
                 We appreciate your patience and support. Every Knotsnco product takes time, effort, and love to create, and we promise to make it worth the wait!
               </p>
-              <p className="font-script text-2xl sm:text-3xl text-[#811B2B] mt-2 inline-flex items-center justify-center gap-2">
+              <p className="font-handwritten font-semibold text-2xl sm:text-3xl text-[#811B2B] mt-2 inline-flex items-center justify-center gap-2">
                 <span>Thank you for choosing handmade.</span>
                 <CrochetHeartIcon className="w-5 h-5" filled />
               </p>
@@ -502,7 +502,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
           <div className="bg-[#FFF5CC] rounded-3xl p-6 sm:p-8 border-2 border-[#811B2B]/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
-              <h3 className="font-body text-lg sm:text-xl font-bold text-[#641623]">
+              <h3 className="font-ui text-lg sm:text-xl font-bold text-[#641623]">
                 Still have questions about shipping, customisation, or returns?
               </h3>
               <p className="text-xs sm:text-sm text-[#2D2424]/80 mt-1">
