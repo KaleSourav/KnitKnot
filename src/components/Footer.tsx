@@ -99,10 +99,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
 
               <div>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] lowercase">
+                <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#641623] tracking-[-0.03em] leading-[0.98] lowercase">
                   stay in the loop
                 </h3>
-                <p className="font-body text-xs sm:text-base text-[#641623]/80 font-normal mt-0.5 lowercase leading-snug max-w-md">
+                <p className="font-body text-xs sm:text-base text-[#641623]/80 font-normal mt-1 lowercase leading-snug max-w-md">
                   new drops, special offers and little stories from our studio.
                 </p>
               </div>
@@ -276,7 +276,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 text-left">
               {/* Column 2: shop */}
               <div>
-                <h4 className="text-lg sm:text-xl font-bold text-white lowercase tracking-tight mb-3 sm:mb-4">
+                <h4 className="font-display text-xl sm:text-2xl font-medium text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   shop
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
@@ -341,7 +341,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
               {/* Column 3: about */}
               <div>
-                <h4 className="text-lg sm:text-xl font-bold text-white lowercase tracking-tight mb-3 sm:mb-4">
+                <h4 className="font-display text-xl sm:text-2xl font-medium text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   about
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
@@ -389,7 +389,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
               {/* Column 4: help */}
               <div>
-                <h4 className="text-lg sm:text-xl font-bold text-white lowercase tracking-tight mb-3 sm:mb-4">
+                <h4 className="font-display text-xl sm:text-2xl font-medium text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   help
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
@@ -430,7 +430,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
               {/* Column 5: contact */}
               <div>
-                <h4 className="text-lg sm:text-xl font-bold text-white lowercase tracking-tight mb-3 sm:mb-4">
+                <h4 className="font-display text-xl sm:text-2xl font-medium text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   contact
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">

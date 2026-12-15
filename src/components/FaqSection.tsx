@@ -92,7 +92,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
             <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
               <h3 className="font-display font-bold text-[clamp(1.65rem,1.1rem+1.8vw,2.625rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
                 <span>Before your gift arrives, </span>
-                <span className="font-script font-normal text-[1.38em] text-[#811B2B] inline-block -rotate-1">
+                <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
                   quick answers
                 </span>
               </h3>

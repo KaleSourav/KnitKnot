@@ -91,7 +91,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         {/* Page Title with Signature Dual-Font Pairing */}
         <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-[#6E122B] tracking-[-0.02em] mb-4 leading-[1.05]">
           <span>handcrafted with love, backed by </span>
-          <span className="font-script font-normal text-[1.35em] text-[#811B2B] inline-block -rotate-1">
+          <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
             care
           </span>
           <CrochetHeartIcon className="w-7 h-7 sm:w-9 sm:h-9 inline-block ml-2 text-[#811B2B] -mt-1" />

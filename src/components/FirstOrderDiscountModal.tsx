@@ -268,13 +268,13 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
 
           {!isClaimed ? (
             <div className="pt-2 flex flex-col items-center">
-              <p className="font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B] mb-1 select-none">
+              <p className="font-script font-bold text-xl sm:text-2xl text-[#811B2B] -rotate-1 mb-1 select-none">
                 welcome to knotsnco.
               </p>
 
               <h1
                 id={headingId}
-                className="font-funky font-normal text-[28px] sm:text-[34px] leading-[1.04] tracking-normal text-[#6E122B] uppercase max-w-[16ch] mx-auto"
+                className="font-display font-bold text-[26px] sm:text-[32px] leading-[1.06] tracking-[-0.025em] text-[#641623] uppercase max-w-[16ch] mx-auto"
               >
                 GET{' '}
                 <span className="inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-[#FFE24A] text-[#4A0B1B] -rotate-1 shadow-[0_2px_0_0_rgba(100,22,35,0.2)]">
@@ -283,11 +283,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
                 YOUR FIRST ORDER.
               </h1>
 
-              <p className="mt-2 font-script font-normal text-2xl sm:text-[28px] text-[#811B2B] leading-tight">
-                handmade just for you
-              </p>
-
-              <p className="mt-1.5 font-body font-medium text-sm sm:text-[15px] text-[#641623]/80 max-w-[30ch]">
+              <p className="mt-2 font-body font-medium text-sm sm:text-[15px] text-[#641623]/80 max-w-[30ch]">
                 Sign up to receive your discount.
               </p>
 
@@ -364,7 +360,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
 
               <h1
                 id={headingId}
-                className="font-funky font-normal text-[26px] sm:text-[32px] leading-[1.06] tracking-normal text-[#6E122B] uppercase"
+                className="font-display font-bold text-[24px] sm:text-[30px] leading-[1.1] tracking-[-0.02em] text-[#641623] uppercase"
               >
                 10% OFF UNLOCKED!
               </h1>

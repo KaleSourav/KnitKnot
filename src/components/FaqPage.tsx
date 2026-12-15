@@ -138,7 +138,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
           style={{ fontSize: 'clamp(2.1rem, 1.3rem + 3.5vw, 3.75rem)' }}
         >
           <span>Everything about </span>
-          <span className="font-script font-normal text-[1.35em] text-[#811B2B] inline-block -rotate-1">
+          <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
             Knotsnco
           </span>
         </h1>

@@ -297,7 +297,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
               style={{ fontSize: 'clamp(2.05rem, 1.2rem + 3.3vw, 3.8rem)' }}
             >
               <span>Empowering </span>
-              <span className="font-script font-normal text-[1.32em] text-[#811B2B] inline-block -rotate-2 px-1">
+              <span className="font-script font-bold text-[1.2em] text-[#811B2B] inline-block -rotate-2 px-1">
                 Dadis,
               </span>
               <span> one art piece at a time.</span>
@@ -399,7 +399,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           </p>
           <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
             <span>From loose cotton thread to </span>
-            <span className="font-script font-normal text-[1.36em] text-[#811B2B] inline-block -rotate-1">
+            <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
               your room
             </span>
           </h2>

@@ -352,7 +352,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
 
               <h1 className="font-display text-4xl lg:text-5xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-3.5">
                 <span>meaningful gifts crafted </span>
-                <span className="font-script font-normal text-[1.35em] text-[#811B2B] inline-block -rotate-1">
+                <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
                   to keep forever
                 </span>
                 <CrochetHeartIcon className="w-8 h-8 inline-block ml-2 text-[#811B2B] -mt-1" />
@@ -417,7 +417,7 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
 
               <h1 className="font-display text-[28px] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-2.5">
                 <span>meaningful gifts crafted </span>
-                <span className="font-script font-normal text-[1.35em] text-[#811B2B] inline-block -rotate-1">
+                <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
                   to keep forever
                 </span>
                 <CrochetHeartIcon className="w-6 h-6 inline-block ml-1.5 text-[#811B2B] -mt-1" />

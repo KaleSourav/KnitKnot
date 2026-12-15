@@ -177,12 +177,12 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
           {/* Left Column: Clean Editorial Hierarchy & CTA */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            <p className="font-body text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-[#641623]/75 mb-2.5 sm:mb-3.5">
+            <p className="font-body text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-[#641623]/75 mb-2.5 sm:mb-3.5">
               THE BOUQUET BAR
             </p>
 
             <h2
-              className="font-display font-bold text-[clamp(2.45rem,1.7rem+3vw,4.25rem)] text-[#6E122B] leading-[1.05] tracking-[-0.02em]"
+              className="font-lobster font-bold text-[clamp(2.65rem,1.95rem+3.2vw,4.6rem)] text-[#7C1429] leading-[1.06] tracking-[-0.025em]"
               style={{ textWrap: 'balance' }}
             >
               The
@@ -192,7 +192,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
               Bar.
             </h2>
 
-            <p className="mt-3 sm:mt-4 font-script text-[clamp(1.65rem,1.25rem+1.4vw,2.35rem)] font-normal text-[#811B2B] leading-[1.15]">
+            <p className="mt-3 sm:mt-4 font-body text-base sm:text-[19px] font-normal text-[#505154] leading-relaxed max-w-[34ch]">
               Pick stems. Wrap pretty. Gift forever.
             </p>
 

@@ -1,22 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-script: 'Great Vibes', cursive;
-  --font-funky: 'Bagel Fat One', cursive;
+  --font-display: 'Bodoni Moda', Georgia, serif;
+  --font-swash: 'Elsie Swash Caps', Georgia, serif;
+  --font-ouroboros: 'Ouroboros', Georgia, serif;
+  --font-lobster: 'Lobster Two', cursive;
+  --font-groovy: 'Cherry Bomb One', cursive;
+  --font-funky: 'Cherry Bomb One', cursive;
+  --font-kalam: 'Kalam', cursive;
+  --font-mali: 'Mali', cursive;
+  --font-script: 'Caveat', cursive;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-nav: 'Fredoka', system-ui, sans-serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
 }
 
 @theme {
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-script: 'Great Vibes', cursive;
-  --font-funky: 'Bagel Fat One', cursive;
+  --font-display: 'Bodoni Moda', Georgia, serif;
+  --font-swash: 'Elsie Swash Caps', Georgia, serif;
+  --font-ouroboros: 'Ouroboros', Georgia, serif;
+  --font-lobster: 'Lobster Two', cursive;
+  --font-groovy: 'Cherry Bomb One', cursive;
+  --font-funky: 'Cherry Bomb One', cursive;
+  --font-kalam: 'Kalam', cursive;
+  --font-mali: 'Mali', cursive;
+  --font-script: 'Caveat', cursive;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-nav: 'Fredoka', system-ui, sans-serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
   --font-sans: 'DM Sans', system-ui, sans-serif;
-  --font-serif: 'Fraunces', Georgia, serif;
-  --font-editorial: 'Fraunces', Georgia, serif;
-  --font-hand: 'Great Vibes', cursive;
+  --font-serif: 'Bodoni Moda', Georgia, serif;
+  --font-hand: 'Caveat', cursive;
   --font-mono: 'DM Sans', ui-monospace, monospace;
+}
+
+@font-face {
+  font-family: 'Ouroboros';
+  src: url('/fonts/Ouroboros-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 @layer base {
@@ -32,24 +55,54 @@
   }
   h1, h2 {
     font-family: var(--font-display);
-    font-variation-settings: "SOFT" 100, "WONK" 1;
   }
 }
 
-/* Global typography tokens */
+/* Reference font utilities */
 .font-display {
   font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
+.font-swash,
+.font-swash-serif {
+  font-family: var(--font-swash);
+  font-size-adjust: from-font;
+}
+
+.font-ouroboros {
+  font-family: var(--font-ouroboros);
+  font-size-adjust: from-font;
+}
+
+.font-lobster {
+  font-family: var(--font-lobster);
+}
+
+.font-groovy,
+.font-funky {
+  font-family: var(--font-groovy);
+  font-weight: 400;
+  font-size-adjust: from-font;
+}
+
+.font-kalam {
+  font-family: var(--font-kalam);
+}
+
+.font-mali {
+  font-family: var(--font-mali);
 }
 
 .font-script {
   font-family: var(--font-script);
-  font-weight: 400;
 }
 
-.font-funky {
-  font-family: var(--font-funky);
-  font-weight: 400;
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-nav {
+  font-family: var(--font-nav);
 }
 
 .font-body {
@@ -379,8 +432,7 @@
 }
 
 .bouquet-bar-scope .font-display {
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-family: var(--font-lobster);
 }
 
 .bouquet-bar-scope .font-hand {
@@ -480,8 +532,7 @@
 }
 
 .knotty-dash-scope .font-display {
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-family: var(--font-nav);
 }
 
 .knotty-dash-scope.knotty-dash-fullscreen {

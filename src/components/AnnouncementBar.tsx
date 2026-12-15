@@ -11,7 +11,7 @@ export const AnnouncementBar: React.FC = () => {
       />
 
       <span className="font-semibold text-center tracking-wide whitespace-nowrap">
-        <span className="font-script text-[1.35em] sm:text-[1.45em] font-normal text-[#FBF8CF] pr-1 inline-block leading-none">
+        <span className="font-script text-[1.3em] sm:text-[1.4em] font-bold text-[#FBF8CF] pr-1 inline-block leading-none">
           free delivery
         </span>{' '}
         on orders ₹999+ • up to 20% off

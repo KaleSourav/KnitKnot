@@ -1467,7 +1467,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
          ========================================================================= */}
       <section className="relative w-full max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-12 sm:pb-16 overflow-x-clip">
         <div className="flex items-center justify-center mb-6 sm:mb-8 text-[#641623]">
-          <h2 className="font-display italic font-semibold text-2xl sm:text-3xl md:text-4xl tracking-[-0.02em] leading-[1.05] text-[#6E122B]">
+          <h2 className="font-kalam font-bold text-2xl sm:text-3xl md:text-4xl tracking-tight leading-tight text-[#641623]">
             You might also like
           </h2>
         </div>
@@ -1581,7 +1581,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
 
                   {/* Clean Compact Details Below Photo */}
                   <div className="w-full mt-2.5 px-0.5 flex flex-col items-start text-left">
-                    <h3 className="font-display italic font-semibold text-[1rem] sm:text-[1.0625rem] text-[#6E122B] leading-snug line-clamp-1">
+                    <h3 className="font-script font-bold text-[19px] sm:text-[21px] text-[#641623] leading-[1.2] pb-0.5 line-clamp-1">
                       {item.name}
                     </h3>
 

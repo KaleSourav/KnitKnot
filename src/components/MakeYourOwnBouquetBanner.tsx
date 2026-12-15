@@ -67,12 +67,12 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
               </div>
 
               {/* Main Headline */}
-              <h2 className="font-funky font-normal text-[clamp(1.85rem,1.25rem+2.3vw,3.1rem)] text-[#6E122B] tracking-[-0.01em] leading-[0.98]">
+              <h2 className="font-groovy font-normal text-[clamp(1.85rem,1.25rem+2.3vw,3.1rem)] text-[#641623] tracking-[0.01em] leading-[1.02]">
                 MAKE YOUR OWN BOUQUET
               </h2>
 
               {/* Tagline */}
-              <p className="font-script font-normal text-[clamp(1.45rem,1.15rem+1vw,2rem)] text-[#811B2B] mt-1.5 inline-flex items-center gap-1.5">
+              <p className="font-script font-bold text-[clamp(1.5rem,1.2rem+1vw,2.05rem)] text-[#811B2B] mt-1.5 inline-flex items-center gap-1.5">
                 <span>&ldquo;A little something, made by you.&rdquo;</span>
                 <CrochetHeartIcon className="w-4 h-4" />
               </p>

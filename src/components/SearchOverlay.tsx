@@ -470,7 +470,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                                   </span>
                                 )}
                               </div>
-                              <h3 className="font-display italic font-semibold text-[1rem] sm:text-[1.0625rem] text-[#2D2424] group-hover:text-[#6E122B] line-clamp-2 leading-snug mt-0.5">
+                              <h3 className="font-script font-bold text-[19px] sm:text-[21px] text-[#2D2424] group-hover:text-[#641623] line-clamp-2 leading-[1.15] mt-0.5">
                                 {product.name}
                               </h3>
                             </div>

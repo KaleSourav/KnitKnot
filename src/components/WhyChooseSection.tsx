@@ -172,8 +172,8 @@ export const WhyChooseSection: React.FC = () => {
                       {card.number}
                     </div>
 
-                    {/* Massive Bold Display Title */}
-                    <h3 className={`font-display font-bold text-[26px] sm:text-[30px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-[1.05] tracking-[-0.02em] text-[#6E122B] mt-5 sm:mt-6 ${card.titleMaxWidthDesktop}`}>
+                    {/* Decorative Swash Serif Title */}
+                    <h3 className={`font-swash font-black text-[26px] sm:text-[30px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-[1.05] tracking-[-0.015em] text-[#641623] mt-5 sm:mt-6 ${card.titleMaxWidthDesktop}`}>
                       {card.title}
                     </h3>
 

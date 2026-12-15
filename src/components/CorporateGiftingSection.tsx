@@ -311,7 +311,7 @@ export const CorporateGiftingSection: React.FC = () => {
 
             <h2 className="font-display font-bold text-[clamp(1.65rem,1.1rem+2vw,2.75rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
               <span>corporate &amp; </span>
-              <span className="font-script text-[1.4em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">
+              <span className="font-script text-[1.25em] text-[#811B2B] font-bold lowercase px-1 inline-block -rotate-2">
                 bespoke
               </span>
               <span> gifting</span>

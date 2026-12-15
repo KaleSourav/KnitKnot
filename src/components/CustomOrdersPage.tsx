@@ -155,7 +155,7 @@ export const CustomOrdersPage: React.FC<CustomOrdersPageProps> = ({
           style={{ fontSize: 'clamp(2.1rem, 1.3rem + 3.5vw, 3.6rem)' }}
         >
           <span>Custom Orders, </span>
-          <span className="font-script font-normal text-[1.32em] text-[#811B2B] inline-block -rotate-1">
+          <span className="font-script font-bold text-[1.2em] text-[#811B2B] inline-block -rotate-1">
             stitched for you
           </span>
         </h1>

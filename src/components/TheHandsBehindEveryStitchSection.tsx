@@ -233,7 +233,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           className="font-display text-[clamp(1.9rem,1.3rem+2.5vw,3.5rem)] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
         >
           <span>The hands behind </span>
-          <span className="font-script font-normal text-[1.38em] text-[#811B2B] inline-block -rotate-2 px-1">
+          <span className="font-script font-bold text-[1.24em] text-[#811B2B] inline-block -rotate-2 px-1">
             every stitch.
           </span>
         </motion.h2>

@@ -291,7 +291,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-left flex flex-col justify-between flex-1 gap-1">
         <div>
           {/* Title */}
-          <h3 className="font-display italic font-semibold text-[1rem] sm:text-[1.0625rem] text-[#2D2424] group-hover:text-[#811B2B] transition-colors line-clamp-1 leading-snug">
+          <h3 className="font-script font-bold text-[19px] sm:text-[21px] text-[#641623] group-hover:text-[#811B2B] transition-colors line-clamp-1 leading-[1.2] pb-0.5">
             {product.name}
           </h3>
 

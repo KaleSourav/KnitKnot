@@ -230,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => onNavigate?.('shop', 'all')}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-body font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-nav font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
             currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
               ? 'bg-[#811B2B] text-white shadow-xs'
               : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
@@ -256,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => onNavigate?.('artisans')}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-body font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-nav font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
             currentPage === 'artisans'
               ? 'bg-[#811B2B] text-white shadow-xs'
               : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
@@ -271,7 +271,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={handleQuoteClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-body font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-nav font-bold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
             currentPage === 'b2b'
               ? 'bg-[#811B2B] text-white shadow-xs'
               : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
@@ -286,7 +286,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={handleStoryClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-body font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-nav font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
           title="Knotsnco Brand Story"
         >
           <span>Story</span>
@@ -296,7 +296,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={handleContactClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-body font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-nav font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
         >
           <svg
             className={`${iconSize} flex-shrink-0`}
@@ -320,7 +320,7 @@ export const Header: React.FC<HeaderProps> = ({
           type="button"
           onClick={openMenuDrawer}
           aria-expanded={mobileMenuOpen}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-body font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-nav font-bold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
         >
           <svg
             className={`${iconSize} flex-shrink-0 text-[#811B2B] transition-transform duration-300 group-hover:rotate-90`}
@@ -392,7 +392,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="h-[22px] sm:h-7 md:h-8 w-auto object-contain drop-shadow-xs select-none"
                   />
                 </a>
-                <span className="text-[#641623] font-body font-semibold text-[8.5px] sm:text-[10px] tracking-wide lowercase leading-none -mt-0.5 select-none whitespace-nowrap">
+                <span className="text-[#641623] font-nav font-semibold text-[8.5px] sm:text-[10px] tracking-wide lowercase leading-none -mt-0.5 select-none whitespace-nowrap">
                   everything crochet
                 </span>
               </div>
@@ -455,7 +455,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="h-[26px] sm:h-11 md:h-13 w-auto object-contain drop-shadow-sm select-none"
                   />
                 </a>
-                <span className="text-[#641623] font-body font-semibold text-[9.5px] sm:text-xs md:text-sm tracking-wide lowercase -mt-0.5 sm:mt-0.5 whitespace-nowrap select-none">
+                <span className="text-[#641623] font-nav font-semibold text-[9.5px] sm:text-xs md:text-sm tracking-wide lowercase -mt-0.5 sm:mt-0.5 whitespace-nowrap select-none">
                   everything crochet
                 </span>
               </div>

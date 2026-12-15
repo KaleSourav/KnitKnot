@@ -150,14 +150,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
       <div className="w-full max-w-[1340px] mx-auto flex flex-col items-center">
         {/* Heading */}
         <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 text-center">
-          <h2 className="font-display italic font-semibold text-[clamp(2.15rem,1.5rem+2.5vw,3.4rem)] leading-[1.05] text-[#6E122B] tracking-[-0.02em]">
+          <h2 className="font-kalam font-bold text-[36px] sm:text-[44px] md:text-[52px] leading-[1.08] text-[#641623] tracking-tight">
             <span>our bestsellers</span>
           </h2>
 
           {/* Subtitle Link */}
           <button
             onClick={onShopAllClick}
-            className="text-[#6E122B] font-body font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] hover:underline inline-flex items-center gap-1.5 mt-1.5 transition-opacity cursor-pointer focus:outline-none"
+            className="text-[#641623] font-script font-bold text-xl sm:text-2xl hover:underline inline-flex items-center gap-1.5 mt-1 transition-opacity cursor-pointer focus:outline-none"
           >
             <span>shop all bestsellers</span>
             <span className="text-base">→</span>
@@ -278,14 +278,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                   {/* 2. Product Information Below Image (Left-Aligned + Price + Wishlist Heart) */}
                   <div className="w-full mt-3 px-1 flex flex-col items-start text-left">
                     {/* Title */}
-                    <h3 className="font-display italic font-semibold text-[1rem] sm:text-[1.0625rem] text-[#2D2424] leading-snug line-clamp-2 hover:text-[#6E122B] transition-colors">
+                    <h3 className="font-script font-bold text-[19px] sm:text-[22px] text-[#641623] leading-[1.12] line-clamp-2 hover:text-[#811B2B] transition-colors">
                       {item.name}
                     </h3>
 
                     {/* Price & Wishlist Row */}
-                    <div className="mt-1.5 flex items-center justify-between w-full">
+                    <div className="mt-1 flex items-center justify-between w-full">
                       <div className="flex items-center gap-2">
-                        <span className="font-body font-semibold text-sm sm:text-base text-[#2D2424]">
+                        <span className="font-body font-medium text-xs sm:text-sm text-[#2D2424]/85">
                           {item.price}
                         </span>
                         {/* Wishlist Heart Icon */}

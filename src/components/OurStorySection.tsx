@@ -56,13 +56,13 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             {/* Headline + Background-less "Made by Hand" Crochet Hook & Flower Sticker */}
             <div className="flex items-center justify-between gap-2 sm:gap-5 max-w-[540px] mb-5 sm:mb-7">
               <h2
-                className="font-display font-bold text-[clamp(1.85rem,4.8vw,3.15rem)] text-[#6E122B] leading-[1.05] tracking-[-0.02em]"
+                className="font-swash font-black text-[clamp(1.75rem,4.9vw,3.05rem)] text-[#641623] leading-[1.08] tracking-[-0.015em]"
                 style={{ textWrap: 'balance' }}
               >
                 <span>Handmade,</span>
                 <br />
                 <span className="whitespace-nowrap">
-                  by <span className="italic font-semibold text-[#811B2B]">sweet</span> dadis
+                  by <span className="text-[#811B2B]">sweet</span> dadis
                 </span>
               </h2>
 
@@ -102,13 +102,10 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
               </p>
             </div>
 
-            {/* Welcome Tagline with Dual Font Accent */}
-            <div className="font-body text-sm sm:text-[17px] leading-[1.55] text-[#641623] font-semibold mb-6 sm:mb-7 max-w-[500px]">
+            {/* Welcome Tagline with Dual Font Accent (matches ONAI story editorial italic sign-off) */}
+            <div className="font-editorial italic text-base sm:text-[21px] leading-[1.45] text-[#811B2B] font-semibold mb-6 sm:mb-7 max-w-[520px]">
               <p>
-                <span>welcome to knotsnco &mdash; </span>
-                <span className="font-script font-normal text-[1.45em] text-[#811B2B]">
-                  where every product has a story behind it
-                </span>
+                <span>welcome to knotsnco &mdash; where every product has a story behind it</span>
                 <CrochetHeartIcon className="w-4 h-4 text-[#811B2B] inline-block align-middle ml-1.5 -mt-0.5" />
               </p>
             </div>
