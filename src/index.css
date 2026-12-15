@@ -583,34 +583,3 @@ dialog.first-order-dialog::backdrop {
   border-color: #be123c;
   background-color: #fff1f2;
 }
-
-/* ============================================================================
-   Shop by Category — Continuous Boutique Garlands Marquee
-   ============================================================================ */
-@keyframes categoriesMarquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-categories-marquee {
-  display: flex;
-  width: max-content;
-  animation: categoriesMarquee var(--marquee-duration, 44s) linear infinite;
-  will-change: transform;
-}
-
-.animate-categories-marquee:hover,
-.animate-categories-marquee:focus-within,
-.animate-categories-marquee[data-paused='true'] {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-categories-marquee {
-    animation: none;
-  }
-}

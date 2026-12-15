@@ -1,12 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Cat,
   Flower,
   Flower2,
   Home,
   KeyRound,
-  Pause,
-  Play,
+  MoveHorizontal,
   Ribbon,
   ShoppingBag,
   Sparkles,
@@ -220,8 +219,11 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 }) => {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'collections' | 'occasions'>('all');
-  const [isPaused, setIsPaused] = useState<boolean>(false);
   const { products, collectionsMeta } = useProducts();
+
+  // Manual horizontal scrolling: pointer drag on desktop + native touch/trackpad scroll
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
 
   // Dynamically compute real-time counts matching Shopify Collections
   const dynamicCollections = useMemo(() => {
@@ -254,12 +256,9 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
     return allMergedCategories;
   }, [activeFilter, dynamicCollections, allMergedCategories]);
 
-  // Repeat at least twice per half so -50% loop seamlessly covers ultrawide screens
-  const marqueeHalf = useMemo(() => {
-    return visibleItems.length <= 6 ? [...visibleItems, ...visibleItems] : visibleItems;
-  }, [visibleItems]);
-
   const handleItemClick = (cat: CategoryItem) => {
+    // Ignore the click that ends a horizontal drag gesture
+    if (dragState.current.moved) return;
     if (cat.kind === 'occasion') {
       if (onOccasionSelect) {
         onOccasionSelect(cat.id);
@@ -271,40 +270,50 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
     onCategorySelect?.(cat.id);
   };
 
-  const renderCard = (cat: CategoryItem, idx: number, copyId: 'a' | 'b') => {
-    const hoverId = `${copyId}-${cat.id}-${idx}`;
+  // Pointer-driven manual scrolling (desktop mouse drag); touch falls back to native swipe scrolling
+  const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    dragState.current = { active: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
+
+    const onMove = (ev: PointerEvent) => {
+      if (!dragState.current.active) return;
+      const dx = ev.clientX - dragState.current.startX;
+      if (Math.abs(dx) > 6) dragState.current.moved = true;
+      el.scrollLeft = dragState.current.startScroll - dx;
+    };
+    const onEnd = () => {
+      dragState.current.active = false;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  };
+
+  const renderCard = (cat: CategoryItem, idx: number) => {
+    const hoverId = `${cat.id}-${idx}`;
     const isHovered = hoveredKey === hoverId;
     const isOccasion = cat.kind === 'occasion';
     const tiltClass = idx % 2 === 0 ? '-rotate-[1.6deg] translate-y-0.5' : 'rotate-[1.6deg] -translate-y-0.5';
 
     return (
-      <div
+      <button
         key={hoverId}
-        role={copyId === 'a' ? 'group' : undefined}
-        aria-roledescription={copyId === 'a' ? 'slide' : undefined}
-        aria-label={
-          copyId === 'a'
-            ? isOccasion
-              ? `${cat.buttonLabel} gifts (${cat.badgeLabel})`
-              : `${cat.buttonLabel} (${cat.count})`
-            : undefined
-        }
-        title={isOccasion ? `${cat.buttonLabel} — ${cat.badgeLabel}` : `${cat.buttonLabel} (${cat.count})`}
+        type="button"
         onClick={() => handleItemClick(cat)}
         onMouseEnter={() => setHoveredKey(hoverId)}
         onMouseLeave={() => setHoveredKey(null)}
-        onKeyDown={
-          copyId === 'a'
-            ? (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleItemClick(cat);
-                }
-              }
-            : undefined
+        aria-label={
+          isOccasion
+            ? `${cat.buttonLabel} gifts (${cat.badgeLabel})`
+            : `${cat.buttonLabel} (${cat.count})`
         }
-        tabIndex={copyId === 'a' ? 0 : -1}
-        aria-hidden={copyId === 'b' ? true : undefined}
+        title={isOccasion ? `${cat.buttonLabel} — ${cat.badgeLabel}` : `${cat.buttonLabel} (${cat.count})`}
         className={`group flex-shrink-0 w-[56vw] max-w-[225px] sm:w-[228px] sm:max-w-none md:w-[248px] lg:w-[264px] pt-3 cursor-pointer flex flex-col items-center relative transition-all duration-300 ease-out hover:rotate-0 hover:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623] rounded-[22px] sm:rounded-[28px] ${tiltClass}`}
       >
         {/* Whimsical Wooden Yarn Clothespin Dot at Top of Card */}
@@ -325,7 +334,8 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             {/* Default Image */}
             <img
               src={optimizeShopifyUrl(cat.image, 450)}
-              alt={copyId === 'a' ? cat.buttonLabel : ''}
+              alt={cat.buttonLabel}
+              draggable={false}
               className={`absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out select-none ${
                 isHovered ? 'opacity-0 scale-105' : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'
               }`}
@@ -337,6 +347,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             <img
               src={optimizeShopifyUrl(cat.hoverImage, 450)}
               alt=""
+              draggable={false}
               className={`absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out select-none ${
                 isHovered ? 'opacity-100 scale-105' : 'opacity-0 scale-100 group-hover:opacity-100 group-hover:scale-105'
               }`}
@@ -378,7 +389,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             )}
           </div>
         </div>
-      </div>
+      </button>
     );
   };
 
@@ -439,33 +450,51 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                 );
               })}
 
-              <button
-                type="button"
-                onClick={() => setIsPaused((p) => !p)}
-                aria-label={isPaused ? 'Resume continuous scroll' : 'Pause continuous scroll'}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border-[1.8px] border-[#641623]/40 bg-white/80 hover:bg-white text-[#641623] font-ui text-xs font-medium transition-colors cursor-pointer"
-              >
-                {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-                <span>{isPaused ? 'Play' : 'Pause'}</span>
-              </button>
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border-[1.8px] border-[#641623]/25 bg-white/70 text-[#641623]/75 font-ui text-xs font-medium select-none">
+                <MoveHorizontal className="w-3.5 h-3.5" />
+                <span>Drag to scroll</span>
+              </span>
             </div>
           </div>
         </div>
 
         {/* =========================================================================
-            CONTINUOUSLY SCROLLING STUDIO BUNTING GARLAND (COLLECTIONS + OCCASIONS)
+            MANUALLY SCROLLABLE STUDIO BUNTING GARLAND (COLLECTIONS + OCCASIONS)
+            Cards hang from a curly yarn rope and scroll through it by drag / swipe
             ========================================================================= */}
         <div
           role="region"
           aria-roledescription="carousel"
           aria-label="Shop by category and occasion"
-          className="relative w-full py-4 sm:py-5 overflow-hidden"
+          className="relative w-full py-4 sm:py-5"
         >
-          {/* Decorative Yarn Garland String Stretching Behind the Card Clips */}
-          <div
+          {/* Curly Yarn Rope Hanger — the garland the cards clip onto (stays fixed) */}
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute top-[26px] sm:top-[30px] inset-x-0 border-t-[2px] border-dashed border-[#641623]/30 z-0"
-          />
+            className="pointer-events-none absolute inset-x-0 top-0 w-full h-20 z-0"
+          >
+            <defs>
+              <pattern
+                id="categoryRopeWave"
+                x="0"
+                y="4"
+                width="120"
+                height="60"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M0 30 C 20 19, 40 19, 60 30 C 80 41, 100 41, 120 30"
+                  fill="none"
+                  stroke="#641623"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeDasharray="8 7"
+                  opacity="0.55"
+                />
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="100%" height="100%" fill="url(#categoryRopeWave)" />
+          </svg>
 
           {/* Edge Feather Gradients on Larger Screens */}
           <div
@@ -477,25 +506,17 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-14 lg:w-20 z-20 bg-gradient-to-l from-[#D4EFF4] to-transparent"
           />
 
-          {/* Seamless Two-Half Infinite Marquee Track */}
+          {/* Horizontally scrollable garland — manual drag / swipe, no auto-scroll */}
           <div
+            ref={scrollerRef}
             data-testid="category-slider-track"
-            data-paused={isPaused ? 'true' : 'false'}
-            className="animate-categories-marquee items-stretch py-2"
-            style={
-              {
-                '--marquee-duration': `${Math.max(26, marqueeHalf.length * 3.4)}s`,
-              } as React.CSSProperties
-            }
+            onPointerDown={handleDragStart}
+            tabIndex={0}
+            aria-label="Scrollable category garland — drag to explore"
+            className="relative z-10 w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623]/40 rounded-lg"
           >
-            {/* Primary Interactive Track Half */}
-            <div className="flex shrink-0 items-stretch gap-4 sm:gap-5 lg:gap-6 pr-4 sm:pr-5 lg:pr-6">
-              {marqueeHalf.map((cat, idx) => renderCard(cat, idx, 'a'))}
-            </div>
-
-            {/* Seamless Visual Duplicate Half for Zero-Seam Infinite Loop */}
-            <div className="flex shrink-0 items-stretch gap-4 sm:gap-5 lg:gap-6 pr-4 sm:pr-5 lg:pr-6" aria-hidden="true">
-              {marqueeHalf.map((cat, idx) => renderCard(cat, idx, 'b'))}
+            <div className="flex w-max items-stretch gap-4 sm:gap-5 lg:gap-6 px-4 sm:px-6 lg:px-8 py-2">
+              {visibleItems.map((cat, idx) => renderCard(cat, idx))}
             </div>
           </div>
         </div>
