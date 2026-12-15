@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface Reason {
   number: string;
@@ -38,8 +39,13 @@ const REASONS: Reason[] = [
   },
 ];
 
-const ReasonCard: React.FC<{ reason: Reason }> = ({ reason }) => (
-  <article className="group relative cursor-pointer rounded-[20px] border-[3px] border-[#641623] bg-[#FFFDF3] px-5 py-5 shadow-[7px_7px_0_0_#641623] transition-all duration-300 ease-out lg:hover:-translate-x-[3px] lg:hover:-translate-y-[6px] lg:hover:rotate-[-1.2deg] lg:hover:shadow-[14px_14px_0_0_#641623]">
+const ReasonCard: React.FC<{ reason: Reason; className?: string }> = ({
+  reason,
+  className = '',
+}) => (
+  <article
+    className={`group relative cursor-pointer rounded-[20px] border-[3px] border-[#641623] bg-[#FFFDF3] px-5 py-5 shadow-[7px_7px_0_0_#641623] transition-all duration-300 ease-out lg:hover:-translate-x-[3px] lg:hover:-translate-y-[6px] lg:hover:rotate-[-1.2deg] lg:hover:shadow-[14px_14px_0_0_#641623] ${className}`}
+  >
     <div className="flex items-start gap-3">
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-black shadow-[2px_2px_0_0_#641623] ${
@@ -61,6 +67,30 @@ const ReasonCard: React.FC<{ reason: Reason }> = ({ reason }) => (
 );
 
 export const WhyChooseSection: React.FC = () => {
+  const [active, setActive] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const handleScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const first = el.children[0] as HTMLElement | undefined;
+    if (!first) return;
+    const step = first.offsetWidth + 16; // gap-4 = 16px
+    if (step <= 0) return;
+    const idx = Math.round(el.scrollLeft / step);
+    setActive(Math.min(REASONS.length - 1, Math.max(0, idx)));
+  };
+
+  const scrollToCard = (index: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const clamped = Math.min(REASONS.length - 1, Math.max(0, index));
+    const first = el.children[0] as HTMLElement | undefined;
+    const step = first ? first.offsetWidth + 16 : 0;
+    el.scrollTo({ left: clamped * step, behavior: 'smooth' });
+    setActive(clamped);
+  };
+
   return (
     <section
       aria-label="Why choose Knotsnco"
@@ -97,25 +127,60 @@ export const WhyChooseSection: React.FC = () => {
         </div>
       </div>
 
-      {/* ---------- Mobile / tablet: artwork banner + stacked 3D cards ---------- */}
-      <div className="lg:hidden">
-        <picture className="block w-full">
+      {/* ---------- Mobile / tablet: full-bleed artwork + snap carousel ---------- */}
+      <div className="relative min-h-[100svh] w-full lg:hidden">
+        <picture aria-hidden="true" className="absolute inset-0 block h-full w-full">
           <source srcSet="/stories/why-choose-knotsnco.webp" type="image/webp" />
           <img
             src="/stories/why-choose-knotsnco.png"
-            alt="Why choose Knotsnco — a hand-crocheted sunflower bouquet."
+            alt=""
             width={1920}
             height={1250}
             loading="lazy"
             decoding="async"
             draggable={false}
-            className="block h-auto w-full"
+            className="h-full w-full object-cover object-center"
           />
         </picture>
-        <div className="mx-auto grid max-w-[560px] grid-cols-1 gap-5 px-5 pb-14 pt-8 sm:grid-cols-2">
-          {REASONS.map((reason) => (
-            <ReasonCard key={reason.number} reason={reason} />
-          ))}
+
+        <div className="relative z-10 flex min-h-[100svh] flex-col justify-end px-5 pb-10 pt-24">
+          {/* Hero space — the artwork's heading + bouquet stay visible up top */}
+          <div className="flex-1" aria-hidden="true" />
+
+          {/* Snap carousel — one card + next peeking on the edge */}
+          <div
+            ref={trackRef}
+            onScroll={handleScroll}
+            className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-pl-5 px-5 pb-2 pt-1"
+          >
+            {REASONS.map((reason) => (
+              <div key={reason.number} className="w-[78%] shrink-0 snap-start">
+                <ReasonCard reason={reason} className="h-full" />
+              </div>
+            ))}
+          </div>
+
+          {/* Circular prev / next controls */}
+          <div className="mt-6 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              aria-label="Previous reason"
+              onClick={() => scrollToCard(active - 1)}
+              disabled={active === 0}
+              className="flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-[#641623] bg-[#FFFDF3] text-[#641623] shadow-[4px_4px_0_0_#641623] transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#641623] disabled:opacity-40"
+            >
+              <ArrowLeft className="h-5 w-5" strokeWidth={3} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next reason"
+              onClick={() => scrollToCard(active + 1)}
+              disabled={active === REASONS.length - 1}
+              className="flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-[#641623] bg-[#FFFDF3] text-[#641623] shadow-[4px_4px_0_0_#641623] transition-all duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#641623] disabled:opacity-40"
+            >
+              <ArrowRight className="h-5 w-5" strokeWidth={3} />
+            </button>
+          </div>
         </div>
       </div>
     </section>
