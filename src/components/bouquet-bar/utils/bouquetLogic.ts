@@ -33,9 +33,18 @@ export const INITIAL_NOTE: BouquetNote = {
   hasContent: false,
 };
 
-export function createInitialBouquetState(): BouquetState {
+export function createInitialBouquetState(seedItemIds: string[] = []): BouquetState {
+  // Optional starter bouquet: drop pre-chosen stems into natural florist slots so
+  // shoppers can remix a real Knotsnco bouquet inside the builder.
+  const stems: PlacedStem[] = [];
+  for (const itemId of seedItemIds) {
+    const item = CATALOG_MAP[itemId];
+    if (!item) continue;
+    stems.push(computeNaturalStemPlacement(stems, item));
+  }
+
   return {
-    stems: [],
+    stems,
     wrappingId: WRAPPING_OPTIONS[0].id,
     ribbonId: null,
     note: { ...INITIAL_NOTE },

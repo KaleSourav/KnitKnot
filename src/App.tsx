@@ -79,6 +79,7 @@ function AppInner() {
   });
   const [knottyDashAutoStart, setKnottyDashAutoStart] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [bouquetSeedItemIds, setBouquetSeedItemIds] = useState<string[] | undefined>(undefined);
 
   const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(() => {
     if (typeof window !== 'undefined') {
@@ -506,7 +507,13 @@ function AppInner() {
 
             {/* Interactive "The Bouquet Bar" Custom Bouquet Showcase */}
             <ScrollReveal id="section-make-your-bouquet" yOffset={24} duration={0.45}>
-              <BouquetBarSection onEnterBouquetBar={() => navigateTo('bouquet-builder')} />
+              <BouquetBarSection
+                onEnterBouquetBar={(_category, seedItemIds) => {
+                  setBouquetSeedItemIds(seedItemIds);
+                  navigateTo('bouquet-builder');
+                }}
+                onProductClick={(id) => navigateTo('product', id)}
+              />
             </ScrollReveal>
 
             {/* Knotty Dash – The Bloom Run */}
@@ -669,6 +676,7 @@ function AppInner() {
              "Make Your Own Bouquet" Retro Flower Boutique Experience
              ========================================================================= */
           <BouquetBarPage
+            initialSeedItemIds={bouquetSeedItemIds}
             onNavigateHome={() => navigateTo('home')}
           />
         ) : currentPage === 'knotty-dash' ? (

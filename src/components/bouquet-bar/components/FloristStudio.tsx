@@ -51,6 +51,8 @@ import { WrappingSelector } from './WrappingSelector';
 
 interface FloristStudioProps {
   initialCategory?: 'All Flowers' | FlowerCategory;
+  /** Optional catalogue item ids used to pre-seed a starter bouquet in the builder. */
+  initialSeedItemIds?: string[];
   cartCount: number;
   onBouquetAddedToCart: (entry: CartBouquetEntry) => void;
   submitBouquetToCart?: (state: BouquetState) => Promise<AddBouquetToCartResult>;
@@ -303,6 +305,7 @@ const CloudStandeeSign: React.FC<{
 
 export const FloristStudio: React.FC<FloristStudioProps> = ({
   initialCategory = 'All Flowers',
+  initialSeedItemIds,
   cartCount,
   onBouquetAddedToCart,
   submitBouquetToCart,
@@ -311,8 +314,8 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
 }) => {
   const [state, dispatch] = useReducer(
     bouquetReducer,
-    undefined,
-    createInitialBouquetState
+    initialSeedItemIds,
+    (seed) => createInitialBouquetState(seed ?? [])
   );
 
   // Shelf & Filter State

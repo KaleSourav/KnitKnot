@@ -1,121 +1,209 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { RIBBON_MAP, WRAPPING_MAP } from '../data/catalog';
-import type { BouquetNote, FlowerCategory, PlacedStem } from '../types/bouquet';
-import { BouquetCanvas } from './BouquetCanvas';
+import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import type { FlowerCategory } from '../types/bouquet';
 
 interface BouquetBarSectionProps {
-  onEnterBouquetBar: (initialCategory?: 'All Flowers' | FlowerCategory) => void;
+  onEnterBouquetBar: (
+    initialCategory?: 'All Flowers' | FlowerCategory,
+    seedItemIds?: string[]
+  ) => void;
+  onProductClick?: (productId: string) => void;
 }
 
-const HERO_BOUQUET_STEMS: PlacedStem[] = [
+interface StallBouquetPreset {
+  id: string;
+  shopifyProductId: string;
+  shortLabel: string;
+  name: string;
+  price: number;
+  swatch: string;
+  /** Real Knotsnco product photograph (Shopify CDN). */
+  imageSrc: string;
+  /** Catalogue item ids used to pre-seed a matching bouquet in the builder. */
+  seedItemIds: string[];
+}
+
+interface StallShelfItem {
+  id: string;
+  shopifyProductId: string;
+  name: string;
+  price: number;
+  tag: string;
+  webpSrc: string;
+  pngSrc: string;
+  positionClass: string;
+  imageClass: string;
+  isHanging?: boolean;
+}
+
+const STALL_BOUQUET_PRESETS: readonly StallBouquetPreset[] = [
   {
-    instanceId: 'hero-sunflower',
-    itemId: 'flower-regular-sunflower',
-    x: 11,
-    y: -14,
-    rotation: 9,
-    scale: 1.06,
-    zIndex: 12,
+    id: 'mini-red-rose',
+    shopifyProductId: 'gid://shopify/Product/8502150037567',
+    shortLabel: 'Rose Garden',
+    name: 'Mini Red Rose Garden Bouquet',
+    price: 1000,
+    swatch: '#D6455D',
+    imageSrc:
+      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_DlhI_qXJ_1791261174851_7ircqgdvvz7aeb1.jpg?v=1793949938',
+    seedItemIds: [
+      'flower-regular-rose-red',
+      'flower-regular-rose-red',
+      'flower-regular-rose-red',
+      'flower-daisy-white',
+    ],
   },
   {
-    instanceId: 'hero-pink-rose',
-    itemId: 'flower-regular-rose-baby-pink',
-    x: -7,
-    y: -11,
-    rotation: -6,
-    scale: 1.05,
-    zIndex: 16,
+    id: 'fairyland',
+    shopifyProductId: 'gid://shopify/Product/8502148956223',
+    shortLabel: 'Fairyland',
+    name: 'Fairyland Bouquet',
+    price: 3200,
+    swatch: '#F6B8C6',
+    imageSrc:
+      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_7BQ9Hp0P_1791261174219_gkjmgpx28g5j0hy.jpg?v=1793949916',
+    seedItemIds: [
+      'flower-tiger-lily-makeup-pink',
+      'flower-rapunzel-lily',
+      'flower-regular-rose-baby-pink',
+      'flower-cosmos-yellow',
+    ],
   },
   {
-    instanceId: 'hero-tulip-pink',
-    itemId: 'flower-regular-tulip-pink',
-    x: -20,
-    y: -4,
-    rotation: -18,
-    scale: 1.02,
-    zIndex: 18,
+    id: 'lavender-lily',
+    shopifyProductId: 'gid://shopify/Product/8502150234175',
+    shortLabel: 'Lavender Lily',
+    name: 'Lavender Sunshine Lily Bouquet',
+    price: 3100,
+    swatch: '#C8AEE2',
+    imageSrc:
+      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/aElWZ6PM_Y5PZGQLMOU_2026-09-29_1.jpg?v=1793949941',
+    seedItemIds: [
+      'flower-rapunzel-lily',
+      'flower-lavender-lilac',
+      'flower-lavender-lilac',
+      'flower-dahlia-purple',
+    ],
   },
   {
-    instanceId: 'hero-lavender',
-    itemId: 'flower-lavender-lilac',
-    x: 22,
-    y: -1,
-    rotation: 19,
-    scale: 1.04,
-    zIndex: 20,
+    id: 'little-frost',
+    shopifyProductId: 'gid://shopify/Product/8502150856767',
+    shortLabel: 'Little Frost',
+    name: 'Little Frost',
+    price: 2800,
+    swatch: '#BFE0EE',
+    imageSrc:
+      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_QGMVe8pf_1791261166015_kyg8n5ms30ih211.jpg?v=1793949955',
+    seedItemIds: [
+      'flower-daisy-blue',
+      'flower-cosmos-blue',
+      'flower-cynthia-blue',
+      'flower-fairy-lotus-blue',
+    ],
   },
   {
-    instanceId: 'hero-daisy-white',
-    itemId: 'flower-daisy-white',
-    x: -14,
-    y: 7,
-    rotation: -14,
-    scale: 1.02,
-    zIndex: 24,
-  },
-  {
-    instanceId: 'hero-butter-rose',
-    itemId: 'flower-regular-rose-butter-yellow',
-    x: 5,
-    y: 4,
-    rotation: 6,
-    scale: 0.98,
-    zIndex: 28,
+    id: 'red-velvet',
+    shopifyProductId: 'gid://shopify/Product/8502150168639',
+    shortLabel: 'Red Velvet',
+    name: 'Red Velvet Bloom Bouquet',
+    price: 3000,
+    swatch: '#9B1B30',
+    imageSrc:
+      'https://cdn.shopify.com/s/files/1/0688/9829/1775/files/website_Yg_esVLa_1791261145395_luv69399303tetl.jpg?v=1793949940',
+    seedItemIds: [
+      'flower-regular-rose-red',
+      'flower-regular-rose-red',
+      'flower-thai-rose',
+      'flower-tiger-lily-maroon',
+    ],
   },
 ];
 
-const EMPTY_NOTE: BouquetNote = {
-  cardStyleId: 'note-pink-scallop',
-  typedMessage: '',
-  handwritingDataUrl: null,
-  hasContent: false,
-};
+const HANGING_CHARMS: readonly StallShelfItem[] = [
+  {
+    id: 'snoopy-charm',
+    shopifyProductId: 'gid://shopify/Product/8473628999743',
+    name: 'Snoopy with Heart Keychain',
+    price: 350,
+    tag: 'Bag Charm',
+    webpSrc: '/bouquet-stall/snoopy-charm.webp',
+    pngSrc: '/bouquet-stall/snoopy-charm.png',
+    positionClass: 'left-[30%] top-[20.6%] w-[7.8%] h-[14.5%]',
+    imageClass: 'w-full h-full object-contain object-top origin-top transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105',
+    isHanging: true,
+  },
+  {
+    id: 'heart-charm',
+    shopifyProductId: 'gid://shopify/Product/8473628540991',
+    name: 'Red Crochet Heart Keychain',
+    price: 300,
+    tag: 'Bag Charm',
+    webpSrc: '/bouquet-stall/heart-charm.webp',
+    pngSrc: '/bouquet-stall/heart-charm.png',
+    positionClass: 'right-[30%] top-[20.6%] w-[6.6%] h-[13%]',
+    imageClass: 'w-full h-full object-contain object-top origin-top transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105',
+    isHanging: true,
+  },
+];
 
-const WRAP_PREVIEW_PRESETS = [
+const COUNTER_POTS: readonly StallShelfItem[] = [
   {
-    id: 'butter',
-    label: 'Butter Yellow wrap with Pink bow',
-    wrapId: 'wrap-butter-yellow',
-    ribbonId: 'ribbon-soft-pink',
-    swatch: '#F5D76E',
+    id: 'lavender-pot',
+    shopifyProductId: 'gid://shopify/Product/8473630572607',
+    name: 'Mini Lavender Pot',
+    price: 220,
+    tag: 'Desk Bloom',
+    webpSrc: '/bouquet-stall/lavender-pot.webp',
+    pngSrc: '/bouquet-stall/lavender-pot.png',
+    positionClass: 'left-[21.5%] bottom-[45.2%] w-[10.4%] h-[17.5%]',
+    imageClass: 'w-full h-full object-contain object-bottom origin-bottom transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105 -rotate-[2deg]',
   },
   {
-    id: 'blush',
-    label: 'Soft Pink wrap with Burgundy bow',
-    wrapId: 'wrap-soft-pink',
-    ribbonId: 'ribbon-burgundy',
-    swatch: '#F6B8C6',
+    id: 'sunflower-pot',
+    shopifyProductId: 'gid://shopify/Product/8473630408767',
+    name: 'Sunflower Mini Pot',
+    price: 220,
+    tag: 'Desk Bloom',
+    webpSrc: '/bouquet-stall/sunflower-pot.webp',
+    pngSrc: '/bouquet-stall/sunflower-pot.png',
+    positionClass: 'right-[21.2%] bottom-[45.2%] w-[10.4%] h-[19%]',
+    imageClass: 'w-full h-full object-contain object-bottom origin-bottom transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105 rotate-[2deg]',
   },
-  {
-    id: 'cream',
-    label: 'Classic Cream wrap with Burgundy bow',
-    wrapId: 'wrap-classic-cream',
-    ribbonId: 'ribbon-burgundy',
-    swatch: '#F6EEDF',
-  },
-  {
-    id: 'sky',
-    label: 'Pastel Blue wrap with Butter Yellow bow',
-    wrapId: 'wrap-pastel-blue',
-    ribbonId: 'ribbon-butter-yellow',
-    swatch: '#BFE0EE',
-  },
-] as const;
+];
 
 export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
   onEnterBouquetBar,
+  onProductClick,
 }) => {
-  const [activePresetId, setActivePresetId] =
-    useState<(typeof WRAP_PREVIEW_PRESETS)[number]['id']>('butter');
+  const [activePresetId, setActivePresetId] = useState<string>(STALL_BOUQUET_PRESETS[0].id);
+  const [inspectedItem, setInspectedItem] = useState<{
+    id: string;
+    shopifyProductId: string;
+    name: string;
+    price: number;
+  } | null>(null);
 
   const activePreset =
-    WRAP_PREVIEW_PRESETS.find((preset) => preset.id === activePresetId) ??
-    WRAP_PREVIEW_PRESETS[0];
-  const activeWrapping =
-    WRAPPING_MAP[activePreset.wrapId] ?? Object.values(WRAPPING_MAP)[0];
-  const activeRibbon =
-    RIBBON_MAP[activePreset.ribbonId] ?? Object.values(RIBBON_MAP)[0];
+    STALL_BOUQUET_PRESETS.find((preset) => preset.id === activePresetId) ??
+    STALL_BOUQUET_PRESETS[0];
+
+  const spotlight = inspectedItem ?? {
+    id: activePreset.id,
+    shopifyProductId: activePreset.shopifyProductId,
+    name: activePreset.name,
+    price: activePreset.price,
+  };
+
+  /** When the spotlighted item is a bouquet, we offer a "build a matching bouquet" path. */
+  const spotlightPreset = STALL_BOUQUET_PRESETS.find((preset) => preset.id === spotlight.id);
+
+  const handleOpenProduct = (shopifyProductId: string) => {
+    if (onProductClick) {
+      onProductClick(shopifyProductId);
+    } else {
+      window.location.hash = `#/product?id=${encodeURIComponent(shopifyProductId)}`;
+    }
+  };
 
   return (
     <section
@@ -217,121 +305,122 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Bespoke Knotsnco Flower Cart Stage Holding Live Stems & Bouquet */}
+          {/* Right Column: Bespoke Knotsnco Flower Cart Stage Displaying Real Interactive Crochet Products */}
           <div className="lg:col-span-7 flex flex-col items-center">
             <div className="relative w-full max-w-[420px] sm:max-w-[540px] lg:max-w-[580px] aspect-[788/824]">
-              {/* Layer 1 (Stage Interior): Crochet Bouquets & Florist Buckets resting cleanly inside Cart Window */}
+              {/* Layer 1 (Stage Interior): Real Photographed Knotsnco Products */}
               <div className="absolute inset-0 z-10 pointer-events-none">
-                {/* Left Florist Bucket Holding Trio of Real Crochet Blooms */}
-                <div className="hidden sm:flex sm:left-[20%] sm:bottom-[45.3%] sm:w-[21%] sm:h-[26%] absolute items-end justify-center">
-                  {/* Left Baby Pink Rose */}
-                  <img
-                    src="/bouquet-cutouts/44296315338815.png"
-                    alt="Baby pink crochet rose"
-                    width={160}
-                    height={220}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[62%] h-auto -rotate-[16deg] -mr-8 mb-3 object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
-                  />
-                  {/* Center Butter Yellow Rose */}
-                  <img
-                    src="/bouquet-cutouts/44296315633727.png"
-                    alt="Butter yellow crochet rose"
-                    width={160}
-                    height={220}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[62%] h-auto z-10 mb-6 object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
-                  />
-                  {/* Right Crimson Open Tulip */}
-                  <img
-                    src="/bouquet-cutouts/44296316780607.png"
-                    alt="Crimson crochet tulip"
-                    width={160}
-                    height={220}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[64%] h-auto rotate-[16deg] -ml-8 mb-3 object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
-                  />
-                  {/* Striped Blue & Butter-Yellow Ceramic Florist Bucket on Shelf */}
-                  <div
-                    className="absolute bottom-0 z-20 w-[46%] h-[32%] rounded-t-[4px] rounded-b-2xl border-[2px] border-[#641623] shadow-sm"
-                    style={{
-                      backgroundImage:
-                        'repeating-linear-gradient(90deg, #CBE7EF 0px, #CBE7EF 7px, #FBE79C 7px, #FBE79C 14px)',
-                    }}
-                  />
-                </div>
-
-                {/* Mobile Left Trio (kept crisp inside 420px cart) */}
-                <div className="flex sm:hidden left-[20%] bottom-[45.3%] w-[20%] h-[25%] absolute items-end justify-center">
-                  <img
-                    src="/bouquet-cutouts/44296315338815.png"
-                    alt="Baby pink crochet rose"
-                    width={140}
-                    height={190}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[64%] h-auto -rotate-[14deg] -mr-6 mb-2.5 object-contain"
-                  />
-                  <img
-                    src="/bouquet-cutouts/44296316780607.png"
-                    alt="Crimson crochet tulip"
-                    width={140}
-                    height={190}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[66%] h-auto rotate-[14deg] -ml-6 mb-2.5 object-contain"
-                  />
-                  <div
-                    className="absolute bottom-0 z-20 w-[50%] h-[32%] rounded-t-[3px] rounded-b-xl border-[1.8px] border-[#641623] shadow-sm"
-                    style={{
-                      backgroundImage:
-                        'repeating-linear-gradient(90deg, #CBE7EF 0px, #CBE7EF 5px, #FBE79C 5px, #FBE79C 10px)',
-                    }}
-                  />
-                </div>
-
-                {/* Right Mini Golden Sunflower Pot */}
-                <div className="flex right-[20%] bottom-[45.3%] w-[16%] h-[25%] absolute items-end justify-center">
-                  <img
-                    src="/bouquet-cutouts/44296316387391.png"
-                    alt="Golden crochet sunflower"
-                    width={160}
-                    height={210}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[95%] h-auto mb-3.5 sm:mb-4 rotate-[6deg] object-contain drop-shadow-[0_4px_8px_rgba(100,22,35,0.14)]"
-                  />
-                  <div className="absolute bottom-0 z-20 w-[50%] h-[30%] rounded-t-[3px] sm:rounded-t-[4px] rounded-b-xl bg-[#F7C9D4] border-[1.8px] sm:border-[2px] border-[#641623] shadow-sm" />
-                </div>
-
-                {/* Star Centerpiece: Live Interactive Wrapped Hero Bouquet sitting cleanly inside Cart Window */}
-                <div className="absolute left-[38%] sm:left-[39%] bottom-[45.1%] w-[28%] h-[30%] flex items-end justify-center pointer-events-auto">
+                {/* Top Canopy Brass-Rod Hanging Keychains */}
+                {HANGING_CHARMS.map((item) => (
                   <button
+                    key={item.id}
                     type="button"
-                    onClick={() => onEnterBouquetBar('All Flowers')}
-                    aria-label="Open The Bouquet Bar to customise this bouquet"
-                    className="group relative w-full h-full flex items-end justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623] rounded-2xl"
+                    onMouseEnter={() => setInspectedItem(item)}
+                    onMouseLeave={() => setInspectedItem(null)}
+                    onFocus={() => setInspectedItem(item)}
+                    onBlur={() => setInspectedItem(null)}
+                    onClick={() => handleOpenProduct(item.shopifyProductId)}
+                    aria-label={`${item.name} — ₹${item.price}. Click to view product`}
+                    className={`group absolute flex flex-col items-center pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623] rounded-xl ${item.positionClass}`}
                   >
-                    <div className="scale-[0.31] sm:scale-[0.42] lg:scale-[0.45] origin-bottom transition-transform duration-300 group-hover:scale-[0.34] sm:group-hover:scale-[0.45] lg:group-hover:scale-[0.48] pointer-events-none">
-                      <BouquetCanvas
-                        stems={HERO_BOUQUET_STEMS}
-                        selectedStemId={null}
-                        wrapping={activeWrapping}
-                        ribbon={activeRibbon}
-                        note={EMPTY_NOTE}
-                        encouragement=""
-                        canUndo={false}
-                        sparkleTick={0}
-                        interactive={false}
-                        forceWrapped
-                        showcase
+                    {/* Tiny brass S-hook attaching charm ring to canopy rod */}
+                    <span
+                      aria-hidden="true"
+                      className="w-2 h-2 -mt-1 mb-[-3px] rounded-full bg-[#E5B842] border-[1.5px] border-[#641623] z-20 shadow-2xs"
+                    />
+                    <picture className="block w-full">
+                      <source srcSet={item.webpSrc} type="image/webp" />
+                      <img
+                        src={item.pngSrc}
+                        alt={item.name}
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                        className={`${item.imageClass} drop-shadow-[0_4px_8px_rgba(68,12,24,0.18)] select-none`}
                       />
-                    </div>
+                    </picture>
                   </button>
-                </div>
+                ))}
+
+                {/* Left & Right Counter Potted Crochet Blooms */}
+                {COUNTER_POTS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onMouseEnter={() => setInspectedItem(item)}
+                    onMouseLeave={() => setInspectedItem(null)}
+                    onFocus={() => setInspectedItem(item)}
+                    onBlur={() => setInspectedItem(null)}
+                    onClick={() => handleOpenProduct(item.shopifyProductId)}
+                    aria-label={`${item.name} — ₹${item.price}. Click to view product`}
+                    className={`group absolute flex flex-col items-center justify-end pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623] rounded-2xl ${item.positionClass}`}
+                  >
+                    <picture className="block w-full relative z-10">
+                      <source srcSet={item.webpSrc} type="image/webp" />
+                      <img
+                        src={item.pngSrc}
+                        alt={item.name}
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                        className={`${item.imageClass} drop-shadow-[0_6px_12px_rgba(68,12,24,0.2)] select-none`}
+                      />
+                    </picture>
+                    {/* Subtle grounded contact shadow on wooden counter */}
+                    <span
+                      aria-hidden="true"
+                      className="w-[72%] h-2 -mt-1.5 rounded-full bg-[#641623]/22 blur-[3px]"
+                    />
+                  </button>
+                ))}
+
+                {/* Centerpiece Spotlight: Swappable Real Photographed Knotsnco Bouquet */}
+                <button
+                  type="button"
+                  onMouseEnter={() =>
+                    setInspectedItem({
+                      id: activePreset.id,
+                      shopifyProductId: activePreset.shopifyProductId,
+                      name: activePreset.name,
+                      price: activePreset.price,
+                    })
+                  }
+                  onMouseLeave={() => setInspectedItem(null)}
+                  onFocus={() =>
+                    setInspectedItem({
+                      id: activePreset.id,
+                      shopifyProductId: activePreset.shopifyProductId,
+                      name: activePreset.name,
+                      price: activePreset.price,
+                    })
+                  }
+                  onBlur={() => setInspectedItem(null)}
+                  onClick={() => onEnterBouquetBar('All Flowers', activePreset.seedItemIds)}
+                  aria-label={`${activePreset.name} — ₹${activePreset.price.toLocaleString('en-IN')}. Tap to build a matching bouquet`}
+                  className="group absolute left-1/2 -translate-x-1/2 bottom-[45.2%] w-[26%] sm:w-[27%] h-[32.5%] flex flex-col items-center justify-end pointer-events-auto cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623] rounded-3xl"
+                >
+                  <span
+                    key={activePreset.id}
+                    className="relative z-10 block w-full h-full rounded-[18px] overflow-hidden bg-[#FBF8CF] border-[3px] border-[#FFFDF2] shadow-[0_10px_20px_rgba(68,12,24,0.26)] animate-ribbon-tie transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
+                  >
+                    <img
+                      src={activePreset.imageSrc}
+                      alt={activePreset.name}
+                      loading="eager"
+                      decoding="async"
+                      draggable={false}
+                      className="w-full h-full object-cover select-none"
+                    />
+                    <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 px-1.5 py-[3px] rounded-full bg-[#641623]/90 text-[#FBF8CF] font-label text-[7px] sm:text-[8px] font-medium uppercase tracking-[0.06em] whitespace-nowrap shadow-2xs">
+                      <Sparkles className="w-2 h-2" />
+                      Tap to build
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="w-[62%] h-2 -mt-1.5 rounded-full bg-[#641623]/24 blur-[4px] shrink-0"
+                  />
+                </button>
               </div>
 
               {/* Layer 2 (Foreground Frame): Transparent Bespoke Knotsnco Flower Cart */}
@@ -339,7 +428,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
                 <source srcSet="/stories/byob-flower-cart.webp" type="image/webp" />
                 <img
                   src="/stories/byob-flower-cart.png"
-                  alt="Illustrated Knotsnco Flower Market Cart displaying crochet bouquets"
+                  alt="Illustrated Knotsnco Flower Market Cart displaying real crochet bouquets and charms"
                   width={788}
                   height={824}
                   loading="eager"
@@ -347,40 +436,95 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({
                   className="w-full h-full object-contain select-none"
                 />
               </picture>
+
+              {/* Layer 3: Subtle Boutique Hint Floating Above Awning */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:flex items-center gap-1.5 absolute top-[0%] left-1/2 -translate-x-1/2 z-30 pointer-events-none"
+              >
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFFDF8]/95 border border-[#641623]/22 shadow-xs font-label text-[9.5px] font-medium uppercase tracking-[0.08em] text-[#641623]/85 whitespace-nowrap">
+                  <Sparkles className="w-2.5 h-2.5 text-[#811B2B]" />
+                  <span>Tap a bouquet to build it · tap a charm to shop</span>
+                </span>
+              </div>
             </div>
 
-            {/* Interactive Wrap Preview Controls below Cart */}
-            <div className="mt-1 sm:mt-2 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-full bg-[#FFFEF8]/95 border border-[#641623]/18 shadow-sm">
-              <span className="font-ui text-xs sm:text-[13px] font-semibold text-[#641623]">
-                Preview wrap:
-              </span>
-              <div
-                role="group"
-                aria-label="Preview wrap paper colour"
-                className="flex items-center gap-2"
-              >
-                {WRAP_PREVIEW_PRESETS.map((preset) => {
-                  const isSelected = preset.id === activePreset.id;
-                  return (
+            {/* Interactive Real Product Dock + Bouquet Swapper */}
+            <div className="mt-1 sm:mt-2 flex flex-col items-center gap-2 w-full max-w-[580px]">
+              {/* Live Spotlight Pill for Hovered/Active Stall Product */}
+              <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-1.5 sm:py-2 rounded-full bg-[#FFFEF8]/95 border border-[#641623]/20 shadow-sm">
+                <span className="font-handwritten font-bold text-lg sm:text-[21px] text-[#641623] leading-none">
+                  {spotlight.name}
+                </span>
+                <span className="font-ui text-xs sm:text-[13px] font-semibold text-[#811B2B] tabular-nums">
+                  ₹{spotlight.price.toLocaleString('en-IN')}
+                </span>
+                {spotlightPreset ? (
+                  <>
                     <button
-                      key={preset.id}
                       type="button"
-                      onClick={() => setActivePresetId(preset.id)}
-                      aria-label={preset.label}
-                      aria-pressed={isSelected}
-                      style={{ backgroundColor: preset.swatch }}
-                      className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-transform duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623] ${
-                        isSelected
-                          ? 'border-[#641623] scale-115 shadow-[0_2px_6px_rgba(100,22,35,0.28)]'
-                          : 'border-[#641623]/30 hover:scale-105'
-                      }`}
-                    />
-                  );
-                })}
+                      onClick={() => onEnterBouquetBar('All Flowers', spotlightPreset.seedItemIds)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-ui text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>Build this bouquet</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenProduct(spotlight.shopifyProductId)}
+                      aria-label={`Buy ${spotlight.name}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#641623]/30 bg-white hover:bg-[#FFF5CC] text-[#641623] font-ui text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer"
+                    >
+                      <span>Buy</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenProduct(spotlight.shopifyProductId)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-ui text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors cursor-pointer"
+                  >
+                    <span>View</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </button>
+                )}
               </div>
-              <span className="text-[11px] font-medium text-[#641623]/70 hidden sm:inline">
-                · Stems from ₹200
-              </span>
+
+              {/* Swappable Signature Bouquet Presets */}
+              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl sm:rounded-full bg-[#FFFEF8]/90 border border-[#641623]/14 shadow-2xs">
+                <span className="font-label text-[10px] font-medium uppercase tracking-[0.08em] text-[#641623]/75 pr-1">
+                  Try bouquet:
+                </span>
+                <div role="group" aria-label="Switch bouquet in cart" className="flex flex-wrap items-center justify-center gap-1.5">
+                  {STALL_BOUQUET_PRESETS.map((preset) => {
+                    const isSelected = preset.id === activePreset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          setActivePresetId(preset.id);
+                          setInspectedItem(null);
+                        }}
+                        aria-pressed={isSelected}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-ui text-[10.5px] sm:text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                          isSelected
+                            ? 'bg-[#641623] text-[#FBF8CF] border-[#641623] shadow-2xs'
+                            : 'bg-white text-[#641623] border-[#641623]/25 hover:bg-[#FFF5CC]'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="w-2.5 h-2.5 rounded-full border border-[#641623]/30 shrink-0"
+                          style={{ backgroundColor: preset.swatch }}
+                        />
+                        <span>{preset.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>

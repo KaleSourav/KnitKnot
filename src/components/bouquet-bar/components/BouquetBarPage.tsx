@@ -11,11 +11,13 @@ import { FloristStudio } from './FloristStudio';
 
 interface BouquetBarPageProps {
   initialCategory?: 'All Flowers' | FlowerCategory;
+  initialSeedItemIds?: string[];
   onNavigateHome: () => void;
 }
 
 export const BouquetBarPage: React.FC<BouquetBarPageProps> = ({
   initialCategory,
+  initialSeedItemIds,
   onNavigateHome,
 }) => {
   const { cartCount, openCart, addBouquetToShopifyCart } = useCart();
@@ -39,6 +41,7 @@ export const BouquetBarPage: React.FC<BouquetBarPageProps> = ({
     <main aria-label="Knotsnco The Bouquet Bar">
       <FloristStudio
         initialCategory={initialCategory}
+        initialSeedItemIds={initialSeedItemIds}
         cartCount={cartCount}
         submitBouquetToCart={handleSubmitBouquet}
         onBouquetAddedToCart={() => {}}
