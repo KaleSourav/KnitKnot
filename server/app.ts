@@ -278,10 +278,10 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
     const rewards = calculateCartRewards(subtotal, normalizedPromo, {
       isReturningCustomer: isReturning,
     });
-    const shippingCharge = 0; // Free pan-India shipping on all orders
+    const shippingCharge = rewards.shippingCharge; // ₹100 under ₹999, ₹0 (free) at ₹999+
     const discount = rewards.discountAmount;
     const taxes = 0; // Prices are all-inclusive of taxes
-    const finalAmount = Math.max(1, rewards.finalTotal + shippingCharge);
+    const finalAmount = Math.max(1, Math.round((rewards.finalTotal + shippingCharge) * 100) / 100);
     const amountInPaise = Math.round(finalAmount * 100);
 
     const fullShippingAddress: AddressDetails = {
@@ -392,6 +392,7 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
       discount: pendingOrder.pricing.discount,
       discountPercent: pendingOrder.pricing.discountPercent,
       discountCode: pendingOrder.pricing.discountCode,
+      shippingCharge: pendingOrder.pricing.shippingCharge,
       amount: pendingOrder.pricing.finalAmount,
       amountInPaise: pendingOrder.pricing.amountInPaise,
       currency: 'INR',

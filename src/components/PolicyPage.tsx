@@ -409,6 +409,9 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   Once your order is ready, it is dispatched through trusted third-party delivery partners (including Blue Dart, Delhivery, DTDC, and Speed Post).
                 </p>
                 <p>
+                  <strong>Delivery Charges:</strong> A flat delivery charge of <strong>₹100</strong> applies to orders under <strong>₹999</strong>. Orders of <strong>₹999 and above</strong> qualify for <strong>Free pan-India delivery</strong>.
+                </p>
+                <p>
                   After dispatch, the exact delivery timeline depends on the courier partner and the destination location of the customer.
                 </p>
                 <p>

@@ -93,9 +93,13 @@ async function runTests() {
     const expectedTotal = expectedSubtotal - expectedDiscount; // 2278
     const expectedPaise = expectedTotal * 100; // 227800
 
-    if (createData.amountInPaise !== expectedPaise || createData.discount !== expectedDiscount) {
+    if (
+      createData.amountInPaise !== expectedPaise ||
+      createData.discount !== expectedDiscount ||
+      createData.shippingCharge !== 0
+    ) {
       throw new Error(
-        `Expected amountInPaise ${expectedPaise} (discount ${expectedDiscount}), got ${createData.amountInPaise} (discount ${createData.discount})`
+        `Expected amountInPaise ${expectedPaise} (discount ${expectedDiscount}, shippingCharge 0), got ${createData.amountInPaise} (discount ${createData.discount}, shippingCharge ${createData.shippingCharge})`
       );
     }
 
@@ -212,6 +216,16 @@ async function runTests() {
       }),
     });
     const order2 = await createOrder2Res.json();
+    if (
+      !createOrder2Res.ok ||
+      order2.shippingCharge !== 100 ||
+      order2.amount !== 599 ||
+      order2.amountInPaise !== 59900
+    ) {
+      throw new Error(
+        `Expected order2 (< ₹999) to include ₹100 shipping (599 INR / 59900 paise), got: ${JSON.stringify(order2)}`
+      );
+    }
     const webhookEventId = `evt_test_${Date.now()}`;
     const webhookPaymentId = `pay_hook_${Date.now()}`;
 
@@ -225,7 +239,7 @@ async function runTests() {
           entity: {
             id: webhookPaymentId,
             entity: 'payment',
-            amount: 49900,
+            amount: 59900,
             currency: 'INR',
             status: 'captured',
             order_id: order2.razorpayOrderId,
@@ -279,8 +293,13 @@ async function runTests() {
     // 7D: Verify order 2 is now PAID
     const order2LookupRes = await fetch(`${baseUrl}/api/orders/${order2.orderReference}`);
     const order2Lookup = await order2LookupRes.json();
-    if (order2Lookup.status !== 'PAID' || !order2Lookup.shopify.orderNumber) {
-      throw new Error(`Order 2 was not finalized by webhook: ${JSON.stringify(order2Lookup)}`);
+    if (
+      order2Lookup.status !== 'PAID' ||
+      !order2Lookup.shopify.orderNumber ||
+      order2Lookup.pricing?.shippingCharge !== 100 ||
+      order2Lookup.pricing?.finalAmount !== 599
+    ) {
+      throw new Error(`Order 2 was not finalized by webhook with ₹100 shipping: ${JSON.stringify(order2Lookup)}`);
     }
     console.log(`✅ Order 2 verified PAID via Webhook with Shopify order: ${order2Lookup.shopify.orderNumber}\n`);
 
@@ -428,6 +447,29 @@ async function runTests() {
     }
     console.log('✅ Discounted Shopify payload verified with itemFixedDiscountCode (KNOTS10 - ₹150.00).');
 
+    const paidShippingOrder = {
+      ...dummyOrder,
+      pricing: {
+        subtotal: 499,
+        discount: 0,
+        shippingCharge: 100,
+        taxes: 0,
+        finalAmount: 599,
+        amountInPaise: 59900,
+        currency: 'INR' as const,
+      },
+    };
+    const builtPaidShipping = buildShopifyOrderCreatePayload(paidShippingOrder, 'pay_mock_ship_100');
+    if (
+      builtPaidShipping.order.shippingLines?.[0]?.title !== 'Standard Delivery' ||
+      builtPaidShipping.order.shippingLines?.[0]?.priceSet?.shopMoney?.amount !== '100.00'
+    ) {
+      throw new Error(
+        `Expected Standard Delivery 100.00 shippingLine for < ₹999 order, got: ${JSON.stringify(builtPaidShipping.order.shippingLines)}`
+      );
+    }
+    console.log('✅ Under-₹999 Shopify payload verified with Standard Delivery (₹100.00 shippingLine).');
+
     // ─── Test 11: Shopify Admin API OAuth & Concurrency ──────────────────────────
     console.log('\nTest 11: Shopify Admin API OAuth Token Caching & Concurrency Safeguard');
     delete process.env.MOCK_SHOPIFY;
@@ -450,7 +492,80 @@ async function runTests() {
     console.log(`✅ 10 concurrent token requests safely deduplicated into a single exchange.`);
     console.log(`✅ Token safely cached (Scope: "${tokenMeta.scope}", Expires in: ${tokenMeta.expiresInSeconds}s).`);
 
-    console.log('\n🎉 ALL 11 E2E INTEGRATION, INVENTORY & AUTH TESTS PASSED PERFECTLY!');
+    // ─── Test 12: Delivery Fee Threshold Boundary Matrix (< ₹999 vs ₹999+) ───
+    console.log('\nTest 12: Delivery Fee Threshold Boundary Matrix (₹100 < ₹999, Free >= ₹999)');
+    const {
+      calculateCartRewards,
+      calculateShippingCharge,
+      FREE_SHIPPING_THRESHOLD,
+      STANDARD_SHIPPING_FEE,
+    } = await import('../shared/rewardTiers');
+
+    if (FREE_SHIPPING_THRESHOLD !== 999 || STANDARD_SHIPPING_FEE !== 100) {
+      throw new Error(`Unexpected constants: threshold=${FREE_SHIPPING_THRESHOLD}, fee=${STANDARD_SHIPPING_FEE}`);
+    }
+    if (calculateShippingCharge(0) !== 0 || calculateShippingCharge(998) !== 100 || calculateShippingCharge(999) !== 0) {
+      throw new Error('calculateShippingCharge boundary check failed');
+    }
+
+    const rEmpty = calculateCartRewards(0);
+    if (rEmpty.shippingCharge !== 0 || rEmpty.freeShippingUnlocked !== false || rEmpty.amountToFreeShipping !== 999) {
+      throw new Error(`Unexpected empty summary: ${JSON.stringify(rEmpty)}`);
+    }
+    const rPromoAt999 = calculateCartRewards(999, 'WELCOME5', { isReturningCustomer: false });
+    if (rPromoAt999.shippingCharge !== 0 || rPromoAt999.discountAmount !== 50 || rPromoAt999.finalTotal !== 949) {
+      throw new Error(`Expected free shipping preserved when WELCOME5 applied at ₹999: ${JSON.stringify(rPromoAt999)}`);
+    }
+
+    const matrix = [
+      { label: '₹350 item (< 999)', unitPrice: 350, quantity: 1, promoCode: undefined, expectedShip: 100, expectedDiscount: 0, expectedTotal: 450 },
+      { label: '₹998 cart (499×2, < 999)', unitPrice: 499, quantity: 2, promoCode: undefined, expectedShip: 100, expectedDiscount: 0, expectedTotal: 1098 },
+      { label: '₹999 exact free delivery boundary', unitPrice: 999, quantity: 1, promoCode: undefined, expectedShip: 0, expectedDiscount: 0, expectedTotal: 999 },
+      { label: '₹1000 cart (500×2, > 999)', unitPrice: 500, quantity: 2, promoCode: undefined, expectedShip: 0, expectedDiscount: 0, expectedTotal: 1000 },
+      { label: '₹750 cart + DADILOVE coupon', unitPrice: 750, quantity: 1, promoCode: 'DADILOVE', expectedShip: 100, expectedDiscount: 75, expectedTotal: 775 },
+    ];
+
+    for (const tc of matrix) {
+      const mRes = await fetch(`${baseUrl}/api/checkout/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: [
+            {
+              variantId: `gid://shopify/ProductVariant/test_${tc.unitPrice}`,
+              title: tc.label,
+              unitPrice: tc.unitPrice,
+              quantity: tc.quantity,
+            },
+          ],
+          promoCode: tc.promoCode,
+          customer: {
+            name: 'Boundary Tester',
+            email: 'boundary@example.com',
+            phone: '9876543210',
+          },
+          shippingAddress: {
+            address1: '101 Yarn Street',
+            city: 'Surat',
+            state: 'Gujarat',
+            zip: '395007',
+          },
+        }),
+      });
+      const mJson = await mRes.json();
+      if (
+        !mRes.ok ||
+        mJson.shippingCharge !== tc.expectedShip ||
+        mJson.discount !== tc.expectedDiscount ||
+        mJson.amount !== tc.expectedTotal ||
+        mJson.amountInPaise !== tc.expectedTotal * 100
+      ) {
+        throw new Error(`Boundary case "${tc.label}" failed: got ${JSON.stringify(mJson)}`);
+      }
+      console.log(`✅ ${tc.label}: shipping ₹${mJson.shippingCharge}, total ₹${mJson.amount} (${mJson.amountInPaise} paise)`);
+    }
+
+    console.log('\n🎉 ALL 12 E2E INTEGRATION, DELIVERY, INVENTORY & AUTH TESTS PASSED PERFECTLY!');
   } finally {
     server.close();
   }

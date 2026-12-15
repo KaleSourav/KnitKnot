@@ -85,6 +85,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }),
     [currentSubtotal, appliedPromoCode, isReturningLocal]
   );
+  const cartTotal = rewards.finalTotal + rewards.shippingCharge;
 
   const compareAtSavings = useMemo(
     () =>
@@ -549,20 +550,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   )}
                 </div>
                 <p className="text-[11px] text-[#2D2424]/60 truncate mt-0.5">
-                  {rewards.discountAmount > 0 && rewards.discountCode
-                    ? `${rewards.discountCode} applied • Free Shipping`
-                    : 'Free Pan-India Shipping included'}
+                  {rewards.freeShippingUnlocked
+                    ? rewards.discountAmount > 0 && rewards.discountCode
+                      ? `${rewards.discountCode} applied • Free Delivery`
+                      : 'Free Delivery (₹999+) included'
+                    : rewards.discountAmount > 0 && rewards.discountCode
+                    ? `${rewards.discountCode} applied • +₹${rewards.shippingCharge} delivery (< ₹999)`
+                    : `+₹${rewards.shippingCharge} delivery included • ₹${rewards.amountToFreeShipping.toLocaleString('en-IN')} to FREE`}
                 </p>
               </div>
 
               <div className="text-right shrink-0 flex items-baseline gap-1.5">
                 {originalBagTotal > rewards.finalTotal && (
                   <span className="text-xs text-[#2D2424]/45 line-through">
-                    ₹{originalBagTotal.toLocaleString('en-IN')}
+                    ₹{(originalBagTotal + rewards.shippingCharge).toLocaleString('en-IN')}
                   </span>
                 )}
                 <span className="font-extrabold text-lg text-[#641623]">
-                  ₹{rewards.finalTotal.toLocaleString('en-IN')}
+                  ₹{cartTotal.toLocaleString('en-IN')}
                 </span>
                 {effectiveSavingsPct > 0 && (
                   <span className="text-[10px] font-extrabold text-emerald-700">
@@ -591,7 +596,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </span>
               <span className="relative flex items-center gap-2 tracking-wide">
                 <CrochetHeartIcon className="w-4 h-4" />
-                <span>CHECKOUT • ₹{rewards.finalTotal.toLocaleString('en-IN')}</span>
+                <span>CHECKOUT • ₹{cartTotal.toLocaleString('en-IN')}</span>
                 <svg
                   className="w-4 h-4"
                   viewBox="0 0 24 24"

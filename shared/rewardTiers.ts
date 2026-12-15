@@ -100,9 +100,22 @@ export function isFirstOrderPromoCode(rawPromoCode?: string | null): boolean {
   return code === 'WELCOME5' || code === 'WELCOME10';
 }
 
+export const FREE_SHIPPING_THRESHOLD = 999;
+export const STANDARD_SHIPPING_FEE = 100;
+
+/** Calculates pan-India standard delivery fee: ₹100 under ₹999, ₹0 (free) at ₹999+. */
+export function calculateShippingCharge(subtotal: number): number {
+  const safeSubtotal = Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0;
+  if (safeSubtotal <= 0) return 0;
+  return safeSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+}
+
 export interface CartRewardSummary {
   subtotal: number;
   freeShippingUnlocked: boolean;
+  freeShippingThreshold: number;
+  shippingCharge: number;
+  amountToFreeShipping: number;
   discountPercent: number;
   discountCode: string | null;
   discountSource: 'tier' | 'coupon' | null;
@@ -228,10 +241,18 @@ export function calculateCartRewards(
   const finalTotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
   const nextTier = REWARD_TIERS.find((tier) => subtotal < tier.threshold) || null;
   const amountToNextTier = nextTier ? Math.max(0, Math.ceil(nextTier.threshold - subtotal)) : 0;
+  const shippingCharge = calculateShippingCharge(subtotal);
+  const freeShippingUnlocked = subtotal >= FREE_SHIPPING_THRESHOLD;
+  const amountToFreeShipping = freeShippingUnlocked
+    ? 0
+    : Math.max(0, Math.ceil(FREE_SHIPPING_THRESHOLD - subtotal));
 
   return {
     subtotal,
-    freeShippingUnlocked: true,
+    freeShippingUnlocked,
+    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    shippingCharge,
+    amountToFreeShipping,
     discountPercent,
     discountCode,
     discountSource,

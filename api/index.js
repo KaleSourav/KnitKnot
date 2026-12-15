@@ -20325,6 +20325,13 @@ function isFirstOrderPromoCode(rawPromoCode) {
   const code = (rawPromoCode || "").trim().toUpperCase();
   return code === "WELCOME5" || code === "WELCOME10";
 }
+var FREE_SHIPPING_THRESHOLD = 999;
+var STANDARD_SHIPPING_FEE = 100;
+function calculateShippingCharge(subtotal) {
+  const safeSubtotal = Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0;
+  if (safeSubtotal <= 0) return 0;
+  return safeSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+}
 function computeMilestoneProgressPercent(subtotal) {
   if (subtotal <= 0) return 0;
   const [tier1, tier2] = REWARD_TIERS;
@@ -20394,9 +20401,15 @@ function calculateCartRewards(rawSubtotal, rawPromoCode, options) {
   const finalTotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
   const nextTier = REWARD_TIERS.find((tier) => subtotal < tier.threshold) || null;
   const amountToNextTier = nextTier ? Math.max(0, Math.ceil(nextTier.threshold - subtotal)) : 0;
+  const shippingCharge = calculateShippingCharge(subtotal);
+  const freeShippingUnlocked = subtotal >= FREE_SHIPPING_THRESHOLD;
+  const amountToFreeShipping = freeShippingUnlocked ? 0 : Math.max(0, Math.ceil(FREE_SHIPPING_THRESHOLD - subtotal));
   return {
     subtotal,
-    freeShippingUnlocked: true,
+    freeShippingUnlocked,
+    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    shippingCharge,
+    amountToFreeShipping,
     discountPercent,
     discountCode,
     discountSource,
@@ -20978,10 +20991,10 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
     const rewards = calculateCartRewards(subtotal, normalizedPromo, {
       isReturningCustomer: isReturning
     });
-    const shippingCharge = 0;
+    const shippingCharge = rewards.shippingCharge;
     const discount = rewards.discountAmount;
     const taxes = 0;
-    const finalAmount = Math.max(1, rewards.finalTotal + shippingCharge);
+    const finalAmount = Math.max(1, Math.round((rewards.finalTotal + shippingCharge) * 100) / 100);
     const amountInPaise = Math.round(finalAmount * 100);
     const fullShippingAddress = {
       address1: shippingAddress.address1,
@@ -21072,6 +21085,7 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
       discount: pendingOrder.pricing.discount,
       discountPercent: pendingOrder.pricing.discountPercent,
       discountCode: pendingOrder.pricing.discountCode,
+      shippingCharge: pendingOrder.pricing.shippingCharge,
       amount: pendingOrder.pricing.finalAmount,
       amountInPaise: pendingOrder.pricing.amountInPaise,
       currency: "INR",

@@ -222,12 +222,17 @@ export function getCartRecommendations(
     const sharedOccasion = (product.occasions || []).some((occ) => cartOccasions.has(occ));
     if (sharedOccasion) score += 10;
 
-    const unlocksNextTier =
+    const unlocksDiscountTier =
       rewards.nextTier !== null && product.price >= rewards.amountToNextTier;
+    const unlocksFreeDelivery =
+      !rewards.freeShippingUnlocked && product.price >= rewards.amountToFreeShipping;
+    const unlocksNextTier = unlocksDiscountTier || unlocksFreeDelivery;
 
-    if (rewards.amountToNextTier > 0) {
-      if (unlocksNextTier && product.price <= rewards.amountToNextTier + 400) {
+    if (rewards.amountToNextTier > 0 || !rewards.freeShippingUnlocked) {
+      if (unlocksDiscountTier && product.price <= rewards.amountToNextTier + 400) {
         score += 36;
+      } else if (unlocksFreeDelivery && product.price <= rewards.amountToFreeShipping + 350) {
+        score += 30;
       } else if (product.price <= 550) {
         score += 18;
       }
@@ -238,8 +243,10 @@ export function getCartRecommendations(
     if (product.badge) score += 6;
 
     let reason = 'You May Also Pick';
-    if (unlocksNextTier && rewards.nextTier) {
+    if (unlocksDiscountTier && rewards.nextTier) {
       reason = `Unlocks ${rewards.nextTier.label}`;
+    } else if (unlocksFreeDelivery) {
+      reason = 'Unlocks Free Delivery';
     } else if (bestSourceCol && PAIR_REASON_LABELS[`${bestSourceCol}->${candCol}`]) {
       reason = PAIR_REASON_LABELS[`${bestSourceCol}->${candCol}`]!;
     } else if (cartColors.has(product.color)) {

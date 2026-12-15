@@ -94,7 +94,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'india-delivery',
         question: 'Do you deliver across India?',
         answer:
-          'Yes, we ship to serviceable pin codes across India. Enter your pin code at checkout to check whether delivery is available to your address.',
+          'Yes, we ship to serviceable pin codes across India. A flat ₹100 delivery fee applies to orders under ₹999, and orders of ₹999 and above qualify for free delivery. Enter your pin code at checkout to check delivery availability.',
       },
       {
         id: 'tracking-details',

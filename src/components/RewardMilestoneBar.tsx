@@ -27,25 +27,41 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   if (subtotal <= 0) {
     statusMessage = (
       <span>
-        Free shipping included! Shop <strong className="text-[#811B2B]">₹1,499+</strong> for{' '}
+        Free delivery on <strong className="text-[#811B2B]">₹999+</strong>! Shop{' '}
+        <strong className="text-[#811B2B]">₹1,499+</strong> for{' '}
         <strong className="text-emerald-700">up to 20% OFF</strong>
+      </span>
+    );
+  } else if (!rewards.freeShippingUnlocked) {
+    const prefix =
+      rewards.discountAmount > 0 && rewards.discountCode
+        ? `${rewards.discountCode} active! `
+        : '';
+    statusMessage = (
+      <span>
+        {prefix}Add{' '}
+        <strong className="text-[#811B2B]">
+          ₹{rewards.amountToFreeShipping.toLocaleString('en-IN')}
+        </strong>{' '}
+        more for <strong className="text-emerald-700">FREE delivery</strong>
       </span>
     );
   } else if (rewards.nextTier) {
     const prefix =
-      rewards.discountPercent > 0
-        ? `${rewards.discountPercent}% OFF active! `
-        : 'Free shipping! ';
+      rewards.discountAmount > 0
+        ? `${rewards.discountPercent}% OFF + Free delivery! `
+        : 'Free delivery unlocked! ';
     statusMessage = (
       <span>
-        {prefix}Add <strong className="text-[#811B2B]">₹{rewards.amountToNextTier.toLocaleString('en-IN')}</strong> for{' '}
+        {prefix}Add{' '}
+        <strong className="text-[#811B2B]">₹{rewards.amountToNextTier.toLocaleString('en-IN')}</strong> for{' '}
         <strong className="text-[#641623]">{rewards.nextTier.shortLabel}</strong>
       </span>
     );
   } else {
     statusMessage = (
       <span className="text-emerald-800 font-bold">
-        20% OFF + Free shipping unlocked!{' '}
+        20% OFF + Free delivery unlocked!{' '}
         <span className="whitespace-nowrap">
           (Save <strong className="text-emerald-700">₹{rewards.discountAmount.toLocaleString('en-IN')}</strong>)
         </span>

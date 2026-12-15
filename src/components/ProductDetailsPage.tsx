@@ -1082,7 +1082,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <div className="flex items-center gap-2.5">
                 <GiftBoxIcon className="w-4 h-4 flex-shrink-0 text-[#811B2B]" />
                 <span>
-                  <strong>Free shipping</strong> on all orders · Free handwritten gift note
+                  <strong>Free delivery</strong> on ₹999+ (₹100 under ₹999) · Free handwritten gift note
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -1353,7 +1353,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                       <li>
                         • Delivered in <strong>4–7 days</strong> (or <strong>8–10 days</strong> if crafted fresh when out of stock).
                       </li>
-                      <li>• Free pan-India shipping on all orders.</li>
+                      <li>• Free pan-India delivery on ₹999+ (₹100 flat delivery under ₹999).</li>
                     </ul>
 
                     {onNavigatePolicy && (

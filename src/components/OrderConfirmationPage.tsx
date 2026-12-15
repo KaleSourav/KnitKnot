@@ -303,7 +303,13 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
             )}
             <div className="flex justify-between text-[#2D2424]/75">
               <span>Handmade Insured Shipping</span>
-              <span className="font-bold text-emerald-700">FREE</span>
+              {order.pricing.shippingCharge > 0 ? (
+                <span className="font-semibold text-[#2D2424]">
+                  ₹{order.pricing.shippingCharge.toLocaleString('en-IN')}
+                </span>
+              ) : (
+                <span className="font-bold text-emerald-700">FREE</span>
+              )}
             </div>
             <div className="border-t border-[#641623]/15 pt-3 flex justify-between items-center text-base">
               <span className="font-bold text-[#641623]">Total Paid</span>

@@ -7,6 +7,10 @@ import {
 } from '../../data/bouquetFlowers';
 import { X, Loader2, Sparkles, Heart } from 'lucide-react';
 import { CrochetHeartIcon, LoveLetterIcon } from '../ArtisanIcons';
+import {
+  calculateShippingCharge,
+  FREE_SHIPPING_THRESHOLD,
+} from '../../../shared/rewardTiers';
 
 interface BouquetReviewDrawerProps {
   isOpen: boolean;
@@ -42,6 +46,7 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
     (acc, it) => acc + it.flower.price * it.quantity,
     0
   );
+  const deliveryFee = calculateShippingCharge(subtotal);
 
   // Flatten stems for visual display
   const flowerInstances: FlowerStem[] = [];
@@ -299,9 +304,16 @@ export const BouquetReviewDrawer: React.FC<BouquetReviewDrawerProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center justify-between mb-4 text-xs text-green-700 font-bold">
-              <span>Standard Insured Delivery</span>
-              <span>FREE</span>
+            <div
+              className={`flex items-center justify-between mb-4 text-xs font-bold ${
+                deliveryFee === 0 ? 'text-green-700' : 'text-[#641623]/80'
+              }`}
+            >
+              <span>
+                Standard Insured Delivery
+                {deliveryFee > 0 ? ` (Free ₹${FREE_SHIPPING_THRESHOLD}+)` : ''}
+              </span>
+              <span>{deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}</span>
             </div>
 
             <button

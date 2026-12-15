@@ -138,8 +138,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const rewards = calculateCartRewards(subtotal, appliedPromoCode, {
     isReturningCustomer: isReturningLocal || serverReturningBlocked,
   });
-  const shippingCharge = 0;
-  const total = rewards.finalTotal + shippingCharge;
+  const shippingCharge = rewards.shippingCharge;
+  const total = Math.round((rewards.finalTotal + shippingCharge) * 100) / 100;
   const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
 
   // Live backend check when a first-order welcome promo is active and email/phone is entered
@@ -577,7 +577,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         <div className="border-t border-[#641623]/10 pt-3 space-y-2">
           <div className="flex items-center justify-between text-[11px] font-bold text-[#641623]">
             <span className="uppercase tracking-wider">
-              {rewards.nextTier ? `Add To Unlock ${rewards.nextTier.label}` : 'Complete Your Order'}
+              {!rewards.freeShippingUnlocked
+                ? 'Add To Unlock Free Delivery'
+                : rewards.nextTier
+                ? `Add To Unlock ${rewards.nextTier.label}`
+                : 'Complete Your Order'}
             </span>
             <span className="text-[#811B2B]/80 font-semibold">1-tap add</span>
           </div>
@@ -664,8 +668,21 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         )}
 
         <div className="flex justify-between gap-2 text-[#2D2424]/75">
-          <span>Handcrafted Insured Delivery</span>
-          <span className="font-bold text-emerald-700 whitespace-nowrap">FREE</span>
+          <span>
+            Handcrafted Insured Delivery
+            {!rewards.freeShippingUnlocked && (
+              <span className="block text-[10px] text-[#811B2B]/80 font-medium">
+                Add ₹{rewards.amountToFreeShipping.toLocaleString('en-IN')} more for free delivery (₹999+)
+              </span>
+            )}
+          </span>
+          {shippingCharge === 0 ? (
+            <span className="font-bold text-emerald-700 whitespace-nowrap">FREE</span>
+          ) : (
+            <span className="font-bold text-[#641623] whitespace-nowrap">
+              ₹{shippingCharge.toLocaleString('en-IN')}
+            </span>
+          )}
         </div>
 
         <div className="border-t border-[#641623]/15 pt-2.5 flex justify-between items-center text-sm sm:text-base">
@@ -676,7 +693,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           <div className="flex items-baseline gap-2">
             {rewards.discountAmount > 0 && (
               <span className="text-xs text-[#2D2424]/45 line-through">
-                ₹{subtotal.toLocaleString('en-IN')}
+                ₹{(subtotal + shippingCharge).toLocaleString('en-IN')}
               </span>
             )}
             <span className="font-black text-xl sm:text-2xl text-[#641623]">
@@ -957,12 +974,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     Insured Handcrafted Delivery (Pan-India)
                   </p>
                   <p className="text-xs text-[#2D2424]/75 leading-relaxed">
-                    Delivered in 4–7 days (or 8–10 days if crafted fresh when out of stock), with crush-proof packaging and live courier tracking.
+                    Delivered in 4–7 days (or 8–10 days if crafted fresh when out of stock), with crush-proof packaging and live courier tracking. ₹100 under ₹999 • Free on ₹999+.
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">
-                  FREE
-                </span>
+                {shippingCharge === 0 ? (
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">
+                    FREE
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-full bg-[#641623] text-[#FBF8CF] text-[11px] font-extrabold whitespace-nowrap shrink-0">
+                    ₹{shippingCharge}
+                  </span>
+                )}
               </div>
             </div>
 
