@@ -23,6 +23,8 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
     isReturningCustomer: hasCompletedOrderBefore(),
   });
 
+  const fillPercent = Math.min(100, Math.max(0, rewards.progressPercent));
+
   let statusMessage: React.ReactNode;
   if (subtotal <= 0) {
     statusMessage = (
@@ -92,33 +94,63 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
         <span className="truncate">{statusMessage}</span>
       </div>
 
-      {/* Line 2: Slim progress bar + inline milestone pills */}
-      <div className="flex items-center gap-2">
-        <div className="flex-1 min-w-0">
-          <progress
-            className="knots-reward-progress"
-            value={Math.min(100, Math.max(0, Math.round(rewards.progressPercent)))}
-            max={100}
-            aria-label={`Cart reward trail progress (${rewards.progressPercent}%)`}
+      {/* Line 2: Milestone trail — fill reaches each tier node exactly as it unlocks */}
+      <div className="relative">
+        <div
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(fillPercent)}
+          aria-label={`Reward progress ${Math.round(fillPercent)}% towards your next reward`}
+          className="relative h-2.5 rounded-full bg-[#EDE1D2] shadow-[inset_0_1px_2px_rgba(100,22,35,0.12)]"
+        >
+          {/* Progress fill */}
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#E8A33D] via-[#C2532F] to-[#811B2B] transition-[width] duration-500 ease-out"
+            style={{ width: `${fillPercent}%` }}
           />
-        </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+          {/* Milestone nodes sitting on the track */}
           {REWARD_TIERS.map((tier) => {
             const isUnlocked = subtotal >= tier.threshold;
+            const isNext = rewards.nextTier?.id === tier.id;
             return (
               <span
                 key={tier.id}
-                className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold border leading-none transition-colors ${
+                style={{ left: `${tier.stationPercent}%` }}
+                className={`absolute top-1/2 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 transition-colors duration-300 ${
                   isUnlocked
-                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                    : 'bg-white text-[#641623]/80 border-[#641623]/15'
+                    ? 'border-emerald-600 bg-emerald-500 text-white'
+                    : isNext
+                    ? 'border-[#811B2B] bg-white ring-2 ring-[#811B2B]/15'
+                    : 'border-[#641623]/30 bg-white'
+                }`}
+                aria-hidden="true"
+              >
+                {isUnlocked && <CheckStrokeIcon className="h-2.5 w-2.5" />}
+              </span>
+            );
+          })}
+        </div>
+
+        {/* Milestone labels aligned under their nodes */}
+        <div className="relative mt-1.5 h-3.5">
+          {REWARD_TIERS.map((tier) => {
+            const isUnlocked = subtotal >= tier.threshold;
+            const isNext = rewards.nextTier?.id === tier.id;
+            return (
+              <span
+                key={tier.id}
+                style={{ left: `${tier.stationPercent}%` }}
+                className={`absolute -translate-x-1/2 whitespace-nowrap text-[10px] font-bold leading-none transition-colors ${
+                  isUnlocked
+                    ? 'text-emerald-700'
+                    : isNext
+                    ? 'text-[#811B2B]'
+                    : 'text-[#641623]/55'
                 }`}
               >
-                {isUnlocked && <CheckStrokeIcon className="w-2.5 h-2.5 text-emerald-700" />}
-                <span>
-                  ₹{tier.threshold.toLocaleString('en-IN')} · {tier.id === 'discount-10' ? '10%' : '20%'}
-                </span>
+                ₹{tier.threshold.toLocaleString('en-IN')} · {tier.discountPercent}%
               </span>
             );
           })}
