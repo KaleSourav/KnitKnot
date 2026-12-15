@@ -209,25 +209,23 @@ export const ReelsSection: React.FC<ReelsSectionProps> = ({
   return (
     <section ref={sectionRef} className="relative w-full bg-[#FBF8CF] py-12 md:py-16 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header: "from our community ♡" + @knotsnco._ */}
-        <div className="flex items-center justify-between gap-2.5 mb-5 sm:mb-8">
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-            <h2 className="font-groovy text-[clamp(1.35rem,0.75rem+2.2vw,2.6rem)] font-normal text-[#7D1935] tracking-[0.01em] leading-tight whitespace-nowrap">
-              from <span className="text-[#811B2B]">our</span> community
-            </h2>
-            <svg
-              className="w-4 h-4 sm:w-6 sm:h-6 md:w-7 md:h-7 text-[#641623] flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-          </div>
+          {/* Header: "FROM our COMMUNITY ♡" graphic + @knotsnco._ */}
+        <div className="flex items-center justify-between gap-2.5 sm:gap-4 mb-5 sm:mb-8">
+          <h2 className="m-0 flex items-center min-w-0 flex-1">
+            <picture className="block w-full">
+              <source srcSet="/reels/from-our-community-heading.webp" type="image/webp" />
+              <img
+                src="/reels/from-our-community-heading.png"
+                alt="from our community"
+                width={1600}
+                height={189}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="w-full max-w-[205px] sm:max-w-[340px] md:max-w-[430px] lg:max-w-[480px] h-auto object-contain object-left select-none block"
+              />
+            </picture>
+          </h2>
 
           <a
             href="https://www.instagram.com/knotsnco._/"
