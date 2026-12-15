@@ -478,7 +478,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // Empty cart state when directly visiting #/checkout without items
   if (!isLoading && activeItems.length === 0) {
     return (
-      <section className="min-h-[82vh] bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] flex flex-col">
+      <section className="min-h-[82vh] bg-[#FBF8CF] text-[#2D2424] font-body flex flex-col">
         {renderCheckoutHeader()}
         <div className="flex-1 max-w-lg mx-auto px-4 py-16 flex flex-col items-center justify-center text-center">
           <div className="w-16 h-16 rounded-3xl bg-[#FFFDF8] border border-[#641623]/15 flex items-center justify-center text-[#641623] shadow-xs mb-4">
@@ -708,7 +708,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   return (
     <section
       data-testid="checkout-page"
-      className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] pb-24 lg:pb-14"
+      className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] font-body pb-24 lg:pb-14"
     >
       {renderCheckoutHeader()}
 
@@ -716,10 +716,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         {/* Page Heading */}
         <div className="mb-5 sm:mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#811B2B]/80">
+            <p className="font-body text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]/80">
               Final Step Before Payment
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#641623] tracking-tight mt-0.5">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mt-0.5">
               Complete Your Handmade Order
             </h1>
           </div>

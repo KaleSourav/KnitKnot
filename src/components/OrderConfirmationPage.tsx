@@ -145,7 +145,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
   if (isLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-['Fredoka'] text-center">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-body text-center">
         <div className="w-16 h-16 rounded-full border-4 border-[#641623]/20 border-t-[#641623] animate-spin mb-4" />
         <h2 className="text-2xl font-bold text-[#641623] flex items-center justify-center gap-2">
           <span>Confirming your order...</span>
@@ -160,7 +160,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
   if (errorMessage || !order) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-['Fredoka'] text-center">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 font-body text-center">
         <div className="w-16 h-16 rounded-3xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
           <AlertTriangleIcon className="w-8 h-8" />
         </div>
@@ -182,7 +182,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
   const isPaid = order.status === 'PAID' || order.status === 'PAYMENT_CAPTURED_SHOPIFY_PENDING';
 
   return (
-    <div className="min-h-screen bg-[#FBF8CF] py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-['Fredoka'] text-[#2D2424]">
+    <div className="min-h-screen bg-[#FBF8CF] py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-body text-[#2D2424]">
       <div className="max-w-3xl mx-auto space-y-8">
         {/* Top Celebration Hero Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border-2 border-[#641623]/15 shadow-[0_15px_40px_rgba(100,22,35,0.08)] text-center space-y-4 relative overflow-hidden">
@@ -199,7 +199,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               {isPaid ? 'Payment Confirmed' : order.status}
             </span>
-            <h1 className="text-2xl sm:text-4xl font-bold text-[#641623] pt-2 inline-flex flex-wrap items-center justify-center gap-2">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] pt-2 inline-flex flex-wrap items-center justify-center gap-2">
               <span>Yay! Your little bundle of happiness is on its way.</span>
               <DaisyIcon className="w-7 h-7 inline-block" />
             </h1>

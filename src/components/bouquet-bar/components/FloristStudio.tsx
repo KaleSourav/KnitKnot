@@ -142,7 +142,7 @@ const OakWallSign: React.FC<{
           }`}
         />
         <span
-          className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-['Fredoka'] font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
+          className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-body font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
             compact ? 'text-[6px] sm:text-[7px]' : 'text-[clamp(6.5px,0.58vw,8.5px)]'
           }`}
         >
@@ -172,7 +172,7 @@ const OakWallSign: React.FC<{
         />
 
         <p
-          className={`font-['Fredoka'] font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
+          className={`font-body font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
             compact
               ? 'text-[13.5px] sm:text-[18.5px]'
               : 'text-[clamp(15px,1.72vw,25px)]'
@@ -192,7 +192,7 @@ const OakWallSign: React.FC<{
         </p>
 
         <span
-          className={`font-['Fredoka'] font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
+          className={`font-body font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
             compact
               ? 'mt-0.5 text-[7.5px] sm:text-[9.5px]'
               : 'mt-[clamp(2px,0.3vw,5px)] text-[clamp(8.5px,0.76vw,11.5px)]'

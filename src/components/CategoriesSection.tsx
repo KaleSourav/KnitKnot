@@ -368,8 +368,8 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
         <div className="w-full max-w-[1240px] mx-auto relative z-10">
           {/* Header */}
           <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 md:mb-10 text-center">
-            <h2 className="font-ouroboros font-normal text-[clamp(1.6rem,1.05rem+2.2vw,2.85rem)] text-[#641623] tracking-[0.015em] leading-[1.1] whitespace-nowrap">
-              shop <span className="text-[#811B2B]">by</span> category
+            <h2 className="font-display font-bold text-[clamp(1.75rem,1.15rem+2.3vw,3rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05] whitespace-nowrap">
+              shop <span className="text-[#811B2B] italic font-semibold">by</span> category
             </h2>
           </div>
 
@@ -464,7 +464,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 
                     {/* 2. Sleek 3D Offset Pill Button Matching the Card Width */}
                     <div className="w-full mt-2 sm:mt-3 flex justify-center">
-                      <div className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-full border-[1.8px] sm:border-[2.2px] border-[#641623] shadow-[0_3px_0_0_#641623] sm:shadow-[0_5px_0_0_#641623] flex items-center justify-center gap-1.5 text-center font-['Fredoka'] font-black tracking-wide sm:tracking-wider text-[11px] sm:text-xs md:text-[13px] uppercase transition-all duration-200 bg-[#FBF8CF] group-hover:bg-[#FFF5CC] text-[#641623] group-hover:translate-y-[2px] group-hover:shadow-[0_3px_0_0_#641623] active:translate-y-1 active:shadow-[0_1px_0_0_#641623] select-none">
+                      <div className="w-full py-1.5 sm:py-2.5 px-2 sm:px-3 rounded-full border-[1.8px] sm:border-[2.2px] border-[#641623] shadow-[0_3px_0_0_#641623] sm:shadow-[0_5px_0_0_#641623] flex items-center justify-center gap-1.5 text-center font-body font-semibold tracking-[0.05em] text-[10px] sm:text-xs md:text-[13px] uppercase transition-all duration-200 bg-[#FBF8CF] group-hover:bg-[#FFF5CC] text-[#641623] group-hover:translate-y-[2px] group-hover:shadow-[0_3px_0_0_#641623] active:translate-y-1 active:shadow-[0_1px_0_0_#641623] select-none">
                         {cat.icon}
                         <span className="leading-tight truncate">{cat.buttonLabel}</span>
                         <span className="text-[10px] sm:text-[11px] font-bold opacity-80 flex-shrink-0">({cat.count})</span>
@@ -532,10 +532,10 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
           <div className="relative mt-8 sm:mt-12 flex flex-col items-center justify-center text-center">
             {/* Final Invitation Speech Bubble */}
             <div className="max-w-[560px] bg-[#FFF5CC] border-[2px] border-[#641623] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_6px_20px_rgba(100,22,35,0.08)] mb-4 relative">
-              <p className="font-['Fredoka'] font-bold text-base sm:text-xl text-[#811B2B]">
+              <p className="font-display italic font-semibold text-base sm:text-xl text-[#811B2B]">
                 &ldquo;There&apos;s something special waiting for you!&rdquo;
               </p>
-              <p className="font-['Fredoka'] text-xs sm:text-sm text-[#641623]/80 mt-1">
+              <p className="font-body text-xs sm:text-sm text-[#641623]/80 mt-1">
                 Find your favourite little handmade thing.
               </p>
             </div>
@@ -545,7 +545,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               onClick={handleAllClick}
               className="group relative inline-flex items-center gap-2.5 py-3 sm:py-3.5 px-6 sm:px-8 rounded-full bg-[#FBF8CF] hover:bg-[#FFF5CC] border-[2.2px] border-[#641623] shadow-[0_5px_0_0_#641623] hover:shadow-[0_2px_0_0_#641623] hover:translate-y-[3px] active:translate-y-1 active:shadow-[0_0_0_0_#641623] transition-all duration-150 cursor-pointer focus:outline-none"
             >
-              <span className="font-['Fredoka'] font-bold text-sm sm:text-base md:text-lg text-[#641623] tracking-wide">
+              <span className="font-body font-semibold text-xs sm:text-sm md:text-base uppercase text-[#641623] tracking-[0.05em]">
                 Explore all collections
               </span>
               <span className="text-base sm:text-lg font-bold text-[#641623] transition-transform group-hover:translate-x-1">

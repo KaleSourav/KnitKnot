@@ -149,7 +149,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       {/* 2. Slide-Over Panel */}
       <aside
         data-testid="cart-drawer"
-        className="relative w-full max-w-md knots-cart-bg text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-['Fredoka'] z-10 transition-transform duration-300 ease-out transform translate-x-0"
+        className="relative w-full max-w-md knots-cart-bg text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-body z-10 transition-transform duration-300 ease-out transform translate-x-0"
         aria-label="Shopping Cart Drawer"
       >
         {/* Floating decorative daisy accents */}
@@ -594,7 +594,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
                 <span className="absolute top-0 left-0 h-full w-1/3 bg-white/20 blur-[2px] animate-cartShimmer" />
               </span>
-              <span className="relative flex items-center gap-2 tracking-wide">
+              <span className="relative flex items-center gap-2 font-body font-semibold uppercase tracking-[0.05em]">
                 <CrochetHeartIcon className="w-4 h-4" />
                 <span>CHECKOUT • ₹{cartTotal.toLocaleString('en-IN')}</span>
                 <svg

@@ -134,7 +134,7 @@ const MascotMedallion: React.FC<{
       {/* Compact Atelier Bottom Badge (Scroll-Top indicator at footer or Craft Tag) */}
       <span
         aria-hidden="true"
-        className={`absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded-full border border-[#FFFDF8] shadow-xs font-['Fredoka'] font-bold tracking-wider uppercase whitespace-nowrap leading-none ${
+        className={`absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded-full border border-[#FFFDF8] shadow-xs font-body font-bold tracking-wider uppercase whitespace-nowrap leading-none ${
           isTopReturn
             ? 'bg-[#FFE24A] text-[#641623] text-[7.5px] sm:text-[8.5px]'
             : 'bg-[#641623] text-[#FFF8E8] text-[6.5px] sm:text-[7.5px]'
@@ -331,7 +331,7 @@ export const ScrollMascot: React.FC<ScrollMascotProps> = ({
         }`}
       >
         <div className="bg-[#FFFDF8] border-[1.8px] border-[#641623] rounded-2xl px-3 py-1.5 sm:px-3.5 sm:py-2 shadow-[0_6px_16px_rgba(100,22,35,0.16)] flex items-center gap-2">
-          <span className="font-['Fredoka'] font-bold text-[11px] sm:text-xs text-[#641623] whitespace-nowrap">
+          <span className="font-body font-bold text-[11px] sm:text-xs text-[#641623] whitespace-nowrap">
             {scene.caption}
           </span>
           {scene.actionLabel && (

@@ -199,7 +199,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
 
   return (
     <div
-      className="w-full min-h-screen lg:h-screen lg:max-h-[960px] flex flex-col justify-between font-['Fredoka'] select-none relative overflow-x-hidden"
+      className="w-full min-h-screen lg:h-screen lg:max-h-[960px] flex flex-col justify-between font-body select-none relative overflow-x-hidden"
       style={{ background: '#FFF8F0' }}
     >
       {/* ── 0. Toast Notification Pill ── */}
@@ -232,7 +232,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
             />
             <span className="hidden sm:inline text-white/70 font-normal">| Back to Shop</span>
           </button>
-          <span className="hidden md:flex items-center gap-1.5 font-['Satisfy'] text-sm sm:text-base text-[#FFF5CC]">
+          <span className="hidden md:flex items-center gap-1.5 font-script text-sm sm:text-base text-[#FFF5CC]">
             <span>&ldquo;A little something, made by you.&rdquo;</span>
             <CrochetHeartIcon className="w-3.5 h-3.5 text-[#FFF5CC]" />
           </span>
@@ -296,7 +296,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
           <div className="absolute top-0 inset-x-0 h-1 bg-white/30" />
 
           {/* Floating white status guidance pill matching Petal Post */}
-          <div className="z-10 bg-white/95 text-[#641623] px-4 py-1 rounded-full font-['Fredoka'] font-bold text-[11px] sm:text-xs shadow-md border border-[#641623]/20 flex items-center gap-1.5 animate-fadeIn">
+          <div className="z-10 bg-white/95 text-[#641623] px-4 py-1 rounded-full font-body font-bold text-[11px] sm:text-xs shadow-md border border-[#641623]/20 flex items-center gap-1.5 animate-fadeIn">
             <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
             <span>{statusBannerText}</span>
           </div>
@@ -393,7 +393,7 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
           type="button"
           disabled={totalStems === 0}
           onClick={() => setIsReviewDrawerOpen(true)}
-          className={`px-5 py-2.5 rounded-full font-['Fredoka'] font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md ${
+          className={`px-5 py-2.5 rounded-full font-body font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md ${
             totalStems > 0
               ? 'bg-[#FBBF24] text-black hover:bg-[#F59E0B] shadow-[#D97706]/40 cursor-pointer active:scale-95'
               : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -443,11 +443,11 @@ export const BouquetBuilderPage: React.FC<BouquetBuilderPageProps> = ({
                 alt="knotsnco."
                 className="h-5.5 w-auto object-contain select-none"
               />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-['Fredoka']">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-body">
                 • Flower Boutique
               </span>
             </div>
-            <h3 className="font-['Fredoka'] font-black text-xl text-[#811B2B] mb-3">
+            <h3 className="font-body font-black text-xl text-[#811B2B] mb-3">
               How Make Your Own Bouquet Works
             </h3>
             <ol className="space-y-3 text-xs sm:text-sm text-[#641623]/80 font-medium">

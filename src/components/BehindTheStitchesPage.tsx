@@ -279,7 +279,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
         : 'Stage 3 · Ready to Keep';
 
   return (
-    <div className="relative w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] overflow-x-hidden">
+    <div className="relative w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-body overflow-x-hidden">
       {/* =====================================================================
           1. COMPACT RESPONSIVE EDITORIAL OPENING
           (Top padding clears Header's -mb-4 floating nav cleanly)
@@ -288,16 +288,16 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
           {/* Editorial Intro */}
           <div className="lg:col-span-6 text-left space-y-4">
-            <p className="font-script text-lg sm:text-2xl text-[#811B2B] -rotate-1 inline-block">
+            <p className="font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]">
               handmade by 200+ dadis in Surat
             </p>
 
             <h1
-              className="font-black text-[#641623] tracking-tight leading-[1.08]"
+              className="font-display font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
               style={{ fontSize: 'clamp(2.05rem, 1.2rem + 3.3vw, 3.8rem)' }}
             >
               <span>Empowering </span>
-              <span className="font-script font-normal text-[1.16em] text-[#811B2B] inline-block -rotate-2 px-1">
+              <span className="font-script font-normal text-[1.32em] text-[#811B2B] inline-block -rotate-2 px-1">
                 Dadis,
               </span>
               <span> one art piece at a time.</span>
@@ -394,12 +394,12 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
           ===================================================================== */}
       <section ref={sectionRefs.craft} className="max-w-5xl mx-auto px-3.5 sm:px-8 lg:px-10 py-10 sm:py-16 border-t border-[#641623]/10 scroll-mt-14">
         <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#811B2B]">
+          <p className="font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]">
             Before vs After
           </p>
-          <h2 className="font-black text-2xl sm:text-4xl text-[#641623] tracking-tight leading-tight">
+          <h2 className="font-display font-bold text-2xl sm:text-4xl text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
             <span>From loose cotton thread to </span>
-            <span className="font-script font-normal text-[1.2em] text-[#811B2B] inline-block -rotate-1">
+            <span className="font-script font-normal text-[1.36em] text-[#811B2B] inline-block -rotate-1">
               your room
             </span>
           </h2>
@@ -599,7 +599,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
                   In Three Voices · Surat
                 </p>
-                <h2 className="mt-1 font-black text-2xl sm:text-3xl text-[#641623]">
+                <h2 className="mt-1 font-display font-bold text-2xl sm:text-3xl text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
                   Why we chose homes over factories
                 </h2>
               </div>
@@ -649,7 +649,7 @@ export const BehindTheStitchesPage: React.FC<BehindTheStitchesPageProps> = ({
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#811B2B]">
               Practical Guide
             </p>
-            <h2 className="mt-1 font-black text-2xl sm:text-3xl text-[#641623] mb-4">
+            <h2 className="mt-1 font-display font-bold text-2xl sm:text-3xl text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-4">
               Before you gift handmade
             </h2>
 

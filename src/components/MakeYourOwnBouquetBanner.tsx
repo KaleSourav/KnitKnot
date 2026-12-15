@@ -10,7 +10,7 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
   onStartBuilding,
 }) => {
   return (
-    <section className="w-full bg-[#FBF8CF] py-8 sm:py-12 font-['Fredoka'] select-none relative overflow-hidden">
+    <section className="w-full bg-[#FBF8CF] py-8 sm:py-12 font-body select-none relative overflow-hidden">
       <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Curvy Dashed Stitch Divider */}
         <div className="w-full flex justify-center mb-6 sm:mb-8" aria-hidden="true">
@@ -54,31 +54,31 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
                     className="h-5 sm:h-6 w-auto object-contain select-none"
                   />
                   <span className="text-[#641623]/35 font-bold">|</span>
-                  <span className="text-[#641623] font-['Fredoka'] font-semibold text-xs tracking-wide lowercase select-none">
+                  <span className="text-[#641623] font-body font-semibold text-xs tracking-wide lowercase select-none">
                     everything crochet
                   </span>
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#811B2B] text-white shadow-xs">
                   <Sparkles className="w-3.5 h-3.5 text-[#FFF5CC]" />
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FFF5CC]">
+                  <span className="font-body text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.05em] text-[#FFF5CC]">
                     Interactive Flower Boutique
                   </span>
                 </div>
               </div>
 
               {/* Main Headline */}
-              <h2 className="font-['Fredoka'] font-black text-3xl sm:text-4xl md:text-5xl text-[#641623] tracking-tight leading-tight">
+              <h2 className="font-funky font-normal text-[clamp(1.85rem,1.25rem+2.3vw,3.1rem)] text-[#6E122B] tracking-[-0.01em] leading-[0.98]">
                 MAKE YOUR OWN BOUQUET
               </h2>
 
               {/* Tagline */}
-              <p className="font-script text-xl sm:text-2xl text-[#811B2B] mt-1.5 inline-flex items-center gap-1.5">
+              <p className="font-script font-normal text-[clamp(1.45rem,1.15rem+1vw,2rem)] text-[#811B2B] mt-1.5 inline-flex items-center gap-1.5">
                 <span>&ldquo;A little something, made by you.&rdquo;</span>
                 <CrochetHeartIcon className="w-4 h-4" />
               </p>
 
               {/* Supporting Text */}
-              <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/80 mt-3 max-w-xl leading-relaxed font-medium">
+              <p className="font-body text-sm sm:text-base text-[#641623]/80 mt-3 max-w-xl leading-relaxed font-medium">
                 Pick your favourite blooms, choose your wrapping and add a little note. Let&apos;s make something special!
               </p>
 
@@ -109,7 +109,7 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
                 <button
                   type="button"
                   onClick={onStartBuilding}
-                  className="px-7 sm:px-9 py-4 rounded-full bg-[#811B2B] text-white font-['Fredoka'] font-black text-sm sm:text-base uppercase tracking-wider hover:bg-[#641623] hover:scale-102 transition-all duration-200 cursor-pointer shadow-[0_8px_24px_rgba(129,27,43,0.35)] flex items-center gap-2 group active:scale-95"
+                  className="px-7 sm:px-9 py-4 rounded-full bg-[#811B2B] text-white font-body font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] hover:bg-[#641623] hover:scale-102 transition-all duration-200 cursor-pointer shadow-[0_8px_24px_rgba(129,27,43,0.35)] flex items-center gap-2 group active:scale-95"
                 >
                   <span>Start Building Your Bouquet</span>
                   <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1.5 transition-transform" />
@@ -124,7 +124,7 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
                 className="relative bg-white/95 rounded-3xl border-2 border-[#641623]/20 p-5 sm:p-6 shadow-md hover:scale-103 transition-transform duration-300 cursor-pointer group max-w-sm w-full"
               >
                 {/* Cute Corner Ribbon */}
-                <div className="absolute -top-3 -right-3 z-20 bg-[#811B2B] text-white text-[10px] font-black uppercase px-3 py-1 rounded-full border-2 border-white shadow-sm transform rotate-6">
+                <div className="absolute -top-3 -right-3 z-20 bg-[#811B2B] text-white font-body text-[10px] font-semibold uppercase tracking-[0.05em] px-3 py-1 rounded-full border-2 border-white shadow-sm transform rotate-6">
                   Interactive Bar
                 </div>
 
@@ -136,11 +136,11 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
                       alt="knotsnco."
                       className="h-4 sm:h-5 w-auto object-contain select-none"
                     />
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-['Fredoka']">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#811B2B]/80 font-body">
                       • Flower Boutique
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#641623]/70 font-semibold font-['Fredoka'] inline-flex items-center gap-1">
+                  <span className="text-[10px] text-[#641623]/70 font-semibold font-body inline-flex items-center gap-1">
                     <span>100% Handmade</span>
                     <CrochetHeartIcon className="w-2.5 h-2.5 text-[#811B2B]" />
                   </span>
@@ -166,7 +166,7 @@ export const MakeYourOwnBouquetBanner: React.FC<MakeYourOwnBouquetBannerProps> =
                 </div>
 
                 <div className="mt-3 text-center">
-                  <span className="font-['Fredoka'] font-bold text-xs text-[#641623] flex items-center justify-center gap-1 group-hover:text-[#811B2B]">
+                  <span className="font-body font-bold text-xs text-[#641623] flex items-center justify-center gap-1 group-hover:text-[#811B2B]">
                     <span>Tap to enter our Bouquet Boutique</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </span>

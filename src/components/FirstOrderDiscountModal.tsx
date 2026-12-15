@@ -254,7 +254,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
       >
         <div
           ref={cardRef}
-          className="relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[28px] bg-[#FFFDF5] border-[2.5px] border-[#641623] shadow-[0_24px_56px_rgba(68,12,24,0.34)] px-6 py-7 sm:px-8 sm:py-9 text-center font-['Fredoka'] text-[#641623]"
+          className="relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[28px] bg-[#FFFDF5] border-[2.5px] border-[#641623] shadow-[0_24px_56px_rgba(68,12,24,0.34)] px-6 py-7 sm:px-8 sm:py-9 text-center font-body text-[#641623]"
         >
           {/* Top-right Close Button */}
           <button
@@ -268,13 +268,13 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
 
           {!isClaimed ? (
             <div className="pt-2 flex flex-col items-center">
-              <p className="font-script text-lg sm:text-xl text-[#811B2B] -rotate-1 mb-2 select-none">
+              <p className="font-body text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B] mb-1 select-none">
                 welcome to knotsnco.
               </p>
 
               <h1
                 id={headingId}
-                className="font-['Fredoka'] font-bold text-[26px] sm:text-[31px] leading-[1.12] tracking-tight text-[#641623] uppercase max-w-[16ch] mx-auto"
+                className="font-funky font-normal text-[28px] sm:text-[34px] leading-[1.04] tracking-normal text-[#6E122B] uppercase max-w-[16ch] mx-auto"
               >
                 GET{' '}
                 <span className="inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-[#FFE24A] text-[#4A0B1B] -rotate-1 shadow-[0_2px_0_0_rgba(100,22,35,0.2)]">
@@ -283,7 +283,11 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
                 YOUR FIRST ORDER.
               </h1>
 
-              <p className="mt-3 font-['Fredoka'] font-medium text-sm sm:text-[15px] text-[#641623]/80 max-w-[30ch]">
+              <p className="mt-2 font-script font-normal text-2xl sm:text-[28px] text-[#811B2B] leading-tight">
+                handmade just for you
+              </p>
+
+              <p className="mt-1.5 font-body font-medium text-sm sm:text-[15px] text-[#641623]/80 max-w-[30ch]">
                 Sign up to receive your discount.
               </p>
 
@@ -294,7 +298,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
               >
                 <label
                   htmlFor={emailInputId}
-                  className="font-['Fredoka'] font-semibold text-xs text-[#641623] mb-1.5 ml-1"
+                  className="font-body font-semibold text-xs text-[#641623] mb-1.5 ml-1"
                 >
                   Email
                 </label>
@@ -318,7 +322,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
                   placeholder="you@example.com"
                   aria-invalid={showError ? 'true' : 'false'}
                   aria-describedby={showError ? emailErrorId : undefined}
-                  className={`first-order-email w-full min-h-[48px] px-4 py-3 rounded-xl border-[2px] bg-white font-['Fredoka'] text-base text-[#2D2424] placeholder:text-[#641623]/45 transition-colors focus-visible:outline-none focus-visible:border-[#641623] focus-visible:ring-2 focus-visible:ring-[#FFE24A] ${
+                  className={`first-order-email w-full min-h-[48px] px-4 py-3 rounded-xl border-[2px] bg-white font-body text-base text-[#2D2424] placeholder:text-[#641623]/45 transition-colors focus-visible:outline-none focus-visible:border-[#641623] focus-visible:ring-2 focus-visible:ring-[#FFE24A] ${
                     showError ? 'user-invalid-fallback border-[#be123c] bg-[#fff1f2]' : 'border-[#641623]/30'
                   }`}
                 />
@@ -338,7 +342,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="mt-4 w-full min-h-[50px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-['Fredoka'] font-bold text-sm sm:text-[15px] tracking-[0.14em] uppercase border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] disabled:opacity-70 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623]"
+                  className="mt-4 w-full min-h-[50px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-body font-semibold text-sm sm:text-[15px] tracking-[0.05em] uppercase border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] disabled:opacity-70 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623]"
                 >
                   {isSubmitting ? 'UNLOCKING 10% OFF...' : 'SIGN ME UP!'}
                 </button>
@@ -347,7 +351,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
               <button
                 type="button"
                 onClick={() => handleCloseClick('dismiss')}
-                className="mt-2.5 min-h-[44px] px-4 inline-flex items-center justify-center font-['Fredoka'] font-semibold text-xs tracking-[0.18em] uppercase text-[#641623]/65 hover:text-[#641623] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623] rounded-full"
+                className="mt-2.5 min-h-[44px] px-4 inline-flex items-center justify-center font-body font-semibold text-xs tracking-[0.05em] uppercase text-[#641623]/65 hover:text-[#641623] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623] rounded-full"
               >
                 NO, THANKS
               </button>
@@ -360,24 +364,24 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
 
               <h1
                 id={headingId}
-                className="font-['Fredoka'] font-bold text-[24px] sm:text-[28px] leading-[1.15] tracking-tight text-[#641623] uppercase"
+                className="font-funky font-normal text-[26px] sm:text-[32px] leading-[1.06] tracking-normal text-[#6E122B] uppercase"
               >
                 10% OFF UNLOCKED!
               </h1>
 
-              <p className="mt-2.5 font-['Fredoka'] font-medium text-sm text-[#641623]/80 max-w-[30ch]">
+              <p className="mt-2.5 font-body font-medium text-sm text-[#641623]/80 max-w-[30ch]">
                 Your first-order code is automatically applied to your bag:
               </p>
 
               <div className="w-full mt-5 p-3.5 rounded-2xl bg-[#FFF5CC] border-[2px] border-dashed border-[#641623] flex items-center justify-between gap-3">
-                <span className="font-mono font-bold text-lg tracking-[0.14em] text-[#4A0B1B] pl-1 select-all">
+                <span className="font-body tabular-nums font-bold text-lg tracking-[0.14em] text-[#4A0B1B] pl-1 select-all">
                   {PROMO_CODE}
                 </span>
 
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border-[1.5px] border-[#641623] text-[#641623] hover:bg-[#FBF8CF] text-xs font-['Fredoka'] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border-[1.5px] border-[#641623] text-[#641623] hover:bg-[#FBF8CF] text-xs font-body font-semibold uppercase tracking-[0.05em] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   {copiedCode ? (
                     <>
@@ -396,7 +400,7 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
               <button
                 type="button"
                 onClick={() => handleCloseClick('claimed')}
-                className="mt-5 w-full min-h-[50px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-['Fredoka'] font-bold text-sm tracking-[0.14em] uppercase border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623]"
+                className="mt-5 w-full min-h-[50px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-body font-semibold text-sm tracking-[0.05em] uppercase border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#641623]"
               >
                 START SHOPPING
               </button>

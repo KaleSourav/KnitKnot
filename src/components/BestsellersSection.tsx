@@ -150,14 +150,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
       <div className="w-full max-w-[1340px] mx-auto flex flex-col items-center">
         {/* Heading */}
         <div className="flex flex-col items-center justify-center mb-6 sm:mb-8 text-center">
-          <h2 className="font-kalam font-bold text-[36px] sm:text-[44px] md:text-[52px] leading-[1.08] text-[#641623] tracking-tight">
+          <h2 className="font-display italic font-semibold text-[clamp(2.15rem,1.5rem+2.5vw,3.4rem)] leading-[1.05] text-[#6E122B] tracking-[-0.02em]">
             <span>our bestsellers</span>
           </h2>
 
           {/* Subtitle Link */}
           <button
             onClick={onShopAllClick}
-            className="text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-base md:text-[17px] hover:underline inline-flex items-center gap-1.5 mt-1 transition-opacity cursor-pointer focus:outline-none"
+            className="text-[#6E122B] font-body font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] hover:underline inline-flex items-center gap-1.5 mt-1.5 transition-opacity cursor-pointer focus:outline-none"
           >
             <span>shop all bestsellers</span>
             <span className="text-base">→</span>
@@ -255,7 +255,7 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                     <div className="absolute bottom-3 sm:bottom-3.5 left-0 right-0 z-20 flex items-center justify-center px-4">
                       <button
                         onClick={(e) => handleAddToCart(e, item.id)}
-                        className={`w-full py-2.5 px-4 font-['Fredoka'] font-bold text-xs sm:text-sm tracking-wider uppercase rounded-full shadow-lg transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
+                        className={`w-full py-2.5 px-4 font-body font-semibold text-xs sm:text-sm tracking-[0.05em] uppercase rounded-full shadow-lg transition-all duration-300 ease-out hover:scale-102 active:scale-95 cursor-pointer text-center ${
                           addedId === item.id
                             ? 'bg-[#2E7D32] text-white opacity-100 translate-y-0 pointer-events-auto'
                             : isHovered
@@ -278,14 +278,14 @@ export const BestsellersSection: React.FC<BestsellersSectionProps> = ({
                   {/* 2. Product Information Below Image (Left-Aligned + Price + Wishlist Heart) */}
                   <div className="w-full mt-3 px-1 flex flex-col items-start text-left">
                     {/* Title */}
-                    <h3 className="font-['Fredoka'] font-bold text-sm sm:text-[15px] text-[#2D2424] leading-snug line-clamp-2 hover:text-[#641623] transition-colors">
+                    <h3 className="font-display italic font-semibold text-[1rem] sm:text-[1.0625rem] text-[#2D2424] leading-snug line-clamp-2 hover:text-[#6E122B] transition-colors">
                       {item.name}
                     </h3>
 
                     {/* Price & Wishlist Row */}
                     <div className="mt-1.5 flex items-center justify-between w-full">
                       <div className="flex items-center gap-2">
-                        <span className="font-['Fredoka'] font-bold text-sm sm:text-base text-[#2D2424]">
+                        <span className="font-body font-semibold text-sm sm:text-base text-[#2D2424]">
                           {item.price}
                         </span>
                         {/* Wishlist Heart Icon */}

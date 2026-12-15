@@ -84,7 +84,7 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({ hidden = false
   return (
     <div
       data-testid="floating-cart-bar"
-      className="fixed bottom-3 sm:bottom-4 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-[460px] z-40 pointer-events-none font-['Fredoka']"
+      className="fixed bottom-3 sm:bottom-4 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-full sm:max-w-[460px] z-40 pointer-events-none font-body"
     >
       <button
         type="button"

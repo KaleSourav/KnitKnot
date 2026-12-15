@@ -132,7 +132,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="relative aspect-[5/6] w-full overflow-hidden bg-[#FAF2E8]/60">
         {/* Discount Badge (when on sale) */}
         {product.discount && (
-          <div className="absolute top-2.5 left-2.5 z-20 rounded-full bg-[#E8553A] text-white text-[10px] font-bold px-2.5 py-1 shadow-md">
+          <div className="absolute top-2.5 left-2.5 z-20 rounded-full bg-[#E8553A] text-white font-body text-[10px] font-semibold uppercase tracking-[0.05em] px-2.5 py-1 shadow-md">
             {product.discount}
           </div>
         )}
@@ -247,7 +247,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={handleQuickAdd}
             aria-label={`Quick add ${product.name} to cart`}
-            className={`w-full py-2 px-3 rounded-full font-['Fredoka'] font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition-all duration-300 ease-out cursor-pointer pointer-events-auto transform translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 active:scale-95 focus:opacity-100 focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#811B2B]/40 ${isJustAdded
+            className={`w-full py-2 px-3 rounded-full font-body font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] shadow-md flex items-center justify-center gap-1.5 transition-all duration-300 ease-out cursor-pointer pointer-events-auto transform translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 active:scale-95 focus:opacity-100 focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#811B2B]/40 ${isJustAdded
               ? 'bg-[#2E7D32] text-white'
               : 'bg-[#811B2B] hover:bg-[#641623] text-[#FFFEF8]'
               }`}
@@ -279,7 +279,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {isJustAdded ? (
             <>
               <Check className="w-3.5 h-3.5 stroke-[2.8]" />
-              <span className="text-[11px] font-['Fredoka'] font-bold tracking-tight">Added</span>
+              <span className="text-[11px] font-body font-semibold uppercase tracking-[0.05em]">Added</span>
             </>
           ) : (
             <Plus className="w-4 h-4 stroke-[2.4]" />
@@ -291,18 +291,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-left flex flex-col justify-between flex-1 gap-1">
         <div>
           {/* Title */}
-          <h3 className="text-[13px] sm:text-[14.5px] font-bold text-[#2D2424] group-hover:text-[#811B2B] transition-colors line-clamp-1 leading-snug">
+          <h3 className="font-display italic font-semibold text-[1rem] sm:text-[1.0625rem] text-[#2D2424] group-hover:text-[#811B2B] transition-colors line-clamp-1 leading-snug">
             {product.name}
           </h3>
 
           {/* Subtitle / Type */}
-          <p className="text-[10px] sm:text-[11px] text-[#811B2B]/70 font-medium mt-0.5 line-clamp-1">
+          <p className="font-body text-[10px] sm:text-[11px] text-[#811B2B]/70 font-medium mt-0.5 line-clamp-1">
             {product.subtitle}
           </p>
         </div>
 
         {/* Price Row */}
-        <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap pt-1">
+        <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap pt-1 font-body">
           <span className="text-[14px] sm:text-[16px] font-bold text-[#811B2B] tracking-tight">
             ₹{product.price.toLocaleString('en-IN')}
           </span>

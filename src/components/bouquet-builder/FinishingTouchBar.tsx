@@ -34,12 +34,12 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
         <div className="w-full flex flex-col items-center animate-fadeIn">
           {/* Handwritten Cursive Script Title matching Petal Post */}
           <h3
-            className="font-['Satisfy'] text-3xl sm:text-4xl text-[#811B2B] leading-tight drop-shadow-sm"
+            className="font-script text-3xl sm:text-4xl text-[#811B2B] leading-tight drop-shadow-sm"
             style={{ textShadow: '1px 1px 0 rgba(255,255,255,0.7)' }}
           >
             The finishing touch.
           </h3>
-          <p className="font-['Fredoka'] text-xs font-semibold text-[#811B2B]/90 mt-1 max-w-[260px] leading-relaxed drop-shadow-xs">
+          <p className="font-body text-xs font-semibold text-[#811B2B]/90 mt-1 max-w-[260px] leading-relaxed drop-shadow-xs">
             Choose a ribbon bow to tie around your bouquet:
           </p>
 
@@ -73,7 +73,7 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
 
                   {/* Clean Ribbon Label (Petal Post style) */}
                   <span
-                    className={`font-['Fredoka'] text-[11px] font-bold mt-1.5 transition-colors ${
+                    className={`font-body text-[11px] font-bold mt-1.5 transition-colors ${
                       isSelected ? 'text-[#811B2B] underline decoration-2' : 'text-[#811B2B]/85'
                     }`}
                   >
@@ -105,7 +105,7 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
             })}
           </div>
 
-          <p className="font-['Fredoka'] text-[11px] text-[#811B2B]/75 font-semibold mt-2.5 italic drop-shadow-xs inline-flex items-center gap-1">
+          <p className="font-body text-[11px] text-[#811B2B]/75 font-semibold mt-2.5 italic drop-shadow-xs inline-flex items-center gap-1">
             <span>Click a ribbon to cinch &amp; tie your bouquet</span>
             <CrochetHeartIcon className="w-3 h-3" />
           </p>
@@ -117,12 +117,12 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
         <div className="w-full flex flex-col items-center animate-fadeIn">
           {/* Handwritten Cursive Script Title */}
           <h3
-            className="font-['Satisfy'] text-3xl sm:text-4xl text-[#811B2B] leading-tight drop-shadow-sm"
+            className="font-script text-3xl sm:text-4xl text-[#811B2B] leading-tight drop-shadow-sm"
             style={{ textShadow: '1px 1px 0 rgba(255,255,255,0.7)' }}
           >
             Make it personal.
           </h3>
-          <p className="font-['Fredoka'] text-xs font-semibold text-[#811B2B]/90 mt-1 max-w-[260px] leading-relaxed drop-shadow-xs">
+          <p className="font-body text-xs font-semibold text-[#811B2B]/90 mt-1 max-w-[260px] leading-relaxed drop-shadow-xs">
             Pick a card to tuck a handwritten note into the flowers:
           </p>
 
@@ -141,7 +141,7 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
                   className="w-full h-full border border-dashed rounded-[3px] p-1.5 flex flex-col justify-between"
                   style={{ borderColor: '#F43F5E' }}
                 >
-                  <span className="text-[9px] font-['Satisfy'] text-[#811B2B] leading-tight inline-flex items-center gap-1">
+                  <span className="text-[9px] font-script text-[#811B2B] leading-tight inline-flex items-center gap-1">
                     {hasNote ? (
                       <>
                         <span>Tucked</span>
@@ -156,7 +156,7 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="font-['Fredoka'] text-[10px] font-bold text-[#811B2B] mt-1.5">
+              <span className="font-body text-[10px] font-bold text-[#811B2B] mt-1.5">
                 Scallop
               </span>
             </div>
@@ -174,13 +174,13 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
                   className="w-full h-full border border-solid rounded-[3px] p-1.5 flex flex-col justify-between"
                   style={{ borderColor: '#F59E0B' }}
                 >
-                  <span className="text-[9px] font-['Satisfy'] text-[#92400E] leading-tight">
+                  <span className="text-[9px] font-script text-[#92400E] leading-tight">
                     {hasNote ? 'Handwritten' : 'Sweet note'}
                   </span>
                   <div className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]/30 self-end" />
                 </div>
               </div>
-              <span className="font-['Fredoka'] text-[10px] font-bold text-[#811B2B] mt-1.5">
+              <span className="font-body text-[10px] font-bold text-[#811B2B] mt-1.5">
                 Gold Trim
               </span>
             </div>
@@ -198,13 +198,13 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
                   className="w-full h-full border border-dotted rounded-[3px] p-1.5 flex flex-col justify-between"
                   style={{ borderColor: '#EC4899' }}
                 >
-                  <span className="text-[9px] font-['Satisfy'] text-[#9D174D] leading-tight">
+                  <span className="text-[9px] font-script text-[#9D174D] leading-tight">
                     {hasNote ? 'Personal note' : 'For you'}
                   </span>
                   <DaisyIcon className="w-3 h-3 self-end" />
                 </div>
               </div>
-              <span className="font-['Fredoka'] text-[10px] font-bold text-[#811B2B] mt-1.5">
+              <span className="font-body text-[10px] font-bold text-[#811B2B] mt-1.5">
                 Floral
               </span>
             </div>
@@ -214,7 +214,7 @@ export const FinishingTouchBar: React.FC<FinishingTouchBarProps> = ({
           <button
             type="button"
             onClick={onOpenNoteModal}
-            className="mt-3.5 px-5 py-2 rounded-full font-['Fredoka'] font-bold text-xs uppercase tracking-wider text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95 cursor-pointer"
+            className="mt-3.5 px-5 py-2 rounded-full font-body font-bold text-xs uppercase tracking-wider text-white shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95 cursor-pointer"
             style={{ background: '#811B2B' }}
           >
             <Edit3 className="w-3.5 h-3.5" />

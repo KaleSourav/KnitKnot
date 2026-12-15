@@ -97,7 +97,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
   };
 
   return (
-    <div className="relative z-10 w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-['Fredoka'] overflow-x-hidden">
+    <div className="relative z-10 w-full min-h-screen bg-[#FBF8CF] text-[#2D2424] font-body overflow-x-hidden">
       {/* Top Breadcrumb Bar (cleared below Header floating pills) */}
       <div className="relative z-10 w-full bg-[#FFFDF8] border-b border-[#641623]/10 pt-6 sm:pt-7 pb-3.5 px-4 sm:px-8 lg:px-12">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
@@ -128,17 +128,17 @@ export const FaqPage: React.FC<FaqPageProps> = ({
 
       {/* Hero Header */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 pb-8 text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] text-xs font-bold tracking-wider uppercase mb-4">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-body text-xs font-semibold tracking-[0.12em] uppercase mb-4">
           <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Frequently Asked Questions</span>
         </div>
 
         <h1
-          className="font-black text-[#641623] tracking-tight leading-tight"
+          className="font-display font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
           style={{ fontSize: 'clamp(2.1rem, 1.3rem + 3.5vw, 3.75rem)' }}
         >
           <span>Everything about </span>
-          <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-1">
+          <span className="font-script font-normal text-[1.35em] text-[#811B2B] inline-block -rotate-1">
             Knotsnco
           </span>
         </h1>

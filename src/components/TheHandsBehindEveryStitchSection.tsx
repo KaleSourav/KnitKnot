@@ -188,7 +188,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
     <section
       id="section-story"
       ref={sectionRef}
-      className="relative w-full bg-[#FBF8CF] pt-6 sm:pt-14 pb-16 sm:pb-32 overflow-hidden text-[#2D2424] font-['Fredoka'] select-none"
+      className="relative w-full bg-[#FBF8CF] pt-6 sm:pt-14 pb-16 sm:pb-32 overflow-hidden text-[#2D2424] font-body select-none"
       aria-label="Meet Nani — The Hands Behind Every Stitch"
     >
       {/* Floating hearts portal */}
@@ -218,7 +218,7 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] text-xs sm:text-sm font-bold tracking-wider uppercase mb-3.5 shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-[#811B2B] font-body text-xs sm:text-sm font-semibold tracking-[0.05em] uppercase mb-3.5 shadow-sm"
         >
           <DaadiIcon className="w-4 h-4 shrink-0" />
           <span>MEET NANI</span>
@@ -230,10 +230,10 @@ export const TheHandsBehindEveryStitchSection: React.FC<TheHandsBehindEveryStitc
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-3xl sm:text-5xl md:text-6xl font-black text-[#641623] tracking-tight leading-[1.15]"
+          className="font-display text-[clamp(1.9rem,1.3rem+2.5vw,3.5rem)] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05]"
         >
           <span>The hands behind </span>
-          <span className="font-script font-normal text-[1.18em] text-[#811B2B] inline-block -rotate-2 px-1">
+          <span className="font-script font-normal text-[1.38em] text-[#811B2B] inline-block -rotate-2 px-1">
             every stitch.
           </span>
         </motion.h2>

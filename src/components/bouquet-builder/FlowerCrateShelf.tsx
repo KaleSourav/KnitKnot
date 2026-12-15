@@ -74,7 +74,7 @@ export const FlowerCrateShelf: React.FC<FlowerCrateShelfProps> = ({
               key={cat}
               type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`px-3.5 py-1 rounded-full font-['Fredoka'] font-semibold text-xs whitespace-nowrap transition-all duration-150 cursor-pointer border ${
+              className={`px-3.5 py-1 rounded-full font-body font-semibold text-xs whitespace-nowrap transition-all duration-150 cursor-pointer border ${
                 isActive
                   ? 'bg-[#811B2B] text-white border-[#811B2B] shadow-md scale-105'
                   : 'bg-white/90 text-[#641623] border-[#641623]/20 hover:bg-[#FFF5CC] hover:border-[#811B2B]/40'
@@ -134,7 +134,7 @@ export const FlowerCrateShelf: React.FC<FlowerCrateShelfProps> = ({
                         onRemoveFlower(stem.variantId);
                       }}
                       title="Click to remove one stem"
-                      className="w-6 h-6 rounded-full bg-[#111827] text-white font-['Fredoka'] font-black text-xs flex items-center justify-center shadow-lg border-2 border-white hover:bg-[#811B2B] transition-colors cursor-pointer"
+                      className="w-6 h-6 rounded-full bg-[#111827] text-white font-body font-black text-xs flex items-center justify-center shadow-lg border-2 border-white hover:bg-[#811B2B] transition-colors cursor-pointer"
                     >
                       {count}
                     </button>
@@ -169,7 +169,7 @@ export const FlowerCrateShelf: React.FC<FlowerCrateShelfProps> = ({
 
                 {/* ── BOUTIQUE SHELF HANGING PRICE TAG (Matching Petal Post) ── */}
                 <div className="mt-1.5 w-[116px] sm:w-[130px] min-h-[46px] bg-[#FFFDF9] border border-[#E2DBD0] rounded-sm py-1 px-1.5 shadow-xs flex flex-col justify-between items-center text-center cursor-pointer hover:border-[#811B2B]/40 hover:bg-[#FFFBEA] transition-colors">
-                  <span className="font-['Fredoka'] text-[10.5px] font-bold text-[#4A1521] leading-tight text-center line-clamp-2">
+                  <span className="font-body text-[10.5px] font-bold text-[#4A1521] leading-tight text-center line-clamp-2">
                     {stem.name}
                   </span>
                   <span className="font-mono text-[11px] font-black text-[#811B2B] tabular-nums">

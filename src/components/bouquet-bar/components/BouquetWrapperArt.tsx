@@ -626,7 +626,7 @@ export const TuckedNoteCard: React.FC<TuckedNoteCardProps> = ({
                 ? 'text-xs leading-tight line-clamp-3'
                 : 'text-sm leading-tight line-clamp-3'
             } text-center font-semibold -rotate-2`}
-            style={{ color: style.accentColor, fontFamily: 'var(--font-hand)' }}
+            style={{ color: style.accentColor, fontFamily: 'var(--font-script)' }}
           >
             {note.typedMessage}
           </p>

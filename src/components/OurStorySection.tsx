@@ -47,22 +47,22 @@ const StoryPhotoTile: React.FC<{
 
 export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }) => {
   return (
-    <section id="section-story" className="w-full scroll-mt-28 bg-[#FBF8CF] pt-10 sm:pt-14 pb-8 sm:pb-12 lg:pb-14 text-[#2D2424] overflow-hidden font-['Fredoka']">
+    <section id="section-story" className="w-full scroll-mt-28 bg-[#FBF8CF] pt-10 sm:pt-14 pb-8 sm:pb-12 lg:pb-14 text-[#2D2424] overflow-hidden font-body">
       {/* Full-Screen Section Coverage Container */}
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-16 xl:px-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 xl:gap-18 items-center">
-          {/* Left Column: Swash Serif Heading, Made-by-Hand Sticker & Story */}
+          {/* Left Column: Fraunces Display Heading, Made-by-Hand Sticker & Story */}
           <div className="lg:col-span-5 flex flex-col justify-start pt-2 lg:pt-4">
             {/* Headline + Background-less "Made by Hand" Crochet Hook & Flower Sticker */}
             <div className="flex items-center justify-between gap-2 sm:gap-5 max-w-[540px] mb-5 sm:mb-7">
               <h2
-                className="font-swash-serif font-black text-[clamp(1.75rem,4.9vw,3.05rem)] text-[#641623] leading-[1.08] tracking-[-0.015em]"
+                className="font-display font-bold text-[clamp(1.85rem,4.8vw,3.15rem)] text-[#6E122B] leading-[1.05] tracking-[-0.02em]"
                 style={{ textWrap: 'balance' }}
               >
                 <span>Handmade,</span>
                 <br />
                 <span className="whitespace-nowrap">
-                  by <span className="text-[#811B2B]">sweet</span> dadis
+                  by <span className="italic font-semibold text-[#811B2B]">sweet</span> dadis
                 </span>
               </h2>
 
@@ -84,7 +84,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             </div>
 
             {/* Authentic Brand Story */}
-            <div className="font-['Fredoka'] font-medium text-sm sm:text-[16.5px] leading-[1.65] text-[#2D2424]/85 max-w-[500px] space-y-3 mb-5 sm:mb-6">
+            <div className="font-body font-normal text-sm sm:text-[16.5px] leading-[1.65] text-[#2D2424]/85 max-w-[500px] space-y-3 mb-5 sm:mb-6">
               <p>
                 It all began in 2019 with a 16-year-old and a big dream &mdash; to build something beautiful with crochet.
               </p>
@@ -103,10 +103,10 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
             </div>
 
             {/* Welcome Tagline with Dual Font Accent */}
-            <div className="font-['Fredoka'] text-sm sm:text-[17px] leading-[1.55] text-[#641623] font-bold mb-6 sm:mb-7 max-w-[500px]">
+            <div className="font-body text-sm sm:text-[17px] leading-[1.55] text-[#641623] font-semibold mb-6 sm:mb-7 max-w-[500px]">
               <p>
                 <span>welcome to knotsnco &mdash; </span>
-                <span className="font-script font-normal text-[1.22em] text-[#811B2B]">
+                <span className="font-script font-normal text-[1.45em] text-[#811B2B]">
                   where every product has a story behind it
                 </span>
                 <CrochetHeartIcon className="w-4 h-4 text-[#811B2B] inline-block align-middle ml-1.5 -mt-0.5" />
@@ -118,7 +118,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ onStoryClick }
               <button
                 type="button"
                 onClick={onStoryClick}
-                className="group inline-flex items-center justify-center gap-2.5 min-w-[220px] sm:min-w-[260px] min-h-[46px] py-3 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-['Fredoka'] font-bold text-sm sm:text-lg tracking-wide hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
+                className="group inline-flex items-center justify-center gap-2.5 min-w-[220px] sm:min-w-[260px] min-h-[46px] py-3 sm:py-3.5 px-6 sm:px-7 rounded-full border-[2.2px] border-[#641623] text-[#641623] font-body font-semibold text-xs sm:text-sm uppercase tracking-[0.05em] hover:bg-[#641623] hover:text-[#FBF8CF] transition-all duration-200 cursor-pointer text-center"
               >
                 <span>know more about dadi</span>
                 <span

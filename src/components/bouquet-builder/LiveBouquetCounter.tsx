@@ -164,7 +164,7 @@ export const LiveBouquetCounter: React.FC<LiveBouquetCounterProps> = ({
 
             {/* Instruction Bubble */}
             <div className="absolute -bottom-2 inset-x-0 flex justify-center pointer-events-none z-20">
-              <span className="font-['Fredoka'] font-bold text-xs text-[#811B2B] bg-white/95 px-4 py-1.5 rounded-full shadow-md border border-[#811B2B]/20 inline-flex items-center gap-1.5">
+              <span className="font-body font-bold text-xs text-[#811B2B] bg-white/95 px-4 py-1.5 rounded-full shadow-md border border-[#811B2B]/20 inline-flex items-center gap-1.5">
                 <span>Pick flowers from the shelf above to build your bouquet</span>
                 <CrochetHeartIcon className="w-3.5 h-3.5" />
               </span>
@@ -304,7 +304,7 @@ export const LiveBouquetCounter: React.FC<LiveBouquetCounterProps> = ({
 
             {/* ── Small White Stem Count Pill at bottom tip of paper (Matching Petal Post reference) ── */}
             <div className="absolute -bottom-1.5 inset-x-0 flex justify-center z-30 pointer-events-none">
-              <span className="font-['Fredoka'] text-[11px] font-bold text-[#811B2B] bg-white/95 px-3.5 py-1 rounded-full shadow-md border border-[#811B2B]/20">
+              <span className="font-body text-[11px] font-bold text-[#811B2B] bg-white/95 px-3.5 py-1 rounded-full shadow-md border border-[#811B2B]/20">
                 {totalCount} {totalCount === 1 ? 'stem' : 'stems'}
               </span>
             </div>
@@ -387,7 +387,7 @@ export const LiveBouquetCounter: React.FC<LiveBouquetCounterProps> = ({
                   className="w-16 h-20 rounded-md bg-[#FFFDF9] border-2 shadow-lg p-1.5 flex flex-col justify-between"
                   style={{ borderColor: '#811B2B' }}
                 >
-                  <span className="text-[8px] font-['Satisfy'] text-[#811B2B] leading-tight line-clamp-3">
+                  <span className="text-[8px] font-script text-[#811B2B] leading-tight line-clamp-3">
                     "{note.message}"
                   </span>
                   <div className="flex items-center justify-between text-[7px] text-[#811B2B]/70 font-mono">
@@ -449,7 +449,7 @@ export const LiveBouquetCounter: React.FC<LiveBouquetCounterProps> = ({
       <div className="w-full mt-2 flex items-center justify-between px-3">
         {/* Wrapping Paper Swatches */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-bold text-[#811B2B]/85 font-['Fredoka'] mr-1">
+          <span className="text-[10px] font-bold text-[#811B2B]/85 font-body mr-1">
             Paper:
           </span>
           {WRAPPING_OPTIONS.slice(0, 5).map((w) => (

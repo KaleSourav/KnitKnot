@@ -1,26 +1,22 @@
 @import "tailwindcss";
 
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-funky: 'Bagel Fat One', cursive;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+}
+
 @theme {
-  --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  --font-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-hand: "Caveat", cursive;
-}
-
-@font-face {
-  font-family: 'Editorial';
-  src: url('/fonts/editorial.woff2') format('woff2');
-  font-weight: 100 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Ouroboros';
-  src: url('/fonts/Ouroboros-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-funky: 'Bagel Fat One', cursive;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-editorial: 'Fraunces', Georgia, serif;
+  --font-hand: 'Great Vibes', cursive;
+  --font-mono: 'DM Sans', ui-monospace, monospace;
 }
 
 @layer base {
@@ -28,38 +24,36 @@
     scroll-padding-top: 92px;
   }
   body {
-    font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-color: #FBF8CF;
     color: #2D2424;
   }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
 }
 
-/* Two-font collaboration styles inspired by boutique handmade aesthetic */
+/* Global typography tokens */
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+}
+
 .font-script {
-  font-family: 'Satisfy', cursive, sans-serif;
+  font-family: var(--font-script);
+  font-weight: 400;
 }
 
-.font-dancing {
-  font-family: 'Dancing Script', cursive, sans-serif;
+.font-funky {
+  font-family: var(--font-funky);
+  font-weight: 400;
 }
 
-.font-kalam {
-  font-family: 'Kalam', cursive, sans-serif;
-}
-
-.font-swash-serif {
-  font-family: 'Elsie Swash Caps', Georgia, serif;
-  font-size-adjust: from-font;
-}
-
-.font-groovy {
-  font-family: 'Cherry Bomb One', cursive, sans-serif;
-  font-size-adjust: from-font;
-}
-
-.font-ouroboros {
-  font-family: 'Ouroboros', Georgia, serif;
-  font-size-adjust: from-font;
+.font-body {
+  font-family: var(--font-body);
 }
 
 /* Header vertical stripes matching Screenshot 2026-11-02 at 7.53.20 PM */
@@ -381,15 +375,16 @@
    The Bouquet Bar — Scoped Typography, Studio Surfaces & Micro-Interactions
    ============================================================================ */
 .bouquet-bar-scope {
-  font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
 }
 
 .bouquet-bar-scope .font-display {
   font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
 .bouquet-bar-scope .font-hand {
-  font-family: var(--font-hand);
+  font-family: var(--font-script);
 }
 
 /* Florist Studio Wavy Checkerboard Wall (Rich Deep Maroon & Warm Butter Cream) */
@@ -480,12 +475,13 @@
    Knotty Dash — Scoped Arcade Typography, Outlines & Lock Helpers
    ============================================================================ */
 .knotty-dash-scope {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
 }
 
 .knotty-dash-scope .font-display {
-  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
 .knotty-dash-scope.knotty-dash-fullscreen {
@@ -496,7 +492,7 @@
 }
 
 .font-mono-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 

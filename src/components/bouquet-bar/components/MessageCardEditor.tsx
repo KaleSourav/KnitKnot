@@ -332,7 +332,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
               <div
                 className="absolute bottom-3 inset-x-5 text-center pointer-events-none z-20"
                 style={{
-                  fontFamily: 'var(--font-hand)',
+                  fontFamily: 'var(--font-script)',
                   color: activeStyle.accentColor,
                 }}
               >

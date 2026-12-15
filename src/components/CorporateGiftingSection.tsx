@@ -240,7 +240,7 @@ export const CorporateGiftingSection: React.FC = () => {
   return (
     <section
       id="section-b2b"
-      className="w-full bg-[#FBF8CF] pt-8 pb-16 sm:pt-12 sm:pb-24 font-['Fredoka'] select-none relative overflow-hidden"
+      className="w-full bg-[#FBF8CF] pt-8 pb-16 sm:pt-12 sm:pb-24 font-body select-none relative overflow-hidden"
     >
       <div className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* 1. Whimsical Curvy Dashed Stitch Divider */}
@@ -309,9 +309,9 @@ export const CorporateGiftingSection: React.FC = () => {
               <line x1="14" y1="23" x2="6" y2="27" />
             </svg>
 
-            <h2 className="font-['Fredoka'] font-bold text-2xl sm:text-3xl md:text-4xl lg:text-[44px] text-[#641623] tracking-tight">
+            <h2 className="font-display font-bold text-[clamp(1.65rem,1.1rem+2vw,2.75rem)] text-[#6E122B] tracking-[-0.02em] leading-[1.05]">
               <span>corporate &amp; </span>
-              <span className="font-script text-[1.22em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">
+              <span className="font-script text-[1.4em] text-[#811B2B] font-normal lowercase px-1 inline-block -rotate-2">
                 bespoke
               </span>
               <span> gifting</span>
@@ -331,7 +331,7 @@ export const CorporateGiftingSection: React.FC = () => {
             </svg>
           </div>
 
-          <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/80 mt-1.5 max-w-xl leading-relaxed inline-flex items-center justify-center gap-1.5 flex-wrap">
+          <p className="font-body text-sm sm:text-base text-[#641623]/80 mt-1.5 max-w-xl leading-relaxed inline-flex items-center justify-center gap-1.5 flex-wrap">
             <span>say goodbye to generic hampers. Gift everlasting handmade crochet treasures crafted with patience and love by 200+ daadis</span>
             <CrochetHeartIcon className="w-3.5 h-3.5 text-[#811B2B]" />
           </p>
@@ -344,10 +344,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <Palette className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-['Fredoka'] font-black text-sm sm:text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-sm sm:text-base text-[#641623] uppercase">
                 Custom Co-Branding
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
                 Logo colors, engraved wooden tags &amp; custom ribbon wraps.
               </p>
             </div>
@@ -358,10 +358,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <Coins className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-['Fredoka'] font-black text-sm sm:text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-sm sm:text-base text-[#641623] uppercase">
                 Tiered Wholesale Rates
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
                 Fair-trade artisan direct pricing with volume discounts.
               </p>
             </div>
@@ -372,10 +372,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <PackageCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-['Fredoka'] font-black text-sm sm:text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-sm sm:text-base text-[#641623] uppercase">
                 Luxury Box Packaging
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
                 Unboxing-ready presentation with handwritten note cards.
               </p>
             </div>
@@ -386,10 +386,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-['Fredoka'] font-black text-sm sm:text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-sm sm:text-base text-[#641623] uppercase">
                 Pan-India Delivery
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1 leading-snug font-medium">
                 Single HQ bulk drop or direct delivery to 1,000+ employee homes.
               </p>
             </div>
@@ -399,10 +399,10 @@ export const CorporateGiftingSection: React.FC = () => {
         {/* 4. Interactive Gifting Studio & Occasion Explorer (Replaces Boring Static Grids) */}
         <div className="w-full bg-[#FFFDF9] rounded-[32px] sm:rounded-[36px] border-2 border-[#641623]/15 p-5 sm:p-8 lg:p-10 mb-14 sm:mb-20 shadow-[0_12px_32px_rgba(100,22,35,0.06)] relative">
           <div className="text-center mb-6 sm:mb-8">
-            <h3 className="font-['Fredoka'] font-black text-xl sm:text-2xl md:text-3xl text-[#641623] uppercase tracking-tight">
+            <h3 className="font-display font-bold text-xl sm:text-2xl md:text-3xl text-[#6E122B] lowercase tracking-[-0.02em] leading-[1.05]">
               explore corporate gifting ideas
             </h3>
-            <p className="font-['Fredoka'] text-xs sm:text-sm text-[#641623]/70 mt-1">
+            <p className="font-body text-xs sm:text-sm text-[#641623]/70 mt-1">
               click through occasions to see curated concepts, turnaround times &amp; inclusions
             </p>
           </div>
@@ -445,10 +445,10 @@ export const CorporateGiftingSection: React.FC = () => {
                   </span>
                 </div>
 
-                <h4 className="font-['Fredoka'] font-black text-xl sm:text-2xl text-[#641623]">
+                <h4 className="font-body font-black text-xl sm:text-2xl text-[#641623]">
                   {activeOccasion.name}
                 </h4>
-                <p className="font-['Fredoka'] text-xs sm:text-sm text-[#641623]/80 mt-1.5 leading-relaxed font-medium">
+                <p className="font-body text-xs sm:text-sm text-[#641623]/80 mt-1.5 leading-relaxed font-medium">
                   {activeOccasion.tagline}
                 </p>
 
@@ -502,10 +502,10 @@ export const CorporateGiftingSection: React.FC = () => {
 
         {/* 5. How It Works (Sleek 3-Step Timeline) */}
         <div className="mb-14 sm:mb-20 text-center">
-          <h3 className="font-['Fredoka'] font-black text-xl sm:text-2xl md:text-3xl text-[#641623] uppercase tracking-tight mb-2">
+          <h3 className="font-display font-bold text-xl sm:text-2xl md:text-3xl text-[#6E122B] lowercase tracking-[-0.02em] leading-[1.05] mb-2">
             how it works
           </h3>
-          <p className="font-['Fredoka'] text-xs sm:text-sm text-[#641623]/70 max-w-md mx-auto mb-8 font-medium">
+          <p className="font-body text-xs sm:text-sm text-[#641623]/70 max-w-md mx-auto mb-8 font-medium">
             seamless collaboration from brief to delivery
           </p>
 
@@ -514,10 +514,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <span className="w-8 h-8 rounded-full bg-[#FFF5CC] border border-[#811B2B]/30 text-[#811B2B] font-black text-sm flex items-center justify-center mb-3">
                 1
               </span>
-              <h4 className="font-['Fredoka'] font-black text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-base text-[#641623] uppercase">
                 Tell Us What You Need
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1.5 leading-relaxed font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1.5 leading-relaxed font-medium">
                 Submit your approx. quantity, event timeline, and branding ideas in the quote form below.
               </p>
             </div>
@@ -526,10 +526,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <span className="w-8 h-8 rounded-full bg-[#DEEEF5] border border-[#811B2B]/30 text-[#811B2B] font-black text-sm flex items-center justify-center mb-3">
                 2
               </span>
-              <h4 className="font-['Fredoka'] font-black text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-base text-[#641623] uppercase">
                 Approve Mockup &amp; Sample
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1.5 leading-relaxed font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1.5 leading-relaxed font-medium">
                 We craft digital mockups and color swatch samples matching your brand aesthetic before production.
               </p>
             </div>
@@ -538,10 +538,10 @@ export const CorporateGiftingSection: React.FC = () => {
               <span className="w-8 h-8 rounded-full bg-[#FFF5CC] border border-[#811B2B]/30 text-[#811B2B] font-black text-sm flex items-center justify-center mb-3">
                 3
               </span>
-              <h4 className="font-['Fredoka'] font-black text-base text-[#641623] uppercase">
+              <h4 className="font-body font-black text-base text-[#641623] uppercase">
                 Handcrafted &amp; Delivered
               </h4>
-              <p className="font-['Fredoka'] text-xs text-[#641623]/75 mt-1.5 leading-relaxed font-medium">
+              <p className="font-body text-xs text-[#641623]/75 mt-1.5 leading-relaxed font-medium">
                 200+ daadis crochet every stitch with love. Packed in gift boxes and delivered right on time.
               </p>
             </div>
@@ -558,10 +558,10 @@ export const CorporateGiftingSection: React.FC = () => {
                 <Sparkles className="w-3 h-3 text-[#811B2B]" />
                 <span>custom corporate inquiry</span>
               </div>
-              <h3 className="font-['Fredoka'] font-black text-2xl sm:text-3xl text-[#641623] uppercase tracking-tight">
+              <h3 className="font-body font-black text-2xl sm:text-3xl text-[#641623] uppercase tracking-tight">
                 request a quote
               </h3>
-              <p className="font-['Fredoka'] text-xs sm:text-sm text-[#641623]/75 mt-1 font-medium">
+              <p className="font-body text-xs sm:text-sm text-[#641623]/75 mt-1 font-medium">
                 tell us a bit about your gifting &amp; our team will reply within 1 business day.
               </p>
             </div>
@@ -572,16 +572,16 @@ export const CorporateGiftingSection: React.FC = () => {
                 <div className="w-16 h-16 rounded-full bg-[#DEEEF5] border-2 border-[#811B2B] flex items-center justify-center text-[#811B2B] mb-4 shadow-sm animate-bounce">
                   <Check className="w-8 h-8 stroke-[3]" />
                 </div>
-                <h4 className="font-['Fredoka'] font-black text-2xl text-[#641623] inline-flex items-center gap-2">
+                <h4 className="font-body font-black text-2xl text-[#641623] inline-flex items-center gap-2">
                   <span>Request Sent Successfully!</span>
                   <CrochetHeartIcon className="w-5 h-5 text-[#811B2B]" filled />
                 </h4>
-                <p className="font-['Fredoka'] text-sm sm:text-base text-[#641623]/80 mt-2 max-w-md leading-relaxed font-medium">
+                <p className="font-body text-sm sm:text-base text-[#641623]/80 mt-2 max-w-md leading-relaxed font-medium">
                   Thank you, <span className="font-bold text-[#811B2B]">{formData.name}</span>! Your quote details have been sent directly to our corporate team at{' '}
                   <span className="font-bold text-[#811B2B]">knotsnco101@gmail.com</span> and{' '}
                   <span className="font-bold text-[#811B2B]">princeadwani003@gmail.com</span>.
                 </p>
-                <p className="font-['Fredoka'] text-xs sm:text-sm text-[#641623]/70 mt-2">
+                <p className="font-body text-xs sm:text-sm text-[#641623]/70 mt-2">
                   Our specialist will get back to you within 24 hours with custom tiered pricing, sample previews &amp; mockups.
                 </p>
                 <button
@@ -604,7 +604,7 @@ export const CorporateGiftingSection: React.FC = () => {
 
                 {/* Quick Occasion Selection Chips */}
                 <div>
-                  <label className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5">
+                  <label className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5">
                     Select Occasion / Type
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -629,7 +629,7 @@ export const CorporateGiftingSection: React.FC = () => {
                 <div>
                   <label
                     htmlFor="b2b-name"
-                    className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                    className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
                   >
                     Name *
                   </label>
@@ -642,7 +642,7 @@ export const CorporateGiftingSection: React.FC = () => {
                       placeholder="e.g. Ananya Sharma"
                       value={formData.name}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-['Fredoka'] text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                     />
                     <User className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -654,7 +654,7 @@ export const CorporateGiftingSection: React.FC = () => {
                   <div>
                     <label
                       htmlFor="b2b-email"
-                      className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
                     >
                       Work Email *
                     </label>
@@ -667,7 +667,7 @@ export const CorporateGiftingSection: React.FC = () => {
                         placeholder="ananya@company.com"
                         value={formData.email}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-['Fredoka'] text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                       />
                       <Mail className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -677,7 +677,7 @@ export const CorporateGiftingSection: React.FC = () => {
                   <div>
                     <label
                       htmlFor="b2b-phone"
-                      className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
                     >
                       Phone / WhatsApp
                     </label>
@@ -689,7 +689,7 @@ export const CorporateGiftingSection: React.FC = () => {
                         placeholder="+91 98765 43210"
                         value={formData.phone}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-['Fredoka'] text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                        className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                       />
                       <Phone className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
@@ -700,7 +700,7 @@ export const CorporateGiftingSection: React.FC = () => {
                 <div>
                   <label
                     htmlFor="b2b-company"
-                    className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                    className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
                   >
                     Company / Organization *
                   </label>
@@ -713,7 +713,7 @@ export const CorporateGiftingSection: React.FC = () => {
                       placeholder="e.g. Google India / Razorpay"
                       value={formData.company}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-['Fredoka'] text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                     />
                     <Building className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -724,7 +724,7 @@ export const CorporateGiftingSection: React.FC = () => {
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="b2b-quantity"
-                      className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623]"
+                      className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623]"
                     >
                       Approx. Quantity
                     </label>
@@ -756,7 +756,7 @@ export const CorporateGiftingSection: React.FC = () => {
                       placeholder="e.g. 100 pcs"
                       value={formData.quantity}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-['Fredoka'] text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
+                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors"
                     />
                     <Package className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -766,7 +766,7 @@ export const CorporateGiftingSection: React.FC = () => {
                 <div>
                   <label
                     htmlFor="b2b-details"
-                    className="block font-['Fredoka'] font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
+                    className="block font-body font-black text-xs sm:text-[13px] uppercase tracking-wider text-[#641623] mb-1.5"
                   >
                     Tell Us About Your Gifting
                   </label>
@@ -778,7 +778,7 @@ export const CorporateGiftingSection: React.FC = () => {
                       placeholder="Occasion, target delivery date, branding ideas, custom flower preference, or multi-address shipping..."
                       value={formData.details}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-['Fredoka'] text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors resize-none"
+                      className="w-full px-4 py-3 pl-10 rounded-2xl bg-white border-2 border-[#641623]/20 focus:border-[#811B2B] focus:outline-none font-body text-sm sm:text-base text-[#641623] placeholder-[#641623]/40 shadow-xs transition-colors resize-none"
                     />
                     <MessageSquare className="w-4 h-4 text-[#811B2B] absolute left-3.5 top-4 pointer-events-none" />
                   </div>
@@ -788,7 +788,7 @@ export const CorporateGiftingSection: React.FC = () => {
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full py-4 rounded-2xl bg-[#811B2B] text-white font-['Fredoka'] font-black text-base sm:text-lg uppercase tracking-wider hover:bg-[#641623] transition-all duration-200 cursor-pointer shadow-[0_6px_20px_rgba(129,27,43,0.3)] hover:shadow-[0_8px_24px_rgba(129,27,43,0.4)] active:scale-[0.99] flex items-center justify-center gap-2 group disabled:opacity-75 disabled:cursor-not-allowed"
+                  className="w-full py-4 rounded-2xl bg-[#811B2B] text-white font-body font-black text-base sm:text-lg uppercase tracking-wider hover:bg-[#641623] transition-all duration-200 cursor-pointer shadow-[0_6px_20px_rgba(129,27,43,0.3)] hover:shadow-[0_8px_24px_rgba(129,27,43,0.4)] active:scale-[0.99] flex items-center justify-center gap-2 group disabled:opacity-75 disabled:cursor-not-allowed"
                 >
                   {status === 'submitting' ? (
                     <>

@@ -99,11 +99,11 @@ export const WhyChooseSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full bg-[#FBF8CF] pt-10 pb-20 sm:pt-16 sm:pb-28 overflow-hidden font-['Fredoka'] select-none">
+    <section className="w-full bg-[#FBF8CF] pt-10 pb-20 sm:pt-16 sm:pb-28 overflow-hidden font-body select-none">
       <div className="w-full max-w-[1780px] 2xl:max-w-[1900px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="flex flex-col items-center justify-center text-center mb-10 sm:mb-16">
-          <h2 className="font-['Fredoka'] font-bold text-[28px] sm:text-4xl md:text-5xl lg:text-[48px] text-[#641623] tracking-tight inline-flex items-baseline justify-center gap-2 sm:gap-3 flex-wrap leading-tight">
+          <h2 className="font-display font-bold text-[clamp(1.85rem,1.2rem+2.2vw,3rem)] text-[#6E122B] tracking-[-0.02em] inline-flex items-baseline justify-center gap-2 sm:gap-3 flex-wrap leading-[1.05]">
             <span>why choose</span>
             <img
               src="/logo-knotsnco.png"
@@ -111,7 +111,7 @@ export const WhyChooseSection: React.FC = () => {
               className="h-[1.02em] w-auto inline-block object-contain translate-y-[0.06em] select-none"
             />
           </h2>
-          <p className="font-['Fredoka'] text-sm sm:text-base md:text-lg text-[#641623]/80 mt-2.5 max-w-md font-medium">
+          <p className="font-body text-sm sm:text-base md:text-lg text-[#641623]/80 mt-2.5 max-w-md font-medium">
             Here are all the reasons you need
           </p>
         </div>
@@ -172,14 +172,14 @@ export const WhyChooseSection: React.FC = () => {
                       {card.number}
                     </div>
 
-                    {/* Massive Bold Title (Like Reference Russian Typography) */}
-                    <h3 className={`font-['Fredoka'] font-black text-[27px] sm:text-[31px] lg:text-[32px] xl:text-[38px] 2xl:text-[42px] leading-[1.06] tracking-tight text-[#641623] mt-5 sm:mt-6 ${card.titleMaxWidthDesktop}`}>
+                    {/* Massive Bold Display Title */}
+                    <h3 className={`font-display font-bold text-[26px] sm:text-[30px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-[1.05] tracking-[-0.02em] text-[#6E122B] mt-5 sm:mt-6 ${card.titleMaxWidthDesktop}`}>
                       {card.title}
                     </h3>
 
                     {/* On Card 2: Description sits right underneath title, followed by bottom sticker */}
                     {isCard2 && (
-                      <p className="font-['Fredoka'] text-[13px] sm:text-sm xl:text-[15.5px] 2xl:text-base leading-relaxed text-[#641623]/85 mt-4 sm:mt-5 font-medium max-w-[280px] xl:max-w-[340px]">
+                      <p className="font-body text-[13px] sm:text-sm xl:text-[15.5px] 2xl:text-base leading-relaxed text-[#641623]/85 mt-4 sm:mt-5 font-medium max-w-[280px] xl:max-w-[340px]">
                         {card.description}
                       </p>
                     )}
@@ -198,7 +198,7 @@ export const WhyChooseSection: React.FC = () => {
                   ) : (
                     /* On Cards 1, 3, 4: Spacious Middle Area & Description Sits at the Bottom */
                     <div className={`relative z-10 mt-auto pt-6 text-left ${card.contentPaddingDesktop}`}>
-                      <p className="font-['Fredoka'] text-[13px] sm:text-sm xl:text-[15.5px] 2xl:text-base leading-relaxed text-[#641623]/85 font-medium">
+                      <p className="font-body text-[13px] sm:text-sm xl:text-[15.5px] 2xl:text-base leading-relaxed text-[#641623]/85 font-medium">
                         {card.description}
                       </p>
                     </div>

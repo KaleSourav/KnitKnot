@@ -62,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer id="section-footer" className="relative w-full bg-[#FBF8CF] text-white font-['Fredoka'] overflow-hidden pt-4">
+    <footer id="section-footer" className="relative w-full bg-[#FBF8CF] text-white font-body overflow-hidden pt-4">
       {/* =========================================================================
           1. NEWSLETTER BANNER: "stay in the loop" (Full-Screen Scalloped Cloud Band)
          ========================================================================= */}
@@ -99,10 +99,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
 
               <div>
-                <h3 className="text-xl sm:text-3xl font-bold text-[#641623] tracking-tight leading-tight lowercase">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] lowercase">
                   stay in the loop
                 </h3>
-                <p className="text-xs sm:text-base text-[#641623]/80 font-normal mt-0.5 lowercase leading-snug max-w-md">
+                <p className="font-body text-xs sm:text-base text-[#641623]/80 font-normal mt-0.5 lowercase leading-snug max-w-md">
                   new drops, special offers and little stories from our studio.
                 </p>
               </div>
@@ -132,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#641623] hover:bg-[#7e1c2d] active:scale-95 text-white text-xs sm:text-base font-semibold px-4 sm:px-7 py-2 sm:py-3 rounded-full transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#641623] hover:bg-[#7e1c2d] active:scale-95 text-white font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.05em] px-4 sm:px-7 py-2 sm:py-3 rounded-full transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer"
                 >
                   <span>{isSubscribed ? 'joined!' : 'sign up'}</span>
                   <svg
@@ -568,11 +568,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     className="absolute -left-[7px] bottom-3.5 w-3 h-3 bg-[#FFF9EE] border-l-[2px] border-b-[2px] border-[#FFE24A] rotate-45 rounded-[1px]"
                   />
 
-                  <p className="font-['Fredoka'] font-bold text-xs sm:text-[13px] leading-snug lowercase">
+                  <p className="font-body font-semibold text-xs sm:text-[13px] leading-snug lowercase">
                     {activeNote.text}
                   </p>
                   <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 font-hand text-[15px] sm:text-base font-bold text-[#811B2B] leading-none">
+                    <span className="inline-flex items-center gap-1 font-script text-lg sm:text-xl font-normal text-[#811B2B] leading-none">
                       <span>{activeNote.sub}</span>
                       {activeNote.withHeart && (
                         <svg viewBox="0 0 16 14" aria-hidden="true" className="w-3 h-3 text-[#811B2B] inline-block flex-shrink-0">
