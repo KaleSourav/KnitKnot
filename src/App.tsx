@@ -512,7 +512,6 @@ function AppInner() {
                   setBouquetSeedItemIds(seedItemIds);
                   navigateTo('bouquet-builder');
                 }}
-                onProductClick={(id) => navigateTo('product', id)}
               />
             </ScrollReveal>
 
