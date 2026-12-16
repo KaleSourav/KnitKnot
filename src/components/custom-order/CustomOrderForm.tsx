@@ -357,7 +357,7 @@ const StepPanel: React.FC<{ title: string; subtitle: string; children: React.Rea
   children,
 }) => (
   <div>
-    <h3 className="font-rounded text-2xl font-extrabold text-[#2D2424] sm:text-[28px]">{title}</h3>
+    <h3 className="font-heading-playful text-2xl font-bold text-[#2D2424] sm:text-[28px]">{title}</h3>
     <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#2D2424]/70">{subtitle}</p>
     <div className="mt-7 space-y-7">{children}</div>
   </div>
@@ -1007,7 +1007,7 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
 
                   {/* Summary */}
                   <div className="rounded-[22px] border-[3px] border-dashed border-[#811B2B]/40 bg-[#FFF5CC]/40 p-5">
-                    <p className="flex items-center gap-2 font-rounded text-lg font-bold text-[#2D2424]">
+                    <p className="flex items-center gap-2 font-heading-playful text-lg font-bold text-[#2D2424]">
                       <Sparkles className="h-5 w-5 text-[#811B2B]" strokeWidth={2.4} />
                       Your request summary
                     </p>

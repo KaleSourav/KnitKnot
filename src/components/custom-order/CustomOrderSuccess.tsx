@@ -33,7 +33,7 @@ export const CustomOrderSuccess: React.FC<CustomOrderSuccessProps> = ({ result, 
           <PartyPopper className="h-9 w-9 text-[#811B2B]" strokeWidth={2.4} />
         </div>
 
-        <h1 className="relative mt-6 font-rounded text-3xl font-extrabold text-[#2D2424] sm:text-4xl">
+        <h1 className="relative mt-6 font-editorial text-3xl font-bold tracking-[-0.02em] text-[#2D2424] sm:text-4xl">
           Your Idea Is on Its Way to Us!
         </h1>
         <p className="relative mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-[#2D2424]/75">
@@ -46,7 +46,7 @@ export const CustomOrderSuccess: React.FC<CustomOrderSuccessProps> = ({ result, 
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#811B2B]/80">
               Your request reference
             </p>
-            <p className="mt-1 font-rounded text-xl font-extrabold tracking-wide text-[#811B2B]">
+            <p className="mt-1 font-ui text-xl font-extrabold tracking-wide text-[#811B2B]">
               {result.referenceNumber}
             </p>
           </div>
@@ -54,7 +54,7 @@ export const CustomOrderSuccess: React.FC<CustomOrderSuccessProps> = ({ result, 
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2D2424]/70">
               Submitted on
             </p>
-            <p className="mt-1 font-rounded text-lg font-bold text-[#2D2424]">
+            <p className="mt-1 font-ui text-lg font-bold text-[#2D2424]">
               {formatDate(result.createdAt)}
             </p>
           </div>

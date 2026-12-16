@@ -55,9 +55,9 @@ export const CustomOrdersPage: React.FC<CustomOrdersPageProps> = ({ onNavigateHo
                 Let's Create Something Special
               </span>
 
-              <h1 className="mt-6 font-rounded text-4xl font-extrabold leading-[1.08] text-[#2D2424] sm:text-5xl lg:text-6xl">
+              <h1 className="mt-6 font-editorial text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-[#2D2424] sm:text-5xl lg:text-6xl">
                 Dream It. Sketch It.
-                <span className="block text-[#811B2B]">We'll Crochet It.</span>
+                <span className="block font-script text-[1.15em] leading-[1.1] text-[#811B2B]">We'll Crochet It.</span>
               </h1>
 
               <p className="mx-auto mt-5 max-w-2xl text-[15px] leading-relaxed text-[#2D2424]/75 sm:text-base">

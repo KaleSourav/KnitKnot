@@ -157,7 +157,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           <UploadCloud className="h-7 w-7 text-[#811B2B]" strokeWidth={2.4} />
         </div>
 
-        <p className="mt-4 font-rounded text-lg font-bold text-[#2D2424]">Drop your inspiration here</p>
+        <p className="mt-4 font-heading-playful text-lg font-bold text-[#2D2424]">Drop your inspiration here</p>
         <p className="mt-1 text-sm text-[#2D2424]/70">Or browse files from your device.</p>
 
         <button
