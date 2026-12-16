@@ -206,6 +206,150 @@ const OakWallSign: React.FC<{
   </div>
 );
 
+/* ---------------------------------------------------------------------------
+   Studio decorations — hand-built with CSS gradients + inline SVG only
+   (no image assets) to dress the flat cream Bouquet Bar plane.
+   --------------------------------------------------------------------------- */
+
+const DoodleSparkle: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 1.4c.72 5.2 1.96 7.44 7.16 8.16-5.2.72-6.44 2.96-7.16 8.16-.72-5.2-1.96-7.44-7.16-8.16 5.2-.72 6.44-2.96 7.16-8.16Z" />
+    <path
+      d="M19.9 14.9c.34 2.1.86 3 2.96 3.36-2.1.34-2.62 1.26-2.96 3.36-.34-2.1-.86-3-2.96-3.36 2.1-.34 2.62-1.26 2.96-3.36Z"
+      opacity="0.65"
+    />
+  </svg>
+);
+
+const DoodleSprig: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg
+    viewBox="0 0 48 48"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M7.5 42.5C17 37 31 25.5 40.5 6" />
+    <path d="M18.5 30.5C10 31 5.5 26.5 4.5 18c8.5-.5 13 3.5 14 12.5Z" />
+    <path d="M28 18.5c.5-8 4.5-12.5 13-13-1 8-5 12.5-13 13Z" />
+    <path d="M13 37.5C5 39 .5 35 .5 26.5c8-1.5 12.5 2 12.5 11Z" opacity="0.75" />
+  </svg>
+);
+
+const DoodleBloom: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth={1.7} {...props}>
+    {[0, 60, 120, 180, 240, 300].map((angle) => (
+      <ellipse
+        key={angle}
+        cx="20"
+        cy="11.6"
+        rx="4.5"
+        ry="7.4"
+        transform={`rotate(${angle} 20 20)`}
+      />
+    ))}
+    <circle cx="20" cy="20" r="3.1" fill="currentColor" stroke="none" opacity="0.5" />
+  </svg>
+);
+
+const DoodleBow: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg
+    viewBox="0 0 64 44"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M32 14.5C27.4 8.1 20.6 5 15.4 7.4c-5 2.3-5.6 9.4-1.3 14.3C17.8 26.5 25.6 26 32 20" />
+    <path d="M32 14.5C36.6 8.1 43.4 5 48.6 7.4c5 2.3 5.6 9.4 1.3 14.3C46.2 26.5 38.4 26 32 20" />
+    <circle cx="32" cy="17.4" r="2.7" fill="currentColor" stroke="none" />
+    <path d="M29.6 20.4 24.6 34M34.4 20.4l5 13.6" />
+  </svg>
+);
+
+const DoodleYarn: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg
+    viewBox="0 0 44 44"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.7}
+    strokeLinecap="round"
+    {...props}
+  >
+    <circle cx="20" cy="21" r="13.6" />
+    <path d="M8.8 13.8C17.6 16.8 28.8 15.6 33.2 11.4" />
+    <path d="M7.2 25.4C15.6 21.4 28.4 20 33.6 24.2" />
+    <path d="M15.6 34.2C13 26.2 15.8 15.6 23 10.4" />
+    <path d="M33.6 24.2c2.6 3 4.4 6 5.4 9.2" />
+  </svg>
+);
+
+const StudioDecor: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
+  <div
+    aria-hidden="true"
+    className="absolute inset-0 pointer-events-none overflow-hidden select-none"
+  >
+    {/* Warm layered colour wash */}
+    <div
+      className="absolute inset-0"
+      style={{
+        background:
+          'radial-gradient(ellipse 58% 46% at 13% 10%, rgba(242,195,206,0.42) 0%, rgba(242,195,206,0) 62%),' +
+          'radial-gradient(ellipse 50% 40% at 89% 15%, rgba(255,226,59,0.24) 0%, rgba(255,226,59,0) 60%),' +
+          'radial-gradient(ellipse 68% 48% at 52% 112%, rgba(238,141,165,0.28) 0%, rgba(238,141,165,0) 64%)',
+      }}
+    />
+
+    {/* Fine dot grid that blooms at the edges and fades through the centre */}
+    <div
+      className="absolute inset-0"
+      style={{
+        backgroundImage: 'radial-gradient(rgba(129,27,43,0.18) 1px, transparent 1.5px)',
+        backgroundSize: compact ? '20px 20px' : '28px 28px',
+        opacity: 0.55,
+        maskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, transparent 34%, #000 84%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, transparent 34%, #000 84%)',
+      }}
+    />
+
+    {/* Stitched dashed frame */}
+    <div
+      className={`absolute rounded-[20px] border border-dashed border-[#811B2B]/14 ${
+        compact ? 'inset-2.5' : 'inset-[2%]'
+      }`}
+    />
+
+    {compact ? (
+      <>
+        <DoodleSparkle className="absolute left-[7%] top-[5%] w-[18px] text-[#C61E3B] opacity-40" />
+        <DoodleSparkle className="absolute right-[11%] top-[4%] w-[13px] text-[#811B2B] opacity-30" />
+        <DoodleSprig className="absolute right-[2.5%] top-[10%] w-[44px] h-auto -rotate-[8deg] text-[#811B2B] opacity-[0.18]" />
+        <DoodleBloom className="absolute left-[5%] bottom-[23%] w-[38px] h-auto -rotate-[6deg] text-[#811B2B] opacity-[0.18]" />
+        <DoodleYarn className="absolute right-[6%] bottom-[25%] w-[40px] h-auto rotate-[8deg] text-[#641623] opacity-[0.16]" />
+      </>
+    ) : (
+      <>
+        <DoodleSprig className="absolute left-[2.6%] top-[9.5%] w-[clamp(46px,4.6vw,72px)] h-auto -rotate-[14deg] text-[#811B2B] opacity-[0.22]" />
+        <DoodleSparkle className="absolute left-[9.6%] top-[6.2%] w-[clamp(14px,1.35vw,22px)] text-[#C61E3B] opacity-40" />
+        <DoodleSparkle className="absolute left-[6.4%] top-[24%] w-[clamp(10px,0.95vw,15px)] text-[#EE8DA5] opacity-60" />
+
+        <DoodleBow className="absolute right-[4.2%] top-[10.5%] w-[clamp(52px,5.4vw,84px)] h-auto rotate-[6deg] text-[#C61E3B] opacity-35" />
+        <DoodleSparkle className="absolute right-[13%] top-[7.2%] w-[clamp(13px,1.2vw,19px)] text-[#811B2B] opacity-30" />
+
+        <DoodleYarn className="absolute left-[1.3%] top-[43%] w-[clamp(40px,4vw,64px)] h-auto -rotate-[8deg] text-[#641623] opacity-[0.18]" />
+        <DoodleBloom className="absolute right-[1.4%] top-[41%] w-[clamp(36px,3.6vw,58px)] h-auto rotate-[10deg] text-[#811B2B] opacity-[0.2]" />
+
+        <DoodleSparkle className="absolute left-[24%] bottom-[12%] w-[clamp(16px,1.5vw,24px)] text-[#C61E3B] opacity-40" />
+        <DoodleSprig className="absolute left-[1%] bottom-[8%] w-[clamp(38px,3.6vw,58px)] h-auto rotate-[190deg] text-[#811B2B] opacity-[0.16]" />
+      </>
+    )}
+  </div>
+);
+
 const COUNTER_STICKER_COPY: Record<CounterToolTab, { line1: string; line2: string }> = {
   ribbon: { line1: 'The finishing', line2: 'touch.' },
   wrapping: { line1: 'Let’s dress', line2: 'it up!' },
@@ -708,6 +852,8 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
         className="hidden lg:flex flex-1 items-center justify-center bg-[#FBF2E4] w-full"
       >
         <div className="relative w-[min(100%,1440px,calc((100vh-84px)*16/9))] aspect-[16/9] overflow-hidden bg-[#FBF2E4]">
+          {/* 1. Hand-built studio decorations (gradients + SVG doodles, no photos) */}
+          <StudioDecor />
 
           {/* 2. Framed Wooden Oak Wall Sign Typography */}
           <OakWallSign sign={signCopy} />
@@ -854,6 +1000,9 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
       >
         {/* Upper Studio Area (Oak Sign Board + Flower Shelf + Live Bouquet) */}
         <div className="relative w-full h-[468px] sm:h-[540px] overflow-hidden shrink-0">
+          {/* Hand-built studio decorations (gradients + SVG doodles, no photos) */}
+          <StudioDecor compact />
+
           {/* Centered Oak Frame Typography Board */}
           <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 aspect-[16/9] h-full pointer-events-none select-none">
             {/* Framed Wooden Oak Wall Sign Typography — Pixel-Locked Inside the Real Oak Frame */}
