@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Gift, HandHeart } from 'lucide-react';
+import { Gift, HandHeart, Sparkles } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
 import {
   computeCategoryCounts,
@@ -129,6 +129,12 @@ export const Header: React.FC<HeaderProps> = ({
   const handleQuoteClick = () => {
     setMobileMenuOpen(false);
     onNavigate?.('b2b');
+  };
+
+  // Navigation handler for the Custom Order Request page
+  const handleCustomOrderClick = () => {
+    setMobileMenuOpen(false);
+    onNavigate?.('custom-orders');
   };
 
   const renderHeaderIcons = (compact: boolean) => (
@@ -282,7 +288,22 @@ export const Header: React.FC<HeaderProps> = ({
           <span>B2B Gifting</span>
         </button>
 
-        {/* 4. Story */}
+        {/* 4. Custom Order */}
+        <button
+          type="button"
+          onClick={handleCustomOrderClick}
+          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
+            currentPage === 'custom-orders'
+              ? 'bg-[#811B2B] text-white shadow-xs'
+              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
+          }`}
+          title="Custom Order - Dream it, sketch it, we'll crochet it"
+        >
+          <Sparkles aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
+          <span>Custom Order</span>
+        </button>
+
+        {/* 5. Story */}
         <button
           type="button"
           onClick={handleStoryClick}
@@ -292,7 +313,7 @@ export const Header: React.FC<HeaderProps> = ({
           <span>Story</span>
         </button>
 
-        {/* 5. Contact us */}
+        {/* 6. Contact us */}
         <button
           type="button"
           onClick={handleContactClick}
@@ -315,7 +336,7 @@ export const Header: React.FC<HeaderProps> = ({
           <span>Contact us</span>
         </button>
 
-        {/* 6. More */}
+        {/* 7. More */}
         <button
           type="button"
           onClick={openMenuDrawer}
@@ -724,6 +745,29 @@ export const Header: React.FC<HeaderProps> = ({
                     className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
                   />
                   <span className="whitespace-nowrap truncate">b2b &amp; corporate gifting</span>
+                </span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
+              </button>
+
+              {/* Custom Order Request */}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleCustomOrderClick();
+                }}
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
+                  currentPage === 'custom-orders'
+                    ? 'bg-[#811B2B] text-white shadow-xs'
+                    : 'text-[#641623] hover:bg-[#FFF5CC]'
+                }`}
+              >
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <Sparkles
+                    aria-hidden="true"
+                    strokeWidth={2.2}
+                    className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  />
+                  <span className="whitespace-nowrap truncate">custom order</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </button>
