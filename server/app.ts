@@ -17,6 +17,7 @@ import {
 import { InternalOrder, OrderItem, AddressDetails } from './types';
 import { calculateCartRewards, isFirstOrderPromoCode } from '../shared/rewardTiers';
 import { registerKnottyDashRoutes } from './routes/knottyDash';
+import { registerCustomOrdersRoutes } from './routes/customOrders';
 
 // Extended Express Request type to include rawBody captured for webhook verification
 export interface ExtendedRequest extends Request {
@@ -824,6 +825,10 @@ apiRouter.get('/orders/:orderReference', async (req: Request, res: Response): Pr
 // ─── 7. Knotty Dash Arcade Leaderboard Routes ──────────────────────────────────
 
 registerKnottyDashRoutes(apiRouter);
+
+// ─── 8. Custom Order Request Routes ──────────────────────────────────────────
+
+registerCustomOrdersRoutes(apiRouter);
 
 // ─── Mount Router ────────────────────────────────────────────────────────────
 
