@@ -27,7 +27,7 @@ import {
   HelpCircle,
   ChevronDown,
 } from 'lucide-react';
-import { CrochetHeartIcon, StitchAsteriskIcon } from './ArtisanIcons';
+import { StitchAsteriskIcon } from './ArtisanIcons';
 
 interface CorporateGiftingPageProps {
   onNavigateHome: () => void;
@@ -122,13 +122,6 @@ const OCCASIONS: OccasionData[] = [
 ];
 
 const QUANTITY_PRESETS = ['25-50 pcs', '50-100 pcs', '100-250 pcs', '250-500 pcs', '500+ pcs'];
-
-const HERO_TRUST_CHIPS = [
-  'Custom & Bulk Orders',
-  'Tailored Colour Palettes',
-  'Personal Gift Notes',
-  'Pan-India Delivery',
-] as const;
 
 const FAQ_ITEMS = [
   {
@@ -332,122 +325,71 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
           ========================================================================= */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-12">
         <div className="relative overflow-hidden rounded-[26px] sm:rounded-[34px] border-[2.5px] border-[#641623] bg-[#FFF8E6] shadow-[0_14px_38px_rgba(100,22,35,0.14)]">
-          {/* Desktop / Tablet Full-Bleed Background Photograph */}
-          <div className="hidden md:block relative min-h-[400px] lg:min-h-[450px]">
+          {/* Desktop / Tablet Banner (headline is part of the artwork) */}
+          <div className="hidden md:block relative">
             <img
-              src="/banners/b2b-gifting-banner.jpg"
-              alt="Handcrafted Knotsnco crochet bouquets, potted sunflower, and eco gift box with bunny plushie for bulk and corporate gifting"
-              className="absolute inset-0 w-full h-full object-cover object-right select-none"
+              src="/banners/b2b-gifting-banner-desktop.webp"
+              alt="Rows of handmade Knotsnco crochet flowers in bulk — Knotsnco is open for B2B, bulk and corporate crochet orders"
+              className="w-full h-auto block select-none"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#FFF9E8] via-[#FFF9E8]/88 md:w-[68%] lg:w-[64%] to-transparent"
+              className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#3F0812]/75 via-[#3F0812]/30 to-transparent"
             />
 
-            <div className="relative z-10 max-w-2xl px-8 lg:px-12 py-12 lg:py-14 text-left flex flex-col items-start">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE24A]/80 border border-[#641623]/25 text-[#641623] font-label text-xs font-medium tracking-[0.08em] uppercase mb-4 shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#811B2B]" />
-                <span>BULK, WEDDING &amp; CORPORATE GIFTING</span>
-              </div>
+            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-3 px-6 pb-6">
+              <button
+                type="button"
+                onClick={scrollToQuoteForm}
+                className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-bold text-sm tracking-wide border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] transition-all cursor-pointer"
+              >
+                <span>Request a Bulk Quote</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-              <h1 className="font-editorial text-4xl lg:text-5xl font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-3.5">
-                <span>meaningful gifts crafted </span>
-                <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
-                  to keep forever
-                </span>
-                <CrochetHeartIcon className="w-8 h-8 inline-block ml-2 text-[#811B2B] -mt-1" />
-              </h1>
-
-              <p className="font-body text-[#2D2424]/85 text-base lg:text-lg max-w-xl font-normal leading-relaxed mb-6">
-                Skip forgettable plastic swag and throwaway hampers. Knotsnco partners with companies, teams, and wedding hosts to handcraft lasting crochet bouquets, desk blooms, plushies, and keepsakes — stitched by our community of skilled women artisans.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 mb-6">
-                <button
-                  type="button"
-                  onClick={scrollToQuoteForm}
-                  className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-bold text-sm tracking-wide border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#3F0812] active:translate-y-[3px] active:shadow-[0_1px_0_0_#3F0812] transition-all cursor-pointer"
-                >
-                  <span>Request a Bulk Quote</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <a
-                  href="https://wa.me/918780406864?text=Hi%20Knotsnco%20team%2C%20I'm%20looking%20for%20a%20bulk%20or%20corporate%20gifting%20quote."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white/95 hover:bg-[#FFF5CC] text-[#641623] border-[2px] border-[#641623]/25 font-bold text-sm transition-colors shadow-2xs"
-                >
-                  <Phone className="w-4 h-4 text-[#811B2B]" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                {HERO_TRUST_CHIPS.map((chip) => (
-                  <span
-                    key={chip}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-[#641623]/15 text-[#641623] text-xs font-bold shadow-2xs"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" /> {chip}
-                  </span>
-                ))}
-              </div>
+              <a
+                href="https://wa.me/918780406864?text=Hi%20Knotsnco%20team%2C%20I'm%20looking%20for%20a%20bulk%20or%20corporate%20gifting%20quote."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white/95 hover:bg-[#FFF5CC] text-[#641623] border-[2px] border-[#641623]/25 font-bold text-sm transition-colors shadow-2xs"
+              >
+                <Phone className="w-4 h-4 text-[#811B2B]" />
+                <span>Chat on WhatsApp</span>
+              </a>
             </div>
           </div>
 
-          {/* Mobile Stacked Editorial Banner */}
-          <div className="md:hidden flex flex-col">
-            <div className="relative w-full aspect-[16/10] overflow-hidden border-b-[2px] border-[#641623]/15 bg-[#FFF4D6]">
-              <img
-                src="/banners/b2b-gifting-banner.jpg"
-                alt="Handcrafted Knotsnco crochet bouquets, potted sunflower, and eco gift box with bunny plushie for bulk and corporate gifting"
-                className="w-full h-full object-cover object-[76%_52%] select-none"
-              />
-              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#641623]/90 text-[#FBF8CF] text-[10px] font-bold tracking-wider uppercase shadow-sm">
-                <Sparkles className="w-3 h-3 text-[#FFE24A]" />
-                <span>Handmade in India</span>
-              </span>
-            </div>
+          {/* Mobile Banner (headline is part of the artwork) */}
+          <div className="md:hidden relative">
+            <img
+              src="/banners/b2b-gifting-banner-mobile.jpg"
+              alt="Rows of handmade Knotsnco crochet flowers in bulk — Knotsnco is open for B2B, bulk and corporate crochet orders"
+              className="w-full h-auto block select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#3F0812]/80 via-[#3F0812]/30 to-transparent"
+            />
 
-            <div className="px-5 py-6 text-center bg-gradient-to-b from-[#FFFDF5] to-[#FFF6DA]">
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFE24A]/75 border border-[#641623]/20 text-[#641623] font-label text-[11px] font-medium tracking-[0.08em] uppercase mb-3">
-                <span>BULK, WEDDING &amp; CORPORATE GIFTING</span>
-              </div>
+            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-2.5 px-5 pb-6">
+              <button
+                type="button"
+                onClick={scrollToQuoteForm}
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-bold text-sm tracking-wide border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] active:translate-y-[2px] transition-all cursor-pointer"
+              >
+                <span>Request a Bulk Quote</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-              <h1 className="font-editorial text-[28px] font-bold text-[#6E122B] tracking-[-0.02em] leading-[1.05] mb-2.5">
-                <span>meaningful gifts crafted </span>
-                <span className="font-script font-bold text-[1.22em] text-[#811B2B] inline-block -rotate-1">
-                  to keep forever
-                </span>
-                <CrochetHeartIcon className="w-6 h-6 inline-block ml-1.5 text-[#811B2B] -mt-1" />
-              </h1>
-
-              <p className="font-body text-[#2D2424]/80 text-sm leading-relaxed mb-5">
-                Skip forgettable plastic swag. Partner with Knotsnco for handcrafted crochet bouquets, desk blooms, plushies, and keepsake favours stitched with care by skilled women artisans.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 mb-5">
-                <button
-                  type="button"
-                  onClick={scrollToQuoteForm}
-                  className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-bold text-sm tracking-wide border-[2px] border-[#3F0812] shadow-[0_4px_0_0_#3F0812] active:translate-y-[2px] transition-all cursor-pointer"
-                >
-                  <span>Request a Bulk Quote</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 flex-wrap">
-                {HERO_TRUST_CHIPS.map((chip) => (
-                  <span
-                    key={chip}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/95 border border-[#641623]/15 text-[#641623] text-[11px] font-bold shadow-2xs"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" /> {chip}
-                  </span>
-                ))}
-              </div>
+              <a
+                href="https://wa.me/918780406864?text=Hi%20Knotsnco%20team%2C%20I'm%20looking%20for%20a%20bulk%20or%20corporate%20gifting%20quote."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-white/95 text-[#641623] border-[2px] border-[#641623]/25 font-bold text-sm transition-colors shadow-2xs"
+              >
+                <Phone className="w-4 h-4 text-[#811B2B]" />
+                <span>Chat on WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>
