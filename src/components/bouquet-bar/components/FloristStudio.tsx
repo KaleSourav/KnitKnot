@@ -144,97 +144,132 @@ const OakWallSign: React.FC<{
         <circle cx="118.4" cy="3.5" r="1.4" fill="#FFF6D8" opacity="0.9" />
       </svg>
 
-      {/* Polished stained-oak frame with bevel + brass corner screws */}
-      <div className="relative w-full h-full rounded-[14px] p-[2%] bg-[linear-gradient(145deg,#CE9A5E_0%,#A96B36_46%,#7C4B22_100%)] shadow-[inset_0_1px_0_rgba(255,236,205,0.7),inset_0_-2px_3px_rgba(60,34,12,0.42)]">
+      {/* Two-tone stained-oak frame with cream bead + brass corner screws */}
+      <div className="relative w-full h-full rounded-[14px] p-[2%] bg-[linear-gradient(145deg,#D8A566_0%,#B0733C_44%,#7C4B22_100%)] shadow-[inset_0_1px_0_rgba(255,240,214,0.75),inset_0_-2px_3px_rgba(60,34,12,0.45)]">
         <span className="absolute left-[2.2%] top-[3.2%] w-[7px] h-[7px] rounded-full bg-[#E7C56B] shadow-[inset_0_0_0_1px_rgba(107,78,18,0.7)]" />
         <span className="absolute right-[2.2%] top-[3.2%] w-[7px] h-[7px] rounded-full bg-[#E7C56B] shadow-[inset_0_0_0_1px_rgba(107,78,18,0.7)]" />
         <span className="absolute left-[2.2%] bottom-[3.2%] w-[7px] h-[7px] rounded-full bg-[#E7C56B] shadow-[inset_0_0_0_1px_rgba(107,78,18,0.7)]" />
         <span className="absolute right-[2.2%] bottom-[3.2%] w-[7px] h-[7px] rounded-full bg-[#E7C56B] shadow-[inset_0_0_0_1px_rgba(107,78,18,0.7)]" />
 
-        {/* Cream poster inlay recessed into the frame */}
-        <div
-          className={`relative w-full h-full flex items-center justify-center rounded-[9px] bg-[#FFFDF7] shadow-[inset_0_2px_7px_rgba(120,84,42,0.22),inset_0_0_0_1px_rgba(129,27,43,0.08)] ${
-            compact ? 'px-2 py-1.5 gap-2 sm:px-3 sm:gap-3' : 'px-[3%] py-[1.6%] gap-[3.5%]'
-          }`}
-        >
-          {/* Left Atelier Sticker: Official Knotsnco Flower Mascot Stamp */}
-          <div className="relative shrink-0 flex flex-col items-center -rotate-[5deg]">
-            {/* Soft butter-yellow halo stamp backing */}
-            <span
-              className={`absolute -inset-1 rounded-full bg-[#FFE24A]/65 blur-[0.5px] border border-[#811B2B]/15`}
-            />
-            <img
-              src="/favicon.png"
-              alt=""
-              draggable={false}
-              className={`relative rounded-full shadow-[0_3px_8px_rgba(100,22,35,0.22)] ring-2 ring-[#FFFEF8] object-contain ${
-                compact
-                  ? 'w-[44px] h-[44px] sm:w-[60px] sm:h-[60px]'
-                  : 'w-[clamp(52px,5.5vw,82px)] h-[clamp(52px,5.5vw,82px)]'
-              }`}
-            />
-            <span
-              className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-ui font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
-                compact ? 'text-[6px] sm:text-[7px]' : 'text-[clamp(6.5px,0.58vw,8.5px)]'
-              }`}
-            >
-              made w/ love
-            </span>
-          </div>
+        {/* Cream bead line separating the frame from the poster */}
+        <div className="absolute inset-[2%] rounded-[11px] ring-[1.5px] ring-[#F6E3BE]/70 pointer-events-none" />
 
-          {/* Right Editorial Stack: Knotsnco Logo + Brand Font Title + Subtitle */}
-          <div className="flex flex-col items-center justify-center text-center min-w-0">
-            <img
-              src="/logo-knotsnco.png"
-              alt=""
-              draggable={false}
-              className={
-                compact
-                  ? 'h-[14px] sm:h-[20px] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
-                  : 'h-[clamp(16px,1.85vw,27px)] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
-              }
-            />
-
+        {/* Cream poster inlay with a crochet-lace + stitched border */}
+        <div className="relative w-full h-full rounded-[9px] bg-[#FFFDF7] p-[5px] shadow-[inset_0_3px_9px_rgba(120,84,42,0.22)]">
+          <div className="w-full h-full rounded-[7px] border-2 border-dotted border-[#EBB9C8] p-[2px]">
             <div
-              className={
-                compact
-                  ? 'w-10 sm:w-14 h-[1.5px] bg-[#641623]/18 rounded-full my-0.5 sm:my-1'
-                  : 'w-[clamp(44px,4.8vw,74px)] h-[1.5px] bg-[#641623]/18 rounded-full my-[clamp(3px,0.4vw,6px)]'
-              }
-            />
-
-            <p
-              className={`font-ui font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
-                compact
-                  ? 'text-[13px] sm:text-[18px]'
-                  : 'text-[clamp(14px,1.62vw,23px)]'
+              className={`w-full h-full rounded-[6px] border border-dashed border-[#811B2B]/25 flex items-center justify-center ${
+                compact ? 'px-2 py-1 gap-2 sm:px-3 sm:gap-3' : 'px-[2.6%] py-[1.2%] gap-[3.5%]'
               }`}
             >
-              {sign.prefix ? <span>{sign.prefix} </span> : null}
-              <span className="relative inline-block mr-1">
+              {/* Left Atelier Sticker: Official Knotsnco Flower Mascot Stamp */}
+              <div className="relative shrink-0 flex flex-col items-center -rotate-[5deg]">
+                {/* Soft butter-yellow halo stamp backing */}
                 <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-[10%] h-[38%] bg-[#FFE24A]/75 -rotate-1 rounded-[2px]"
+                  className={`absolute -inset-1 rounded-full bg-[#FFE24A]/65 blur-[0.5px] border border-[#811B2B]/15`}
                 />
-                <span className="relative font-handwritten font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2">
-                  {sign.scriptWord}
+                <img
+                  src="/favicon.png"
+                  alt=""
+                  draggable={false}
+                  className={`relative rounded-full shadow-[0_3px_8px_rgba(100,22,35,0.22)] ring-2 ring-[#FFFEF8] object-contain ${
+                    compact
+                      ? 'w-[44px] h-[44px] sm:w-[60px] sm:h-[60px]'
+                      : 'w-[clamp(52px,5.5vw,82px)] h-[clamp(52px,5.5vw,82px)]'
+                  }`}
+                />
+                <span
+                  className={`relative -mt-1.5 px-1.5 py-[1px] rounded-full bg-[#641623] text-[#FFF8E8] font-ui font-bold tracking-wider uppercase shadow-xs whitespace-nowrap ${
+                    compact ? 'text-[6px] sm:text-[7px]' : 'text-[clamp(6.5px,0.58vw,8.5px)]'
+                  }`}
+                >
+                  made w/ love
                 </span>
-              </span>
-              <span>{sign.suffix}</span>
-            </p>
+              </div>
 
-            <span
-              className={`font-ui font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
-                compact
-                  ? 'mt-0.5 text-[7.5px] sm:text-[9.5px]'
-                  : 'mt-[clamp(2px,0.3vw,5px)] text-[clamp(8.5px,0.76vw,11.5px)]'
-              }`}
-            >
-              {sign.subtitle}
-            </span>
+              {/* Right Editorial Stack: Knotsnco Logo + Brand Font Title + Subtitle */}
+              <div className="flex flex-col items-center justify-center text-center min-w-0">
+                <img
+                  src="/logo-knotsnco.png"
+                  alt=""
+                  draggable={false}
+                  className={
+                    compact
+                      ? 'h-[14px] sm:h-[20px] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
+                      : 'h-[clamp(16px,1.85vw,27px)] w-auto object-contain drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]'
+                  }
+                />
+
+                {/* Crochet-flower divider */}
+                <svg
+                  viewBox="0 0 60 12"
+                  fill="none"
+                  aria-hidden="true"
+                  className={
+                    compact
+                      ? 'h-[7px] sm:h-[9px] w-auto my-0.5 sm:my-1'
+                      : 'h-[clamp(8px,0.72vw,11px)] w-auto my-[clamp(3px,0.4vw,6px)]'
+                  }
+                >
+                  <line x1="2" y1="6" x2="19" y2="6" stroke="#641623" strokeWidth="1.1" strokeLinecap="round" opacity="0.32" />
+                  <line x1="41" y1="6" x2="58" y2="6" stroke="#641623" strokeWidth="1.1" strokeLinecap="round" opacity="0.32" />
+                  <circle cx="30" cy="2.6" r="2.3" fill="#F2A9BE" />
+                  <circle cx="33.4" cy="6" r="2.3" fill="#F2A9BE" />
+                  <circle cx="30" cy="9.4" r="2.3" fill="#F2A9BE" />
+                  <circle cx="26.6" cy="6" r="2.3" fill="#F2A9BE" />
+                  <circle cx="30" cy="6" r="1.7" fill="#FFE24A" />
+                </svg>
+
+                <p
+                  className={`font-ui font-bold text-[#641623] tracking-tight leading-[1.04] whitespace-nowrap ${
+                    compact
+                      ? 'text-[13px] sm:text-[18px]'
+                      : 'text-[clamp(14px,1.62vw,23px)]'
+                  }`}
+                >
+                  {sign.prefix ? <span>{sign.prefix} </span> : null}
+                  <span className="relative inline-block mr-1">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-[10%] h-[38%] bg-[#FFE24A]/75 -rotate-1 rounded-[2px]"
+                    />
+                    <span className="relative font-handwritten font-normal text-[1.22em] text-[#811B2B] lowercase inline-block -rotate-2">
+                      {sign.scriptWord}
+                    </span>
+                  </span>
+                  <span>{sign.suffix}</span>
+                </p>
+
+                <span
+                  className={`font-ui font-semibold text-[#641623]/80 lowercase tracking-wide whitespace-nowrap ${
+                    compact
+                      ? 'mt-0.5 text-[7.5px] sm:text-[9.5px]'
+                      : 'mt-[clamp(2px,0.3vw,5px)] text-[clamp(8.5px,0.76vw,11.5px)]'
+                  }`}
+                >
+                  {sign.subtitle}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Crochet flower corsage pinned over the bottom of the frame */}
+      <svg
+        viewBox="0 0 52 46"
+        aria-hidden="true"
+        className="absolute left-1/2 -translate-x-1/2 -bottom-[11%] w-[12%] h-auto overflow-visible drop-shadow-[0_2px_2px_rgba(60,34,12,0.28)]"
+      >
+        <path d="M26 30 C18 27 14 19 16 10 C23 13 26 21 26 30 Z" fill="#8FB06B" />
+        <path d="M26 30 C34 27 38 19 36 10 C29 13 26 21 26 30 Z" fill="#A6C684" />
+        <circle cx="26" cy="20" r="4.4" fill="#F2A9BE" />
+        <circle cx="31.2" cy="25" r="4.4" fill="#F7BCCB" />
+        <circle cx="26" cy="30" r="4.4" fill="#F2A9BE" />
+        <circle cx="20.8" cy="25" r="4.4" fill="#F7BCCB" />
+        <circle cx="26" cy="25" r="3.1" fill="#FFE24A" />
+        <circle cx="26" cy="25" r="1.3" fill="#E8A100" opacity="0.75" />
+      </svg>
     </div>
   </div>
 );
