@@ -20,11 +20,6 @@ import {
   Loader2,
   Check,
   CheckCircle2,
-  Palette,
-  Truck,
-  Coins,
-  PackageCheck,
-  HelpCircle,
   ChevronDown,
 } from 'lucide-react';
 import { StitchAsteriskIcon } from './ArtisanIcons';
@@ -390,61 +385,6 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 <Phone className="w-4 h-4 text-[#811B2B]" />
                 <span>Chat on WhatsApp</span>
               </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          3. 4 PILLARS GRID: Why Companies & Event Hosts Choose Crochet
-          ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          <div className="bg-white rounded-2xl p-5 border-2 border-[#641623]/15 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center flex-shrink-0 text-[#811B2B]">
-              <Palette className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Tailored Colours &amp; Wraps</h3>
-              <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Pick yarn shades, bouquet wraps, ribbon tones, and custom gift notes that match your company or celebration theme.
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl p-5 border-2 border-[#641623]/15 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#DEEEF5] border border-[#641623]/15 flex items-center justify-center flex-shrink-0 text-[#811B2B]">
-              <Coins className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Flexible Bulk Pricing</h3>
-              <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Share your product idea, quantity, and budget range — we curate practical gifting options and volume pricing.
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl p-5 border-2 border-[#641623]/15 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF5CC] border border-[#641623]/15 flex items-center justify-center flex-shrink-0 text-[#811B2B]">
-              <PackageCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Handmade, Not Mass-Made</h3>
-              <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Crocheted stitch by stitch with soft cotton yarn by our women artisan community, packed ready to gift.
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl p-5 border-2 border-[#641623]/15 shadow-xs hover:-translate-y-1 hover:shadow-md transition-all duration-300 flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#DEEEF5] border border-[#641623]/15 flex items-center justify-center flex-shrink-0 text-[#811B2B]">
-              <Truck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-ui font-bold text-sm sm:text-base text-[#641623]">Planned Pan-India Delivery</h3>
-              <p className="text-xs text-[#2D2424]/70 mt-1 leading-relaxed">
-                Confirmed crafting lead times and tracked delivery across serviceable Indian pin codes, bulk or multi-address.
-              </p>
             </div>
           </div>
         </div>
