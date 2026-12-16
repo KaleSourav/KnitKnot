@@ -110,15 +110,15 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({ onEnterBou
             </div>
           </div>
 
-          {/* Right Column: Bespoke Knotsnco Bouquet Stall Showcase */}
+          {/* Right Column: Bespoke Knotsnco Bouquet Cart Showcase */}
           <div className="lg:col-span-7 flex flex-col items-center">
-            <picture className="block w-full max-w-[420px] sm:max-w-[540px] lg:max-w-[580px]">
-              <source srcSet="/stories/byob-bouquet-stall.webp" type="image/webp" />
+            <picture className="block w-full max-w-[360px] sm:max-w-[460px] lg:max-w-[520px]">
+              <source srcSet="/stories/byob-bouquet-cart.webp" type="image/webp" />
               <img
-                src="/stories/byob-bouquet-stall.png"
-                alt="Knotsnco Bouquet Bar stall displaying crochet bouquets, bag charms and potted blooms"
-                width={1254}
-                height={1254}
+                src="/stories/byob-bouquet-cart.png"
+                alt="Knotsnco bouquet cart displaying crochet bouquets, bag charms and potted blooms"
+                width={1086}
+                height={1448}
                 loading="eager"
                 decoding="async"
                 draggable={false}
