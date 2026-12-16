@@ -94,22 +94,39 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
           aria-label={`Add ${item.name} (${formatINR(item.price)}) to bouquet`}
           className="relative w-full flex flex-col items-center cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE23B] rounded-xl"
         >
-          {/* Tidy symmetrical 5-stem florist arrangement clipped cleanly at the bucket rim */}
+          {/* Tidy symmetrical 5-stem bouquet — every stem pivots about the single
+              bucket-mouth point and is seated base-down so the bunch reads as one
+              neat arrangement tucked into the bucket instead of splaying apart. */}
           <div className="relative h-[74px] w-[104px] sm:h-[82px] sm:w-[116px] lg:h-[94px] lg:w-[134px] xl:h-[106px] xl:w-[146px] overflow-hidden flex items-end justify-center transition-transform duration-200 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-active:scale-95">
-            <div className="absolute left-[2px] lg:left-[4px] -bottom-[8px] lg:-bottom-[10px] w-[48px] h-[64px] sm:w-[54px] sm:h-[72px] lg:w-[62px] lg:h-[82px] xl:w-[68px] xl:h-[90px] -rotate-[22deg] origin-bottom pointer-events-none">
-              <CrochetStemArt item={item} />
+            {/* Far-left stem */}
+            <div className="absolute inset-0 flex items-end justify-center origin-bottom -rotate-[24deg] z-[6] pointer-events-none">
+              <div className="w-[44px] h-[58px] sm:w-[50px] sm:h-[64px] lg:w-[56px] lg:h-[72px] xl:w-[62px] xl:h-[80px]">
+                <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+              </div>
             </div>
-            <div className="absolute right-[2px] lg:right-[4px] -bottom-[8px] lg:-bottom-[10px] w-[48px] h-[64px] sm:w-[54px] sm:h-[72px] lg:w-[62px] lg:h-[82px] xl:w-[68px] xl:h-[90px] rotate-[22deg] origin-bottom pointer-events-none">
-              <CrochetStemArt item={item} />
+            {/* Far-right stem */}
+            <div className="absolute inset-0 flex items-end justify-center origin-bottom rotate-[24deg] z-[6] pointer-events-none">
+              <div className="w-[44px] h-[58px] sm:w-[50px] sm:h-[64px] lg:w-[56px] lg:h-[72px] xl:w-[62px] xl:h-[80px]">
+                <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+              </div>
             </div>
-            <div className="absolute left-[16px] lg:left-[22px] -bottom-[5px] lg:-bottom-[6px] w-[54px] h-[72px] sm:w-[60px] sm:h-[80px] lg:w-[68px] lg:h-[90px] xl:w-[74px] xl:h-[98px] -rotate-[10deg] origin-bottom pointer-events-none">
-              <CrochetStemArt item={item} />
+            {/* Left stem */}
+            <div className="absolute inset-0 flex items-end justify-center origin-bottom -rotate-[12deg] z-[8] pointer-events-none">
+              <div className="w-[50px] h-[64px] sm:w-[56px] sm:h-[72px] lg:w-[62px] lg:h-[80px] xl:w-[70px] xl:h-[90px]">
+                <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+              </div>
             </div>
-            <div className="absolute right-[16px] lg:right-[22px] -bottom-[5px] lg:-bottom-[6px] w-[54px] h-[72px] sm:w-[60px] sm:h-[80px] lg:w-[68px] lg:h-[90px] xl:w-[74px] xl:h-[98px] rotate-[10deg] origin-bottom pointer-events-none">
-              <CrochetStemArt item={item} />
+            {/* Right stem */}
+            <div className="absolute inset-0 flex items-end justify-center origin-bottom rotate-[12deg] z-[8] pointer-events-none">
+              <div className="w-[50px] h-[64px] sm:w-[56px] sm:h-[72px] lg:w-[62px] lg:h-[80px] xl:w-[70px] xl:h-[90px]">
+                <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+              </div>
             </div>
-            <div className="relative z-10 -mb-[3px] lg:-mb-[4px] w-[60px] h-[76px] sm:w-[68px] sm:h-[86px] lg:w-[76px] lg:h-[96px] xl:w-[84px] xl:h-[106px] pointer-events-none">
-              <CrochetStemArt item={item} />
+            {/* Centre hero stem */}
+            <div className="absolute inset-0 flex items-end justify-center z-10 pointer-events-none">
+              <div className="w-[56px] h-[70px] sm:w-[64px] sm:h-[80px] lg:w-[72px] lg:h-[90px] xl:w-[80px] xl:h-[100px]">
+                <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+              </div>
             </div>
           </div>
 
@@ -169,15 +186,22 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
         aria-label={`Add ${item.name} (${formatINR(item.price)}) to bouquet`}
         className="relative w-full flex flex-col items-center pt-1 pb-0.5 cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811B2B] rounded-xl"
       >
+        {/* Tidy 3-stem cluster — stems pivot about the bucket mouth and seat base-down so they nest neatly in the crate */}
         <div className="relative h-[88px] w-[104px] flex items-end justify-center transition-transform duration-200 ease-out group-hover:-translate-y-1 group-active:scale-95">
-          <div className="absolute left-1 bottom-1 w-14 h-20 -rotate-14 opacity-90 pointer-events-none">
-            <CrochetStemArt item={item} />
+          <div className="absolute inset-0 flex items-end justify-center origin-bottom -rotate-[16deg] opacity-95 z-[8] pointer-events-none">
+            <div className="w-[56px] h-[72px]">
+              <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+            </div>
           </div>
-          <div className="absolute right-1 bottom-1 w-14 h-20 rotate-14 opacity-90 pointer-events-none">
-            <CrochetStemArt item={item} />
+          <div className="absolute inset-0 flex items-end justify-center origin-bottom rotate-[16deg] opacity-95 z-[8] pointer-events-none">
+            <div className="w-[56px] h-[72px]">
+              <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+            </div>
           </div>
-          <div className="relative z-10 w-[72px] h-[92px]">
-            <CrochetStemArt item={item} />
+          <div className="absolute inset-0 flex items-end justify-center z-10 pointer-events-none">
+            <div className="w-[68px] h-[88px]">
+              <CrochetStemArt item={item} className="w-full h-full object-bottom" />
+            </div>
           </div>
         </div>
 
