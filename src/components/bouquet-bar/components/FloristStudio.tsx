@@ -36,7 +36,6 @@ import {
   getFloristEncouragement,
   validateBouquetForCheckout,
 } from '../utils/bouquetLogic';
-import { STUDIO_ASSETS } from '../utils/studioSprites';
 import { BouquetCanvas } from './BouquetCanvas';
 import { BouquetSummary } from './BouquetSummary';
 import { PhotorealNoteCardArt, RibbonBowArt } from './BouquetWrapperArt';
@@ -673,7 +672,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
   );
 
   return (
-    <div className="bouquet-bar-scope min-h-screen flex flex-col bg-[#EE8EA6] overflow-x-clip">
+    <div className="bouquet-bar-scope min-h-screen flex flex-col bg-[#FBF2E4] overflow-x-clip">
       {/* Compact Studio Category, Section & Search Bar */}
       <FlowerCategoryFilter
         activeSection={activeSection}
@@ -702,28 +701,13 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
       />
 
       {/* =====================================================================
-          DESKTOP UNIFIED PHOTOREALISTIC BOUTIQUE STUDIO STAGE (lg+)
+          DESKTOP FLAT CREAM BOUQUET BAR STAGE (lg+)
          ===================================================================== */}
       <section
         aria-label="Knotsnco Virtual Florist Studio"
-        className="hidden lg:flex flex-1 items-center justify-center bg-[#F2C3CE] w-full"
+        className="hidden lg:flex flex-1 items-center justify-center bg-[#FBF2E4] w-full"
       >
-        <div className="relative w-[min(100%,1440px,calc((100vh-84px)*16/9))] aspect-[16/9] overflow-hidden shadow-[0_22px_58px_rgba(52,10,22,0.34)]">
-          {/* 1. Photorealistic Boutique Room Backdrop */}
-          <img
-            src={STUDIO_ASSETS.backdrop}
-            alt="Knotsnco crochet florist studio wall with wavy maroon checkerboard, pink display shelf, glossy butter-yellow Zellige ceramic tiles, and matte pink workbench"
-            draggable={false}
-            className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none contrast-[1.06] saturate-[1.1] brightness-[1.0]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 88% 82% at 50% 54%, rgba(255,248,236,0.06) 0%, rgba(44,6,16,0.04) 72%, rgba(36,4,14,0.12) 100%)',
-            }}
-          />
+        <div className="relative w-[min(100%,1440px,calc((100vh-84px)*16/9))] aspect-[16/9] overflow-hidden bg-[#FBF2E4]">
 
           {/* 2. Framed Wooden Oak Wall Sign Typography */}
           <OakWallSign sign={signCopy} />
@@ -859,46 +843,22 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
       </section>
 
       {/* =====================================================================
-          MOBILE PHOTOREALISTIC BOUTIQUE STUDIO STAGE (< lg)
-          EXACT SAME 3D room, oak wooden sign, wavy maroon checkerboard wall,
-          pink shelf with milk crates & pinned paper price tags, glossy
-          butter-yellow Zellige tiles, sunlit pink workbench, 3D Vintage Cash
-          Register, Cloud Standee & Satin Ribbons + smooth touch drag-and-drop!
+          MOBILE FLAT CREAM BOUQUET BAR STAGE (< lg)
+          Oak wooden sign board, flower shelf with milk crates & pinned paper
+          price tags, live bouquet canvas, 3D Vintage Cash Register, Cloud
+          Standee & Satin Ribbons + smooth touch drag-and-drop!
          ===================================================================== */}
       <section
         aria-label="Mobile Knotsnco Virtual Florist Studio"
-        className="lg:hidden flex flex-col flex-1 w-full bg-[#ED8BA3]"
+        className="lg:hidden flex flex-col flex-1 w-full bg-[#FBF2E4]"
       >
-        {/* Upper Photorealistic Studio Room (Wavy Maroon Checkerboard + Oak Sign + Pink Shelf + Glossy Butter-Yellow Zellige Tiles + Pink Counter Horizon + Live Bouquet) */}
+        {/* Upper Studio Area (Oak Sign Board + Flower Shelf + Live Bouquet) */}
         <div className="relative w-full h-[468px] sm:h-[540px] overflow-hidden shrink-0">
-          {/* Centered 16:9 Photorealistic Room Backdrop + Pixel-Locked Oak Frame Typography */}
+          {/* Centered Oak Frame Typography Board */}
           <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 aspect-[16/9] h-full pointer-events-none select-none">
-            <img
-              src={STUDIO_ASSETS.backdrop}
-              alt="Knotsnco crochet florist studio wall with wavy maroon checkerboard, pink display shelf, glossy butter-yellow Zellige ceramic tiles, and matte pink workbench"
-              draggable={false}
-              className="w-full h-full object-fill contrast-[1.06] saturate-[1.1]"
-            />
-
             {/* Framed Wooden Oak Wall Sign Typography — Pixel-Locked Inside the Real Oak Frame */}
             <OakWallSign sign={signCopy} compact />
           </div>
-
-          {/* Subtle Warm Edge Vignette Matching Desktop Depth */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 92% 84% at 50% 48%, rgba(255,248,236,0.04) 0%, rgba(44,6,16,0.04) 72%, rgba(36,4,14,0.12) 100%)',
-            }}
-          />
-
-          {/* Seamless Bottom Gradient Blend into the Sunlit Pink Counter Extension (eliminates side daylight triangle seam) */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent via-[#EE8DA5]/72 to-[#EE8DA5] pointer-events-none z-10"
-          />
 
           {/* Top-Right Floating "View All" Boutique Pill */}
           <div className="absolute top-2 right-2 z-30">
@@ -977,15 +937,8 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           </div>
         </div>
 
-        {/* Seamless Sunlit Rose-Pink Countertop Extension: Left = 3D Vintage Cash Register · Right = Wavy Cloud Standee & Satin Ribbons/Wraps/Notes */}
-        <div
-          className="relative z-20 flex-1 px-2.5 sm:px-5 pt-0.5 pb-3"
-          style={{
-            background:
-              'linear-gradient(180deg, #EE8DA5 0%, #EA829C 58%, #E1728F 100%)',
-            boxShadow: 'inset 0 -14px 26px rgba(105, 14, 38, 0.18)',
-          }}
-        >
+        {/* Mobile Counter Station: Left = 3D Vintage Cash Register · Right = Wavy Cloud Standee & Satin Ribbons/Wraps/Notes */}
+        <div className="relative z-20 flex-1 px-2.5 sm:px-5 pt-0.5 pb-3 bg-[#FBF2E4]">
           <div className="max-w-xl mx-auto grid grid-cols-12 gap-2 sm:gap-4 items-end">
             {/* LEFT COUNTER STATION: Photorealistic 3D Vintage Cash Register */}
             <div className="col-span-5 flex flex-col items-center">
