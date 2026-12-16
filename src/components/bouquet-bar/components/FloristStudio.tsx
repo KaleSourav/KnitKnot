@@ -288,65 +288,114 @@ const DoodleYarn: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
   </svg>
 );
 
-const StudioDecor: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
+const StudioDecor: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+  const stripeW = compact ? 46 : 92;
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 pointer-events-none overflow-hidden select-none"
+    >
+      {/* Soft pastel vertical stripes (kept light so content still leads) */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `repeating-linear-gradient(90deg, rgba(214,231,245,0.42) 0px, rgba(214,231,245,0.42) ${stripeW}px, rgba(255,246,206,0.42) ${stripeW}px, rgba(255,246,206,0.42) ${
+            stripeW * 2
+          }px)`,
+          maskImage:
+            'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, #000 26%, #000 68%, rgba(0,0,0,0.5) 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, #000 26%, #000 68%, rgba(0,0,0,0.5) 100%)',
+        }}
+      />
+
+      {/* Warm layered colour wash */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 58% 46% at 13% 10%, rgba(242,195,206,0.26) 0%, rgba(242,195,206,0) 62%),' +
+            'radial-gradient(ellipse 50% 40% at 89% 15%, rgba(255,226,59,0.16) 0%, rgba(255,226,59,0) 60%),' +
+            'radial-gradient(ellipse 68% 48% at 52% 112%, rgba(238,141,165,0.2) 0%, rgba(238,141,165,0) 64%)',
+        }}
+      />
+
+      {/* Counter-floor grounding shade so the stations below don't float */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-[26%]"
+        style={{
+          background:
+            'linear-gradient(to top, rgba(74,42,16,0.12) 0%, rgba(74,42,16,0) 100%)',
+        }}
+      />
+
+      {compact ? (
+        <>
+          <DoodleSparkle className="absolute left-[7%] top-[5%] w-[18px] text-[#C61E3B] opacity-40" />
+          <DoodleSparkle className="absolute right-[11%] top-[4%] w-[13px] text-[#811B2B] opacity-30" />
+          <DoodleSprig className="absolute right-[2.5%] top-[10%] w-[44px] h-auto -rotate-[8deg] text-[#811B2B] opacity-[0.18]" />
+          <DoodleBloom className="absolute left-[5%] bottom-[23%] w-[38px] h-auto -rotate-[6deg] text-[#811B2B] opacity-[0.18]" />
+          <DoodleYarn className="absolute right-[6%] bottom-[25%] w-[40px] h-auto rotate-[8deg] text-[#641623] opacity-[0.16]" />
+        </>
+      ) : (
+        <>
+          <DoodleSprig className="absolute left-[2.6%] top-[9.5%] w-[clamp(46px,4.6vw,72px)] h-auto -rotate-[14deg] text-[#811B2B] opacity-[0.22]" />
+          <DoodleSparkle className="absolute left-[9.6%] top-[6.2%] w-[clamp(14px,1.35vw,22px)] text-[#C61E3B] opacity-40" />
+          <DoodleSparkle className="absolute left-[6.4%] top-[24%] w-[clamp(10px,0.95vw,15px)] text-[#EE8DA5] opacity-60" />
+
+          <DoodleBow className="absolute right-[4.2%] top-[10.5%] w-[clamp(52px,5.4vw,84px)] h-auto rotate-[6deg] text-[#C61E3B] opacity-35" />
+          <DoodleSparkle className="absolute right-[13%] top-[7.2%] w-[clamp(13px,1.2vw,19px)] text-[#811B2B] opacity-30" />
+
+          <DoodleYarn className="absolute left-[1.3%] top-[43%] w-[clamp(40px,4vw,64px)] h-auto -rotate-[8deg] text-[#641623] opacity-[0.18]" />
+          <DoodleBloom className="absolute right-[1.4%] top-[41%] w-[clamp(36px,3.6vw,58px)] h-auto rotate-[10deg] text-[#811B2B] opacity-[0.2]" />
+
+          <DoodleSparkle className="absolute left-[24%] bottom-[12%] w-[clamp(16px,1.5vw,24px)] text-[#C61E3B] opacity-40" />
+          <DoodleSprig className="absolute left-[1%] bottom-[8%] w-[clamp(38px,3.6vw,58px)] h-auto rotate-[190deg] text-[#811B2B] opacity-[0.16]" />
+        </>
+      )}
+    </div>
+  );
+};
+
+/* ---------------------------------------------------------------------------
+   DisplayTable — the polished stained-oak counter the flower crates rest on.
+   Layered CSS gradients build a 3D plank (lit top lip, woodgrain fascia and a
+   soft floor shadow) so the crates read as sitting on a real shelf.
+   --------------------------------------------------------------------------- */
+const DisplayTable: React.FC<{ className?: string; compact?: boolean }> = ({
+  className = '',
+  compact = false,
+}) => (
   <div
     aria-hidden="true"
-    className="absolute inset-0 pointer-events-none overflow-hidden select-none"
+    className={`absolute inset-x-0 z-0 pointer-events-none ${className}`}
   >
-    {/* Warm layered colour wash */}
+    {/* Lit top lip of the plank */}
     <div
-      className="absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(ellipse 58% 46% at 13% 10%, rgba(242,195,206,0.42) 0%, rgba(242,195,206,0) 62%),' +
-          'radial-gradient(ellipse 50% 40% at 89% 15%, rgba(255,226,59,0.24) 0%, rgba(255,226,59,0) 60%),' +
-          'radial-gradient(ellipse 68% 48% at 52% 112%, rgba(238,141,165,0.28) 0%, rgba(238,141,165,0) 64%)',
-      }}
-    />
-
-    {/* Fine dot grid that blooms at the edges and fades through the centre */}
-    <div
-      className="absolute inset-0"
-      style={{
-        backgroundImage: 'radial-gradient(rgba(129,27,43,0.18) 1px, transparent 1.5px)',
-        backgroundSize: compact ? '20px 20px' : '28px 28px',
-        opacity: 0.55,
-        maskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, transparent 34%, #000 84%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, transparent 34%, #000 84%)',
-      }}
-    />
-
-    {/* Stitched dashed frame */}
-    <div
-      className={`absolute rounded-[20px] border border-dashed border-[#811B2B]/14 ${
-        compact ? 'inset-2.5' : 'inset-[2%]'
+      className={`relative rounded-[5px] bg-gradient-to-b from-[#FFF9EC] via-[#F3E2C4] to-[#E1C79B] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(150,110,60,0.30),0_2px_4px_rgba(120,84,42,0.24)] ${
+        compact ? 'h-[9px]' : 'h-[11px]'
       }`}
     />
 
-    {compact ? (
-      <>
-        <DoodleSparkle className="absolute left-[7%] top-[5%] w-[18px] text-[#C61E3B] opacity-40" />
-        <DoodleSparkle className="absolute right-[11%] top-[4%] w-[13px] text-[#811B2B] opacity-30" />
-        <DoodleSprig className="absolute right-[2.5%] top-[10%] w-[44px] h-auto -rotate-[8deg] text-[#811B2B] opacity-[0.18]" />
-        <DoodleBloom className="absolute left-[5%] bottom-[23%] w-[38px] h-auto -rotate-[6deg] text-[#811B2B] opacity-[0.18]" />
-        <DoodleYarn className="absolute right-[6%] bottom-[25%] w-[40px] h-auto rotate-[8deg] text-[#641623] opacity-[0.16]" />
-      </>
-    ) : (
-      <>
-        <DoodleSprig className="absolute left-[2.6%] top-[9.5%] w-[clamp(46px,4.6vw,72px)] h-auto -rotate-[14deg] text-[#811B2B] opacity-[0.22]" />
-        <DoodleSparkle className="absolute left-[9.6%] top-[6.2%] w-[clamp(14px,1.35vw,22px)] text-[#C61E3B] opacity-40" />
-        <DoodleSparkle className="absolute left-[6.4%] top-[24%] w-[clamp(10px,0.95vw,15px)] text-[#EE8DA5] opacity-60" />
+    {/* Front fascia with stained-oak woodgrain + maroon stitch inlay */}
+    <div
+      className={`relative overflow-hidden rounded-b-[10px] bg-gradient-to-b from-[#E8D0A8] via-[#D7BA8B] to-[#BF9D6C] shadow-[inset_0_1px_0_rgba(255,246,224,0.55),0_22px_30px_-14px_rgba(74,42,16,0.5)] ${
+        compact ? 'h-[28px]' : 'h-[38px]'
+      }`}
+    >
+      <div
+        className="absolute inset-0 opacity-60"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(90deg, rgba(120,84,42,0.16) 0px, rgba(120,84,42,0.16) 1.5px, rgba(120,84,42,0) 1.5px, rgba(120,84,42,0) 15px)',
+        }}
+      />
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-[#811B2B]/22" />
+      <div className="absolute inset-x-0 bottom-0 h-[7px] bg-gradient-to-t from-[rgba(74,42,16,0.3)] to-transparent" />
+    </div>
 
-        <DoodleBow className="absolute right-[4.2%] top-[10.5%] w-[clamp(52px,5.4vw,84px)] h-auto rotate-[6deg] text-[#C61E3B] opacity-35" />
-        <DoodleSparkle className="absolute right-[13%] top-[7.2%] w-[clamp(13px,1.2vw,19px)] text-[#811B2B] opacity-30" />
-
-        <DoodleYarn className="absolute left-[1.3%] top-[43%] w-[clamp(40px,4vw,64px)] h-auto -rotate-[8deg] text-[#641623] opacity-[0.18]" />
-        <DoodleBloom className="absolute right-[1.4%] top-[41%] w-[clamp(36px,3.6vw,58px)] h-auto rotate-[10deg] text-[#811B2B] opacity-[0.2]" />
-
-        <DoodleSparkle className="absolute left-[24%] bottom-[12%] w-[clamp(16px,1.5vw,24px)] text-[#C61E3B] opacity-40" />
-        <DoodleSprig className="absolute left-[1%] bottom-[8%] w-[clamp(38px,3.6vw,58px)] h-auto rotate-[190deg] text-[#811B2B] opacity-[0.16]" />
-      </>
-    )}
+    {/* Soft contact shadow cast on the floor beneath the plank */}
+    <div className="-mt-[3px] mx-auto h-[18px] w-[97%] rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(74,42,16,0.3)_0%,rgba(74,42,16,0)_72%)] blur-[2px]" />
   </div>
 );
 
@@ -849,9 +898,9 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
          ===================================================================== */}
       <section
         aria-label="Knotsnco Virtual Florist Studio"
-        className="hidden lg:flex flex-1 items-center justify-center bg-[#FBF2E4] w-full"
+        className="hidden lg:block relative flex-1 bg-[#FBF2E4] w-full min-h-0"
       >
-        <div className="relative w-[min(100%,1440px,calc((100vh-84px)*16/9))] aspect-[16/9] overflow-hidden bg-[#FBF2E4]">
+        <div className="absolute inset-0 overflow-hidden bg-[#FBF2E4]">
           {/* 1. Hand-built studio decorations (gradients + SVG doodles, no photos) */}
           <StudioDecor />
 
@@ -870,11 +919,14 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             </button>
           </div>
 
-          {/* 4. Flower Crates Row Seated Squarely on Center of Backdrop's Bubblegum-Pink Shelf Ledge */}
+          {/* 4. Flower Crates Row Spanning the Full Screen Width on a Display Table */}
           <div
             aria-label="Florist flower display shelf"
-            className="absolute left-[11.2%] right-[10.8%] top-[34.6%] xl:top-[35.2%] z-20"
+            className="absolute inset-x-0 top-[34.6%] xl:top-[35.2%] z-20"
           >
+            {/* Attractive display table the flower crates rest on */}
+            <DisplayTable className="top-[136px] xl:top-[150px]" />
+
             {filteredShelfItems.length === 0 ? (
               <div className="mx-auto max-w-sm bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-5 py-4 text-center shadow-lg mt-8">
                 <p className="font-script font-bold text-sm text-[#811B2B]">
@@ -890,7 +942,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                   type="button"
                   onClick={() => scrollShelfTrack(desktopShelfRef, 'left')}
                   aria-label="Scroll shelf left"
-                  className="absolute -left-5 top-[34%] z-30 w-9 h-9 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_6px_14px_rgba(30,12,16,0.28)] cursor-pointer transition-transform hover:scale-105"
+                  className="absolute left-2 top-[34%] z-30 w-9 h-9 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_6px_14px_rgba(30,12,16,0.28)] cursor-pointer transition-transform hover:scale-105"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -898,7 +950,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                 <div
                   ref={desktopShelfRef}
                   data-testid="flower-shelf-track"
-                  className="w-full flex items-start gap-3 xl:gap-4 overflow-x-auto no-scrollbar px-5 pb-3 pt-1"
+                  className="w-full flex items-start gap-3 xl:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-3 lg:px-4 pb-3 pt-1"
                 >
                   {filteredShelfItems.map((item, idx) => (
                     <FlowerProductCard
@@ -921,7 +973,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                   type="button"
                   onClick={() => scrollShelfTrack(desktopShelfRef, 'right')}
                   aria-label="Scroll shelf right"
-                  className="absolute -right-5 top-[34%] z-30 w-9 h-9 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_6px_14px_rgba(30,12,16,0.28)] cursor-pointer transition-transform hover:scale-105"
+                  className="absolute right-2 top-[34%] z-30 w-9 h-9 rounded-full bg-[#FFFEF8]/95 hover:bg-[#FFE23B] border border-[#811B2B]/25 text-[#811B2B] flex items-center justify-center shadow-[0_6px_14px_rgba(30,12,16,0.28)] cursor-pointer transition-transform hover:scale-105"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -1021,11 +1073,14 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             </button>
           </div>
 
-          {/* Flower Crates Seated Squarely on the Bubblegum-Pink Display Shelf Above the Glossy Butter-Yellow Zellige Tiles */}
+          {/* Flower Crates Spanning the Full Width on a Display Table */}
           <div
             aria-label="Florist flower display shelf"
             className="absolute inset-x-0 top-[28.8%] sm:top-[31.2%] z-20"
           >
+            {/* Attractive display table the flower crates rest on */}
+            <DisplayTable compact className="top-[108px] sm:top-[120px]" />
+
             {filteredShelfItems.length === 0 ? (
               <div className="mx-4 bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-4 py-3 text-center shadow-lg mt-4">
                 <p className="font-script font-bold text-xs text-[#811B2B]">
@@ -1049,7 +1104,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                 <div
                   ref={mobileShelfRef}
                   data-testid="mobile-flower-shelf-track"
-                  className="w-full flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar px-8 pb-2 pt-1"
+                  className="w-full flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-5 pb-2 pt-1"
                 >
                   {filteredShelfItems.map((item, idx) => (
                     <FlowerProductCard
