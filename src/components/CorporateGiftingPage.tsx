@@ -323,8 +323,8 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
       {/* =========================================================================
           2. B2B & BULK GIFTING HERO BANNER
           ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-8 sm:pb-12">
-        <div className="relative overflow-hidden rounded-[26px] sm:rounded-[34px] border-[2.5px] border-[#641623] bg-[#FFF8E6] shadow-[0_14px_38px_rgba(100,22,35,0.14)]">
+      <div className="w-full pb-8 sm:pb-12">
+        <div className="relative w-full overflow-hidden bg-[#FFF8E6]">
           {/* Desktop / Tablet Banner (headline is part of the artwork) */}
           <div className="hidden md:block relative">
             <img
