@@ -2,7 +2,7 @@ import React from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { CatalogItem } from '../types/bouquet';
 import { formatINR } from '../utils/bouquetLogic';
-import { MiniFloristCrateArt } from './BouquetWrapperArt';
+import { MiniWovenBasketArt } from './BouquetWrapperArt';
 import { CrochetStemArt } from './CrochetStemArt';
 
 interface FlowerProductCardProps {
@@ -130,9 +130,9 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
             </div>
           </div>
 
-          {/* Pop-Coloured Slatted Plastic Milk Crate + Galvanized Silver Zinc Bucket Seated on Pink Shelf */}
+          {/* Hand-woven willow florist basket holding the crochet bunch */}
           <div className="relative z-20 -mt-[20px] sm:-mt-[22px] lg:-mt-[26px] xl:-mt-[30px] w-[76px] h-[50px] sm:w-[84px] sm:h-[56px] lg:w-[96px] lg:h-[64px] xl:w-[106px] xl:h-[70px] flex items-end justify-center pointer-events-none">
-            <MiniFloristCrateArt
+            <MiniWovenBasketArt
               color={item.crateColor}
               tiltIndex={tiltIndex}
               className="w-full h-full"
@@ -206,7 +206,7 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
         </div>
 
         <div className="relative z-10 -mt-6 w-[84px] h-[46px]">
-          <MiniFloristCrateArt color={item.crateColor} className="w-full h-full" />
+          <MiniWovenBasketArt color={item.crateColor} className="w-full h-full" />
         </div>
       </button>
 

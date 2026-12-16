@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { NOTE_STYLE_MAP } from '../data/catalog';
 import type {
   BouquetNote,
@@ -424,71 +424,123 @@ export const RibbonBowArt: React.FC<RibbonBowArtProps> = ({
   );
 };
 
-// Richer, deeper pop-boutique slatted plastic milk crate colours
-const VIBRANT_CRATE_MAP: Record<string, string | null> = {
-  '#F8D9D8': null, // Native Electric Hot Magenta-Pink
-  '#FFF5CC': '#EFE2C2', // Rich Warm Artisan Ivory crate
-  '#D9EEF5': '#EB3B08', // Rich Vivid Tangerine-Vermilion crate
-  '#F5D76E': '#F5B800', // Deep Golden Sunburst crate
-  '#C5E7D4': null, // Native Electric Hot Pink crate
+// Warm artisanal willow tones for the slim twisted twine band on each basket
+const BASKET_TWINE_MAP: Record<string, string> = {
+  '#F8D9D8': '#E08CA0',
+  '#FFF5CC': '#E7B93F',
+  '#D9EEF5': '#6FB4D6',
+  '#F5D76E': '#E0A22E',
+  '#C5E7D4': '#7FBE97',
 };
 
 /**
- * Photorealistic vibrant pop-coloured slatted plastic florist milk crate
- * holding a gleaming brushed silver galvanized zinc florist bucket inside,
- * enhanced with crisp metal-rib micro-sharpening and rich deep plastic saturation.
+ * Hand-woven willow florist basket — a warm, artisanal rattan vessel with a
+ * braided rolled rim and a slim coloured twine band. Drawn entirely in SVG so
+ * it stays crisp at any size and needs no photo asset.
  */
-export const MiniFloristCrateArt: React.FC<{
+export const MiniWovenBasketArt: React.FC<{
   color: string;
   tiltIndex?: number;
   className?: string;
-}> = ({ color, tiltIndex, className = 'w-[98px] h-[64px]' }) => {
-  const resolvedCrateHex = useMemo(() => {
-    if (typeof tiltIndex === 'number') {
-      const cycle: (string | null)[] = [null, '#EB3B08', '#EFE2C2', null, '#EB3B08', '#EFE2C2'];
-      return cycle[tiltIndex % cycle.length];
-    }
-    return VIBRANT_CRATE_MAP[color.toUpperCase()] ?? null;
-  }, [color, tiltIndex]);
+}> = ({ color, className = 'w-[98px] h-[64px]' }) => {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const accent = BASKET_TWINE_MAP[color.toUpperCase()] ?? '#E0A22E';
 
-  const opts = useMemo<SpriteProcessOptions>(
-    () => ({
-      quadrant: 'br',
-      maxSize: 380,
-      removeInteriorWhite: true,
-      removeInteriorWhiteMinY: 0.52,
-      preserveSilverBucket: true,
-      recolorHex: resolvedCrateHex ?? undefined,
-      baseMidL: 0.54,
-      contrastScale: resolvedCrateHex === '#EFE2C2' ? 0.62 : 1.06,
-      vibrancyBoost: 1.2,
-      richnessShift: -0.04,
-      shadowDeepen: 0.22,
-      highlightLift: 0.14,
-      detailSharpen: 0.42,
-    }),
-    [resolvedCrateHex]
-  );
-
-  const spriteUrl = useStudioSprite(STUDIO_ASSETS.shinyPropsSheet, opts);
-
-  if (spriteUrl) {
-    return (
-      <img
-        src={spriteUrl}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_9px_12px_rgba(28,8,14,0.44)]`}
-      />
-    );
-  }
+  // Tapered woven body silhouette + the stacked horizontal wicker coils
+  const bodyPath =
+    'M15 31 L117 31 L109.5 79 Q108.8 83 104.5 83 L25.5 83 Q21.2 83 20.5 79 Z';
+  const coils = [31, 38.5, 46, 53.5, 61, 68.5, 76];
 
   return (
-    <div
-      className={`${className} rounded-md border border-[#3B1820]/25 shadow-md`}
-      style={{ backgroundColor: resolvedCrateHex ?? '#E51672' }}
-    />
+    <svg
+      viewBox="0 0 132 88"
+      className={`${className} select-none pointer-events-none drop-shadow-[0_10px_13px_rgba(30,14,6,0.4)]`}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`basket-body-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E7BB74" />
+          <stop offset="50%" stopColor="#C48C46" />
+          <stop offset="100%" stopColor="#8B5A24" />
+        </linearGradient>
+        <linearGradient id={`basket-coil-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F2D190" />
+          <stop offset="52%" stopColor="#C9903F" />
+          <stop offset="100%" stopColor="#96601F" />
+        </linearGradient>
+        {/* Soft cylindrical volume: lit left flank, shaded right flank */}
+        <linearGradient id={`basket-vol-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#FFF4DE" stopOpacity="0.32" />
+          <stop offset="38%" stopColor="#FFF4DE" stopOpacity="0" />
+          <stop offset="100%" stopColor="#3C200A" stopOpacity="0.3" />
+        </linearGradient>
+        <linearGradient id={`basket-rim-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F6D89C" />
+          <stop offset="50%" stopColor="#CE9550" />
+          <stop offset="100%" stopColor="#7E4E1F" />
+        </linearGradient>
+        <clipPath id={`basket-clip-${uid}`}>
+          <path d={bodyPath} />
+        </clipPath>
+      </defs>
+
+      {/* Stacked woven coils */}
+      <g clipPath={`url(#basket-clip-${uid})`}>
+        <rect x="-6" y="0" width="144" height="88" fill={`url(#basket-body-${uid})`} />
+        {coils.map((y, i) => (
+          <g key={`coil-${i}`}>
+            <rect x="-6" y={y} width="144" height="8.4" rx="4.2" fill={`url(#basket-coil-${uid})`} />
+            <rect x="-6" y={y + 0.9} width="144" height="2.2" rx="1.1" fill="#FFF0D2" opacity="0.38" />
+            <rect x="-6" y={y + 7.4} width="144" height="1.5" fill="#6B3D15" opacity="0.32" />
+          </g>
+        ))}
+        <rect x="-6" y="0" width="144" height="88" fill={`url(#basket-vol-${uid})`} />
+        <rect x="0" y="70" width="132" height="18" fill="#5A3313" opacity="0.18" />
+      </g>
+
+      {/* Slim coloured twisted twine band */}
+      <path d="M18 44 Q66 49.5 114 44" fill="none" stroke={accent} strokeWidth="3.4" strokeLinecap="round" opacity="0.9" />
+      <path
+        d="M18 44 Q66 49.5 114 44"
+        fill="none"
+        stroke="#FFFDF6"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        opacity="0.42"
+        strokeDasharray="3 4"
+      />
+
+      {/* Little tied twine bow on the band */}
+      <g>
+        <path d="M66 46.8 Q54 38.6 50.6 46.8 Q54 55 66 46.8 Z" fill={accent} />
+        <path d="M66 46.8 Q78 38.6 81.4 46.8 Q78 55 66 46.8 Z" fill={accent} />
+        <path d="M66 46.8 Q54 38.6 50.6 46.8" fill="none" stroke="#7E4E1F" strokeOpacity="0.32" strokeWidth="0.9" />
+        <path d="M66 46.8 Q78 38.6 81.4 46.8" fill="none" stroke="#7E4E1F" strokeOpacity="0.32" strokeWidth="0.9" />
+        <circle cx="66" cy="46.8" r="2.8" fill={accent} stroke="#7E4E1F" strokeOpacity="0.45" strokeWidth="0.8" />
+      </g>
+
+      {/* Inner rim shade so the stems read as sitting down inside the basket */}
+      <path d="M20 32 Q66 39.5 112 32 L112 37 Q66 44.5 20 37 Z" fill="#43260F" opacity="0.26" />
+
+      {/* Braided rolled rim */}
+      <rect x="8" y="20" width="116" height="12" rx="6" fill={`url(#basket-rim-${uid})`} />
+      <path
+        d="M13 26 Q19 21 25 26 T37 26 T49 26 T61 26 T73 26 T85 26 T97 26 T109 26 T119 26"
+        fill="none"
+        stroke="#FBE3B4"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.75"
+      />
+      <path
+        d="M13 26 Q19 31 25 26 T37 26 T49 26 T61 26 T73 26 T85 26 T97 26 T109 26 T119 26"
+        fill="none"
+        stroke="#7E4E1F"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.5"
+      />
+    </svg>
   );
 };
 

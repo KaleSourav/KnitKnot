@@ -28,14 +28,16 @@ export function resolveCrochetSprite(
 
   // Shared tactile handmade milk-cotton crochet yarn macro grading
   // Crisp stitch unsharp-mask + sculptural loop crevices + warm hand-dyed vibrancy
+  // Matte yarn finish (low sheen) so every crochet stitch stays legible and reads
+  // as real hand-crocheted cotton rather than glossy fabric.
   const crochetMacro: SpriteProcessOptions = {
-    maxSize: 520,
+    maxSize: 620,
     strictWhiteBg: true,
-    detailSharpen: 0.42,
-    shadowDeepen: 0.22,
-    highlightLift: 0.12,
-    vibrancyBoost: 1.18,
-    richnessShift: -0.02,
+    detailSharpen: 0.82,
+    shadowDeepen: 0.42,
+    highlightLift: 0.03,
+    vibrancyBoost: 1.22,
+    richnessShift: -0.035,
   };
 
   // Amigurumi companions & topper sticks grading
