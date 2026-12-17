@@ -47,7 +47,7 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
       >
         <span className="w-full h-full overflow-hidden">
           <CrochetStemArt item={item} className="drop-shadow-sm origin-top"
-            scale={compact || item.section === 'flowers' ? 1 : Math.min(1.48, 344 / item.headWidth)} />
+            scale={compact || item.section === 'flowers' ? 1 : Math.min(1.48, (item.fringe ? 402 : 344) / item.headWidth)} />
         </span>
         {!compact && (
           <span className="absolute bottom-0 w-[76px] h-[46px] lg:w-[94px] lg:h-[57px] pointer-events-none">

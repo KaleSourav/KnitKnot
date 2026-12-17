@@ -119,24 +119,24 @@ export const FILLER_DESIGNS: FlowerDesign[] = [
     ['evil-eye', 214, 114, 'Standard', '#2b4c7e'],
   ], 0.7, 200),
   design('Normal Leaf', FILLERS, [
-    ['normal-leaf', 328, 165, 'Standard', '#8c9564', ['flowers-regular-leaf', '44296318058559']],
+    ['normal-leaf', 423, 206, 'Standard', '#8c9564', ['flowers-regular-leaf', '44296318058559']],
   ], 0.95, 200, true),
   design('Round Leaf', FILLERS, [
-    ['round-leaf', 365, 184, 'Standard', '#93a575', ['flowers-round-leaf', '44296318091327']],
+    ['round-leaf', 446, 214, 'Standard', '#93a575', ['flowers-round-leaf', '44296318091327']],
   ], 1, 200, true),
   design('Sage Leaf', FILLERS, [
-    ['sage-leaf', 392, 196, 'Standard', '#96a580', ['flowers-sage-leaf', '44296318124095']],
+    ['sage-leaf', 480, 229, 'Standard', '#96a580', ['flowers-sage-leaf', '44296318124095']],
   ], 0.95, 200, true),
   design('Baby Breath', FILLERS, [
-    ['baby-breath-white', 317, 161, 'White', '#ffffff', [breath, '44296318189631', 'Off White']],
-    ['baby-breath-pink', 271, 131, 'Pink', '#ff9ab5', [breath, '44933492736063', 'Pink']],
-    ['baby-breath-shaded-blue', 338, 159, 'Shaded Blue', '#559cd7'],
-  ], 0.82, 250),
+    ['baby-breath-white', 358, 175, 'White', '#ffffff', [breath, '44296318189631', 'Off White']],
+    ['baby-breath-pink', 356, 175, 'Pink', '#ff9ab5', [breath, '44933492736063', 'Pink']],
+    ['baby-breath-shaded-blue', 382, 176, 'Shaded Blue', '#559cd7'],
+  ], 0.94, 250),
   design('Dancing Lady', FILLERS, [
-    ['dancing-lady-white', 390, 195, 'White', '#ffffff'],
-    ['dancing-lady-butter-yellow', 370, 182, 'Butter Yellow', '#ffe28a'],
-    ['dancing-lady-pink', 355, 178, 'Pink', '#ffa4bb'],
-  ], 1, 250),
+    ['dancing-lady-white', 490, 240, 'White', '#ffffff'],
+    ['dancing-lady-butter-yellow', 505, 245, 'Butter Yellow', '#ffe28a'],
+    ['dancing-lady-pink', 490, 234, 'Pink', '#ffa4bb'],
+  ], 1.24, 250, true),
   design('Lavender Heart Stick', FILLERS, [
     ['lavender-heart-pink', 393, 180, 'Pink', '#f88eb7', [heart, '44296318681151', 'Pink']],
     ['lavender-heart-red', 392, 183, 'Red', '#d21937', [heart, '44933493227583', 'Red']],

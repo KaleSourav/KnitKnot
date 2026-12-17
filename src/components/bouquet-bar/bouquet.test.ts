@@ -45,7 +45,7 @@ describe('Bouquet Bar catalogue', () => {
     });
     expect(new Set(hashes).size).toBe(45);
     // Update after visual review of any replacement crochet photography.
-    expect(createHash('sha256').update(hashes.join()).digest('hex')).toBe('24acb75c86bd8547c04cfca2b020aa0a27c3acc6a05d7068e45995d6ec05e439');
+    expect(createHash('sha256').update(hashes.join()).digest('hex')).toBe('7245420f8e573e67249aa0b0c6b1a7a333efa03ab8083e3fd22432feeecdcada');
     for (const { id } of [...WRAPPING_OPTIONS, ...RIBBON_OPTIONS]) {
       expect(readFileSync('public/bouquet-trims/' + id + '.webp').includes(Buffer.from('ALPH'))).toBe(true);
     }
