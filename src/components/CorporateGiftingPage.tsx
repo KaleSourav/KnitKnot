@@ -23,6 +23,8 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { StitchAsteriskIcon } from './ArtisanIcons';
+import { submitB2BInquiry } from '../lib/customOrdersApi';
+import { KNOTSNCO_EMAIL, KNOTSNCO_WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../../shared/contact';
 
 interface CorporateGiftingPageProps {
   onNavigateHome: () => void;
@@ -218,52 +220,25 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
     setErrorMessage('');
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/knotsnco101@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `New B2B & Bulk Gifting Quote: ${formData.company} (${formData.name})`,
-          _template: 'table',
-          _captcha: 'false',
-          'Client Name': formData.name,
-          'Work Email': formData.email,
-          'Phone / WhatsApp': formData.phone || 'Not provided',
-          'Company / Brand': formData.company,
-          'Occasion / Type': formData.occasion,
-          'Approx. Quantity': formData.quantity || 'Flexible',
-          'Gifting Requirements': formData.details || 'General inquiry',
-          'Submitted At': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-          Source: 'Knotsnco Corporate Gifting Page',
-        }),
+      await submitB2BInquiry({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        company: formData.company,
+        occasion: formData.occasion,
+        quantity: formData.quantity,
+        details: formData.details,
+        source: 'Knotsnco Corporate Gifting Page',
       });
-
-      const result = await response.json();
-
-      if (response.ok && (result.success === 'true' || result.success === true)) {
-        setStatus('success');
-      } else {
-        try {
-          const existing = JSON.parse(localStorage.getItem('b2b_quote_requests') || '[]');
-          existing.push({ ...formData, timestamp: new Date().toISOString() });
-          localStorage.setItem('b2b_quote_requests', JSON.stringify(existing));
-        } catch {
-          // ignore
-        }
-        setStatus('success');
-      }
+      setStatus('success');
     } catch (err: unknown) {
       console.error('B2B Quote submission error:', err);
-      try {
-        const existing = JSON.parse(localStorage.getItem('b2b_quote_requests') || '[]');
-        existing.push({ ...formData, timestamp: new Date().toISOString() });
-        localStorage.setItem('b2b_quote_requests', JSON.stringify(existing));
-      } catch {
-        // ignore
-      }
-      setStatus('success');
+      setStatus('error');
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : `Could not deliver quote email to ${KNOTSNCO_EMAIL}. Please reach us directly on WhatsApp (${KNOTSNCO_WHATSAPP_DISPLAY}).`
+      );
     }
   };
 
@@ -779,11 +754,24 @@ export const CorporateGiftingPage: React.FC<CorporateGiftingPageProps> = ({
                 </button>
 
                 {/* Footnote Assurance */}
-                <div className="text-center pt-2">
+                <div className="text-center pt-2 space-y-2.5">
                   <span className="text-[11px] font-semibold text-[#641623]/60 flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#811B2B]" />
-                    <span>Sent directly to knotsnco101@gmail.com • Our gifting team will reply promptly</span>
+                    <span>Sent directly by email to {KNOTSNCO_EMAIL} (nothing stored) • Our gifting team will reply promptly</span>
                   </span>
+                  <div>
+                    <a
+                      href={buildWhatsAppUrl(
+                        "Hi Knotsnco team! I'm looking for a bulk or corporate gifting quote."
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF5CC] hover:bg-[#FFE99E] border border-[#641623]/20 text-xs font-bold text-[#641623] transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#811B2B]" />
+                      <span>Or WhatsApp Inquiry: {KNOTSNCO_WHATSAPP_DISPLAY}</span>
+                    </a>
+                  </div>
                 </div>
               </form>
             )}

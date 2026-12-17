@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { COLLECTION_ROUTES, buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
+import { buildWhatsAppUrl } from '../../shared/contact';
 
 // Exact full-screen scalloped cloud path extracted directly from reference (viewBox: 0 0 1440 140)
 const EXACT_FULLSCREEN_CLOUD_PATH =
@@ -249,7 +250,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/"
+                  href={buildWhatsAppUrl("Hi Knotsnco team! I have an inquiry.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
@@ -420,10 +421,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </li>
                   <li>
                     <a
-                      href="tel:+918780406864"
+                      href={buildWhatsAppUrl("Hi Knotsnco team! I have an inquiry.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="hover:text-white transition-colors duration-150 underline underline-offset-4 decoration-white/40"
                     >
-                      8780406864
+                      whatsapp: 87804 06864
                     </a>
                   </li>
                   <li className="text-white/70">

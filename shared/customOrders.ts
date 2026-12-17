@@ -147,6 +147,8 @@ export interface CustomOrderImageRef {
   name: string;
   size: number;
   type: string;
+  dataBase64?: string;
+  file?: File;
 }
 
 export interface CustomOrderMeasurements {
@@ -492,10 +494,10 @@ export function normalizeCustomOrderPayload(payload: Partial<CustomOrderPayload>
     customCategory: sanitizeText(payload.customCategory, 160) || undefined,
     productDescription: sanitizeMultiline(payload.productDescription, MAX_DESCRIPTION_LENGTH),
     referenceImages: images
-      .filter((img) => img && typeof img.url === 'string' && img.url.trim())
+      .filter((img) => img && typeof img.name === 'string' && img.name.trim())
       .slice(0, MAX_CUSTOM_ORDER_IMAGES)
       .map((img) => ({
-        url: sanitizeText(img.url, 600),
+        url: sanitizeText(img.url || img.name, 600),
         name: sanitizeText(img.name, 200),
         size: Number.isFinite(Number(img.size)) ? Math.max(0, Number(img.size)) : 0,
         type: sanitizeText(img.type, 80),

@@ -49,7 +49,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const successfulRefs = items.filter((i) => i.status === 'success' && i.ref).map((i) => i.ref!);
   const isUploading = items.some((i) => i.status === 'uploading');
-  const successSignature = successfulRefs.map((r) => r.url).join('|');
+  const successSignature = successfulRefs.map((r) => `${r.url}:${r.name}:${r.size}`).join('|');
 
   useEffect(() => {
     onChange(successfulRefs);
@@ -171,7 +171,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         </button>
 
         <p className="mt-3 text-xs text-[#2D2424]/60">
-          JPG, JPEG, PNG or WEBP · up to {MAX_CUSTOM_ORDER_IMAGES} images · max 10 MB each
+          JPG, JPEG, PNG or WEBP · up to {MAX_CUSTOM_ORDER_IMAGES} images · max 10 MB each (emailed directly, never stored)
         </p>
 
         <input

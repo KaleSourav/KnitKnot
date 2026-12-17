@@ -14,6 +14,7 @@ interface CartOffersBoxProps {
   compact?: boolean;
   customerEmail?: string;
   customerPhone?: string;
+  isReturningOverride?: boolean;
 }
 
 /**
@@ -25,13 +26,17 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
   compact = false,
   customerEmail,
   customerPhone,
+  isReturningOverride,
 }) => {
   const { appliedPromoCode, applyPromoCode, clearPromoCode } = useCart();
   const [couponInput, setCouponInput] = useState('');
   const [isInputOpen, setIsInputOpen] = useState(false);
   const [isOffersOpen, setIsOffersOpen] = useState(false);
 
-  const isReturningLocal = hasCompletedOrderBefore(customerEmail, customerPhone);
+  const isReturningLocal =
+    typeof isReturningOverride === 'boolean'
+      ? isReturningOverride
+      : hasCompletedOrderBefore(customerEmail, customerPhone);
   const rewards = calculateCartRewards(subtotal, appliedPromoCode, {
     isReturningCustomer: isReturningLocal,
   });
@@ -122,7 +127,7 @@ export const CartOffersBox: React.FC<CartOffersBoxProps> = ({
               type="text"
               value={couponInput}
               onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-              placeholder="Try WELCOME5 or DADILOVE"
+              placeholder="Try WELCOME10 or DADILOVE"
               aria-label="Enter coupon code"
               className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#641623]/20 bg-[#FFFDF6] text-xs font-semibold text-[#2D2424] placeholder:text-[#2D2424]/40 focus:outline-none focus:border-[#641623]"
             />

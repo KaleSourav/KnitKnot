@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   Home,
   KeyRound,
   Loader2,
+  MessageCircle,
   Package,
   PartyPopper,
   Scissors,
@@ -19,6 +20,11 @@ import {
   Wand2,
   AlertCircle,
 } from 'lucide-react';
+import {
+  KNOTSNCO_EMAIL,
+  KNOTSNCO_WHATSAPP_DISPLAY,
+  buildWhatsAppUrl,
+} from '../../../shared/contact';
 import {
   BUDGET_RANGES,
   COLOUR_OPTIONS,
@@ -144,40 +150,6 @@ const STEP_FIELDS: Record<number, string[]> = {
     'consent',
   ],
 };
-
-function loadDraft(): { draft: Draft; step: number } {
-  const empty = createEmptyDraft();
-  if (typeof window === 'undefined') return { draft: empty, step: 0 };
-  try {
-    const raw = window.sessionStorage.getItem(DRAFT_KEY);
-    if (!raw) return { draft: empty, step: 0 };
-    const parsed = JSON.parse(raw);
-    return {
-      draft: {
-        ...empty,
-        ...(parsed.draft || {}),
-        measurements: { ...empty.measurements, ...(parsed.draft?.measurements || {}) },
-        customer: { ...empty.customer, ...(parsed.draft?.customer || {}) },
-      },
-      step: typeof parsed.step === 'number' ? Math.min(Math.max(parsed.step, 0), STEPS.length - 1) : 0,
-    };
-  } catch {
-    return { draft: empty, step: 0 };
-  }
-}
-
-function getSubmissionId(): string {
-  if (typeof window === 'undefined') return crypto.randomUUID();
-  try {
-    const existing = window.sessionStorage.getItem(SUBMISSION_KEY);
-    if (existing) return existing;
-    const id = crypto.randomUUID();
-    window.sessionStorage.setItem(SUBMISSION_KEY, id);
-    return id;
-  } catch {
-    return crypto.randomUUID();
-  }
-}
 
 // ─── Small field primitives ──────────────────────────────────────────────────
 
@@ -366,22 +338,18 @@ const StepPanel: React.FC<{ title: string; subtitle: string; children: React.Rea
 // ─── Main form ───────────────────────────────────────────────────────────────
 
 export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted }) => {
-  const initial = useMemo(loadDraft, []);
-  const [draft, setDraft] = useState<Draft>(initial.draft);
-  const [step, setStep] = useState<number>(initial.step);
+  const [draft, setDraft] = useState<Draft>(createEmptyDraft);
+  const [step, setStep] = useState<number>(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isUploading, setIsUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const stepContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    try {
-      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, step }));
-    } catch {
-      // Storage may be unavailable (private mode) — the form still works in memory.
-    }
-  }, [draft, step]);
+  const submissionIdRef = useRef<string>(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `kco-${Date.now()}`
+  );
 
   const update = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -475,13 +443,7 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const result = await submitCustomOrder(toPayload(draft), getSubmissionId());
-      try {
-        window.sessionStorage.removeItem(DRAFT_KEY);
-        window.sessionStorage.removeItem(SUBMISSION_KEY);
-      } catch {
-        // ignore
-      }
+      const result = await submitCustomOrder(toPayload(draft), submissionIdRef.current);
       onSubmitted(result);
     } catch (err: any) {
       if (err instanceof CustomOrderValidationError) {
@@ -1139,9 +1101,22 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
                   </div>
 
                   {submitError && (
-                    <div className="flex items-start gap-2 rounded-2xl border border-[#D2312B]/40 bg-[#F8D9D8] px-4 py-3 text-sm text-[#811B2B]">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.6} />
-                      <span>{submitError}</span>
+                    <div className="space-y-2 rounded-2xl border border-[#D2312B]/40 bg-[#F8D9D8] px-4 py-3 text-sm text-[#811B2B]">
+                      <div className="flex items-start gap-2">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.6} />
+                        <span>{submitError}</span>
+                      </div>
+                      <a
+                        href={buildWhatsAppUrl(
+                          `Hi Knotsnco! I want to share a custom order (${draft.customCategory || draft.productCategory || 'custom piece'}): ${draft.productDescription}`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#811B2B] px-3.5 py-1.5 text-xs font-bold text-[#FFFEF8]"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.6} />
+                        Send via WhatsApp ({KNOTSNCO_WHATSAPP_DISPLAY})
+                      </a>
                     </div>
                   )}
                 </StepPanel>
@@ -1196,8 +1171,23 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
 
           <p className="mt-4 text-center text-xs text-[#2D2424]/55">
             <PartyPopper className="mr-1 inline h-3.5 w-3.5 text-[#811B2B]" strokeWidth={2.4} />
-            Your idea. Our craftsmanship. Something made just for you. No payment is taken now.
+            Sent directly by email to {KNOTSNCO_EMAIL} (nothing stored). No payment is taken now.
           </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-[#641623]/15 bg-[#FBF8CF]/75 px-4 py-3 text-xs text-[#641623]">
+            <span className="font-semibold">Need help or have other custom details?</span>
+            <a
+              href={buildWhatsAppUrl(
+                "Hi Knotsnco team! I have a custom order inquiry and would like to share more details."
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#811B2B] px-3.5 py-1.5 font-ui font-bold text-[#FFFEF8] transition-transform hover:-translate-y-[1px]"
+            >
+              <MessageCircle className="h-3.5 w-3.5" strokeWidth={2.6} />
+              <span>WhatsApp Inquiry: {KNOTSNCO_WHATSAPP_DISPLAY}</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>

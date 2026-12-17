@@ -1,6 +1,6 @@
 import express from 'express';
 import type { Server } from 'node:http';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { registerCustomOrdersRoutes } from './customOrders';
 import type { CustomOrderPayload } from '../../shared/customOrders';
 
@@ -30,10 +30,11 @@ function validPayload(overrides: Partial<CustomOrderPayload> = {}): CustomOrderP
 
 let server: Server;
 let baseUrl: string;
+const originalFetch = globalThis.fetch;
 
 beforeAll(async () => {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '6mb' }));
   const router = express.Router();
   registerCustomOrdersRoutes(router);
   app.use('/api', router);
@@ -45,31 +46,49 @@ beforeAll(async () => {
   baseUrl = `http://127.0.0.1:${port}/api`;
 });
 
+afterEach(() => {
+  delete process.env.RESEND_API_KEY;
+  delete process.env.CUSTOM_ORDER_FROM_EMAIL;
+  delete process.env.CUSTOM_ORDER_NOTIFY_EMAIL;
+  delete process.env.GMAIL_APP_PASSWORD;
+  globalThis.fetch = originalFetch;
+});
+
 afterAll(async () => {
-  delete process.env.CUSTOM_ORDERS_ADMIN_TOKEN;
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
-describe('POST /api/custom-orders', () => {
-  it('creates a request and returns a unique reference in PENDING_REVIEW', async () => {
-    const res = await fetch(`${baseUrl}/custom-orders`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ payload: validPayload() }),
-    });
-    expect(res.status).toBe(201);
-    const body = await res.json();
-    expect(body.success).toBe(true);
-    expect(body.referenceNumber).toMatch(/^KCO-\d{8}-[A-Z0-9]{5}$/);
-    expect(body.summary.status).toBe('PENDING_REVIEW');
-    expect(body.emailSent).toBe(false); // no provider configured in tests
+describe('GET /api/custom-orders/config', () => {
+  it('reports mail-only, zero-storage configuration targeting knotsnco101@gmail.com', async () => {
+    const res = await fetch(`${baseUrl}/custom-orders/config`);
+    expect(res.status).toBe(200);
+    const config = await res.json();
+    expect(config.uploadMode).toBe('email-only');
+    expect(config.storageMode).toBe('none');
+    expect(config.deliveryTarget).toBe('knotsnco101@gmail.com');
+    expect(config.maxImages).toBe(5);
+    expect(config.maxImageBytes).toBe(10 * 1024 * 1024);
+    expect(config.allowedTypes).toContain('image/jpeg');
   });
+});
 
-  it('rejects an invalid payload with a 400 and field errors', async () => {
+describe('Server upload endpoints are disabled (mail-only, zero storage)', () => {
+  it('returns 410 on /custom-orders/upload so images are never saved on server or Redis', async () => {
+    const res = await fetch(`${baseUrl}/custom-orders/upload`, { method: 'POST' });
+    expect(res.status).toBe(410);
+    const body = await res.json();
+    expect(body.error).toBe('storage_disabled');
+  });
+});
+
+describe('POST /api/custom-orders (mail-only delivery)', () => {
+  it('rejects an invalid payload with 400 and field errors', async () => {
     const res = await fetch(`${baseUrl}/custom-orders`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ payload: validPayload({ customer: { ...validPayload().customer, email: 'bad' } }) }),
+      body: JSON.stringify({
+        payload: validPayload({ customer: { ...validPayload().customer, email: 'bad' } }),
+      }),
     });
     expect(res.status).toBe(400);
     const body = await res.json();
@@ -77,98 +96,111 @@ describe('POST /api/custom-orders', () => {
     expect(body.errors['customer.email']).toBeTruthy();
   });
 
-  it('returns the original reference for a repeated clientSubmissionId (duplicate protection)', async () => {
-    const submissionId = `sub-${Math.random().toString(36).slice(2)}`;
-    const first = await fetch(`${baseUrl}/custom-orders`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ payload: validPayload(), clientSubmissionId: submissionId }),
-    }).then((r) => r.json());
-
-    const second = await fetch(`${baseUrl}/custom-orders`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ payload: validPayload(), clientSubmissionId: submissionId }),
-    }).then((r) => r.json());
-
-    expect(second.duplicate).toBe(true);
-    expect(second.referenceNumber).toBe(first.referenceNumber);
-  });
-});
-
-describe('GET /api/custom-orders/:reference (public, safe)', () => {
-  it('returns only a non-sensitive summary', async () => {
-    const created = await fetch(`${baseUrl}/custom-orders`, {
+  it('signals formsubmit fallback with 503 when server mail provider is unconfigured', async () => {
+    const res = await fetch(`${baseUrl}/custom-orders`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ payload: validPayload() }),
-    }).then((r) => r.json());
-
-    const res = await fetch(`${baseUrl}/custom-orders/${created.referenceNumber}`);
-    expect(res.status).toBe(200);
-    const summary = await res.json();
-    expect(summary.referenceNumber).toBe(created.referenceNumber);
-    expect(summary).not.toHaveProperty('customer');
-    expect(summary).not.toHaveProperty('referenceImages');
-    expect(JSON.stringify(summary)).not.toContain('aarav@example.com');
-  });
-
-  it('404s for an unknown reference', async () => {
-    const res = await fetch(`${baseUrl}/custom-orders/KCO-19700101-ZZZZZ`);
-    expect(res.status).toBe(404);
-  });
-});
-
-describe('admin endpoints are token protected', () => {
-  it('returns 503 when no admin token is configured', async () => {
-    const res = await fetch(`${baseUrl}/custom-orders/admin/requests`);
+    });
     expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body.error).toBe('email_not_configured');
+    expect(body.deliveryMode).toBe('formsubmit');
   });
 
-  it('returns 401 for a wrong token and 200 for the correct token', async () => {
-    process.env.CUSTOM_ORDERS_ADMIN_TOKEN = 'super-secret-token';
+  it('emails custom order details and attached images directly to knotsnco101@gmail.com without storing anything', async () => {
+    process.env.RESEND_API_KEY = 're_test_key';
+    process.env.CUSTOM_ORDER_FROM_EMAIL = 'Knotsnco <orders@knotsnco.com>';
 
-    const unauthorized = await fetch(`${baseUrl}/custom-orders/admin/requests`, {
-      headers: { 'x-admin-token': 'wrong' },
-    });
-    expect(unauthorized.status).toBe(401);
+    const capturedEmails: Array<{ to: string[]; subject: string; attachments?: any[] }> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === 'https://api.resend.com/emails') {
+        const parsed = JSON.parse(String(init?.body || '{}'));
+        capturedEmails.push(parsed);
+        return new Response(JSON.stringify({ id: 'email_123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return originalFetch(input, init);
+    }) as typeof fetch;
 
-    const authorized = await fetch(`${baseUrl}/custom-orders/admin/requests`, {
-      headers: { 'x-admin-token': 'super-secret-token' },
-    });
-    expect(authorized.status).toBe(200);
-    const body = await authorized.json();
-    expect(Array.isArray(body.requests)).toBe(true);
-  });
-
-  it('supports status + note updates through the admin endpoint', async () => {
-    process.env.CUSTOM_ORDERS_ADMIN_TOKEN = 'super-secret-token';
-
-    const created = await fetch(`${baseUrl}/custom-orders`, {
+    const samplePngBase64 = Buffer.from('fake-image-bytes').toString('base64');
+    const res = await originalFetch(`${baseUrl}/custom-orders`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ payload: validPayload() }),
-    }).then((r) => r.json());
-
-    const res = await fetch(`${baseUrl}/custom-orders/admin/requests/${created.referenceNumber}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-admin-token': 'super-secret-token' },
-      body: JSON.stringify({ status: 'UNDER_REVIEW', note: 'Reviewed', author: 'admin' }),
+      body: JSON.stringify({
+        payload: validPayload({
+          referenceImages: [{ url: 'inspo.png', name: 'inspo.png', size: 16, type: 'image/png' }],
+        }),
+        attachments: [
+          {
+            filename: 'inspo.png',
+            contentType: 'image/png',
+            dataBase64: samplePngBase64,
+          },
+        ],
+      }),
     });
+
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.referenceNumber).toMatch(/^KCO-\d{8}-[A-Z0-9]{5}$/);
+    expect(body.emailSent).toBe(true);
+    expect(body.attachmentCount).toBe(1);
+    expect(body.storageMode).toBe('none');
+
+    // First email goes to knotsnco101@gmail.com WITH the image attachment; second goes to customer
+    expect(capturedEmails).toHaveLength(2);
+    expect(capturedEmails[0].to).toEqual(['knotsnco101@gmail.com']);
+    expect(capturedEmails[0].attachments).toHaveLength(1);
+    expect(capturedEmails[0].attachments?.[0]?.filename).toBe('inspo.png');
+    expect(capturedEmails[0].attachments?.[0]?.content).toBe(samplePngBase64);
+    expect(capturedEmails[1].to).toEqual(['aarav@example.com']);
+  });
+});
+
+describe('POST /api/b2b-inquiry', () => {
+  it('emails B2B quote requests directly to knotsnco101@gmail.com', async () => {
+    process.env.RESEND_API_KEY = 're_test_key';
+    process.env.CUSTOM_ORDER_FROM_EMAIL = 'Knotsnco <orders@knotsnco.com>';
+
+    const capturedEmails: Array<{ to: string[]; subject: string }> = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === 'https://api.resend.com/emails') {
+        capturedEmails.push(JSON.parse(String(init?.body || '{}')));
+        return new Response(JSON.stringify({ id: 'b2b_123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return originalFetch(input, init);
+    }) as typeof fetch;
+
+    const res = await originalFetch(`${baseUrl}/b2b-inquiry`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Riya Kapoor',
+        email: 'riya@acme.co',
+        phone: '9876543210',
+        company: 'Acme Studio',
+        occasion: 'Corporate Event Favors',
+        quantity: '50-100',
+        details: 'Need custom yellow tulip favours',
+        source: 'Test',
+      }),
+    });
+
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.request.status).toBe('UNDER_REVIEW');
-    expect(body.request.internalNotes.at(-1).note).toBe('Reviewed');
-  });
-});
-
-describe('GET /api/custom-orders/config', () => {
-  it('reports the upload + integration configuration', async () => {
-    const res = await fetch(`${baseUrl}/custom-orders/config`);
-    expect(res.status).toBe(200);
-    const config = await res.json();
-    expect(config.maxImages).toBe(5);
-    expect(config.maxImageBytes).toBe(10 * 1024 * 1024);
-    expect(config.allowedTypes).toContain('image/jpeg');
+    expect(body.success).toBe(true);
+    expect(body.storageMode).toBe('none');
+    expect(capturedEmails).toHaveLength(1);
+    expect(capturedEmails[0].to).toEqual(['knotsnco101@gmail.com']);
+    expect(capturedEmails[0].subject).toContain('Acme Studio');
   });
 });

@@ -1,6 +1,11 @@
 import React from 'react';
 import { ArrowLeft, CheckCircle2, MailCheck, MessageCircle, PartyPopper, Sparkles } from 'lucide-react';
 import type { SubmitResult } from '../../lib/customOrdersApi';
+import {
+  KNOTSNCO_WHATSAPP_DIGITS,
+  KNOTSNCO_WHATSAPP_DISPLAY,
+  buildWhatsAppUrl,
+} from '../../../shared/contact';
 
 interface CustomOrderSuccessProps {
   result: SubmitResult;
@@ -20,7 +25,9 @@ function formatDate(iso: string): string {
 }
 
 export const CustomOrderSuccess: React.FC<CustomOrderSuccessProps> = ({ result, onNavigateHome }) => {
-  const whatsappNumber = (import.meta.env.VITE_CUSTOM_ORDER_WHATSAPP || '').replace(/\D/g, '');
+  const whatsappNumber = (
+    import.meta.env.VITE_CUSTOM_ORDER_WHATSAPP || KNOTSNCO_WHATSAPP_DIGITS
+  ).replace(/\D/g, '');
   const summary = result.summary;
 
   return (
@@ -114,15 +121,16 @@ export const CustomOrderSuccess: React.FC<CustomOrderSuccessProps> = ({ result, 
 
           {whatsappNumber && (
             <a
-              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-                `Hi Knotsnco! I just submitted a custom order request (${result.referenceNumber}).`
-              )}`}
+              href={buildWhatsAppUrl(
+                `Hi Knotsnco! I just submitted a custom order request (${result.referenceNumber}).`,
+                whatsappNumber
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border-[3px] border-[#641623] bg-[#FFFEF8] px-6 py-3.5 font-ui text-sm font-semibold text-[#641623] shadow-[5px_5px_0_0_#641623] transition-transform hover:-translate-y-[2px] active:translate-y-[2px]"
             >
               <MessageCircle className="h-4 w-4" strokeWidth={2.6} />
-              Chat on WhatsApp
+              Chat on WhatsApp ({KNOTSNCO_WHATSAPP_DISPLAY})
             </a>
           )}
         </div>

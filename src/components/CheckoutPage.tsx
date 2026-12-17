@@ -135,53 +135,109 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
   const totalQty = activeItems.reduce((acc, it) => acc + it.quantity, 0);
 
+  const { applyPromoCode } = useCart();
+  const [firstOrderCheckStatus, setFirstOrderCheckStatus] = useState<'idle' | 'checking' | 'eligible' | 'returning'>('idle');
+  const [firstOrderMessage, setFirstOrderMessage] = useState<string | null>(null);
+  const [lastVerifiedIdentity, setLastVerifiedIdentity] = useState<string>('');
   const subtotal = computeItemsSubtotal(activeItems);
   const isReturningLocal = hasCompletedOrderBefore(formData.email, formData.phone);
+  const effectiveReturningCustomer =
+    firstOrderCheckStatus === 'returning'
+      ? true
+      : firstOrderCheckStatus === 'eligible'
+      ? serverReturningBlocked
+      : isReturningLocal || serverReturningBlocked;
   const rewards = calculateCartRewards(subtotal, appliedPromoCode, {
-    isReturningCustomer: isReturningLocal || serverReturningBlocked,
+    isReturningCustomer: effectiveReturningCustomer,
   });
   const shippingCharge = rewards.shippingCharge;
   const total = Math.round((rewards.finalTotal + shippingCharge) * 100) / 100;
   const hasInvalidPriceItem = activeItems.some((it) => parsePositivePrice(it.price) <= 0);
 
-  // Live backend check when a first-order welcome promo is active and email/phone is entered
+  // Live Shopify + Redis verification whenever mandatory contact info (email & phone) is entered
   useEffect(() => {
     const code = (appliedPromoCode || '').trim().toUpperCase();
-    if (!isFirstOrderPromoCode(code)) {
-      setServerReturningBlocked(false);
-      return;
+    const email = formData.email.trim().toLowerCase();
+    const phoneDigits = formData.phone.replace(/\D/g, '').slice(-10);
+    const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const hasValidPhone = phoneDigits.length === 10;
+
+    if (!hasValidEmail || !hasValidPhone) {
+      // If a first-order code is already sitting in bag, still catch returning email OR phone early
+      if (!isFirstOrderPromoCode(code) || (!hasValidEmail && !hasValidPhone)) {
+        setFirstOrderCheckStatus('idle');
+        setFirstOrderMessage(null);
+        setServerReturningBlocked(false);
+        return;
+      }
     }
 
-    const email = formData.email.trim().toLowerCase();
-    const phoneDigits = formData.phone.replace(/\D/g, '');
-    if (!email.includes('@') && phoneDigits.length < 10) return;
+    let cancelled = false;
+    if (hasValidEmail && hasValidPhone) {
+      setFirstOrderCheckStatus('checking');
+    }
 
     const timer = setTimeout(async () => {
       try {
         const res = await fetch('/api/checkout/validate-promo', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ promoCode: code, email, phone: phoneDigits, subtotal }),
+          body: JSON.stringify({
+            promoCode: isFirstOrderPromoCode(code) ? code : 'WELCOME10',
+            email: hasValidEmail ? email : '',
+            phone: hasValidPhone ? phoneDigits : '',
+            subtotal,
+          }),
         });
-        if (!res.ok) return;
-        const data = (await res.json()) as { eligible?: boolean; reason?: string };
-        if (data.eligible === false) {
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          eligible?: boolean;
+          isReturningCustomer?: boolean;
+          reason?: string;
+        };
+        if (cancelled) return;
+
+        if (data.eligible === false || data.isReturningCustomer === true) {
           setServerReturningBlocked(true);
+          setFirstOrderCheckStatus('returning');
+          const returningMsg =
+            data.reason ||
+            'Shopify found a previous order for this email or mobile number. First-time 10% off (WELCOME10) is valid once per new customer.';
+          setFirstOrderMessage(returningMsg);
           recordCompletedOrder({ email, phone: phoneDigits, markDeviceOrdered: false });
-          clearPromoCode();
-          setErrorMessage(
-            data.reason || `${code} is only valid for first-time customers and was removed.`
+          if (isFirstOrderPromoCode(code)) {
+            clearPromoCode();
+            setErrorMessage(returningMsg);
+          }
+          return;
+        }
+
+        setServerReturningBlocked(false);
+        if (hasValidEmail && hasValidPhone && data.isReturningCustomer === false) {
+          setFirstOrderCheckStatus('eligible');
+          const identityKey = `${email}|${phoneDigits}`;
+          if (lastVerifiedIdentity !== identityKey) {
+            setLastVerifiedIdentity(identityKey);
+            if (!code || code === 'WELCOME5') {
+              applyPromoCode('WELCOME10');
+            }
+          }
+          setFirstOrderMessage(
+            subtotal >= 2499
+              ? 'Shopify verified first-time customer! Your cart automatically qualifies for 20% off with KNOTS20.'
+              : 'Shopify verified first-time customer — 10% Off (WELCOME10) unlocked once for this order!'
           );
-        } else {
-          setServerReturningBlocked(false);
         }
       } catch {
         // Defer cleanly to server create-order guard on offline/network errors
       }
     }, 350);
 
-    return () => clearTimeout(timer);
-  }, [appliedPromoCode, formData.email, formData.phone, subtotal, clearPromoCode]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [appliedPromoCode, formData.email, formData.phone, subtotal, clearPromoCode, applyPromoCode, lastVerifiedIdentity]);
 
   const compareAtSavings = useMemo(
     () =>
@@ -264,6 +320,57 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     } catch {}
 
     try {
+      const normalizedEmail = formData.email.trim().toLowerCase();
+      const phoneDigits = formData.phone.replace(/\D/g, '').slice(-10);
+      let effectivePromoCode = (appliedPromoCode || '').trim().toUpperCase();
+      const identityKey = `${normalizedEmail}|${phoneDigits}`;
+
+      // Synchronously verify Shopify first-order eligibility before opening payment
+      try {
+        const promoRes = await fetch('/api/checkout/validate-promo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            promoCode: isFirstOrderPromoCode(effectivePromoCode) ? effectivePromoCode : 'WELCOME10',
+            email: normalizedEmail,
+            phone: phoneDigits,
+            subtotal,
+          }),
+        });
+        if (promoRes.ok) {
+          const promoCheck = (await promoRes.json()) as {
+            eligible?: boolean;
+            isReturningCustomer?: boolean;
+            reason?: string;
+          };
+          if (promoCheck.isReturningCustomer === true || promoCheck.eligible === false) {
+            setServerReturningBlocked(true);
+            setFirstOrderCheckStatus('returning');
+            recordCompletedOrder({ email: normalizedEmail, phone: phoneDigits, markDeviceOrdered: false });
+            if (isFirstOrderPromoCode(effectivePromoCode)) {
+              clearPromoCode();
+              setErrorMessage(
+                promoCheck.reason ||
+                  'Shopify found a previous order for this email or phone. First-order 10% off (WELCOME10) was removed — please review your updated total and try again.'
+              );
+              scrollToAlert();
+              setIsSubmitting(false);
+              return;
+            }
+          } else if (promoCheck.isReturningCustomer === false) {
+            setServerReturningBlocked(false);
+            setFirstOrderCheckStatus('eligible');
+            if (lastVerifiedIdentity !== identityKey && (!effectivePromoCode || effectivePromoCode === 'WELCOME5')) {
+              effectivePromoCode = 'WELCOME10';
+              applyPromoCode('WELCOME10');
+              setLastVerifiedIdentity(identityKey);
+            }
+          }
+        }
+      } catch {
+        // Server create-order endpoint still enforces promo eligibility strictly
+      }
+
       const createRes = await fetch('/api/checkout/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -279,10 +386,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             unitPrice: it.price,
             quantity: it.quantity,
           })),
-          promoCode: appliedPromoCode || undefined,
+          promoCode: effectivePromoCode || undefined,
           customer: {
             name: formData.name.trim(),
-            email: formData.email.trim().toLowerCase(),
+            email: normalizedEmail,
             phone: formData.phone.trim(),
           },
           shippingAddress: {
@@ -504,7 +611,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // Shared Order Summary Panel Content (rendered cleanly on Desktop sticky sidebar and inside Mobile drawer/bottom section)
   const renderOrderSummaryBody = (idPrefix: string) => (
     <div className="space-y-4">
-      <RewardMilestoneBar subtotal={subtotal} promoCode={appliedPromoCode} compact />
+      <RewardMilestoneBar
+        subtotal={subtotal}
+        promoCode={appliedPromoCode}
+        compact
+        isReturningOverride={effectiveReturningCustomer}
+      />
 
       {totalCombinedSavings > 0 && (
         <div className="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-extrabold text-center shadow-xs inline-flex w-full items-center justify-center gap-1.5">
@@ -571,6 +683,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         compact
         customerEmail={formData.email}
         customerPhone={formData.phone}
+        isReturningOverride={effectiveReturningCustomer}
       />
 
       {/* 1-Tap Add-On Recommendations */}
@@ -860,6 +973,42 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* Live Shopify First-Time Customer Verification Indicator */}
+                {firstOrderCheckStatus === 'checking' && (
+                  <div className="px-3 py-2 rounded-xl bg-[#FFF5CC]/70 border border-[#641623]/15 text-xs font-semibold text-[#641623] flex items-center gap-2">
+                    <span className="w-3.5 h-3.5 border-2 border-[#641623]/30 border-t-[#641623] rounded-full animate-spin shrink-0" />
+                    <span>Checking Shopify customer history for your first-order 10% offer...</span>
+                  </div>
+                )}
+
+                {firstOrderCheckStatus === 'eligible' && (
+                  <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-start gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <span>
+                      {firstOrderMessage ||
+                        (subtotal >= 2499
+                          ? 'Shopify verified first-time customer! Your cart automatically qualifies for 20% off with KNOTS20.'
+                          : 'Shopify verified first-time customer — 10% Off (WELCOME10) is unlocked once for your first order!')}
+                    </span>
+                  </div>
+                )}
+
+                {firstOrderCheckStatus === 'returning' && (
+                  <div className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-start gap-2">
+                    <AlertTriangleIcon className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                    <span>
+                      {firstOrderMessage ||
+                        'Shopify shows a previous order for this email or mobile number. First-time 10% off (WELCOME10) is valid once per new customer.'}
+                    </span>
+                  </div>
+                )}
+
+                {firstOrderCheckStatus === 'idle' && (
+                  <p className="text-[11px] font-medium text-[#641623]/70 bg-[#FBF8CF]/60 border border-[#641623]/12 rounded-xl px-3 py-2">
+                    Enter your mandatory email &amp; 10-digit mobile number — Shopify checks automatically if this is your 1st order to unlock 10% off once.
+                  </p>
+                )}
               </div>
             </div>
 

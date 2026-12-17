@@ -7,6 +7,7 @@ interface RewardMilestoneBarProps {
   subtotal: number;
   promoCode?: string | null;
   compact?: boolean;
+  isReturningOverride?: boolean;
 }
 
 /**
@@ -18,9 +19,11 @@ export const RewardMilestoneBar: React.FC<RewardMilestoneBarProps> = ({
   subtotal,
   promoCode,
   compact = false,
+  isReturningOverride,
 }) => {
   const rewards = calculateCartRewards(subtotal, promoCode, {
-    isReturningCustomer: hasCompletedOrderBefore(),
+    isReturningCustomer:
+      typeof isReturningOverride === 'boolean' ? isReturningOverride : hasCompletedOrderBefore(),
   });
 
   const fillPercent = Math.min(100, Math.max(0, rewards.progressPercent));

@@ -412,7 +412,7 @@ function shopifyItemIdentity(item) {
 }
 
 // server/app.ts
-import express2 from "express";
+import express from "express";
 
 // server/db.ts
 import { Redis } from "@upstash/redis";
@@ -14246,13 +14246,13 @@ var REWARD_TIERS = [
 ];
 var CRAFT_OFFERS = [
   {
-    code: "WELCOME5",
-    title: "5% Off First-Order Welcome Gift",
-    description: "First-time customers only \u2022 Save 5% on \u20B9299+",
-    minSubtotal: 299,
+    code: "WELCOME10",
+    title: "10% Off First-Order Welcome Gift",
+    description: "First-time customers only (once) \u2022 Verified via Shopify at checkout",
+    minSubtotal: 0,
     type: "percent",
-    value: 5,
-    badgeText: "FIRST ORDER"
+    value: 10,
+    badgeText: "10% OFF"
   },
   {
     code: "DADILOVE",
@@ -14284,13 +14284,13 @@ var CRAFT_OFFERS = [
 ];
 var SUBSCRIBER_OFFERS = [
   {
-    code: "WELCOME10",
-    title: "10% Off First-Order Welcome Gift",
-    description: "First-time customers only \u2022 Save 10% on your first order",
-    minSubtotal: 0,
+    code: "WELCOME5",
+    title: "5% Off First-Order Welcome Gift",
+    description: "Legacy first-time order code \u2022 Save 5% on \u20B9299+",
+    minSubtotal: 299,
     type: "percent",
-    value: 10,
-    badgeText: "10% OFF"
+    value: 5,
+    badgeText: "5% OFF"
   }
 ];
 function isFirstOrderPromoCode(rawPromoCode) {
@@ -14760,9 +14760,7 @@ function registerKnottyDashRoutes(apiRouter2) {
 }
 
 // server/routes/customOrders.ts
-import crypto4 from "node:crypto";
-import express from "express";
-import { handleUpload } from "@vercel/blob/client";
+import crypto3 from "node:crypto";
 
 // shared/customOrders.ts
 var MAX_CUSTOM_ORDER_IMAGES = 5;
@@ -14771,17 +14769,6 @@ var MIN_DESCRIPTION_LENGTH = 20;
 var MAX_DESCRIPTION_LENGTH = 2e3;
 var MAX_QUANTITY = 50;
 var ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-var ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
-var CUSTOM_ORDER_STATUSES = [
-  "PENDING_REVIEW",
-  "UNDER_REVIEW",
-  "NEEDS_CLARIFICATION",
-  "QUOTATION_SENT",
-  "CUSTOMER_APPROVED",
-  "REJECTED",
-  "CANCELLED",
-  "CONVERTED_TO_ORDER"
-];
 var PRODUCT_CATEGORIES = [
   { value: "Crochet Bouquet", label: "Crochet Bouquet" },
   { value: "Custom Plushie / Amigurumi", label: "Custom Plushie / Amigurumi" },
@@ -14891,36 +14878,6 @@ function isValidIsoDate(value) {
   const parsed = /* @__PURE__ */ new Date(`${raw}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return false;
   return parsed.toISOString().slice(0, 10) === raw;
-}
-function validateImageMeta(meta) {
-  const type = (meta?.type || "").toLowerCase().trim();
-  const name = (meta?.name || "").toLowerCase().trim();
-  const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
-  const typeAllowed = type ? ALLOWED_IMAGE_TYPES.includes(type) : ALLOWED_IMAGE_EXTENSIONS.includes(ext);
-  if (!typeAllowed) {
-    return "Please upload JPG, PNG or WEBP images only.";
-  }
-  const size = Number(meta?.size);
-  if (!Number.isFinite(size) || size <= 0) {
-    return "This file appears to be empty or unreadable.";
-  }
-  if (size > MAX_CUSTOM_ORDER_IMAGE_BYTES) {
-    return `Each image must be ${MAX_CUSTOM_ORDER_IMAGE_BYTES / (1024 * 1024)} MB or smaller.`;
-  }
-  return null;
-}
-function toCustomOrderAdminListItem(req) {
-  return {
-    referenceNumber: req.referenceNumber,
-    status: req.status,
-    createdAt: req.createdAt,
-    customerName: req.customer?.name || "",
-    productCategory: req.customCategory || req.productCategory,
-    budgetRange: req.budgetRange,
-    requiredBy: req.requiredBy,
-    imageCount: Array.isArray(req.referenceImages) ? req.referenceImages.length : 0,
-    imageUrls: (req.referenceImages || []).map((img) => img.url).filter(Boolean)
-  };
 }
 function sanitizeText(input, maxLength = MAX_DESCRIPTION_LENGTH) {
   if (input === null || input === void 0) return "";
@@ -15045,8 +15002,8 @@ function normalizeCustomOrderPayload(payload) {
     productCategory: sanitizeText(payload.productCategory, 80),
     customCategory: sanitizeText(payload.customCategory, 160) || void 0,
     productDescription: sanitizeMultiline(payload.productDescription, MAX_DESCRIPTION_LENGTH),
-    referenceImages: images.filter((img) => img && typeof img.url === "string" && img.url.trim()).slice(0, MAX_CUSTOM_ORDER_IMAGES).map((img) => ({
-      url: sanitizeText(img.url, 600),
+    referenceImages: images.filter((img) => img && typeof img.name === "string" && img.name.trim()).slice(0, MAX_CUSTOM_ORDER_IMAGES).map((img) => ({
+      url: sanitizeText(img.url || img.name, 600),
       name: sanitizeText(img.name, 200),
       size: Number.isFinite(Number(img.size)) ? Math.max(0, Number(img.size)) : 0,
       type: sanitizeText(img.type, 80)
@@ -15096,332 +15053,94 @@ function toPublicCustomOrderSummary(req) {
   };
 }
 
-// server/services/customOrdersStore.ts
-import fs3 from "node:fs";
-import path3 from "node:path";
-var KEY_PREFIX = "custom-order:";
-var INDEX_KEY = "custom-orders:all";
-var SUBMISSION_PREFIX = "custom-order:submission:";
-var isServerless2 = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-var DATA_DIR3 = isServerless2 ? path3.resolve("/tmp", "knotsnco_data") : path3.resolve(process.cwd(), "server", "data");
-var REQUESTS_FILE = path3.join(DATA_DIR3, "custom-orders.json");
-var CustomOrdersStore = class {
-  constructor() {
-    this.requests = /* @__PURE__ */ new Map();
-    /**
-     * Process-local idempotency fallback. Redis stays the shared source of truth
-     * across serverless instances; this map only guards single-process dev runs.
-     */
-    this.submissions = /* @__PURE__ */ new Map();
-    this.loadFromFile();
-  }
-  loadFromFile() {
-    try {
-      if (!fs3.existsSync(REQUESTS_FILE)) return;
-      const raw = fs3.readFileSync(REQUESTS_FILE, "utf-8");
-      const parsed = JSON.parse(raw);
-      const list = Array.isArray(parsed?.requests) ? parsed.requests : [];
-      for (const req of list) {
-        if (req?.referenceNumber) this.requests.set(req.referenceNumber, req);
-      }
-    } catch {
-    }
-  }
-  persistToFile() {
-    if (!REQUESTS_FILE.startsWith(DATA_DIR3 + path3.sep)) return;
-    try {
-      fs3.mkdirSync(DATA_DIR3, { recursive: true });
-      fs3.writeFileSync(
-        REQUESTS_FILE,
-        JSON.stringify({ requests: Array.from(this.requests.values()) }, null, 2),
-        "utf-8"
-      );
-    } catch {
-    }
-  }
-  async writeRedis(req) {
-    const redis = getRedisClient();
-    if (!redis) return;
-    try {
-      await redis.set(`${KEY_PREFIX}${req.referenceNumber}`, JSON.stringify(req));
-      await redis.sadd(INDEX_KEY, req.referenceNumber);
-    } catch (err) {
-      console.error("[CustomOrders:Redis] save error:", err?.message || err);
-    }
-  }
-  /** Persists a brand new custom order request. */
-  async saveRequest(req) {
-    req.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    this.requests.set(req.referenceNumber, req);
-    await this.writeRedis(req);
-    this.persistToFile();
-    return req;
-  }
-  async getByReference(referenceNumber) {
-    if (!referenceNumber) return null;
-    const redis = getRedisClient();
-    if (redis) {
-      try {
-        const raw = await redis.get(`${KEY_PREFIX}${referenceNumber}`);
-        if (raw) {
-          const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-          this.requests.set(parsed.referenceNumber, parsed);
-          return parsed;
-        }
-      } catch (err) {
-        console.warn("[CustomOrders:Redis] get error:", err?.message || err);
-      }
-    }
-    return this.requests.get(referenceNumber) || null;
-  }
-  async listRequests() {
-    const redis = getRedisClient();
-    if (redis) {
-      try {
-        const refs = await redis.smembers(INDEX_KEY);
-        if (refs && refs.length > 0) {
-          const list = [];
-          for (const ref of refs) {
-            const req = await this.getByReference(String(ref));
-            if (req) list.push(req);
-          }
-          if (list.length > 0) {
-            return list.sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
-          }
-        }
-      } catch (err) {
-        console.warn("[CustomOrders:Redis] list error:", err?.message || err);
-      }
-    }
-    return Array.from(this.requests.values()).sort(
-      (a, b) => a.createdAt < b.createdAt ? 1 : -1
-    );
-  }
-  /** Idempotency guard: reserves a client submission id for a reference. */
-  async claimSubmission(submissionId, referenceNumber) {
-    const id = (submissionId || "").trim();
-    if (!id) return { referenceNumber, duplicate: false };
-    const redis = getRedisClient();
-    if (redis) {
-      try {
-        const existing = await redis.get(`${SUBMISSION_PREFIX}${id}`);
-        if (existing) return { referenceNumber: existing, duplicate: true };
-        await redis.set(`${SUBMISSION_PREFIX}${id}`, referenceNumber, { nx: true, ex: 60 * 60 * 24 * 30 });
-        return { referenceNumber, duplicate: false };
-      } catch (err) {
-        console.warn("[CustomOrders:Redis] claimSubmission error:", err?.message || err);
-      }
-    }
-    const local = this.submissions.get(id);
-    if (local) return { referenceNumber: local, duplicate: true };
-    this.submissions.set(id, referenceNumber);
-    return { referenceNumber, duplicate: false };
-  }
-  async getSubmissionReference(submissionId) {
-    const id = (submissionId || "").trim();
-    if (!id) return null;
-    const redis = getRedisClient();
-    if (redis) {
-      try {
-        const existing = await redis.get(`${SUBMISSION_PREFIX}${id}`);
-        return existing || null;
-      } catch {
-        return null;
-      }
-    }
-    return this.submissions.get(id) || null;
-  }
-  async updateStatus(referenceNumber, status, author) {
-    const req = await this.getByReference(referenceNumber);
-    if (!req) return null;
-    if (req.status !== status) {
-      req.status = status;
-      req.statusHistory = [...req.statusHistory || [], { status, at: (/* @__PURE__ */ new Date()).toISOString() }];
-    }
-    if (author) {
-      req.internalNotes = [
-        ...req.internalNotes || [],
-        {
-          note: `Status changed to ${status}`,
-          author,
-          createdAt: (/* @__PURE__ */ new Date()).toISOString()
-        }
-      ];
-    }
-    return this.saveRequest(req);
-  }
-  async addNote(referenceNumber, note, author) {
-    const req = await this.getByReference(referenceNumber);
-    if (!req) return null;
-    const entry = {
-      note,
-      author,
-      createdAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    req.internalNotes = [...req.internalNotes || [], entry];
-    return this.saveRequest(req);
-  }
-};
-var customOrdersStore = new CustomOrdersStore();
-
-// server/services/objectStorage.ts
-import crypto3 from "node:crypto";
-import fs4 from "node:fs";
-import path4 from "node:path";
-import { put } from "@vercel/blob";
-var REDIS_UPLOAD_PREFIX = "custom-order-upload:";
-var REDIS_UPLOAD_TTL_SEC = 60 * 60 * 24 * 90;
-var LOCAL_UPLOAD_DIR = process.env.VERCEL ? path4.resolve("/tmp", "knotsnco_custom_order_uploads") : path4.resolve(process.cwd(), "server", "data", "custom-order-uploads");
-function getBlobToken() {
-  const token = (process.env.BLOB_READ_WRITE_TOKEN || "").trim();
-  return token || void 0;
-}
-function isBlobConfigured() {
-  return Boolean(getBlobToken());
-}
-function getUploadMode() {
-  return isBlobConfigured() ? "blob" : "server";
-}
-function safeExtension(filename, contentType) {
-  const ext = (filename.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (ALLOWED_IMAGE_EXTENSIONS.includes(ext)) return ext;
-  if (contentType === "image/png") return "png";
-  if (contentType === "image/webp") return "webp";
-  return "jpg";
-}
-function inferContentTypeFromName(name) {
-  const lower = (name || "").toLowerCase();
-  if (lower.endsWith(".png")) return "image/png";
-  if (lower.endsWith(".webp")) return "image/webp";
-  return "image/jpeg";
-}
-function buildImageKey(filename, contentType) {
-  const now = /* @__PURE__ */ new Date();
-  const yyyy = now.getUTCFullYear();
-  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
-  const ext = safeExtension(filename, contentType);
-  const id = crypto3.randomBytes(16).toString("hex");
-  return `custom-order-references/${yyyy}${mm}/${id}.${ext}`;
-}
-async function storeImageBuffer(buffer, opts) {
-  const key = buildImageKey(opts.filename, opts.contentType);
-  if (isBlobConfigured()) {
-    const result = await put(key, buffer, {
-      access: "public",
-      contentType: opts.contentType,
-      addRandomSuffix: true,
-      token: getBlobToken()
-    });
-    return { url: result.url, pathname: result.pathname };
-  }
-  const localName = key.replace(/\//g, "__");
-  try {
-    fs4.mkdirSync(LOCAL_UPLOAD_DIR, { recursive: true });
-    fs4.writeFileSync(path4.join(LOCAL_UPLOAD_DIR, localName), buffer);
-  } catch (err) {
-    console.warn("[ObjectStorage] Local disk write warning:", err);
-  }
-  const redis = getRedisClient();
-  if (redis) {
-    try {
-      await redis.set(
-        `${REDIS_UPLOAD_PREFIX}${localName}`,
-        JSON.stringify({
-          contentType: opts.contentType,
-          base64: buffer.toString("base64")
-        }),
-        { ex: REDIS_UPLOAD_TTL_SEC }
-      );
-    } catch (err) {
-      console.warn("[ObjectStorage] Redis upload fallback warning:", err);
-    }
-  }
-  return { url: buildLocalFileUrl(localName), pathname: localName };
-}
-function buildLocalFileUrl(localName) {
-  return `/api/custom-orders/uploads/${encodeURIComponent(localName)}`;
-}
-function sanitizeLocalUploadName(name) {
-  const decoded = decodeURIComponent(name || "").trim();
-  if (!decoded || decoded.includes("/") || decoded.includes("\\") || decoded.includes("..")) {
-    return null;
-  }
-  return decoded;
-}
-function resolveLocalUploadFile(name) {
-  const decoded = sanitizeLocalUploadName(name);
-  if (!decoded) return null;
-  const full = path4.resolve(LOCAL_UPLOAD_DIR, decoded);
-  if (!full.startsWith(LOCAL_UPLOAD_DIR + path4.sep) && full !== LOCAL_UPLOAD_DIR) {
-    return null;
-  }
-  return fs4.existsSync(full) ? full : null;
-}
-async function readStoredUploadAsset(name) {
-  const cleanName = sanitizeLocalUploadName(name);
-  if (!cleanName) return null;
-  const localPath = resolveLocalUploadFile(cleanName);
-  if (localPath) {
-    return {
-      buffer: fs4.readFileSync(localPath),
-      contentType: inferContentTypeFromName(cleanName)
-    };
-  }
-  const redis = getRedisClient();
-  if (!redis) return null;
-  try {
-    const raw = await redis.get(
-      `${REDIS_UPLOAD_PREFIX}${cleanName}`
-    );
-    if (!raw) return null;
-    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-    if (!parsed?.base64) return null;
-    const buffer = Buffer.from(parsed.base64, "base64");
-    return {
-      buffer,
-      contentType: parsed.contentType || inferContentTypeFromName(cleanName)
-    };
-  } catch {
-    return null;
-  }
-}
+// shared/contact.ts
+var KNOTSNCO_EMAIL = "knotsnco101@gmail.com";
 
 // server/services/customOrderNotifications.ts
-function isEmailConfigured() {
+import nodemailer from "nodemailer";
+function isResendConfigured() {
   return Boolean((process.env.RESEND_API_KEY || "").trim() && (process.env.CUSTOM_ORDER_FROM_EMAIL || "").trim());
+}
+function isGmailSmtpConfigured() {
+  return Boolean((process.env.GMAIL_APP_PASSWORD || "").trim());
+}
+function isEmailConfigured() {
+  return isResendConfigured() || isGmailSmtpConfigured();
+}
+function getTeamNotificationEmail() {
+  return (process.env.CUSTOM_ORDER_NOTIFY_EMAIL || KNOTSNCO_EMAIL).trim();
 }
 async function sendEmail(message) {
   const apiKey = (process.env.RESEND_API_KEY || "").trim();
   const from = (process.env.CUSTOM_ORDER_FROM_EMAIL || "").trim();
-  if (!apiKey || !from) {
-    return {
-      sent: false,
-      provider: "none",
-      skippedReason: "Email provider not configured (set RESEND_API_KEY and CUSTOM_ORDER_FROM_EMAIL)."
-    };
-  }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
+  if (apiKey && from) {
+    try {
+      const payload = {
         from,
         to: [message.to],
         subject: message.subject,
         text: message.text
-      })
-    });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      return { sent: false, provider: "resend", error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+      };
+      if (message.replyTo) {
+        payload.reply_to = message.replyTo;
+      }
+      if (message.attachments?.length) {
+        payload.attachments = message.attachments.map((att) => ({
+          filename: att.filename,
+          content: att.contentBase64,
+          content_type: att.contentType
+        }));
+      }
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => "");
+        return { sent: false, provider: "resend", error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
+      }
+      return { sent: true, provider: "resend" };
+    } catch (err) {
+      return { sent: false, provider: "resend", error: err?.message || "send_failed" };
     }
-    return { sent: true, provider: "resend" };
-  } catch (err) {
-    return { sent: false, provider: "resend", error: err?.message || "send_failed" };
   }
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || "").trim();
+  if (gmailPass) {
+    const gmailUser = (process.env.GMAIL_USER || KNOTSNCO_EMAIL).trim();
+    try {
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: gmailUser,
+          pass: gmailPass
+        }
+      });
+      await transporter.sendMail({
+        from: `Knotsnco <${gmailUser}>`,
+        to: message.to,
+        replyTo: message.replyTo,
+        subject: message.subject,
+        text: message.text,
+        attachments: message.attachments?.map((att) => ({
+          filename: att.filename,
+          content: Buffer.from(att.contentBase64, "base64"),
+          contentType: att.contentType
+        }))
+      });
+      return { sent: true, provider: "gmail_smtp" };
+    } catch (err) {
+      return { sent: false, provider: "gmail_smtp", error: err?.message || "smtp_send_failed" };
+    }
+  }
+  return {
+    sent: false,
+    provider: "none",
+    skippedReason: "Email provider not configured (set GMAIL_APP_PASSWORD or RESEND_API_KEY + CUSTOM_ORDER_FROM_EMAIL)."
+  };
 }
 function buildCustomerBody(req) {
   return [
@@ -15443,44 +15162,52 @@ function buildCustomerBody(req) {
     "\u2014 Team Knotsnco"
   ].join("\n");
 }
-function buildTeamBody(req) {
+function buildTeamBody(req, attachmentCount = 0) {
+  const measurementText = req.preferredSize === "Custom Size" && req.measurements ? `${[req.measurements.height, req.measurements.width, req.measurements.depth].filter(Boolean).join(" x ")} ${req.measurements.unit}` : "";
   return [
-    "A new custom order request was submitted.",
+    "A new custom order request was submitted on Knotsnco.",
     "",
     `Reference: ${req.referenceNumber}`,
     `Submitted: ${req.createdAt}`,
     `Customer: ${req.customer.name} <${req.customer.email}> \xB7 ${req.customer.phone}`,
     `Location: ${req.customer.city}, ${req.customer.state} \u2014 ${req.customer.pinCode}`,
+    req.customer.contactPreference ? `Contact Preference: ${req.customer.contactPreference}` : "",
     "",
     `Product: ${req.customCategory || req.productCategory}`,
-    `Quantity: ${req.quantity}`,
-    `Size: ${req.preferredSize}`,
-    `Colours: ${(req.colours || []).join(", ") || "No preference stated"}`,
+    `Quantity: ${req.quantity}${req.quantityNotes ? ` (${req.quantityNotes})` : ""}`,
+    `Size: ${req.preferredSize}${measurementText ? ` (${measurementText})` : ""}`,
+    `Colours: ${(req.colours || []).join(", ") || "No preference stated"}${req.colourDescription ? ` \u2014 ${req.colourDescription}` : ""}`,
     `Style: ${req.preferredStyle}`,
     `Budget: ${req.budgetRange}`,
     `Required by: ${req.requiredBy}${req.requiredByDate ? ` (${req.requiredByDate})` : ""}`,
-    `Images: ${(req.referenceImages || []).length}`,
+    req.occasion ? `Occasion: ${req.occasion}${req.occasionDate ? ` (${req.occasionDate})` : ""}` : "",
+    req.recipient ? `Recipient: ${req.recipient}` : "",
+    req.personalisation ? `Personalisation: ${req.personalisation}` : "",
+    `Attached reference images: ${attachmentCount || (req.referenceImages || []).length}`,
+    req.referenceNote ? `Image notes: ${req.referenceNote}` : "",
     "",
     "Description:",
-    req.productDescription
-  ].join("\n");
+    req.productDescription,
+    req.additionalRequirements ? `
+Additional requirements:
+${req.additionalRequirements}` : ""
+  ].filter((line) => line !== void 0).join("\n");
 }
-async function notifyCustomOrderSubmitted(req) {
+async function notifyCustomOrderSubmitted(req, attachments = []) {
+  const teamInbox = getTeamNotificationEmail();
+  const team = await sendEmail({
+    to: teamInbox,
+    replyTo: req.customer.email,
+    subject: `New Custom Order (${req.referenceNumber}) \u2014 ${req.customCategory || req.productCategory} \u2014 ${req.customer.name}`,
+    text: buildTeamBody(req, attachments.length),
+    attachments
+  });
   const customer = await sendEmail({
     to: req.customer.email,
+    replyTo: teamInbox,
     subject: "We received your Knotsnco custom order idea!",
     text: buildCustomerBody(req)
   });
-  const teamInbox = (process.env.CUSTOM_ORDER_NOTIFY_EMAIL || "").trim();
-  const team = teamInbox ? await sendEmail({
-    to: teamInbox,
-    subject: `New custom order request \u2014 ${req.referenceNumber}`,
-    text: buildTeamBody(req)
-  }) : {
-    sent: false,
-    provider: "none",
-    skippedReason: "CUSTOM_ORDER_NOTIFY_EMAIL not configured."
-  };
   if (!customer.sent) {
     console.warn("[CustomOrders:Email] Customer confirmation not sent:", customer.skippedReason || customer.error);
   }
@@ -15489,9 +15216,38 @@ async function notifyCustomOrderSubmitted(req) {
   }
   return { customer, team };
 }
+async function notifyB2BInquirySubmitted(inquiry) {
+  const teamInbox = getTeamNotificationEmail();
+  const text = [
+    `New B2B / Bulk Gifting Inquiry from ${inquiry.company} (${inquiry.name})`,
+    "",
+    `Client Name: ${inquiry.name}`,
+    `Work Email: ${inquiry.email}`,
+    `Phone / WhatsApp: ${inquiry.phone || "Not provided"}`,
+    `Company / Brand: ${inquiry.company}`,
+    `Occasion / Type: ${inquiry.occasion}`,
+    `Approx. Quantity: ${inquiry.quantity || "Flexible"}`,
+    `Source: ${inquiry.source || "Knotsnco Corporate Gifting"}`,
+    `Submitted At: ${(/* @__PURE__ */ new Date()).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`,
+    "",
+    "Gifting Requirements:",
+    inquiry.details || "General inquiry"
+  ].join("\n");
+  const team = await sendEmail({
+    to: teamInbox,
+    replyTo: inquiry.email,
+    subject: `New B2B & Bulk Gifting Quote: ${inquiry.company} (${inquiry.name})`,
+    text
+  });
+  if (!team.sent && team.error) {
+    console.warn("[B2B:Email] Team notification failed:", team.error);
+  }
+  return { team };
+}
 
 // server/routes/customOrders.ts
-var IMAGE_KEY_PREFIX = "custom-order-references/";
+var MAX_EMAIL_ATTACHMENT_BYTES = 4 * 1024 * 1024;
+var MAX_TOTAL_ATTACHMENTS_BYTES = 5.5 * 1024 * 1024;
 var submissionHits = /* @__PURE__ */ new Map();
 function isRateLimited(key, max = 12, windowMs = 60 * 60 * 1e3) {
   const now = Date.now();
@@ -15500,119 +15256,69 @@ function isRateLimited(key, max = 12, windowMs = 60 * 60 * 1e3) {
   submissionHits.set(key, hits);
   return hits.length > max;
 }
-function adminToken() {
-  return (process.env.CUSTOM_ORDERS_ADMIN_TOKEN || "").trim();
-}
-function isAdminAuthorized(req) {
-  const expected = adminToken();
-  if (!expected) return false;
-  const provided = String(req.header("x-admin-token") || "").trim();
-  if (!provided || provided.length !== expected.length) return false;
-  try {
-    return crypto4.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
-  } catch {
-    return false;
+function extractEmailAttachments(bodyAttachments, rawImages) {
+  const candidates = [];
+  if (Array.isArray(bodyAttachments)) {
+    candidates.push(...bodyAttachments);
+  } else if (Array.isArray(rawImages)) {
+    for (const img of rawImages) {
+      if (img && img.dataBase64) {
+        candidates.push({
+          filename: img.name,
+          contentType: img.type,
+          dataBase64: img.dataBase64
+        });
+      }
+    }
   }
-}
-function requireAdmin(req, res) {
-  if (!adminToken()) {
-    res.status(503).json({
-      error: "Admin access is not configured. Set CUSTOM_ORDERS_ADMIN_TOKEN on the server."
+  const sanitized = [];
+  let totalBytes = 0;
+  for (const item of candidates.slice(0, MAX_CUSTOM_ORDER_IMAGES)) {
+    const rawB64 = String(item?.dataBase64 || "").replace(/^data:[^;]+;base64,/i, "").replace(/\s+/g, "");
+    if (!rawB64) continue;
+    const mime = String(item?.contentType || item?.type || "image/jpeg").split(";")[0].trim().toLowerCase();
+    if (!ALLOWED_IMAGE_TYPES.includes(mime)) continue;
+    const buf = Buffer.from(rawB64, "base64");
+    if (buf.length === 0 || buf.length > MAX_EMAIL_ATTACHMENT_BYTES) continue;
+    if (totalBytes + buf.length > MAX_TOTAL_ATTACHMENTS_BYTES) continue;
+    totalBytes += buf.length;
+    const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+    const rawName = sanitizeText(item?.filename || item?.name || `reference-${sanitized.length + 1}.${ext}`, 120);
+    sanitized.push({
+      filename: rawName || `reference-${sanitized.length + 1}.${ext}`,
+      contentType: mime,
+      contentBase64: rawB64
     });
-    return false;
   }
-  if (!isAdminAuthorized(req)) {
-    res.status(401).json({ error: "Unauthorized. Provide a valid x-admin-token header." });
-    return false;
-  }
-  return true;
+  return sanitized;
 }
 function registerCustomOrdersRoutes(router) {
   router.get("/custom-orders/config", (_req, res) => {
     res.json({
-      uploadMode: getUploadMode(),
+      uploadMode: "email-only",
+      storageMode: "none",
+      deliveryTarget: KNOTSNCO_EMAIL,
       maxImages: MAX_CUSTOM_ORDER_IMAGES,
       maxImageBytes: MAX_CUSTOM_ORDER_IMAGE_BYTES,
       allowedTypes: [...ALLOWED_IMAGE_TYPES],
       emailConfigured: isEmailConfigured(),
-      adminConfigured: Boolean(adminToken())
+      adminConfigured: false
     });
   });
-  router.post("/custom-orders/upload/token", async (req, res) => {
-    if (!isBlobConfigured()) {
-      res.status(503).json({ error: "Blob storage is not configured on this deployment." });
-      return;
-    }
-    try {
-      const body = req.body;
-      const jsonResponse = await handleUpload({
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-        request: req,
-        body,
-        onBeforeGenerateToken: async (pathname) => {
-          if (!pathname.startsWith(IMAGE_KEY_PREFIX)) {
-            throw new Error("Invalid upload path.");
-          }
-          return {
-            allowedContentTypes: [...ALLOWED_IMAGE_TYPES],
-            maximumSizeInBytes: MAX_CUSTOM_ORDER_IMAGE_BYTES,
-            addRandomSuffix: true
-          };
-        },
-        onUploadCompleted: async () => {
-        }
-      });
-      res.status(200).json(jsonResponse);
-    } catch (error) {
-      res.status(400).json({ error: error?.message || "Upload authorization failed." });
-    }
+  router.post("/custom-orders/upload/token", (_req, res) => {
+    res.status(410).json({
+      error: "storage_disabled",
+      message: "Reference images are attached directly via email and are not stored on the server."
+    });
   });
-  router.post(
-    "/custom-orders/upload",
-    express.raw({
-      type: [...ALLOWED_IMAGE_TYPES],
-      limit: MAX_CUSTOM_ORDER_IMAGE_BYTES + 1024
-    }),
-    async (req, res) => {
-      try {
-        const contentType = String(req.header("content-type") || "").split(";")[0].trim().toLowerCase();
-        const rawName = String(req.header("x-file-name") || "");
-        const filename = rawName ? decodeURIComponent(rawName) : `reference.${contentType.split("/")[1] || "jpg"}`;
-        if (!(req.body instanceof Buffer) || req.body.length === 0) {
-          res.status(415).json({ error: "Please upload JPG, PNG or WEBP images only." });
-          return;
-        }
-        const metaError = validateImageMeta({
-          name: filename,
-          type: contentType,
-          size: req.body.length
-        });
-        if (metaError) {
-          res.status(400).json({ error: metaError });
-          return;
-        }
-        const stored = await storeImageBuffer(req.body, { filename, contentType });
-        res.json({
-          url: stored.url,
-          name: filename,
-          size: req.body.length,
-          type: contentType
-        });
-      } catch (error) {
-        console.error("[CustomOrders] Upload error:", error);
-        res.status(500).json({ error: "We could not store that image. Please try again." });
-      }
-    }
-  );
-  router.get("/custom-orders/uploads/:name", async (req, res) => {
-    const asset = await readStoredUploadAsset(String(req.params.name || ""));
-    if (!asset) {
-      res.status(404).json({ error: "File not found." });
-      return;
-    }
-    res.setHeader("Content-Type", asset.contentType);
-    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-    res.send(asset.buffer);
+  router.post("/custom-orders/upload", (_req, res) => {
+    res.status(410).json({
+      error: "storage_disabled",
+      message: "Reference images are attached directly via email and are not stored on the server."
+    });
+  });
+  router.get("/custom-orders/uploads/:name", (_req, res) => {
+    res.status(404).json({ error: "File storage is disabled; images are sent by email only." });
   });
   router.post("/custom-orders", async (req, res) => {
     try {
@@ -15628,24 +15334,6 @@ function registerCustomOrdersRoutes(router) {
       }
       const body = req.body || {};
       const rawPayload = body.payload ? body.payload : body;
-      const clientSubmissionId = String(body.clientSubmissionId || "").trim();
-      if (clientSubmissionId) {
-        const existingRef = await customOrdersStore.getSubmissionReference(clientSubmissionId);
-        if (existingRef) {
-          const existing = await customOrdersStore.getByReference(existingRef);
-          if (existing) {
-            res.status(200).json({
-              success: true,
-              duplicate: true,
-              referenceNumber: existing.referenceNumber,
-              customRequestId: existing.customRequestId,
-              createdAt: existing.createdAt,
-              summary: toPublicCustomOrderSummary(existing)
-            });
-            return;
-          }
-        }
-      }
       const { valid, errors } = validateCustomOrderPayload(rawPayload);
       if (!valid) {
         res.status(400).json({
@@ -15656,17 +15344,13 @@ function registerCustomOrdersRoutes(router) {
         });
         return;
       }
+      const emailAttachments = extractEmailAttachments(body.attachments, rawPayload.referenceImages);
       const normalized = normalizeCustomOrderPayload(rawPayload);
-      let referenceNumber = generateCustomOrderReference();
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const clash = await customOrdersStore.getByReference(referenceNumber);
-        if (!clash) break;
-        referenceNumber = generateCustomOrderReference();
-      }
+      const referenceNumber = generateCustomOrderReference();
       const now = (/* @__PURE__ */ new Date()).toISOString();
       const request = {
         ...normalized,
-        customRequestId: crypto4.randomUUID(),
+        customRequestId: crypto3.randomUUID(),
         referenceNumber,
         status: "PENDING_REVIEW",
         createdAt: now,
@@ -15674,84 +15358,119 @@ function registerCustomOrdersRoutes(router) {
         internalNotes: [],
         statusHistory: [{ status: "PENDING_REVIEW", at: now }]
       };
-      await customOrdersStore.saveRequest(request);
-      if (clientSubmissionId) {
-        await customOrdersStore.claimSubmission(clientSubmissionId, referenceNumber);
+      if (!isEmailConfigured()) {
+        res.status(503).json({
+          success: false,
+          error: "email_not_configured",
+          deliveryMode: "formsubmit",
+          message: "Server email transport is not configured. Use direct email form submission instead."
+        });
+        return;
       }
-      const notifications = await notifyCustomOrderSubmitted(request).catch((err) => {
-        console.warn("[CustomOrders] Notification dispatch failed:", err?.message || err);
-        return null;
-      });
+      const notifications = await notifyCustomOrderSubmitted(request, emailAttachments);
+      if (!notifications.team.sent) {
+        res.status(502).json({
+          success: false,
+          error: "email_delivery_failed",
+          message: notifications.team.error || "Could not deliver your custom order email right now. Please try WhatsApp (+91 87804 06864)."
+        });
+        return;
+      }
       res.status(201).json({
         success: true,
         referenceNumber: request.referenceNumber,
         customRequestId: request.customRequestId,
         createdAt: request.createdAt,
         summary: toPublicCustomOrderSummary(request),
-        emailSent: Boolean(notifications?.customer?.sent)
+        emailSent: true,
+        teamEmailSent: notifications.team.sent,
+        customerEmailSent: notifications.customer.sent,
+        attachmentCount: emailAttachments.length,
+        storageMode: "none"
       });
     } catch (error) {
-      console.error("[CustomOrders] Create error:", error);
+      console.error("[CustomOrders] Email dispatch error:", error);
       res.status(500).json({
         success: false,
         error: "server_error",
-        message: "Something went wrong while submitting your request. Please try again."
+        message: "Something went wrong while sending your custom order email. Please try again."
       });
     }
   });
-  router.get("/custom-orders/admin/requests", async (req, res) => {
-    if (!requireAdmin(req, res)) return;
+  router.post("/b2b-inquiry", async (req, res) => {
     try {
-      const all = await customOrdersStore.listRequests();
-      res.json({ requests: all.map(toCustomOrderAdminListItem) });
-    } catch (error) {
-      res.status(500).json({ error: error?.message || "Failed to load requests." });
-    }
-  });
-  router.get("/custom-orders/admin/requests/:reference", async (req, res) => {
-    if (!requireAdmin(req, res)) return;
-    const request = await customOrdersStore.getByReference(String(req.params.reference || ""));
-    if (!request) {
-      res.status(404).json({ error: "Request not found." });
-      return;
-    }
-    res.json({ request });
-  });
-  router.post("/custom-orders/admin/requests/:reference", async (req, res) => {
-    if (!requireAdmin(req, res)) return;
-    const reference = String(req.params.reference || "");
-    const { status, note, author } = req.body || {};
-    let updated = await customOrdersStore.getByReference(reference);
-    if (!updated) {
-      res.status(404).json({ error: "Request not found." });
-      return;
-    }
-    if (status) {
-      const next = String(status);
-      if (!CUSTOM_ORDER_STATUSES.includes(next)) {
-        res.status(400).json({ error: "Unknown status value." });
+      const forwarded = String(req.header("x-forwarded-for") || "").split(",")[0].trim();
+      const clientKey = `b2b:${forwarded || req.ip || "unknown"}`;
+      if (isRateLimited(clientKey, 20)) {
+        res.status(429).json({
+          success: false,
+          error: "too_many_requests",
+          message: "Too many requests received. Please try again shortly."
+        });
         return;
       }
-      updated = await customOrdersStore.updateStatus(reference, next, author) || updated;
+      const name = sanitizeText(req.body?.name, 120);
+      const email = sanitizeText(req.body?.email, 160).toLowerCase();
+      const company = sanitizeText(req.body?.company, 160);
+      const phone = sanitizeText(req.body?.phone, 40);
+      const occasion = sanitizeText(req.body?.occasion, 120) || "Corporate & Bulk Gifting";
+      const quantity = sanitizeText(req.body?.quantity, 80);
+      const details = sanitizeMultiline(req.body?.details, 2e3);
+      const source = sanitizeText(req.body?.source, 120);
+      if (!name || !company || !isValidEmail(email)) {
+        res.status(400).json({
+          success: false,
+          error: "validation_failed",
+          message: "Please provide your name, valid work email, and company name."
+        });
+        return;
+      }
+      if (!isEmailConfigured()) {
+        res.status(503).json({
+          success: false,
+          error: "email_not_configured",
+          deliveryMode: "formsubmit",
+          message: "Server email transport is not configured."
+        });
+        return;
+      }
+      const result = await notifyB2BInquirySubmitted({
+        name,
+        email,
+        phone,
+        company,
+        occasion,
+        quantity,
+        details,
+        source
+      });
+      if (!result.team.sent) {
+        res.status(502).json({
+          success: false,
+          error: "email_delivery_failed",
+          message: result.team.error || "Could not deliver inquiry email."
+        });
+        return;
+      }
+      res.status(200).json({
+        success: true,
+        emailSent: true,
+        storageMode: "none"
+      });
+    } catch (error) {
+      console.error("[B2B] Email dispatch error:", error);
+      res.status(500).json({
+        success: false,
+        error: "server_error",
+        message: "Something went wrong while sending your bulk quote email."
+      });
     }
-    if (note && String(note).trim()) {
-      updated = await customOrdersStore.addNote(reference, String(note).trim(), author) || updated;
-    }
-    res.json({ success: true, request: updated });
-  });
-  router.get("/custom-orders/:reference", async (req, res) => {
-    const request = await customOrdersStore.getByReference(String(req.params.reference || ""));
-    if (!request) {
-      res.status(404).json({ error: "Request not found." });
-      return;
-    }
-    res.json(toPublicCustomOrderSummary(request));
   });
 }
 
 // server/app.ts
-var app = express2();
-var apiRouter = express2.Router();
+var app = express();
+var apiRouter = express.Router();
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
   res.header(
@@ -15766,13 +15485,14 @@ app.use((req, res, next) => {
   next();
 });
 app.use(
-  express2.json({
+  express.json({
+    limit: "6mb",
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     }
   })
 );
-app.use(express2.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true }));
 apiRouter.get("/health", async (_req, res) => {
   const redisHealth = await db.checkHealth();
   const redisConfigured = db.isConfigured();
@@ -15823,13 +15543,17 @@ apiRouter.post("/newsletter/subscribe", async (req, res) => {
       res.status(400).json({ error: "Please enter a valid email address." });
       return;
     }
+    const isReturning = await checkIsReturningCustomer(rawEmail);
     const result = await db.saveNewsletterSubscriber(rawEmail, "first-order-10-popup");
     res.json({
       ok: true,
       email: result.email,
       alreadySubscribed: result.alreadySubscribed,
-      promoCode: "WELCOME10",
-      discountPercent: 10
+      eligible: !isReturning,
+      isReturningCustomer: isReturning,
+      promoCode: isReturning ? null : "WELCOME10",
+      discountPercent: isReturning ? 0 : 10,
+      reason: isReturning ? "Shopify shows a prior order under this email \u2014 the 10% first-order discount is valid once for new customers only." : void 0
     });
   } catch (err) {
     res.status(500).json({ error: err?.message || "Failed to save signup email" });
@@ -15953,6 +15677,14 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
     }
     const normalizedPromo = promoCode ? String(promoCode).trim().toUpperCase() : void 0;
     const isFirstOrderCode = isFirstOrderPromoCode(normalizedPromo);
+    const normalizedCustomerEmail = String(customer.email || "").trim().toLowerCase();
+    const customerPhoneDigits = String(customer.phone || "").replace(/\D/g, "").slice(-10);
+    if (isFirstOrderCode && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedCustomerEmail) || customerPhoneDigits.length < 10)) {
+      res.status(400).json({
+        error: `Please provide both a valid email address and 10-digit mobile number to claim ${normalizedPromo}.`
+      });
+      return;
+    }
     const isReturning = isFirstOrderCode ? await checkIsReturningCustomer(customer.email, customer.phone) : false;
     if (isFirstOrderCode && isReturning) {
       res.status(400).json({

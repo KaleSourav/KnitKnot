@@ -46,6 +46,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // Capture raw body buffer for Razorpay webhook HMAC-SHA256 signature verification
 app.use(
   express.json({
+    limit: '6mb',
     verify: (req: ExtendedRequest, _res: Response, buf: Buffer) => {
       req.rawBody = buf;
     },
@@ -119,13 +120,19 @@ apiRouter.post('/newsletter/subscribe', async (req: Request, res: Response): Pro
       return;
     }
 
+    const isReturning = await checkIsReturningCustomer(rawEmail);
     const result = await db.saveNewsletterSubscriber(rawEmail, 'first-order-10-popup');
     res.json({
       ok: true,
       email: result.email,
       alreadySubscribed: result.alreadySubscribed,
-      promoCode: 'WELCOME10',
-      discountPercent: 10,
+      eligible: !isReturning,
+      isReturningCustomer: isReturning,
+      promoCode: isReturning ? null : 'WELCOME10',
+      discountPercent: isReturning ? 0 : 10,
+      reason: isReturning
+        ? 'Shopify shows a prior order under this email — the 10% first-order discount is valid once for new customers only.'
+        : undefined,
     });
   } catch (err: any) {
     res.status(500).json({ error: err?.message || 'Failed to save signup email' });
@@ -276,6 +283,19 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
 
     const normalizedPromo = promoCode ? String(promoCode).trim().toUpperCase() : undefined;
     const isFirstOrderCode = isFirstOrderPromoCode(normalizedPromo);
+    const normalizedCustomerEmail = String(customer.email || '').trim().toLowerCase();
+    const customerPhoneDigits = String(customer.phone || '').replace(/\D/g, '').slice(-10);
+
+    if (
+      isFirstOrderCode &&
+      (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedCustomerEmail) || customerPhoneDigits.length < 10)
+    ) {
+      res.status(400).json({
+        error: `Please provide both a valid email address and 10-digit mobile number to claim ${normalizedPromo}.`,
+      });
+      return;
+    }
+
     const isReturning = isFirstOrderCode
       ? await checkIsReturningCustomer(customer.email, customer.phone)
       : false;

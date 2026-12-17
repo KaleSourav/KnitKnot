@@ -25,6 +25,8 @@ import {
   Check,
 } from 'lucide-react';
 import { CrochetHeartIcon } from './ArtisanIcons';
+import { submitB2BInquiry } from '../lib/customOrdersApi';
+import { KNOTSNCO_EMAIL, KNOTSNCO_WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../../shared/contact';
 
 interface QuoteFormData {
   name: string;
@@ -170,56 +172,25 @@ export const CorporateGiftingSection: React.FC = () => {
     setErrorMessage('');
 
     try {
-      // Direct submission via AJAX to knotsnco101@gmail.com and CC princeadwani003@gmail.com
-      // Seamless background submission without opening external email clients
-      const response = await fetch('https://formsubmit.co/ajax/knotsnco101@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `New Corporate Gifting Quote: ${formData.company} (${formData.name})`,
-          _cc: 'princeadwani003@gmail.com',
-          _template: 'table',
-          _captcha: 'false',
-          'Client Name': formData.name,
-          'Work Email': formData.email,
-          'Phone / WhatsApp': formData.phone || 'Not provided',
-          'Company / Brand': formData.company,
-          'Occasion / Type': formData.occasion,
-          'Approx. Quantity': formData.quantity || 'Flexible',
-          'Gifting Requirements': formData.details || 'General inquiry',
-          'Submitted At': new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-          Source: 'Knotsnco Corporate Gifting Section',
-        }),
+      await submitB2BInquiry({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        company: formData.company,
+        occasion: formData.occasion,
+        quantity: formData.quantity,
+        details: formData.details,
+        source: 'Knotsnco Corporate Gifting Section',
       });
-
-      const result = await response.json();
-
-      if (response.ok && (result.success === 'true' || result.success === true)) {
-        setStatus('success');
-      } else {
-        // Fallback: save locally
-        try {
-          const existing = JSON.parse(localStorage.getItem('b2b_quote_requests') || '[]');
-          existing.push({ ...formData, timestamp: new Date().toISOString() });
-          localStorage.setItem('b2b_quote_requests', JSON.stringify(existing));
-        } catch {
-          // ignore
-        }
-        setStatus('success');
-      }
+      setStatus('success');
     } catch (err: unknown) {
       console.error('B2B Quote submission error:', err);
-      try {
-        const existing = JSON.parse(localStorage.getItem('b2b_quote_requests') || '[]');
-        existing.push({ ...formData, timestamp: new Date().toISOString() });
-        localStorage.setItem('b2b_quote_requests', JSON.stringify(existing));
-      } catch {
-        // ignore
-      }
-      setStatus('success');
+      setStatus('error');
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : `Could not deliver quote email to ${KNOTSNCO_EMAIL}. Please reach us directly on WhatsApp (${KNOTSNCO_WHATSAPP_DISPLAY}).`
+      );
     }
   };
 
@@ -577,9 +548,8 @@ export const CorporateGiftingSection: React.FC = () => {
                   <CrochetHeartIcon className="w-5 h-5 text-[#811B2B]" filled />
                 </h4>
                 <p className="font-body text-sm sm:text-base text-[#641623]/80 mt-2 max-w-md leading-relaxed font-medium">
-                  Thank you, <span className="font-bold text-[#811B2B]">{formData.name}</span>! Your quote details have been sent directly to our corporate team at{' '}
-                  <span className="font-bold text-[#811B2B]">knotsnco101@gmail.com</span> and{' '}
-                  <span className="font-bold text-[#811B2B]">princeadwani003@gmail.com</span>.
+                  Thank you, <span className="font-bold text-[#811B2B]">{formData.name}</span>! Your quote details have been emailed directly to our corporate team at{' '}
+                  <span className="font-bold text-[#811B2B]">{KNOTSNCO_EMAIL}</span>.
                 </p>
                 <p className="font-body text-xs sm:text-sm text-[#641623]/70 mt-2">
                   Our specialist will get back to you within 24 hours with custom tiered pricing, sample previews &amp; mockups.
@@ -803,12 +773,25 @@ export const CorporateGiftingSection: React.FC = () => {
                   )}
                 </button>
 
-                {/* Footnote Assurance */}
-                <div className="text-center pt-2">
+                {/* Footnote Assurance + Direct WhatsApp */}
+                <div className="text-center pt-2 space-y-2.5">
                   <span className="text-[11px] font-semibold text-[#641623]/60 flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#811B2B]" />
-                    <span>Dispatched directly to knotsnco101@gmail.com &amp; princeadwani003@gmail.com • 24hr response</span>
+                    <span>Sent directly by email to {KNOTSNCO_EMAIL} (nothing stored) • 24hr response</span>
                   </span>
+                  <div>
+                    <a
+                      href={buildWhatsAppUrl(
+                        "Hi Knotsnco team! I'm looking for a bulk or corporate gifting quote."
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF5CC] hover:bg-[#FFE99E] border border-[#641623]/20 text-xs font-bold text-[#641623] transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#811B2B]" />
+                      <span>Or WhatsApp Bulk Inquiry: {KNOTSNCO_WHATSAPP_DISPLAY}</span>
+                    </a>
+                  </div>
                 </div>
               </form>
             )}

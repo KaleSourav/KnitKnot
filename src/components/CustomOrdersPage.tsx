@@ -5,9 +5,11 @@ import {
   Gift,
   Home,
   Info,
+  MessageCircle,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
+import { KNOTSNCO_EMAIL, KNOTSNCO_WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../../shared/contact';
 import { CustomOrderForm } from './custom-order/CustomOrderForm';
 import { CustomOrderSuccess } from './custom-order/CustomOrderSuccess';
 import type { SubmitResult } from '../lib/customOrdersApi';
@@ -79,16 +81,29 @@ export const CustomOrdersPage: React.FC<CustomOrdersPageProps> = ({ onNavigateHo
               </div>
 
               <div className="mt-9 flex flex-col items-center gap-4">
-                <button
-                  type="button"
-                  onClick={scrollToForm}
-                  className="inline-flex items-center gap-2 rounded-full border-[3px] border-[#811B2B] bg-[#811B2B] px-8 py-4 font-ui text-sm font-bold text-[#FFFEF8] shadow-[6px_6px_0_0_#641623] transition-transform hover:-translate-y-[3px] active:translate-y-[2px] active:shadow-[3px_3px_0_0_#641623]"
-                >
-                  <Sparkles className="h-4 w-4" strokeWidth={2.8} />
-                  Let's Make Your Idea
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={scrollToForm}
+                    className="inline-flex items-center gap-2 rounded-full border-[3px] border-[#811B2B] bg-[#811B2B] px-8 py-4 font-ui text-sm font-bold text-[#FFFEF8] shadow-[6px_6px_0_0_#641623] transition-transform hover:-translate-y-[3px] active:translate-y-[2px] active:shadow-[3px_3px_0_0_#641623]"
+                  >
+                    <Sparkles className="h-4 w-4" strokeWidth={2.8} />
+                    Let's Make Your Idea
+                  </button>
+                  <a
+                    href={buildWhatsAppUrl(
+                      "Hi Knotsnco team! I have a custom order inquiry and would like to share details."
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border-[3px] border-[#641623] bg-[#FFFEF8] px-6 py-4 font-ui text-sm font-bold text-[#641623] shadow-[5px_5px_0_0_#641623] transition-transform hover:-translate-y-[3px] active:translate-y-[2px]"
+                  >
+                    <MessageCircle className="h-4 w-4 text-[#811B2B]" strokeWidth={2.6} />
+                    WhatsApp Inquiry: {KNOTSNCO_WHATSAPP_DISPLAY}
+                  </a>
+                </div>
                 <p className="text-sm font-medium text-[#2D2424]/70">
-                  Your idea. Our craftsmanship. Something made just for you.
+                  Your idea &amp; reference photos go straight to {KNOTSNCO_EMAIL}, or WhatsApp us for other details.
                 </p>
               </div>
 

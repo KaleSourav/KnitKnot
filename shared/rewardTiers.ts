@@ -46,13 +46,13 @@ export interface CraftOfferDefinition {
 
 export const CRAFT_OFFERS: ReadonlyArray<CraftOfferDefinition> = [
   {
-    code: 'WELCOME5',
-    title: '5% Off First-Order Welcome Gift',
-    description: 'First-time customers only • Save 5% on ₹299+',
-    minSubtotal: 299,
+    code: 'WELCOME10',
+    title: '10% Off First-Order Welcome Gift',
+    description: 'First-time customers only (once) • Verified via Shopify at checkout',
+    minSubtotal: 0,
     type: 'percent',
-    value: 5,
-    badgeText: 'FIRST ORDER',
+    value: 10,
+    badgeText: '10% OFF',
   },
   {
     code: 'DADILOVE',
@@ -85,13 +85,13 @@ export const CRAFT_OFFERS: ReadonlyArray<CraftOfferDefinition> = [
 
 export const SUBSCRIBER_OFFERS: ReadonlyArray<CraftOfferDefinition> = [
   {
-    code: 'WELCOME10',
-    title: '10% Off First-Order Welcome Gift',
-    description: 'First-time customers only • Save 10% on your first order',
-    minSubtotal: 0,
+    code: 'WELCOME5',
+    title: '5% Off First-Order Welcome Gift',
+    description: 'Legacy first-time order code • Save 5% on ₹299+',
+    minSubtotal: 299,
     type: 'percent',
-    value: 10,
-    badgeText: '10% OFF',
+    value: 5,
+    badgeText: '5% OFF',
   },
 ];
 

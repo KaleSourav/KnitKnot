@@ -208,8 +208,16 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
         body: JSON.stringify({ email: trimmedEmail }),
       }).catch(() => null);
 
+      const body = res
+        ? ((await res.json().catch(() => ({}))) as {
+            error?: string;
+            eligible?: boolean;
+            isReturningCustomer?: boolean;
+            reason?: string;
+          })
+        : {};
+
       if (res && res.status === 400) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
         const msg = body.error || 'Enter an email address in the format you@example.com.';
         setSubmittedInvalid(true);
         setErrorMessage(msg);
@@ -218,11 +226,22 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
         return;
       }
 
+      if (body.eligible === false || body.isReturningCustomer === true) {
+        const returningMsg =
+          body.reason ||
+          'Shopify shows a prior order with this email. The 10% welcome discount (WELCOME10) is valid once for first-time customers only.';
+        setSubmittedInvalid(true);
+        setHasBlurred(true);
+        setErrorMessage(returningMsg);
+        setAnnouncement(returningMsg);
+        return;
+      }
+
       applyPromoCode(PROMO_CODE);
       persistPopupState({ status: 'claimed', ts: Date.now(), email: trimmedEmail });
       setIsClaimed(true);
       setAnnouncement(
-        `Discount unlocked. Code ${PROMO_CODE} for 10% off your first order has been applied to your bag.`
+        `Discount unlocked. Code ${PROMO_CODE} for 10% off your first order has been applied and will be verified at checkout via Shopify.`
       );
     } finally {
       setIsSubmitting(false);
@@ -365,8 +384,8 @@ export const FirstOrderDiscountModal: React.FC<FirstOrderDiscountModalProps> = (
                 10% OFF UNLOCKED!
               </h1>
 
-              <p className="mt-2.5 font-ui font-medium text-sm text-[#641623]/80 max-w-[30ch]">
-                Your first-order code is automatically applied to your bag:
+              <p className="mt-2.5 font-ui font-medium text-sm text-[#641623]/80 max-w-[32ch]">
+                Your first-order code is applied to your bag (verified once at checkout via Shopify with your mandatory email &amp; phone):
               </p>
 
               <div className="w-full mt-5 p-3.5 rounded-2xl bg-[#FFF5CC] border-[2px] border-dashed border-[#641623] flex items-center justify-between gap-3">
