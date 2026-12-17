@@ -92,10 +92,12 @@ export function KnottyDashPage({
   const handleUpdateAudio = useCallback((next: AudioSettings) => {
     setAudioSettings(next);
     saveAudioSettings(next);
+    audioRef.current?.unlock();
     audioRef.current?.updateSettings(next);
   }, []);
 
   const handleToggleMute = useCallback(() => {
+    audioRef.current?.unlock();
     const curr = audioSettingsRef.current;
     const currentlyMuted = !curr.musicEnabled && !curr.sfxEnabled;
     const next: AudioSettings = {
@@ -157,6 +159,7 @@ export function KnottyDashPage({
   }, [records.equippedCosmetics]);
 
   const handleStartGame = useCallback(() => {
+    audioRef.current?.unlock();
     setActiveModal(null);
     setNewAchievements([]);
     setIsNewRecord(false);

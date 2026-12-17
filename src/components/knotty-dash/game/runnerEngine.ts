@@ -1984,8 +1984,14 @@ export class KnottyRunnerEngine {
     this.scheduleNextFrame();
   };
 
+  private readonly handleUnlockGesture = (): void => {
+    if (this.embeddedShowcase) return;
+    this.audio.unlock();
+  };
+
   private readonly handleKeyDown = (e: KeyboardEvent): void => {
     if (this.embeddedShowcase) return;
+    this.audio.unlock();
     // Do not hijack typing inside nickname inputs
     const target = e.target as HTMLElement | null;
     if (
@@ -2132,6 +2138,8 @@ export class KnottyRunnerEngine {
 
   private attachEvents(): void {
     window.addEventListener('keydown', this.handleKeyDown, { passive: false });
+    window.addEventListener('pointerdown', this.handleUnlockGesture, { passive: true, capture: true });
+    window.addEventListener('touchstart', this.handleUnlockGesture, { passive: true, capture: true });
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('orientationchange', this.handleResize);
     window.visualViewport?.addEventListener('resize', this.handleResize);
@@ -2155,6 +2163,8 @@ export class KnottyRunnerEngine {
       delete document.body.dataset.state;
     }
     window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('pointerdown', this.handleUnlockGesture, true);
+    window.removeEventListener('touchstart', this.handleUnlockGesture, true);
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('orientationchange', this.handleResize);
     window.visualViewport?.removeEventListener('resize', this.handleResize);

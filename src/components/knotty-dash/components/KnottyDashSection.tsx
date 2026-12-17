@@ -96,6 +96,7 @@ export function KnottyDashSection({ onEnterGame }: KnottyDashSectionProps) {
   }, [records.equippedCosmetics]);
 
   const handleToggleMute = useCallback(() => {
+    audioRef.current?.unlock();
     const curr = audioSettingsRef.current;
     const currentlyMuted = !curr.musicEnabled && !curr.sfxEnabled;
     const next: AudioSettings = {
@@ -153,7 +154,10 @@ export function KnottyDashSection({ onEnterGame }: KnottyDashSectionProps) {
         records={records}
         isMuted={isMuted}
         embedded
-        onStart={() => onEnterGame(true)}
+        onStart={() => {
+          audioRef.current?.unlock();
+          onEnterGame(true);
+        }}
         onOpenMissions={() => setActiveModal('missions')}
         onOpenLeaderboard={() => setActiveModal('leaderboard')}
         onOpenCustomize={() => setActiveModal('customize')}
