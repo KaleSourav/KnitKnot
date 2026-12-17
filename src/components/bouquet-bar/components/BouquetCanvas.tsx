@@ -272,14 +272,14 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
 
       {/* Minimal Undo & Reset Pills + Optional Selected Stem Toolbar Beneath Bouquet Tip */}
       {interactive && (
-        <div className="-mt-1 relative z-30 flex flex-col items-center gap-1">
+        <div className="-mt-1 relative z-30 flex flex-col items-center gap-1 max-lg:[&_button]:min-h-10">
           {selectedStem && selectedItem ? (
             <div
               role="toolbar"
               aria-label={`Arrange ${selectedItem.name}`}
-              className="flex items-center justify-center gap-0.5 bg-[#FFFEF8]/96 border border-[#811B2B]/22 rounded-full px-2.5 py-0.5 shadow-[0_6px_14px_rgba(45,18,24,0.2)] max-w-[330px] overflow-x-auto no-scrollbar"
+              className="flex items-center justify-center gap-0.5 bg-[#FFFEF8]/96 border border-[#811B2B]/22 rounded-full px-2.5 py-0.5 shadow-[0_6px_14px_rgba(45,18,24,0.2)] max-w-[min(100vw,420px)] lg:max-w-[330px] max-lg:[&>button]:min-w-10 max-lg:[&_svg]:size-4 overflow-x-auto no-scrollbar"
             >
-              <span className="text-[10.5px] font-rounded font-semibold text-[#811B2B] px-1 max-w-[96px] truncate shrink-0">
+              <span className="text-[10.5px] font-rounded font-semibold text-[#811B2B] px-1 max-w-[96px] max-[420px]:sr-only truncate shrink-0">
                 {selectedItem.name}
               </span>
               <button

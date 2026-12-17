@@ -7,10 +7,10 @@ const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 });
 try {
-  for (const width of [1360, 390]) {
+  for (const [width, height] of [[1360, 844], [320, 568], [390, 844], [844, 390]]) {
     const page = await browser.newPage();
     const mobile = width < 1024;
-    await page.setViewport({ width, height: 844, isMobile: mobile, hasTouch: mobile });
+    await page.setViewport({ width, height, isMobile: mobile, hasTouch: mobile });
     await page.evaluateOnNewDocument(() => {
       localStorage.setItem('knotsnco_welcome10_popup', JSON.stringify({ status: 'dismissed', ts: Date.now() }));
     });
@@ -37,7 +37,22 @@ try {
     await page.waitForSelector(shelf + ' article', { visible: true });
     await page.waitForFunction(sel => !document.querySelector(sel).innerText.includes('Checking'), {}, shelf);
     assert.equal(await page.$$eval(shelf + ' article', cards => cards.length), 12);
-    const click = async label => page.evaluate(label => {
+    // Mobile must hit the visible control, including after scrolling an overlay.
+    const tap = async label => {
+      const point = await page.evaluate(label => {
+        const button = [...document.querySelectorAll('button')].find(b =>
+          b.offsetWidth && (b.getAttribute('aria-label') === label || b.innerText.startsWith(label)));
+        if (!button) throw Error('Missing button ' + label);
+        button.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        if (!button.contains(document.elementFromPoint(x, y))) throw Error('Blocked button ' + label);
+        return { x, y };
+      }, label);
+      await page.touchscreen.tap(point.x, point.y);
+    };
+    const click = mobile ? tap : async label => page.evaluate(label => {
       const button = [...document.querySelectorAll('button')].find(b =>
         b.offsetWidth && (b.getAttribute('aria-label') === label || b.innerText.startsWith(label)));
       if (!button) throw Error('Missing button ' + label);
@@ -103,6 +118,16 @@ try {
       assert.equal(controls, 6);
     }
     await click('Tie Burgundy Ribbon');
+    if (mobile) {
+      await tap('View itemized receipt');
+      await tap('Close receipt');
+      await tap('Note Card');
+      await tap('Write a Note');
+      await tap('Close note editor');
+      await tap('Write a Note');
+      await page.type('#bouquet-typed-note', 'Made for you');
+      await tap('Add This Note');
+    }
     await click('SEND MY BOUQUET');
     const amount = '[role="dialog"] [data-testid="receipt-grand-total"]';
     await page.waitForSelector(amount, { visible: true });
@@ -114,6 +139,7 @@ try {
     assert.deepEqual(lines.map(l => [l.merchandiseId, l.quantity]), ids.map(id => ['gid://shopify/ProductVariant/' + id, 1]));
     assert.ok(lines.every(l => l.attributes.some(a => a.key === 'Wrapping Paper' && a.value === 'Floral Printed Wrap')));
     assert.ok(lines.every(l => l.attributes.some(a => a.key === 'Ribbon' && a.value === 'Burgundy Ribbon')));
+    if (mobile) assert.ok(lines.every(l => l.attributes.some(a => a.key === 'Personal Note' && a.value === 'Made for you')));
     console.log(width, options, total, 'cart lines verified');
     await page.close();
   }

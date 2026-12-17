@@ -26,7 +26,7 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
   onBackHome,
 }) => {
   return (
-    <div className="sticky top-0 z-50 bg-[#FFFEF8]/95 backdrop-blur-sm border-b border-[#811B2B]/15 px-2.5 sm:px-5 py-1.5">
+    <div className="sticky top-0 z-50 [@media(max-height:500px)]:static bg-[#FFFEF8]/95 backdrop-blur-sm border-b border-[#811B2B]/15 px-2.5 sm:px-5 py-1.5">
       <div className="max-w-[1400px] mx-auto flex flex-col gap-1.5">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex items-center justify-between sm:justify-start gap-1.5 min-w-0">
@@ -78,9 +78,9 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search roses, tulips, colours…"
+                placeholder="Search blooms…"
                 aria-label="Search bouquet items"
-                className="w-full pl-8 pr-7 py-1 sm:py-1.5 text-xs sm:text-sm rounded-xl bg-[#FFFEF8] border border-[#811B2B]/20 text-[#3B1820] placeholder:text-[#9A7A82] focus:outline-none focus:border-[#811B2B]"
+                className="w-full pl-8 pr-7 py-1 sm:py-1.5 text-base lg:text-sm rounded-xl bg-[#FFFEF8] border border-[#811B2B]/20 text-[#3B1820] placeholder:text-[#9A7A82] focus:outline-none focus:border-[#811B2B]"
               />
               {searchQuery && (
                 <button

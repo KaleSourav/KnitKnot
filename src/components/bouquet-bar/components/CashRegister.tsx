@@ -76,7 +76,7 @@ export const CashRegister: React.FC<CashRegisterProps> = ({
           aria-expanded={receiptOpen}
           aria-label={receiptOpen ? 'Hide itemized receipt' : 'View itemized receipt'}
           title={receiptOpen ? 'Hide itemized receipt' : 'Click paper roll to view receipt'}
-          className="group absolute left-[34%] top-[2%] w-[36%] h-[22%] rounded-t-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-[#811B2B] flex items-end justify-center pb-0.5 sm:pb-1"
+          className="group absolute left-[34%] top-[2%] w-[36%] h-[22%] max-lg:before:absolute max-lg:before:inset-x-0 max-lg:before:-inset-y-2 rounded-t-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-[#811B2B] flex items-end justify-center pb-0.5 sm:pb-1"
         >
           <span className="px-2 py-0.5 rounded-full bg-[#2B1218]/92 text-[#FFE23B] text-[8.5px] sm:text-[9px] font-rounded font-bold tracking-wide opacity-95 group-hover:opacity-100 group-hover:-translate-y-0.5 transition-all shadow-sm whitespace-nowrap">
             {receiptOpen ? 'Hide' : 'Receipt'}
@@ -102,7 +102,7 @@ export const CashRegister: React.FC<CashRegisterProps> = ({
           type="button"
           onClick={handlePressSend}
           aria-label="SEND MY BOUQUET"
-          className="absolute left-[16%] top-[64.5%] w-[43%] h-[14.5%] px-[2.2%] rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811B2B] flex items-center justify-center overflow-hidden transition-transform hover:brightness-105 active:translate-y-0.5"
+          className="absolute left-[16%] top-[64.5%] max-lg:top-[71.75%] max-lg:-translate-y-1/2 w-[43%] h-[14.5%] max-lg:min-h-11 px-[2.2%] rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#811B2B] flex items-center justify-center overflow-hidden transition-transform hover:brightness-105 active:mt-0.5"
           style={{ transform: 'rotate(2.8deg)' }}
         >
           <svg

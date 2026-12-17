@@ -876,7 +876,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
       <div
         role="tablist"
         aria-label="Finishing touches"
-        className="mt-1.5 flex items-center justify-center gap-2.5 sm:gap-3.5 text-[11px] sm:text-[11.5px]"
+        className="mt-1.5 flex items-center justify-center gap-2 sm:gap-3.5 text-[11px] sm:text-[11.5px] max-lg:[&>button]:min-h-11"
       >
         <button
           type="button"
@@ -1096,12 +1096,12 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
         className="lg:hidden flex flex-col flex-1 w-full bg-[#FBF2E4]"
       >
         {/* Upper Studio Area (Oak Sign Board + Flower Shelf + Live Bouquet) */}
-        <div className="relative w-full h-[685px] sm:h-[730px] overflow-hidden shrink-0">
+        <div className="relative w-full h-[705px] sm:h-[750px] overflow-hidden shrink-0">
           {/* Hand-built studio decorations (gradients + SVG doodles, no photos) */}
           <StudioDecor compact />
 
           {/* Centered Oak Frame Typography Board */}
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[850px] h-[540px] pointer-events-none select-none">
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[850px] h-[540px] sm:-mt-4 sm:w-[1080px] sm:h-[680px] pointer-events-none select-none">
             {/* Framed Wooden Oak Wall Sign Typography — Pixel-Locked Inside the Real Oak Frame */}
             <OakWallSign sign={signCopy} compact />
           </div>
@@ -1219,7 +1219,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden"
             >
-              <div className="flex justify-between items-center bg-[#FFF5CC] px-4 py-2.5 border-x border-t border-[#811B2B]/25 rounded-t-2xl">
+              <div className="flex justify-between items-center bg-[#FFF5CC] pl-4 pr-1 border-x border-t border-[#811B2B]/25 rounded-t-2xl">
                 <span className="text-xs font-script font-bold text-[#811B2B]">
                   Knotsnco Bouquet Receipt
                 </span>
@@ -1227,12 +1227,12 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                   type="button"
                   onClick={() => setReceiptOpen(false)}
                   aria-label="Close receipt"
-                  className="text-xs font-script font-bold text-[#811B2B] hover:underline cursor-pointer"
+                  className="min-h-11 px-3 text-xs font-script font-bold text-[#811B2B] hover:underline cursor-pointer"
                 >
                   Close
                 </button>
               </div>
-              <div className="-mt-1 max-h-[70vh] overflow-y-auto">
+              <div className="max-h-[min(80dvh,calc(100dvh-72px))] overflow-y-auto overscroll-contain">
                 <PriceReceipt
                   receipt={receipt}
                   wrapping={wrapping}

@@ -238,12 +238,12 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="note-editor-heading"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#2C141A]/55 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-[#2C141A]/55 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[540px] rounded-[28px] bg-[#F5CBD2] shadow-[0_28px_70px_rgba(38,14,20,0.42)] p-6 sm:p-7 relative border border-[#FFFEF8]/60"
+        className="w-full max-w-[540px] max-h-full overflow-y-auto overscroll-contain rounded-[28px] bg-[#F5CBD2] shadow-[0_28px_70px_rgba(38,14,20,0.42)] p-4 sm:p-7 relative border border-[#FFFEF8]/60"
       >
         <button
           type="button"
@@ -287,7 +287,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
 
         {/* Realistic Cream Note Card Framed by Wavy Scalloped SVG Border (like IMG_0474) */}
         <div
-          className="mt-4 rounded-xl shadow-[0_10px_28px_rgba(59,24,32,0.16)] relative overflow-hidden p-2.5"
+          className="mt-4 mx-auto max-w-[min(100%,90dvh)] rounded-xl shadow-[0_10px_28px_rgba(59,24,32,0.16)] relative overflow-hidden p-2.5"
           style={{ backgroundColor: activeStyle.bgColor }}
         >
           {/* Crisp Wavy Scalloped Stationery Frame */}
@@ -324,7 +324,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-[#8A6770]/55">
                 <PenTool className="w-5 h-5 mb-1.5" />
                 <p className="text-sm font-medium">
-                  Draw or sign your handwritten note here
+                  Draw or sign your note here
                 </p>
               </div>
             )}
@@ -390,19 +390,19 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
             value={typedMessage}
             onChange={(e) => setTypedMessage(e.target.value)}
             placeholder="Just a little something to make your day brighter."
-            className="w-full px-4 py-2.5 rounded-xl bg-[#FFFEF8] border border-[#811B2B]/18 text-sm text-[#3B1820] placeholder:text-[#9A7A82] focus:outline-none focus:border-[#811B2B] shadow-xs"
+            className="w-full px-4 py-2.5 rounded-xl bg-[#FFFEF8] border border-[#811B2B]/18 text-base lg:text-sm text-[#3B1820] placeholder:text-[#9A7A82] focus:outline-none focus:border-[#811B2B] shadow-xs"
           />
         </div>
 
         {/* Footer Actions: Underlined Clear Handwriting + Dark Pill Add This Note */}
-        <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="mt-3 sm:mt-5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => {
               setTypedMessage('');
               handleClearCanvas();
             }}
-            className="text-xs font-semibold text-[#5E3841] underline decoration-[#5E3841]/50 underline-offset-4 hover:text-[#811B2B] cursor-pointer"
+            className="text-xs min-h-11 font-semibold text-[#5E3841] underline decoration-[#5E3841]/50 underline-offset-4 hover:text-[#811B2B] cursor-pointer"
           >
             Clear handwriting
           </button>
@@ -410,7 +410,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#3B1820] text-[#FFFEF8] font-script font-semibold text-sm hover:bg-[#811B2B] transition-colors shadow-md cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-6 min-h-11 py-2.5 rounded-full bg-[#3B1820] text-[#FFFEF8] font-script font-semibold text-sm hover:bg-[#811B2B] transition-colors shadow-md cursor-pointer"
           >
             <span>Add This Note</span>
             <ArrowUpRight className="w-4 h-4" />
