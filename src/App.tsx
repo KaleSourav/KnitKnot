@@ -22,6 +22,7 @@ import { CustomOrdersPage } from './components/CustomOrdersPage';
 import { PolicyPage } from './components/PolicyPage';
 import { FaqSection } from './components/FaqSection';
 import { FaqPage } from './components/FaqPage';
+import { LoveClubReviewsSection } from './components/LoveClubReviewsSection';
 import { BouquetBarSection } from './components/bouquet-bar/components/BouquetBarSection';
 import { BouquetBarPage } from './components/bouquet-bar/components/BouquetBarPage';
 import { KnottyDashSection } from './components/knotty-dash/components/KnottyDashSection';
@@ -550,6 +551,11 @@ function AppInner() {
                 onNavigateB2B={() => navigateTo('b2b')}
                 onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
               />
+            </ScrollReveal>
+
+            {/* The Knotsnco Love Club — Customer Reviews Before Stay-in-the-Loop & Footer */}
+            <ScrollReveal id="section-love-club-wrap" yOffset={24} duration={0.45}>
+              <LoveClubReviewsSection />
             </ScrollReveal>
           </div>
         ) : currentPage === 'custom-orders' ? (
