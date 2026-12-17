@@ -1,2 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /checkout
+Disallow: /order-confirmation
+
+Sitemap: https://www.knotsnco.com/sitemap.xml

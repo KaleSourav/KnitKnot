@@ -6,6 +6,7 @@ import {
   computeCategoryCounts,
   SHOPIFY_COLLECTION_COUNTS,
 } from '../data/categories';
+import { buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -230,16 +231,18 @@ export const Header: React.FC<HeaderProps> = ({
       : 'px-2.5 sm:px-3.5 py-1 text-xs sm:text-sm';
     const iconSize = compact ? 'w-3 h-3 md:w-3.5 md:h-3.5' : 'w-3.5 h-3.5 sm:w-4 sm:h-4';
 
+    const baseLink = `group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`;
+    const activePill = 'bg-[#811B2B] text-white shadow-xs';
+    const idlePill = 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95';
+
     return (
       <>
         {/* 1. Shop all */}
-        <button
-          type="button"
-          onClick={() => onNavigate?.('shop', 'all')}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
-            currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
-              ? 'bg-[#811B2B] text-white shadow-xs'
-              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
+        <a
+          href={buildRouteUrl('shop', 'all')}
+          onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', 'all'))}
+          className={`${baseLink} ${
+            currentPage === 'shop' && (!activeCategory || activeCategory === 'all') ? activePill : idlePill
           }`}
         >
           <svg
@@ -256,68 +259,56 @@ export const Header: React.FC<HeaderProps> = ({
             <path d="M16 10a4 4 0 0 1-8 0" />
           </svg>
           <span>Shop all</span>
-        </button>
+        </a>
 
         {/* 2. Dadi */}
-        <button
-          type="button"
-          onClick={() => onNavigate?.('artisans')}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
-            currentPage === 'artisans'
-              ? 'bg-[#811B2B] text-white shadow-xs'
-              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
-          }`}
+        <a
+          href={buildRouteUrl('artisans')}
+          onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('artisans'))}
+          className={`${baseLink} ${currentPage === 'artisans' ? activePill : idlePill}`}
           title="Dadi - Our Artisans (200+)"
         >
           <HandHeart aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
           <span>Dadi</span>
-        </button>
+        </a>
 
         {/* 3. B2B Corporate Gifting */}
-        <button
-          type="button"
-          onClick={handleQuoteClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
-            currentPage === 'b2b'
-              ? 'bg-[#811B2B] text-white shadow-xs'
-              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
-          }`}
+        <a
+          href={buildRouteUrl('b2b')}
+          onClick={(e) => handleSpaLinkClick(e, handleQuoteClick)}
+          className={`${baseLink} ${currentPage === 'b2b' ? activePill : idlePill}`}
           title="B2B & Corporate Gifting - Request a Bulk Quote"
         >
           <Gift aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
           <span>B2B Gifting</span>
-        </button>
+        </a>
 
         {/* 4. Custom Order */}
-        <button
-          type="button"
-          onClick={handleCustomOrderClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 ${
-            currentPage === 'custom-orders'
-              ? 'bg-[#811B2B] text-white shadow-xs'
-              : 'text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95'
-          }`}
+        <a
+          href={buildRouteUrl('custom-orders')}
+          onClick={(e) => handleSpaLinkClick(e, handleCustomOrderClick)}
+          className={`${baseLink} ${currentPage === 'custom-orders' ? activePill : idlePill}`}
           title="Custom Order - Dream it, sketch it, we'll crochet it"
         >
           <Sparkles aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
           <span>Custom Order</span>
-        </button>
+        </a>
 
         {/* 5. Story */}
-        <button
-          type="button"
-          onClick={handleStoryClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
+        <a
+          href="/#section-story"
+          onClick={(e) => handleSpaLinkClick(e, handleStoryClick)}
+          className={`${baseLink} ${idlePill}`}
           title="Knotsnco Brand Story"
         >
           <span>Story</span>
-        </button>
+        </a>
 
         {/* 6. Contact us */}
-        <button
-          type="button"
-          onClick={handleContactClick}
-          className={`group relative inline-flex items-center gap-1 ${pillPad} rounded-full font-ui font-semibold tracking-wide text-[#641623] hover:bg-[#FFF5CC] hover:text-[#811B2B] active:scale-95 transition-all duration-200 cursor-pointer select-none whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2`}
+        <a
+          href="/#section-footer"
+          onClick={(e) => handleSpaLinkClick(e, handleContactClick)}
+          className={`${baseLink} ${idlePill}`}
         >
           <svg
             className={`${iconSize} flex-shrink-0`}
@@ -334,7 +325,7 @@ export const Header: React.FC<HeaderProps> = ({
             <circle cx="15" cy="10" r="1" fill="currentColor" />
           </svg>
           <span>Contact us</span>
-        </button>
+        </a>
 
         {/* 7. More */}
         <button
@@ -400,11 +391,8 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Center: Brand Logo + Compact Subtitle */}
               <div className="flex flex-col items-center justify-center text-center z-10 px-1.5 sm:px-4">
                 <a
-                  href="#/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.('home');
-                  }}
+                  href="/"
+                  onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('home'))}
                   className="inline-block transition-transform hover:scale-[1.03] active:scale-97 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-[#811B2B] focus-visible:outline-offset-2 rounded"
                 >
                   <img
@@ -463,11 +451,8 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Center: Brand Logo + Subtitle */}
               <div className="flex flex-col items-center justify-center text-center z-10 px-1.5 sm:px-4">
                 <a
-                  href="#/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.('home');
-                  }}
+                  href="/"
+                  onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('home'))}
                   className="inline-block transition-transform hover:scale-[1.03] active:scale-97 cursor-pointer"
                 >
                   <img
@@ -519,12 +504,13 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Top Bar with Logo & Close Button */}
             <div className="flex items-center justify-between pb-4 border-b border-[#EFE4D6]">
               <a
-                href="#/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate?.('home');
-                  setMobileMenuOpen(false);
-                }}
+                href="/"
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    onNavigate?.('home');
+                    setMobileMenuOpen(false);
+                  })
+                }
                 className="cursor-pointer"
               >
                 <img
@@ -556,11 +542,14 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Navigation Links with Cute Icons */}
             <nav className="flex-1 py-4 space-y-1.5 overflow-y-auto no-scrollbar">
               {/* Home */}
-              <button
-                onClick={() => {
-                  onNavigate?.('home');
-                  setMobileMenuOpen(false);
-                }}
+              <a
+                href="/"
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    onNavigate?.('home');
+                    setMobileMenuOpen(false);
+                  })
+                }
                 className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'home'
                     ? 'bg-[#811B2B] text-white shadow-xs'
@@ -575,7 +564,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap">home</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* Shop All Products (Expandable Dropdown of All Categories) */}
               <div className="rounded-xl overflow-hidden">
@@ -619,12 +608,14 @@ export const Header: React.FC<HeaderProps> = ({
                     className="mt-1.5 ml-3 pl-3 border-l-2 border-[#641623]/15 space-y-1 py-1"
                   >
                     <li>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onNavigate?.('shop', 'all');
-                          setMobileMenuOpen(false);
-                        }}
+                      <a
+                        href={buildRouteUrl('shop', 'all')}
+                        onClick={(e) =>
+                          handleSpaLinkClick(e, () => {
+                            onNavigate?.('shop', 'all');
+                            setMobileMenuOpen(false);
+                          })
+                        }
                         className={`w-full text-left px-3 py-2 min-h-[40px] rounded-lg font-ui text-sm transition-all flex items-center justify-between cursor-pointer ${
                           currentPage === 'shop' && (!activeCategory || activeCategory === 'all')
                             ? 'bg-[#811B2B] text-white font-bold shadow-xs'
@@ -646,7 +637,7 @@ export const Header: React.FC<HeaderProps> = ({
                         }`}>
                           ({products.length || 270})
                         </span>
-                      </button>
+                      </a>
                     </li>
                     {categories.map((cat) => {
                       const isCatActive =
@@ -654,12 +645,14 @@ export const Header: React.FC<HeaderProps> = ({
                         (activeCategory === cat.category || activeCategory === cat.id);
                       return (
                         <li key={cat.id}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onNavigate?.('shop', cat.category || cat.id);
-                              setMobileMenuOpen(false);
-                            }}
+                          <a
+                            href={buildRouteUrl('shop', cat.category || cat.id)}
+                            onClick={(e) =>
+                              handleSpaLinkClick(e, () => {
+                                onNavigate?.('shop', cat.category || cat.id);
+                                setMobileMenuOpen(false);
+                              })
+                            }
                             className={`w-full text-left px-3 py-2 min-h-[40px] rounded-lg font-ui text-sm transition-all flex items-center justify-between cursor-pointer group ${
                               isCatActive
                                 ? 'bg-[#811B2B] text-white font-bold shadow-xs'
@@ -675,7 +668,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <span className={`text-xs ${isCatActive ? 'text-white/85' : 'text-[#641623]/55'}`}>
                               ({cat.count})
                             </span>
-                          </button>
+                          </a>
                         </li>
                       );
                     })}
@@ -707,11 +700,14 @@ export const Header: React.FC<HeaderProps> = ({
               */}
 
               {/* Dadi (Dedicated Artisan Story Page) */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNavigate?.('artisans');
-                }}
+              <a
+                href={buildRouteUrl('artisans')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    onNavigate?.('artisans');
+                  })
+                }
                 className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'artisans'
                     ? 'bg-[#811B2B] text-white shadow-xs'
@@ -727,11 +723,12 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap">dadi</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* B2B & Corporate Gifting */}
-              <button
-                onClick={handleQuoteClick}
+              <a
+                href={buildRouteUrl('b2b')}
+                onClick={(e) => handleSpaLinkClick(e, handleQuoteClick)}
                 className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'b2b'
                     ? 'bg-[#811B2B] text-white shadow-xs'
@@ -747,14 +744,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap truncate">b2b &amp; corporate gifting</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* Custom Order Request */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleCustomOrderClick();
-                }}
+              <a
+                href={buildRouteUrl('custom-orders')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    handleCustomOrderClick();
+                  })
+                }
                 className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'custom-orders'
                     ? 'bg-[#811B2B] text-white shadow-xs'
@@ -770,14 +770,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap truncate">custom order</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* Our Story (Knotsnco Brand Story on Homepage) */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleStoryClick();
-                }}
+              <a
+                href="/#section-story"
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    handleStoryClick();
+                  })
+                }
                 className="w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 text-[#641623] hover:bg-[#FFF5CC] cursor-pointer group"
               >
                 <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -787,14 +790,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap">our story</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* Contact Us */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleContactClick();
-                }}
+              <a
+                href="/#section-footer"
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    handleContactClick();
+                  })
+                }
                 className="w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 text-[#641623] hover:bg-[#FFF5CC] cursor-pointer group"
               >
                 <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -807,14 +813,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap">contact us</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* Customer Care: Return & Shipping Policies */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNavigate?.('policy', 'returns');
-                }}
+              <a
+                href={buildRouteUrl('policy', 'returns')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    onNavigate?.('policy', 'returns');
+                  })
+                }
                 className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'policy'
                     ? 'bg-[#811B2B] text-white shadow-xs'
@@ -831,14 +840,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap truncate">shipping &amp; return policy</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
 
               {/* Frequently Asked Questions */}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNavigate?.('faq');
-                }}
+              <a
+                href={buildRouteUrl('faq')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    onNavigate?.('faq');
+                  })
+                }
                 className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'faq'
                     ? 'bg-[#811B2B] text-white shadow-xs'
@@ -854,7 +866,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="whitespace-nowrap truncate">frequently asked questions</span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
-              </button>
+              </a>
             </nav>
 
             {/* Drawer Footer */}

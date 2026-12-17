@@ -2,10 +2,23 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {generateSeoAssets} from './scripts/generate-seo.mjs';
+
+function seoRoutesPlugin() {
+  return {
+    name: 'knotsnco-seo-assets',
+    closeBundle() {
+      const result = generateSeoAssets();
+      console.log(
+        `[seo] Generated sitemap (${result.sitemapCount} URLs) and ${result.shellsCount} route HTML shells`
+      );
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), seoRoutesPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

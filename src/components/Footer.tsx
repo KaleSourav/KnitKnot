@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COLLECTION_ROUTES, buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
 
 // Exact full-screen scalloped cloud path extracted directly from reference (viewBox: 0 0 1440 140)
 const EXACT_FULLSCREEN_CLOUD_PATH =
@@ -180,11 +181,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div className="lg:col-span-4 flex flex-col items-start text-left lg:border-r lg:border-white/20 lg:pr-10">
               {/* Wordmark Logo in White (Exact same custom font as 2nd photo logo) */}
               <a
-                href="#/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate?.('home');
-                }}
+                href="/"
+                onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('home'))}
                 className="inline-block transition-opacity duration-200 hover:opacity-90 cursor-pointer"
               >
                 <img
@@ -275,158 +273,136 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             {/* Link Columns (Spans 8 columns on large screens) */}
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 text-left">
               {/* Column 2: shop */}
-              <div>
+              <nav aria-label="Shop collections">
                 <h4 className="font-editorial text-xl sm:text-2xl font-bold text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   shop
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
                   <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'all')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
+                    <a
+                      href={buildRouteUrl('shop', 'all')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', 'all'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
                     >
                       all products
-                    </button>
+                    </a>
                   </li>
-                  <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'Flowers')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
-                    >
-                      flowers
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'Flower Pots')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
-                    >
-                      flower pots
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'Plushies')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
-                    >
-                      plushies
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'Bags')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
-                    >
-                      bags
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'Keychains')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
-                    >
-                      keychains & charms
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      onClick={() => onNavigate?.('shop', 'Home Decor')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer"
-                    >
-                      home decor
-                    </button>
-                  </li>
+                  {COLLECTION_ROUTES.map((col) => (
+                    <li key={col.slug}>
+                      <a
+                        href={col.path}
+                        onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', col.category))}
+                        className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
+                      >
+                        {col.label.toLowerCase()}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
-              </div>
+              </nav>
 
               {/* Column 3: about */}
-              <div>
+              <nav aria-label="About Knotsnco">
                 <h4 className="font-editorial text-xl sm:text-2xl font-bold text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   about
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
                   <li>
-                    <button
-                      onClick={() => onNavigate?.('artisans')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href={buildRouteUrl('bouquet-builder')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('bouquet-builder'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
+                    >
+                      build your bouquet
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={buildRouteUrl('artisans')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('artisans'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       dadi (200+)
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      onClick={() => onNavigate?.('b2b')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href={buildRouteUrl('b2b')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('b2b'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       b2b corporate gifting
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      onClick={() => {
-                        onNavigate?.('home');
-                        setTimeout(() => {
-                          const el = document.getElementById('section-story');
-                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 150);
-                      }}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href="/#section-story"
+                      onClick={(e) =>
+                        handleSpaLinkClick(e, () => {
+                          onNavigate?.('home');
+                          setTimeout(() => {
+                            const el = document.getElementById('section-story');
+                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }, 150);
+                        })
+                      }
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       our story
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate?.('custom-orders')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href={buildRouteUrl('custom-orders')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('custom-orders'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       custom orders
-                    </button>
+                    </a>
                   </li>
                 </ul>
-              </div>
+              </nav>
 
               {/* Column 4: help */}
-              <div>
+              <nav aria-label="Help and policies">
                 <h4 className="font-editorial text-xl sm:text-2xl font-bold text-white lowercase tracking-[-0.02em] mb-3 sm:mb-4">
                   help
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate?.('policy', 'shipping')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href={buildRouteUrl('policy', 'shipping')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('policy', 'shipping'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       shipping policy
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate?.('policy', 'returns')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href={buildRouteUrl('policy', 'returns')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('policy', 'returns'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       return &amp; exchange policy
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate?.('faq')}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left"
+                    <a
+                      href={buildRouteUrl('faq')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('faq'))}
+                      className="hover:text-white transition-colors duration-150 cursor-pointer text-left inline-block"
                     >
                       faq
-                    </button>
+                    </a>
                   </li>
                   <li>
-                    <a href="#track" className="hover:text-white transition-colors duration-150">
+                    <a href="/#track" className="hover:text-white transition-colors duration-150 inline-block">
                       track order
                     </a>
                   </li>
                 </ul>
-              </div>
+              </nav>
 
               {/* Column 5: contact */}
               <div>

@@ -597,12 +597,11 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
             {/* Desktop / Mobile Title */}
             <div className="w-full sm:w-auto text-center">
-              <h2 className="hidden sm:block font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] leading-[1.1] lowercase">
-                all products
-              </h2>
-              <h2 className="sm:hidden font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] leading-[1.1]">
-                Shop all products
-              </h2>
+              <h1 className="font-heading-playful text-[clamp(1.5rem,2.5vw,1.875rem)] font-bold text-[#6E122B] leading-[1.1] lowercase">
+                {selectedCategories.length === 1
+                  ? selectedCategories[0].toLowerCase()
+                  : 'all products'}
+              </h1>
               <p className="sm:hidden font-body text-xs text-[#2D2424]/70 font-normal mt-0.5">
                 Explore all the little things, handmade with love.
               </p>

@@ -1,5 +1,12 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
+  applySeoMetaToDocument,
+  buildRouteUrl,
+  getRouteSeoMeta,
+  parseRouteFromUrl,
+  type PageId,
+} from './utils/routes';
+import {
   createHistoryKey,
   getSavedScrollY,
   saveScrollY,
@@ -54,71 +61,41 @@ const CATEGORY_MAP: Record<string, string> = {
   'accessories': 'Accessories',
 };
 
+function readInitialRoute() {
+  if (typeof window === 'undefined') {
+    return {
+      page: 'home' as PageId,
+      category: 'all',
+      productId: null as string | null,
+      policyTab: 'returns' as 'returns' | 'shipping',
+      isLegacyHashRoute: false,
+    };
+  }
+  return parseRouteFromUrl(window.location.pathname, window.location.search, window.location.hash);
+}
+
+function getLocationRouteToken(): string {
+  if (typeof window === 'undefined') return '';
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
 function AppInner() {
   const { cartCount, addToShopifyCart, buyNow, openCart, isCartOpen, isCheckoutOpen, closeCheckout } = useCart();
   const { products } = useProducts();
 
+  const [initialRoute] = useState(readInitialRoute);
+
   // Client-side page routing: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'
-  const [currentPage, setCurrentPage] = useState<'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation'>(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash.toLowerCase();
-      const path = window.location.pathname.toLowerCase();
-      if (hash.startsWith('#order-confirmation') || hash.startsWith('#/order-confirmation')) return 'order-confirmation';
-      if (hash.startsWith('#checkout') || hash.startsWith('#/checkout')) return 'checkout';
-      if (hash.startsWith('#product') || hash.startsWith('#/product')) return 'product';
-      if (hash.startsWith('#shop') || hash.startsWith('#/shop')) return 'shop';
-      if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) return 'artisans';
-      if (hash.startsWith('#custom') || hash.startsWith('#/custom')) return 'custom-orders';
-      if (hash.startsWith('#b2b') || hash.startsWith('#/b2b') || hash.startsWith('#corporate-gifting') || hash.startsWith('#/corporate-gifting')) return 'b2b';
-      if (hash.startsWith('#faq') || hash.startsWith('#/faq')) return 'faq';
-      if (hash.startsWith('#shipping') || hash.startsWith('#/shipping') || hash.startsWith('#return') || hash.startsWith('#/return') || hash.startsWith('#policy') || hash.startsWith('#/policy')) return 'policy';
-      if (hash.startsWith('#build-your-bouquet') || hash.startsWith('#/build-your-bouquet') || hash.startsWith('#bouquet-builder') || path.includes('build-your-bouquet') || path.includes('bouquet-builder')) return 'bouquet-builder';
-      if (hash.startsWith('#knotty-dash') || hash.startsWith('#/knotty-dash') || path.includes('knotty-dash')) return 'knotty-dash';
-      return 'home';
-    }
-    return 'home';
-  });
+  const [currentPage, setCurrentPage] = useState<PageId>(initialRoute.page);
   const [knottyDashAutoStart, setKnottyDashAutoStart] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [bouquetSeedItemIds, setBouquetSeedItemIds] = useState<string[] | undefined>(undefined);
 
-  const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash.toLowerCase();
-      if (hash.startsWith('#shipping') || hash.startsWith('#/shipping')) return 'shipping';
-    }
-    return 'returns';
-  });
+  const [policyTab, setPolicyTab] = useState<'returns' | 'shipping'>(initialRoute.policyTab);
 
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash.toLowerCase();
-      if (hash.startsWith('#product') || hash.startsWith('#/product')) {
-        const qIndex = window.location.hash.indexOf('?');
-        if (qIndex !== -1) {
-          const params = new URLSearchParams(window.location.hash.substring(qIndex));
-          return params.get('id') || params.get('handle') || null;
-        }
-        const parts = window.location.hash.split('/');
-        if (parts.length >= 3 && parts[2]) {
-          return decodeURIComponent(parts[2]);
-        }
-      }
-    }
-    return null;
-  });
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(initialRoute.productId);
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash;
-      const qIndex = hash.indexOf('?');
-      if (qIndex !== -1) {
-        const params = new URLSearchParams(hash.substring(qIndex));
-        return params.get('category') || 'all';
-      }
-    }
-    return 'all';
-  });
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialRoute.category);
 
   // ─── Deterministic Scroll Restoration across Forward & Back Navigation ───
   const [historyEntryKey, setHistoryEntryKey] = useState<string>(() => {
@@ -143,13 +120,29 @@ function AppInner() {
       window.history.scrollRestoration = 'manual';
     }
     const curState = window.history.state || {};
-    if (curState.__scrollKey !== currentHistoryKeyRef.current) {
+    const parsed = parseRouteFromUrl(window.location.pathname, window.location.search, window.location.hash);
+    if (parsed.isLegacyHashRoute && parsed.page !== 'order-confirmation') {
+      const cleanParam =
+        parsed.page === 'shop'
+          ? parsed.category
+          : parsed.page === 'product'
+            ? parsed.productId || ''
+            : parsed.page === 'policy'
+              ? parsed.policyTab
+              : 'all';
+      const cleanUrl = buildRouteUrl(parsed.page, cleanParam);
+      window.history.replaceState(
+        { ...curState, __scrollKey: currentHistoryKeyRef.current },
+        '',
+        cleanUrl
+      );
+    } else if (curState.__scrollKey !== currentHistoryKeyRef.current) {
       window.history.replaceState(
         { ...curState, __scrollKey: currentHistoryKeyRef.current },
         ''
       );
     }
-    lastHandledMarkerRef.current = `${window.location.hash}::${currentHistoryKeyRef.current}`;
+    lastHandledMarkerRef.current = `${getLocationRouteToken()}::${currentHistoryKeyRef.current}`;
 
     const handleScroll = () => {
       if (isRestoringScrollRef.current) return;
@@ -169,69 +162,21 @@ function AppInner() {
     };
   }, []);
 
-  // Sync with browser Back/Forward (popstate) and hash URL changes
+  // Sync with browser Back/Forward (popstate) and clean URL / legacy hash URL changes
   useEffect(() => {
-    const applyHashRouteState = () => {
-      const hash = window.location.hash.toLowerCase();
-      if (hash.startsWith('#product') || hash.startsWith('#/product')) {
-        setCurrentPage('product');
-        const qIndex = window.location.hash.indexOf('?');
-        if (qIndex !== -1) {
-          const params = new URLSearchParams(window.location.hash.substring(qIndex));
-          setSelectedProductId(params.get('id') || params.get('handle') || null);
-        } else {
-          const parts = window.location.hash.split('/');
-          if (parts.length >= 3 && parts[2]) {
-            setSelectedProductId(decodeURIComponent(parts[2]));
-          }
-        }
-      } else if (hash.startsWith('#shop') || hash.startsWith('#/shop')) {
-        setCurrentPage('shop');
-        setSelectedProductId(null);
-        const qIndex = window.location.hash.indexOf('?');
-        if (qIndex !== -1) {
-          const params = new URLSearchParams(window.location.hash.substring(qIndex));
-          setSelectedCategory(params.get('category') || 'all');
-        } else {
-          setSelectedCategory('all');
-        }
-      } else if (hash.startsWith('#dadi') || hash.startsWith('#/dadi') || hash.startsWith('#meet-dadi') || hash.startsWith('#/meet-dadi') || hash.startsWith('#nani') || hash.startsWith('#/nani') || hash.startsWith('#meet-nani') || hash.startsWith('#/meet-nani') || hash.startsWith('#behind-the-stitches') || hash.startsWith('#/behind-the-stitches') || hash.startsWith('#artisans') || hash.startsWith('#/artisans')) {
-        setCurrentPage('artisans');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#custom') || hash.startsWith('#/custom')) {
-        setCurrentPage('custom-orders');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#b2b') || hash.startsWith('#/b2b') || hash.startsWith('#corporate-gifting') || hash.startsWith('#/corporate-gifting')) {
-        setCurrentPage('b2b');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#faq') || hash.startsWith('#/faq')) {
-        setCurrentPage('faq');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#shipping') || hash.startsWith('#/shipping') || hash.startsWith('#shipping-policy')) {
-        setCurrentPage('policy');
-        setPolicyTab('shipping');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#return') || hash.startsWith('#/return') || hash.startsWith('#returns') || hash.startsWith('#refund') || hash.startsWith('#policy') || hash.startsWith('#/policy')) {
-        setCurrentPage('policy');
-        setPolicyTab('returns');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#build-your-bouquet') || hash.startsWith('#/build-your-bouquet') || hash.startsWith('#bouquet-builder') || hash.startsWith('#/bouquet-builder')) {
-        setCurrentPage('bouquet-builder');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#knotty-dash') || hash.startsWith('#/knotty-dash')) {
+    const applyRouteState = () => {
+      const next = parseRouteFromUrl(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash
+      );
+      if (next.page === 'knotty-dash') {
         setKnottyDashAutoStart(false);
-        setCurrentPage('knotty-dash');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#order-confirmation') || hash.startsWith('#/order-confirmation')) {
-        setCurrentPage('order-confirmation');
-        setSelectedProductId(null);
-      } else if (hash.startsWith('#checkout') || hash.startsWith('#/checkout')) {
-        setCurrentPage('checkout');
-        setSelectedProductId(null);
-      } else {
-        setCurrentPage('home');
-        setSelectedProductId(null);
       }
+      setCurrentPage(next.page);
+      setSelectedCategory(next.category);
+      setSelectedProductId(next.productId);
+      setPolicyTab(next.policyTab);
     };
 
     const handleHistoryOrHashChange = (event: PopStateEvent | HashChangeEvent) => {
@@ -241,7 +186,8 @@ function AppInner() {
         stateObj && typeof stateObj.__scrollKey === 'string'
           ? stateObj.__scrollKey
           : null;
-      const marker = `${window.location.hash}::${incomingKey || 'no-key'}`;
+      const token = getLocationRouteToken();
+      const marker = `${token}::${incomingKey || 'no-key'}`;
 
       // Deduplicate paired popstate + hashchange firing for the exact same history step
       if (marker === lastHandledMarkerRef.current) {
@@ -256,10 +202,10 @@ function AppInner() {
         isRestoringScrollRef.current = true;
         currentHistoryKeyRef.current = incomingKey;
         setHistoryEntryKey(incomingKey);
-        lastHandledMarkerRef.current = `${window.location.hash}::${incomingKey}`;
+        lastHandledMarkerRef.current = `${token}::${incomingKey}`;
         pendingNavScrollRef.current = { mode: 'restore', targetY: savedY };
       } else {
-        // Fresh external hash navigation without prior state
+        // Fresh external navigation without prior state
         saveScrollY(currentHistoryKeyRef.current, window.scrollY, true);
         const freshKey = createHistoryKey();
         isRestoringScrollRef.current = false;
@@ -269,11 +215,11 @@ function AppInner() {
           { ...(window.history.state || {}), __scrollKey: freshKey, __scrollY: 0 },
           ''
         );
-        lastHandledMarkerRef.current = `${window.location.hash}::${freshKey}`;
+        lastHandledMarkerRef.current = `${token}::${freshKey}`;
         pendingNavScrollRef.current = { mode: 'push', targetY: 0 };
       }
 
-      applyHashRouteState();
+      applyRouteState();
     };
 
     window.addEventListener('popstate', handleHistoryOrHashChange);
@@ -285,24 +231,30 @@ function AppInner() {
     };
   }, []);
 
-  // Keep document title synchronized with the active page view
+  // Keep document title, meta description, canonical URL & OpenGraph synced with active route
   useEffect(() => {
-    const titles: Record<typeof currentPage, string> = {
-      home: 'Knotsnco - Everything Crochet',
-      shop: 'Shop Collection | Knotsnco',
-      product: 'Product Details | Knotsnco',
-      artisans: 'Meet Dadi — Artisan Story | Knotsnco',
-      'bouquet-builder': 'Build Your Bouquet | Knotsnco',
-      'knotty-dash': 'Knotty Dash – The Bloom Run | Knotsnco',
-      'custom-orders': 'Custom Orders | Knotsnco',
-      b2b: 'B2B & Corporate Gifting | Knotsnco',
-      policy: 'Shipping & Return Policy | Knotsnco',
-      faq: 'Frequently Asked Questions | Knotsnco',
-      checkout: 'Secure Checkout | Knotsnco',
-      'order-confirmation': 'Order Confirmed | Knotsnco',
-    };
-    document.title = titles[currentPage] || 'Knotsnco - Everything Crochet';
-  }, [currentPage]);
+    const meta = getRouteSeoMeta(currentPage, selectedCategory, policyTab, selectedProductId);
+    if (currentPage === 'product' && selectedProductId && products.length > 0) {
+      const targetLower = selectedProductId.toLowerCase();
+      const matched = products.find(
+        (p) =>
+          p.id === selectedProductId ||
+          p.shopifyId === selectedProductId ||
+          p.handle?.toLowerCase() === targetLower ||
+          p.name?.toLowerCase() === targetLower
+      );
+      if (matched?.name) {
+        meta.title = `${matched.name} | Knotsnco`;
+        if (matched.category) {
+          meta.description = `Shop handmade crochet ${matched.name} in ${matched.category} from Knotsnco. Crocheted with love in India.`;
+        }
+        if (matched.handle) {
+          meta.canonicalPath = `/products/${encodeURIComponent(matched.handle)}`;
+        }
+      }
+    }
+    applySeoMetaToDocument(meta);
+  }, [currentPage, selectedCategory, policyTab, selectedProductId, products]);
 
   // Deterministic sync between CartContext checkout trigger and dedicated #/checkout route
   const prevIsCheckoutOpenRef = useRef<boolean>(isCheckoutOpen);
@@ -367,56 +319,29 @@ function AppInner() {
       ''
     );
 
-    let nextHash = '';
     if (page === 'home') {
       setSelectedCategory('all');
       setSelectedProductId(null);
-      nextHash = '';
-    } else if (page === 'order-confirmation') {
-      nextHash = param ? `#/order-confirmation?orderRef=${encodeURIComponent(param)}` : '#/order-confirmation';
     } else if (page === 'shop') {
       setSelectedCategory(param || 'all');
       setSelectedProductId(null);
-      nextHash = param && param !== 'all' ? `#/shop?category=${encodeURIComponent(param)}` : '#/shop';
     } else if (page === 'product') {
       setSelectedProductId(param);
-      nextHash = `#/product?id=${encodeURIComponent(param)}`;
-    } else if (page === 'artisans') {
-      setSelectedProductId(null);
-      nextHash = '#/dadi';
-    } else if (page === 'custom-orders') {
-      setSelectedProductId(null);
-      nextHash = '#/custom-orders';
-    } else if (page === 'b2b') {
-      setSelectedProductId(null);
-      nextHash = '#/b2b';
     } else if (page === 'policy') {
       setSelectedProductId(null);
-      const tab = param === 'shipping' ? 'shipping' : 'returns';
-      setPolicyTab(tab);
-      nextHash = tab === 'shipping' ? '#/shipping-policy' : '#/return-policy';
-    } else if (page === 'faq') {
+      setPolicyTab(param === 'shipping' ? 'shipping' : 'returns');
+    } else {
       setSelectedProductId(null);
-      nextHash = '#/faq';
-    } else if (page === 'bouquet-builder') {
-      setSelectedProductId(null);
-      nextHash = '#/build-your-bouquet';
-    } else if (page === 'knotty-dash') {
-      setSelectedProductId(null);
-      nextHash = '#/knotty-dash';
-    } else if (page === 'checkout') {
-      setSelectedProductId(null);
-      nextHash = '#/checkout';
     }
 
-    const currentNormalizedHash = window.location.hash || '';
-    if (nextHash !== currentNormalizedHash) {
+    const nextUrl = buildRouteUrl(page, param);
+    const currentFullUrl = getLocationRouteToken();
+    if (nextUrl !== currentFullUrl) {
       const nextKey = createHistoryKey();
-      const targetUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
-      window.history.pushState({ __scrollKey: nextKey, __scrollY: 0 }, '', targetUrl);
+      window.history.pushState({ __scrollKey: nextKey, __scrollY: 0 }, '', nextUrl);
       currentHistoryKeyRef.current = nextKey;
       setHistoryEntryKey(nextKey);
-      lastHandledMarkerRef.current = `${window.location.hash}::${nextKey}`;
+      lastHandledMarkerRef.current = `${getLocationRouteToken()}::${nextKey}`;
       saveScrollY(nextKey, 0, true);
       pendingNavScrollRef.current = { mode: 'push', targetY: 0 };
     } else {

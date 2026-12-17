@@ -1,0 +1,191 @@
+{
+  "siteUrl": "https://www.knotsnco.com",
+  "siteName": "Knotsnco",
+  "defaultTitle": "Knotsnco - Everything Crochet | Handmade Crochet Flowers, Bouquets & Gifts",
+  "defaultDescription": "Handcrafted crochet bouquets, everlasting flowers, plushies, bags, flower pots & keychains crocheted with love by 200+ dadis in India. Custom gifting & ready to ship.",
+  "defaultImage": "https://www.knotsnco.com/apple-touch-icon.png",
+  "collections": [
+    {
+      "slug": "bouquets",
+      "category": "Bouquets",
+      "label": "Bouquets",
+      "path": "/collections/bouquets",
+      "title": "Crochet Bouquets | Handmade Forever Gift Bouquets — Knotsnco",
+      "description": "Shop handcrafted crochet bouquets with forever roses, sunflowers, lilies and plushies. Gift-wrapped with love by Knotsnco artisans in India.",
+      "priority": "0.9",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "flowers",
+      "category": "Flowers",
+      "label": "Flowers",
+      "path": "/collections/flowers",
+      "title": "Crochet Flowers | Everlasting Handmade Stems — Knotsnco",
+      "description": "Browse handmade crochet flowers — roses, sunflowers, tulips, lilies, lavender and daisies that never wilt. Stitched by 200+ dadis at Knotsnco.",
+      "priority": "0.9",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "plushies",
+      "category": "Plushies",
+      "label": "Plushies",
+      "path": "/collections/plushies",
+      "title": "Crochet Plushies | Soft Handmade Amigurumi — Knotsnco",
+      "description": "Adorable handmade crochet plushies and amigurumi companions crocheted from soft cotton yarn. Perfect gifts and desk keepsakes from Knotsnco.",
+      "priority": "0.85",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "bags",
+      "category": "Bags",
+      "label": "Bags",
+      "path": "/collections/bags",
+      "title": "Crochet Bags & Totes | Handmade Statement Bags — Knotsnco",
+      "description": "Explore handmade crochet tote bags, checkered shoulder bags and slings crafted stitch by stitch from durable cotton yarn at Knotsnco.",
+      "priority": "0.85",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "keychains",
+      "category": "Keychains",
+      "label": "Keychains & Charms",
+      "path": "/collections/keychains",
+      "title": "Crochet Keychains & Bag Charms | Knotsnco",
+      "description": "Cute handmade crochet keychains, hearts and character bag charms to personalise keys, backpacks and tote bags.",
+      "priority": "0.85",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "flower-pots",
+      "category": "Flower Pots",
+      "label": "Flower Pots",
+      "path": "/collections/flower-pots",
+      "title": "Crochet Flower Pots | Desk & Home Plants — Knotsnco",
+      "description": "Mini handcrafted crochet sunflower, lavender and daisy flower pots for cheerful desks, shelves and forever gifting.",
+      "priority": "0.85",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "home-decor",
+      "category": "Home Decor",
+      "label": "Home Decor",
+      "path": "/collections/home-decor",
+      "title": "Crochet Home Decor | Coasters & Handmade Accents — Knotsnco",
+      "description": "Warm handmade crochet home decor, coasters and keepsake table accents crafted by Knotsnco.",
+      "priority": "0.8",
+      "changefreq": "weekly"
+    },
+    {
+      "slug": "accessories",
+      "category": "Accessories",
+      "label": "Accessories",
+      "path": "/collections/accessories",
+      "title": "Crochet Accessories | Hairclips & Everyday Pieces — Knotsnco",
+      "description": "Handmade crochet flower hairclips, scrunchies and charming giftable accessories by Knotsnco.",
+      "priority": "0.8",
+      "changefreq": "weekly"
+    }
+  ],
+  "pages": [
+    {
+      "page": "home",
+      "path": "/",
+      "label": "Home",
+      "title": "Knotsnco - Everything Crochet | Handmade Crochet Flowers, Bouquets & Gifts",
+      "description": "Handcrafted crochet bouquets, everlasting flowers, plushies, bags, flower pots & keychains crocheted with love by 200+ dadis in India. Custom gifting & ready to ship.",
+      "priority": "1.0",
+      "changefreq": "daily",
+      "indexable": true
+    },
+    {
+      "page": "shop",
+      "path": "/shop",
+      "label": "Shop All",
+      "title": "Shop All Crochet Gifts, Flowers & Bouquets | Knotsnco",
+      "description": "Browse the full Knotsnco collection of handmade crochet bouquets, single flower stems, plushies, bags, keychains, flower pots and home decor.",
+      "priority": "0.95",
+      "changefreq": "daily",
+      "indexable": true
+    },
+    {
+      "page": "bouquet-builder",
+      "path": "/build-your-bouquet",
+      "label": "Build Your Bouquet",
+      "title": "The Bouquet Bar — Build Your Own Crochet Bouquet | Knotsnco",
+      "description": "Create a custom handmade crochet bouquet at The Bouquet Bar: choose everlasting blooms, boutique wrap, satin ribbon and a complimentary handwritten note.",
+      "priority": "0.9",
+      "changefreq": "weekly",
+      "indexable": true
+    },
+    {
+      "page": "artisans",
+      "path": "/dadi",
+      "label": "Meet Our Dadis",
+      "title": "Meet Our Dadis — 200+ Crochet Artisans | Knotsnco",
+      "description": "Behind every stitch is a story. Meet the 200+ dadis, nanis and aunties across India crafting handmade Knotsnco crochet treasures.",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "indexable": true
+    },
+    {
+      "page": "b2b",
+      "path": "/b2b",
+      "label": "B2B & Corporate Gifting",
+      "title": "B2B & Corporate Crochet Gifting | Knotsnco",
+      "description": "Memorable sustainable handmade crochet hampers, event favors and corporate gifts in bulk for teams, clients and weddings across India.",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "indexable": true
+    },
+    {
+      "page": "custom-orders",
+      "path": "/custom-orders",
+      "label": "Custom Orders",
+      "title": "Custom Crochet Orders & Personalised Gifts | Knotsnco",
+      "description": "Have a special colour, bouquet or plushie idea? Request a bespoke handmade crochet creation tailored to your celebration.",
+      "priority": "0.8",
+      "changefreq": "monthly",
+      "indexable": true
+    },
+    {
+      "page": "faq",
+      "path": "/faq",
+      "label": "FAQ",
+      "title": "Frequently Asked Questions | Knotsnco",
+      "description": "Everything you want to know about Knotsnco handmade crochet gifts, delivery timelines, custom orders, care tips and bulk gifting.",
+      "priority": "0.7",
+      "changefreq": "monthly",
+      "indexable": true
+    },
+    {
+      "page": "shipping-policy",
+      "path": "/shipping-policy",
+      "label": "Shipping Policy",
+      "title": "Shipping & Delivery Policy | Knotsnco",
+      "description": "Shipping charges, dispatch timelines and delivery details across India for handmade Knotsnco orders.",
+      "priority": "0.5",
+      "changefreq": "monthly",
+      "indexable": true
+    },
+    {
+      "page": "return-policy",
+      "path": "/return-policy",
+      "label": "Return & Exchange Policy",
+      "title": "Return & Exchange Policy | Knotsnco",
+      "description": "Learn about Knotsnco's return, replacement and damaged-in-transit support policy for handmade crochet items.",
+      "priority": "0.5",
+      "changefreq": "monthly",
+      "indexable": true
+    },
+    {
+      "page": "knotty-dash",
+      "path": "/knotty-dash",
+      "label": "Knotty Dash Game",
+      "title": "Knotty Dash – The Bloom Run | Knotsnco",
+      "description": "Play Knotty Dash by Knotsnco and collect handmade crochet blooms in a fun mini arcade game.",
+      "priority": "0.6",
+      "changefreq": "monthly",
+      "indexable": true
+    }
+  ]
+}

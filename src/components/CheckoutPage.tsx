@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { handleSpaLinkClick } from '../utils/routes';
 import {
   ArrowLeft,
   ArrowRight,
@@ -429,11 +430,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </button>
 
           <a
-            href="#/"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigateHome?.();
-            }}
+            href="/"
+            onClick={(e) => handleSpaLinkClick(e, () => onNavigateHome?.())}
             className="inline-flex items-center cursor-pointer"
           >
             <img
