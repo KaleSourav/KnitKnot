@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { bloomDiameter } from '../utils/bouquetLogic';
 import { CATALOG_MAP } from '../data/catalog';
 import type {
   BouquetNote,
@@ -152,9 +154,9 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
           compact
             ? 'w-[272px] h-[278px]'
             : studioCounter
-            ? 'w-[216px] h-[164px] sm:w-[258px] sm:h-[200px] lg:w-[276px] lg:h-[214px] xl:w-[300px] xl:h-[234px]'
+            ? 'size-[224px] sm:size-[264px] lg:size-[272px]'
             : showcase
-            ? 'w-[336px] h-[356px] sm:w-[404px] sm:h-[424px]'
+            ? 'size-[min(84vw,336px)] sm:size-[404px]'
             : 'w-[314px] h-[318px] sm:w-[368px] sm:h-[364px]'
         } ${
           showDragOver
@@ -205,37 +207,30 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
           </div>
         )}
 
-        {/* Placed Photorealistic Crochet Stems Layer (z-10 to z-40) */}
-        <div
-          className="absolute inset-0"
-          style={
-            isWrapped
-              ? {
-                  // Gently trim any stray outer stem tips below the narrow wrapped paper cone
-                  clipPath: 'polygon(-25% -40%, 125% -40%, 125% 66%, 68% 96%, 32% 96%, -25% 66%)',
-                }
-              : undefined
-          }
-        >
-          {stems.map((stem) => {
-            const item = CATALOG_MAP[stem.itemId];
-            if (!item) return null;
-            return (
-              <BouquetFlower
-                key={stem.instanceId}
-                stem={stem}
-                item={item}
-                isSelected={stem.instanceId === selectedStemId}
-                interactive={interactive}
-                isWrapped={isWrapped}
-                studioCounter={studioCounter}
-                showcase={showcase}
-                containerRef={stageRef}
-                onSelect={(id) => onSelectStem?.(id)}
-                onMove={(id, x, y, rec) => onMoveStem?.(id, x, y, rec)}
-              />
-            );
-          })}
+        <div className="absolute inset-0 isolate z-10">
+          <div className="absolute inset-0 z-[1] pointer-events-none">
+            <BouquetWrapperFront wrapping={wrapping} isWrapped={isWrapped} />
+          </div>
+          <AnimatePresence>
+            {stems.map((stem) => {
+              const item = CATALOG_MAP[stem.itemId];
+              if (!item) return null;
+              return (
+                <BouquetFlower
+                  key={stem.instanceId}
+                  stem={stem}
+                  item={item}
+                  isSelected={stem.instanceId === selectedStemId}
+                  interactive={interactive}
+                  isWrapped={isWrapped}
+                  diameter={bloomDiameter(stems.length)}
+                  containerRef={stageRef}
+                  onSelect={(id) => onSelectStem?.(id)}
+                  onMove={(id, x, y, rec) => onMoveStem?.(id, x, y, rec)}
+                />
+              );
+            })}
+          </AnimatePresence>
         </div>
 
         {/* Tucked-In Embossed Scalloped Florist Note Card (shown strictly if the customer wrote or drew a note) */}
@@ -257,35 +252,9 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
           </div>
         )}
 
-        {/* Front Folded Photorealistic Paper Collar Overlapping Lower Stems (z-50) */}
-        <div className="absolute inset-0 z-50 pointer-events-none">
-          <BouquetWrapperFront wrapping={wrapping} isWrapped={isWrapped} />
-        </div>
-
-        {/* Tied Ultra-Glossy Liquid-Silk Satin Ribbon Bow Cinched Around Cone Waist (z-60) */}
         {ribbon && (
-          <div
-            className={`absolute left-1/2 -translate-x-1/2 z-60 pointer-events-none ${
-              showcase
-                ? 'bottom-[-3%]'
-                : studioCounter
-                ? 'bottom-[-4%]'
-                : 'bottom-[-2%]'
-            }`}
-          >
-            <RibbonBowArt
-              ribbon={ribbon}
-              animateKey={interactive ? ribbon.id : undefined}
-              className={
-                compact
-                  ? 'w-32 h-28'
-                  : showcase
-                  ? 'w-44 h-40 sm:w-52 sm:h-46'
-                  : studioCounter
-                  ? 'w-34 h-30'
-                  : 'w-42 h-36'
-              }
-            />
+          <div className="absolute left-1/2 -translate-x-1/2 z-60 pointer-events-none w-[37%] aspect-square top-[62%]">
+            <RibbonBowArt ribbon={ribbon} animateKey={interactive ? ribbon.id : undefined} className="w-full h-full" />
           </div>
         )}
 
@@ -294,7 +263,7 @@ export const BouquetCanvas: React.FC<BouquetCanvasProps> = ({
           <div
             key={sparkleTick}
             aria-hidden="true"
-            className="absolute left-1/2 top-[16%] -translate-x-1/2 z-70 pointer-events-none animate-sparkle-pop text-[#FFE23B]"
+            className="absolute left-1/2 top-[16%] -translate-x-1/2 z-70 pointer-events-none opacity-0 animate-sparkle-pop text-[#FFE23B]"
           >
             <Sparkles className="w-7 h-7 fill-[#FFE23B] text-[#811B2B]" />
           </div>

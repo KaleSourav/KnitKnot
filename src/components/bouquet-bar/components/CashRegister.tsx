@@ -7,7 +7,7 @@ import {
 } from '../utils/studioSprites';
 
 interface CashRegisterProps {
-  total: number;
+  total: number | null;
   stemCount: number;
   flowerCount: number;
   validationError: string | null;
@@ -93,7 +93,7 @@ export const CashRegister: React.FC<CashRegisterProps> = ({
             data-testid="cash-register-total"
             className="font-mono tabular-nums text-[8.2cqw] lg:text-[7.4cqw] font-bold text-[#FFFEF5] tracking-tight drop-shadow-[0_0_8px_rgba(255,245,204,0.55)] leading-none"
           >
-            {formatINR(total)}
+            {total == null ? '—' : formatINR(total)}
           </p>
         </div>
 

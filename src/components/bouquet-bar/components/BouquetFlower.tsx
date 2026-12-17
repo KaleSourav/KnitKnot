@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { motion } from 'motion/react';
 import type { CatalogItem, PlacedStem } from '../types/bouquet';
 import { CrochetStemArt } from './CrochetStemArt';
 
@@ -8,8 +9,7 @@ interface BouquetFlowerProps {
   isSelected: boolean;
   interactive: boolean;
   isWrapped?: boolean;
-  studioCounter?: boolean;
-  showcase?: boolean;
+  diameter: number;
   containerRef: React.RefObject<HTMLDivElement | null>;
   onSelect: (instanceId: string) => void;
   onMove: (instanceId: string, x: number, y: number, recordHistory: boolean) => void;
@@ -21,8 +21,7 @@ export const BouquetFlower: React.FC<BouquetFlowerProps> = ({
   isSelected,
   interactive,
   isWrapped = false,
-  studioCounter = false,
-  showcase = false,
+  diameter,
   containerRef,
   onSelect,
   onMove,
@@ -95,65 +94,104 @@ export const BouquetFlower: React.FC<BouquetFlowerProps> = ({
     }
   };
 
-  // When tied into a wrapped cone, gather stems snugly inward into the sculptural V-neck
-  const displayX = isWrapped ? stem.x * 0.7 : stem.x * 0.92;
-  const displayY = isWrapped ? stem.y - (showcase ? 5.5 : 4.5) : stem.y;
-  const displayRot = isWrapped ? stem.rotation * 0.84 : stem.rotation;
-  const baseTopPct = studioCounter ? 42 : showcase ? 43 : 45;
+  // Anchor each head, then angle its stem towards the common tie point.
+  const x = stem.x * (isWrapped ? 0.93 : 1);
+  const y = 40 + stem.y + (isWrapped ? -3 : 4);
+  const rotation = Math.atan2(x, 75 - y) * 180 / Math.PI + stem.rotation;
+  const size = diameter * stem.scale;
+  const imageWidth = size * 480 / item.headWidth;
+  const imageHeight = imageWidth * 1.5;
+  const above = imageHeight * item.headCenter / 720;
+  const length = above + Math.hypot(x, (isWrapped ? 75 : 81) - y);
 
+  const position = {
+    left: (50 + x) + '%',
+    top: y + '%',
+    width: size + '%',
+    height: size + '%',
+    transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+  };
+  const cutout = {
+    width: imageWidth / size * 100 + '%',
+    top: (50 - above / size * 100) + '%',
+  };
+  const fade = {
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0 },
+    transition: { duration: 0.18 },
+  };
+  const movement = isDragging ? 'transition-none' : 'motion-safe:transition-[left,top,width,height,transform] duration-300';
+  // Both layers use the same cutout. The upper portion stays in front of the
+  // paper rim while the stalk and leaves sit inside the wrapping.
+  const neck = (above + size * 0.46) / imageHeight * 100;
   return (
-    <div
-      role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      aria-label={interactive ? `Arrange ${item.name}` : undefined}
-      onClick={(e) => {
-        if (!interactive) return;
-        e.stopPropagation();
-        onSelect(stem.instanceId);
-      }}
-      onKeyDown={(e) => {
-        if (!interactive) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+    <>
+      <motion.div {...fade} aria-hidden="true" style={position}
+        className={`absolute pointer-events-none ${movement}`}>
+        <div className="absolute left-1/2 -translate-x-1/2 overflow-hidden"
+          style={{ ...cutout, height: length / size * 100 + '%' }}>
+          <div style={{
+            height: imageHeight / length * 100 + '%',
+            background: `url(${item.imageUrl}) center / contain no-repeat`,
+            clipPath: `inset(${neck - 1}% 0 0)`,
+          }} />
+          {imageHeight * 0.96 < length && (
+            <div className="absolute inset-x-0 bottom-0"
+              style={{
+                top: imageHeight * 0.88 / length * 100 + '%',
+                background: `url(${item.imageUrl}) center 96% / 100% 1100% no-repeat`,
+              }} />
+          )}
+        </div>
+      </motion.div>
+      <motion.div
+        {...fade}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={interactive ? `Arrange ${item.name}` : undefined}
+        onClick={(e) => {
+          if (!interactive) return;
+          e.stopPropagation();
           onSelect(stem.instanceId);
-        }
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      style={{
-        left: `${50 + displayX}%`,
-        top: `${baseTopPct + displayY}%`,
-        zIndex: stem.zIndex,
-        transform: `translate(-50%, -50%) rotate(${displayRot}deg) scale(${stem.scale})`,
-        touchAction: interactive ? 'none' : 'auto',
-      }}
-      className={`absolute origin-[50%_94%] ${
-        isDragging ? 'transition-none' : 'transition-[left,top,transform,filter] duration-300'
-      } ${
-        studioCounter
-          ? 'w-[104px] h-[142px] sm:w-[118px] sm:h-[160px] lg:w-[128px] lg:h-[174px] xl:w-[144px] xl:h-[194px]'
-          : showcase
-          ? 'w-[164px] h-[222px] sm:w-[192px] sm:h-[260px]'
-          : 'w-[144px] h-[196px] sm:w-[162px] sm:h-[218px]'
-      } ${
-        interactive
-          ? 'cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-[#811B2B] rounded-full'
-          : 'pointer-events-none'
-      } ${
-        isSelected && interactive
-          ? 'drop-shadow-[0_0_12px_rgba(255,226,59,0.75)]'
-          : ''
-      }`}
-    >
-      <CrochetStemArt item={item} />
-      {isSelected && interactive && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-3 top-1 bottom-12 rounded-full border-2 border-dashed border-[#811B2B]/75 pointer-events-none"
-        />
-      )}
-    </div>
+        }}
+        onKeyDown={(e) => {
+          if (!interactive) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(stem.instanceId);
+          }
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        style={{ ...position, zIndex: 2 + stem.zIndex, touchAction: interactive ? 'none' : 'auto' }}
+        className={`absolute drop-shadow-[0_2px_2px_rgba(42,20,4,0.18)] ${movement} ${
+          interactive
+            ? 'cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-[#811B2B] rounded-full'
+            : 'pointer-events-none'
+        } ${
+          isSelected && interactive
+            ? 'drop-shadow-[0_0_12px_rgba(255,226,59,0.75)]'
+            : ''
+        }`}
+      >
+        <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
+          style={{
+            ...cutout,
+            height: imageHeight / size * 100 + '%',
+            clipPath: `inset(0 0 ${100 - neck}%)`,
+          }}>
+          <CrochetStemArt item={item} />
+        </div>
+        {isSelected && interactive && (
+          <span
+            aria-hidden="true"
+            className="absolute -inset-1 rounded-full border-2 border-dashed border-[#811B2B]/75 pointer-events-none"
+          />
+        )}
+      </motion.div>
+    </>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useReducer, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,9 +8,7 @@ import {
 } from 'lucide-react';
 import {
   CATALOG_MAP,
-  CHARACTER_CATALOG,
-  FILLER_CATALOG,
-  FLOWER_CATALOG,
+  FLOWER_DESIGNS,
   NOTE_CARD_STYLES,
   RIBBON_MAP,
   WRAPPING_MAP,
@@ -25,7 +23,6 @@ import type {
   BouquetState,
   CartBouquetEntry,
   CatalogItem,
-  CatalogSection,
   FlowerCategory,
   PriceMismatchWarning,
 } from '../types/bouquet';
@@ -33,6 +30,7 @@ import {
   bouquetReducer,
   calculateBouquetReceipt,
   createInitialBouquetState,
+  formatINR,
   getFloristEncouragement,
   validateBouquetForCheckout,
 } from '../utils/bouquetLogic';
@@ -42,7 +40,8 @@ import { PhotorealNoteCardArt, RibbonBowArt } from './BouquetWrapperArt';
 import { CashRegister } from './CashRegister';
 import { CrochetStemArt } from './CrochetStemArt';
 import { FlowerCategoryFilter } from './FlowerCategoryFilter';
-import { FlowerProductCard } from './FlowerProductCard';
+import { FlowerShelf } from './FlowerShelf';
+import { fetchFlowerPrices } from '../services/flowerPrices';
 import { MessageCardEditor } from './MessageCardEditor';
 import { PriceReceipt } from './PriceReceipt';
 import { RibbonSelector } from './RibbonSelector';
@@ -54,43 +53,18 @@ interface FloristStudioProps {
   initialSeedItemIds?: string[];
   cartCount: number;
   onBouquetAddedToCart: (entry: CartBouquetEntry) => void;
-  submitBouquetToCart?: (state: BouquetState) => Promise<AddBouquetToCartResult>;
+  submitBouquetToCart?: (state: BouquetState, catalog: Record<string, CatalogItem>) => Promise<AddBouquetToCartResult>;
   onOpenCart: () => void;
   onBackHome: () => void;
 }
 
 type CounterToolTab = 'ribbon' | 'wrapping' | 'note';
 
-const SIGN_COPY: Record<
-  CatalogSection,
-  {
-    prefix?: string;
-    scriptWord: string;
-    suffix: string;
-    modalTitle: string;
-    subtitle: string;
-  }
-> = {
-  flowers: {
-    scriptWord: 'the',
-    suffix: 'bouquet bar',
-    modalTitle: 'The Bouquet Bar',
-    subtitle: 'handcrafted crochet blooms',
-  },
-  fillers: {
-    prefix: 'add',
-    scriptWord: 'a little',
-    suffix: 'extra',
-    modalTitle: 'Add a Little Extra',
-    subtitle: 'leaves, baby’s breath & sticks',
-  },
-  characters: {
-    prefix: 'cute',
-    scriptWord: 'little',
-    suffix: 'companions',
-    modalTitle: 'Cute Little Companions',
-    subtitle: 'handmade crochet friends',
-  },
+const SIGN_COPY = {
+  scriptWord: 'the',
+  suffix: 'bouquet bar',
+  modalTitle: 'Choose Your Blooms',
+  subtitle: 'handcrafted crochet blooms',
 };
 
 /**
@@ -99,12 +73,12 @@ const SIGN_COPY: Record<
  * and signature font pairing. Built entirely from gradients + inline SVG.
  */
 const OakWallSign: React.FC<{
-  sign: (typeof SIGN_COPY)[CatalogSection];
+  sign: typeof SIGN_COPY;
   compact?: boolean;
 }> = ({ sign, compact = false }) => (
   <div
     aria-hidden="true"
-    className={`absolute left-[34.8%] top-[7.8%] w-[30.0%] h-[30.2%] pointer-events-none select-none ${
+    className={`absolute left-[34.8%] top-[3%] w-[30%] h-[18%] pointer-events-none select-none ${
       compact ? 'px-1.5 pt-1 pb-2 sm:px-2.5 sm:pb-3' : 'px-[1.1%] pt-[0.6%] pb-[1.7%]'
     }`}
   >
@@ -227,7 +201,6 @@ const OakWallSign: React.FC<{
                       : 'text-[clamp(14px,1.62vw,23px)]'
                   }`}
                 >
-                  {sign.prefix ? <span>{sign.prefix} </span> : null}
                   <span className="relative inline-block mr-1">
                     <span
                       aria-hidden="true"
@@ -579,7 +552,22 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
   );
 
   // Shelf & Filter State
-  const [activeSection, setActiveSection] = useState<CatalogSection>('flowers');
+  const [selections, setSelections] = useState<Record<string, string>>({});
+  const [catalog, setCatalog] = useState(CATALOG_MAP);
+  const [pricing, setPricing] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    if (pricing !== 'loading') return;
+    let active = true;
+    fetchFlowerPrices().then(items => {
+      if (!active) return;
+      setCatalog(items);
+      setPricing('ready');
+    }).catch(() => {
+      if (active) setPricing('error');
+    });
+    return () => { active = false; };
+  }, [pricing]);
+
   const [activeCategory, setActiveCategory] = useState<'All Flowers' | FlowerCategory>(
     initialCategory
   );
@@ -607,8 +595,8 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
   const ribbon = state.ribbonId ? RIBBON_MAP[state.ribbonId] ?? null : null;
 
   const receipt = useMemo(
-    () => calculateBouquetReceipt(state.stems, CATALOG_MAP, wrapping, ribbon),
-    [state.stems, wrapping, ribbon]
+    () => calculateBouquetReceipt(state.stems, catalog, wrapping, ribbon),
+    [state.stems, catalog, wrapping, ribbon]
   );
 
   const itemCounts = useMemo(() => {
@@ -620,27 +608,14 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
   }, [state.stems]);
 
   const filteredShelfItems = useMemo(() => {
-    const baseList =
-      activeSection === 'flowers'
-        ? FLOWER_CATALOG
-        : activeSection === 'fillers'
-        ? FILLER_CATALOG
-        : CHARACTER_CATALOG;
-
-    const byCategory =
-      activeSection === 'flowers' && activeCategory !== 'All Flowers'
-        ? baseList.filter((item) => item.category === activeCategory)
-        : baseList;
-
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return byCategory;
-    return byCategory.filter(
-      (item) =>
-        item.name.toLowerCase().includes(q) ||
-        item.colorLabel.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q)
+    const query = searchQuery.trim().toLowerCase();
+    return FLOWER_DESIGNS.filter(design =>
+      (activeCategory === 'All Flowers' || design.category === activeCategory) &&
+      [design.name, design.category, ...design.variants.map(v => v.name)].some(text => text.toLowerCase().includes(query))
     );
-  }, [activeSection, activeCategory, searchQuery]);
+  }, [activeCategory, searchQuery]);
+
+  useEffect(() => setValidationError(null), [state.stems, catalog]);
 
   const encouragement = getFloristEncouragement(
     receipt.flowerCount,
@@ -688,7 +663,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
   });
 
   const handleOpenSummary = () => {
-    const check = validateBouquetForCheckout(state);
+    const check = validateBouquetForCheckout(state, catalog);
     if (!check.valid) {
       setValidationError(check.error ?? 'Please select at least one flower.');
       return;
@@ -704,8 +679,17 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
     setIsAddingToCart(true);
     setCartError(null);
     try {
+      // Recheck the exact variants before submitting a long-running arrangement.
+      const latest = await fetchFlowerPrices();
+      const changed = state.stems.some(({ itemId }) => latest[itemId].price !== catalog[itemId].price);
+      if (changed) {
+        setCatalog(latest);
+        const check = validateBouquetForCheckout(state, latest);
+        setCartError(check.error ?? 'A price has changed. Review the updated total before adding to cart.');
+        return;
+      }
       const submitter = submitBouquetToCart ?? addBouquetToCart;
-      const result = await submitter(state);
+      const result = await submitter(state, latest);
       if (!result.ok || !result.entry) {
         setCartError(result.error ?? 'Could not add bouquet to cart.');
         return;
@@ -744,7 +728,14 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
     setNoteModalOpen(true);
   };
 
-  const signCopy = SIGN_COPY[activeSection];
+  const signCopy = SIGN_COPY;
+  const shelfProps = {
+    designs: filteredShelfItems, catalog, selections, itemCounts,
+    loading: pricing === 'loading',
+    onSelect: (name: string, id: string) => setSelections(current => ({ ...current, [name]: id })),
+    onAdd: handleAddItem,
+    onDecrement: handleDecrementItem,
+  };
   const stickerCopy = COUNTER_STICKER_COPY[counterTab];
 
   const bouquetCanvasSharedProps = {
@@ -936,13 +927,6 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
     <div className="bouquet-bar-scope min-h-screen flex flex-col bg-[#FBF2E4] overflow-x-clip">
       {/* Compact Studio Category, Section & Search Bar */}
       <FlowerCategoryFilter
-        activeSection={activeSection}
-        onSectionChange={(sec) => {
-          setActiveSection(sec);
-          setSearchQuery('');
-          desktopShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
-          mobileShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
-        }}
         activeCategory={activeCategory}
         onCategoryChange={(cat) => {
           setActiveCategory(cat);
@@ -951,22 +935,26 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
         }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        sectionCounts={{
-          flowers: receipt.flowerCount,
-          fillers: receipt.fillerCount,
-          characters: receipt.characterCount,
-        }}
+        total={formatINR(receipt.grandTotal)}
+        onReceipt={() => setReceiptOpen(open => !open)}
         cartCount={cartCount}
         onOpenCart={onOpenCart}
         onBackHome={onBackHome}
       />
+
+      {pricing === 'error' && (
+        <div role="alert" className="p-2 text-center text-xs text-[#811B2B] bg-[#FFF5CC]">
+          Couldn’t load Shopify prices. You can still preview your bouquet.{' '}
+          <button type="button" className="underline font-bold" onClick={() => setPricing('loading')}>Retry</button>
+        </div>
+      )}
 
       {/* =====================================================================
           DESKTOP FLAT CREAM BOUQUET BAR STAGE (lg+)
          ===================================================================== */}
       <section
         aria-label="Knotsnco Virtual Florist Studio"
-        className="hidden lg:block relative flex-1 bg-[#FBF2E4] w-full min-h-0"
+        className="hidden lg:block relative flex-1 bg-[#FBF2E4] w-full min-h-[804px]"
       >
         <div className="absolute inset-0 overflow-hidden bg-[#FBF2E4]">
           {/* 1. Hand-built studio decorations (gradients + SVG doodles, no photos) */}
@@ -990,10 +978,10 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           {/* 4. Flower Crates Row Spanning the Full Screen Width on a Display Table */}
           <div
             aria-label="Florist flower display shelf"
-            className="absolute inset-x-0 top-[34.6%] xl:top-[35.2%] z-20"
+            className="absolute inset-x-0 top-[22%] z-20"
           >
             {/* Attractive display table the flower crates rest on */}
-            <DisplayTable className="top-[136px] xl:top-[150px]" />
+            <DisplayTable className="top-[136px]" />
 
             {filteredShelfItems.length === 0 ? (
               <div className="mx-auto max-w-sm bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-5 py-4 text-center shadow-lg mt-8">
@@ -1018,23 +1006,12 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                 <div
                   ref={desktopShelfRef}
                   data-testid="flower-shelf-track"
-                  className="w-full flex items-start gap-3 xl:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-3 lg:px-4 pb-3 pt-1"
+                  className="w-full flex items-start gap-3 xl:gap-4 overflow-x-auto no-scrollbar scroll-smooth px-12 pb-3 pt-1"
                 >
-                  {filteredShelfItems.map((item, idx) => (
-                    <FlowerProductCard
-                      key={item.id}
-                      item={item}
-                      quantity={itemCounts[item.id] ?? 0}
-                      onAdd={(it) => handleAddItem(it)}
-                      onDecrement={handleDecrementItem}
-                      studioShelf
-                      tiltIndex={idx}
-                      onPointerDragStart={(e, it) =>
-                        startPointerDrag(e, { kind: 'item', item: it })
-                      }
-                      shouldSuppressClick={shouldSuppressClick}
-                    />
-                  ))}
+                  <FlowerShelf {...shelfProps}
+                    onPointerDragStart={(e, item) => startPointerDrag(e, { kind: 'item', item })}
+                    shouldSuppressClick={shouldSuppressClick}
+                  />
                 </div>
 
                 <button
@@ -1050,7 +1027,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           </div>
 
           {/* 5. LEFT COUNTER STATION: Photorealistic 3D Vintage Cash Register */}
-          <div className="absolute left-[4.2%] bottom-[2.2%] w-[19.8%] z-30">
+          <div className="absolute left-[4.2%] bottom-[2.2%] w-[19.8%] max-w-[244px] z-30">
             <CashRegister
               total={receipt.grandTotal}
               stemCount={receipt.totalStemCount}
@@ -1065,7 +1042,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
 
           {/* Floating Vintage Itemized Receipt Popover */}
           {receiptOpen && (
-            <div className="absolute left-[25.5%] bottom-[5%] z-45 w-[320px] xl:w-[340px] shadow-[0_24px_60px_rgba(24,8,12,0.45)] rounded-2xl">
+            <div className="fixed left-[23%] bottom-[5%] z-[80] w-[320px] xl:w-[340px] shadow-[0_24px_60px_rgba(24,8,12,0.45)] rounded-2xl">
               <div className="flex justify-between items-center bg-[#FFF5CC] px-3.5 py-2 rounded-t-2xl border-x border-t border-[#811B2B]/25">
                 <span className="text-[11px] font-script font-bold text-[#811B2B]">
                   Knotsnco Bouquet Receipt
@@ -1119,12 +1096,12 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
         className="lg:hidden flex flex-col flex-1 w-full bg-[#FBF2E4]"
       >
         {/* Upper Studio Area (Oak Sign Board + Flower Shelf + Live Bouquet) */}
-        <div className="relative w-full h-[468px] sm:h-[540px] overflow-hidden shrink-0">
+        <div className="relative w-full h-[685px] sm:h-[730px] overflow-hidden shrink-0">
           {/* Hand-built studio decorations (gradients + SVG doodles, no photos) */}
           <StudioDecor compact />
 
           {/* Centered Oak Frame Typography Board */}
-          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 aspect-[16/9] h-full pointer-events-none select-none">
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[850px] h-[540px] pointer-events-none select-none">
             {/* Framed Wooden Oak Wall Sign Typography — Pixel-Locked Inside the Real Oak Frame */}
             <OakWallSign sign={signCopy} compact />
           </div>
@@ -1144,10 +1121,10 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
           {/* Flower Crates Spanning the Full Width on a Display Table */}
           <div
             aria-label="Florist flower display shelf"
-            className="absolute inset-x-0 top-[28.8%] sm:top-[31.2%] z-20"
+            className="absolute inset-x-0 top-[135px] z-20"
           >
             {/* Attractive display table the flower crates rest on */}
-            <DisplayTable compact className="top-[108px] sm:top-[120px]" />
+            <DisplayTable compact className="top-[108px]" />
 
             {filteredShelfItems.length === 0 ? (
               <div className="mx-4 bg-[#FFFEF8]/96 rounded-xl border border-[#811B2B]/20 px-4 py-3 text-center shadow-lg mt-4">
@@ -1172,23 +1149,12 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                 <div
                   ref={mobileShelfRef}
                   data-testid="mobile-flower-shelf-track"
-                  className="w-full flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-5 pb-2 pt-1"
+                  className="w-full flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar scroll-smooth px-8 pb-2 pt-1"
                 >
-                  {filteredShelfItems.map((item, idx) => (
-                    <FlowerProductCard
-                      key={item.id}
-                      item={item}
-                      quantity={itemCounts[item.id] ?? 0}
-                      onAdd={(it) => handleAddItem(it)}
-                      onDecrement={handleDecrementItem}
-                      studioShelf
-                      tiltIndex={idx}
-                      onPointerDragStart={(e, it) =>
-                        startPointerDrag(e, { kind: 'item', item: it })
-                      }
-                      shouldSuppressClick={shouldSuppressClick}
-                    />
-                  ))}
+                  <FlowerShelf {...shelfProps}
+                    onPointerDragStart={(e, item) => startPointerDrag(e, { kind: 'item', item })}
+                    shouldSuppressClick={shouldSuppressClick}
+                  />
                 </div>
 
                 <button
@@ -1328,7 +1294,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                   {signCopy.modalTitle} ({filteredShelfItems.length})
                 </h2>
                 <p className="text-xs text-[#6E3440]">
-                  Tap any crochet stem to add it directly to your bouquet
+                  Pick a swatch to see each colour or design. Preview-only stems can’t be purchased.
                 </p>
               </div>
               <button
@@ -1341,17 +1307,8 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
               </button>
             </div>
 
-            <div className="p-4 sm:p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4 justify-items-center">
-              {filteredShelfItems.map((item) => (
-                <FlowerProductCard
-                  key={item.id}
-                  item={item}
-                  quantity={itemCounts[item.id] ?? 0}
-                  onAdd={(it) => handleAddItem(it)}
-                  onDecrement={handleDecrementItem}
-                  compact
-                />
-              ))}
+            <div className="p-4 sm:p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4 justify-items-center">
+              <FlowerShelf {...shelfProps} compact />
             </div>
           </div>
         </div>

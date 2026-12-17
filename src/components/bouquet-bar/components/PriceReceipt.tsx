@@ -73,7 +73,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
             {receipt.flowerLines.length > 0 && (
               <div>
                 <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
-                  Crochet Flowers ({formatINR(receipt.flowerSubtotal)})
+                  Flower subtotal ({formatINR(receipt.flowerSubtotal)})
                 </p>
                 <ul className="space-y-2">
                   {receipt.flowerLines.map((line) => (
@@ -91,47 +91,6 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
               </div>
             )}
 
-            {receipt.fillerLines.length > 0 && (
-              <div className="pt-2.5 border-t border-dashed border-[#8B0822]/22">
-                <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
-                  Optional Fillers ({formatINR(receipt.fillerSubtotal)})
-                </p>
-                <ul className="space-y-2">
-                  {receipt.fillerLines.map((line) => (
-                    <ReceiptRow
-                      key={line.item.id}
-                      item={line.item}
-                      quantity={line.quantity}
-                      lineTotal={line.lineTotal}
-                      readOnly={readOnly}
-                      onAdd={onAdd}
-                      onDecrement={onDecrement}
-                    />
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {receipt.characterLines.length > 0 && (
-              <div className="pt-2.5 border-t border-dashed border-[#8B0822]/22">
-                <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
-                  Cute Companions ({formatINR(receipt.characterSubtotal)})
-                </p>
-                <ul className="space-y-2">
-                  {receipt.characterLines.map((line) => (
-                    <ReceiptRow
-                      key={line.item.id}
-                      item={line.item}
-                      quantity={line.quantity}
-                      lineTotal={line.lineTotal}
-                      readOnly={readOnly}
-                      onAdd={onAdd}
-                      onDecrement={onDecrement}
-                    />
-                  ))}
-                </ul>
-              </div>
-            )}
           </>
         )}
       </div>
@@ -167,7 +126,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
           </span>
           <span
             data-testid="receipt-grand-total"
-            className="font-mono tabular-nums text-2xl font-extrabold text-[#8B0822] tracking-tight"
+            className="font-mono tabular-nums text-lg font-extrabold text-[#8B0822] tracking-tight"
           >
             {formatINR(receipt.grandTotal)}
           </span>
@@ -180,7 +139,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
 interface ReceiptRowProps {
   item: CatalogItem;
   quantity: number;
-  lineTotal: number;
+  lineTotal: number | null;
   readOnly: boolean;
   onAdd?: (item: CatalogItem) => void;
   onDecrement?: (itemId: string) => void;
@@ -197,7 +156,7 @@ const ReceiptRow: React.FC<ReceiptRowProps> = ({
   <li className="flex items-center justify-between gap-2 text-[#3B1820]">
     <div className="min-w-0 flex-1">
       <span className="font-semibold">{item.name}</span>
-      <span className="text-[#704952] font-mono ml-1">× {quantity}</span>
+      <span className="text-[#704952] font-mono block">{item.price == null ? "Preview only" : formatINR(item.price)} × {quantity}</span>
     </div>
 
     <div className="flex items-center gap-1.5 shrink-0">
@@ -207,7 +166,7 @@ const ReceiptRow: React.FC<ReceiptRowProps> = ({
             type="button"
             onClick={() => onDecrement(item.id)}
             aria-label={`Decrease quantity of ${item.name}`}
-            className="w-5 h-5 rounded bg-[#F8D9D8] text-[#811B2B] flex items-center justify-center hover:bg-[#ebb5b4] cursor-pointer"
+            className="w-8 h-8 rounded bg-[#F8D9D8] text-[#811B2B] flex items-center justify-center hover:bg-[#ebb5b4] cursor-pointer"
           >
             <Minus className="w-2.5 h-2.5" />
           </button>
@@ -215,14 +174,14 @@ const ReceiptRow: React.FC<ReceiptRowProps> = ({
             type="button"
             onClick={() => onAdd(item)}
             aria-label={`Increase quantity of ${item.name}`}
-            className="w-5 h-5 rounded bg-[#FFF5CC] text-[#811B2B] flex items-center justify-center hover:bg-[#F5D76E] cursor-pointer"
+            className="w-8 h-8 rounded bg-[#FFF5CC] text-[#811B2B] flex items-center justify-center hover:bg-[#F5D76E] cursor-pointer"
           >
             <Plus className="w-2.5 h-2.5" />
           </button>
         </div>
       )}
       <span className="font-mono tabular-nums font-semibold text-[#811B2B]">
-        {formatINR(lineTotal)}
+        {lineTotal == null ? '—' : formatINR(lineTotal)}
       </span>
     </div>
   </li>

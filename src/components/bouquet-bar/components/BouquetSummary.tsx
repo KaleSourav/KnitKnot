@@ -230,7 +230,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                                 {line.item.name}
                               </span>
                               <span className="text-xs font-mono tabular-nums text-[#845E67] shrink-0">
-                                × {line.quantity}
+                                {formatINR(line.item.price)} × {line.quantity}
                               </span>
                             </div>
                             <span className="font-mono tabular-nums font-semibold text-[#6F1326] shrink-0">
@@ -242,65 +242,14 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                     </div>
                   )}
 
-                  {receipt.fillerLines.length > 0 && (
-                    <div className="pt-3 border-t border-[#7D1429]/8">
-                      <p className="text-[11px] font-semibold text-[#8A4E5B] mb-2">
-                        Crochet Fillers
-                      </p>
-                      <ul className="space-y-2">
-                        {receipt.fillerLines.map((line) => (
-                          <li
-                            key={line.item.id}
-                            className="flex items-baseline justify-between gap-3 text-[13px] text-[#3B1820]"
-                          >
-                            <div className="min-w-0 flex items-baseline gap-1.5">
-                              <span className="font-semibold truncate">
-                                {line.item.name}
-                              </span>
-                              <span className="text-xs font-mono tabular-nums text-[#845E67] shrink-0">
-                                × {line.quantity}
-                              </span>
-                            </div>
-                            <span className="font-mono tabular-nums font-semibold text-[#6F1326] shrink-0">
-                              {formatINR(line.lineTotal)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
 
-                  {receipt.characterLines.length > 0 && (
-                    <div className="pt-3 border-t border-[#7D1429]/8">
-                      <p className="text-[11px] font-semibold text-[#8A4E5B] mb-2">
-                        Cute Companions
-                      </p>
-                      <ul className="space-y-2">
-                        {receipt.characterLines.map((line) => (
-                          <li
-                            key={line.item.id}
-                            className="flex items-baseline justify-between gap-3 text-[13px] text-[#3B1820]"
-                          >
-                            <div className="min-w-0 flex items-baseline gap-1.5">
-                              <span className="font-semibold truncate">
-                                {line.item.name}
-                              </span>
-                              <span className="text-xs font-mono tabular-nums text-[#845E67] shrink-0">
-                                × {line.quantity}
-                              </span>
-                            </div>
-                            <span className="font-mono tabular-nums font-semibold text-[#6F1326] shrink-0">
-                              {formatINR(line.lineTotal)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
                 </div>
 
                 {/* Finishing Touches Summary */}
                 <div className="mt-4 pt-3.5 border-t border-[#7D1429]/10 space-y-1.5 text-xs">
+                  <div className="flex justify-between text-[#5E3841]">
+                    <span>Flower subtotal</span><strong>{formatINR(receipt.flowerSubtotal)}</strong>
+                  </div>
                   <div className="flex justify-between text-[#5E3841]">
                     <span>Wrapping · {wrapping.name}</span>
                     <span className="font-mono tabular-nums font-semibold text-[#236544]">

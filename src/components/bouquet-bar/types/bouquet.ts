@@ -1,86 +1,34 @@
-export type CatalogSection = 'flowers' | 'fillers' | 'characters';
+export type FlowerCategory = 'Roses' | 'Sunflowers' | 'Tulips' | 'Lilies' | 'Daisies' | 'Dolls' | 'Hearts';
 
-export type FlowerCategory =
-  | 'Roses'
-  | 'Sunflowers'
-  | 'Tulips'
-  | 'Lilies'
-  | 'Cosmos'
-  | 'Lotus'
-  | 'Other Flowers';
-
-export type StemArtKind =
-  | 'regular-rose'
-  | 'xl-rose'
-  | 'thai-rose'
-  | 'shaded-rose'
-  | 'sunflower'
-  | 'xl-sunflower'
-  | 'regular-tulip'
-  | 'open-tulip'
-  | 'heart-tulip'
-  | 'rapunzel-lily'
-  | 'tiger-lily'
-  | 'cosmos'
-  | 'lotus'
-  | 'fairy-lotus'
-  | 'vangogh'
-  | 'carnation'
-  | 'marigold'
-  | 'cynthia'
-  | 'daisy'
-  | 'dahlia'
-  | 'lavender'
-  | 'jasmine'
-  | 'cherry-blossom'
-  // Fillers
-  | 'regular-leaf'
-  | 'round-leaf'
-  | 'sage-leaf'
-  | 'monster-leaf'
-  | 'baby-breath'
-  | 'baby-breath-pearl'
-  | 'heart-stick'
-  | 'evil-eye-stick'
-  | 'dancing-lady'
-  | 'twisted-line'
-  | 'forget-me-not'
-  | 'lavender-heart-stick'
-  | 'mini-daisy'
-  | 'pod'
-  // Characters
-  | 'char-chick'
-  | 'char-hello-kitty'
-  | 'char-penguin'
-  | 'char-birthday-cake'
-  | 'char-bunny'
-  | 'char-honey-bee'
-  | 'char-graduation'
-  | 'char-birthday-bear';
+export interface FlowerDesign {
+  name: string;
+  category: FlowerCategory;
+  variants: CatalogItem[];
+}
 
 export interface CatalogItem {
   id: string;
   handle: string;
   shopifyVariantId?: string;
+  variantTitle?: string;
   name: string;
-  price: number; // Exact INR catalogue price
-  section: CatalogSection;
-  category: FlowerCategory | 'Fillers' | 'Companions';
+  price: number | null;
+  section: 'flowers';
+  category: FlowerCategory;
   colorLabel: string;
-  artKind: StemArtKind;
   primaryColor: string;
-  secondaryColor: string;
-  accentColor: string;
-  crateColor: string;
-  defaultScale?: number;
-  imageUrl?: string; // Optional real Shopify CDN image override
+  defaultScale: number;
+  imageUrl: string;
+  headWidth: number;
+  headCenter: number;
 }
 
 export interface PlacedStem {
   instanceId: string;
+  manual?: boolean;
   itemId: string;
   x: number; // Percentage relative to bouquet canvas center (-42 to +42)
-  y: number; // Percentage vertical offset (-38 to +26)
+  y: number; // Percentage vertical offset from 40% of the canvas
   rotation: number; // Degrees (-65 to +65)
   scale: number; // 0.7 to 1.45
   zIndex: number;
@@ -139,21 +87,15 @@ export interface BouquetState extends BouquetSnapshot {
 export interface ReceiptLineItem {
   item: CatalogItem;
   quantity: number;
-  lineTotal: number;
+  lineTotal: number | null;
 }
 
 export interface BouquetReceiptData {
   flowerLines: ReceiptLineItem[];
-  fillerLines: ReceiptLineItem[];
-  characterLines: ReceiptLineItem[];
-  flowerSubtotal: number;
-  fillerSubtotal: number;
-  characterSubtotal: number;
+  flowerSubtotal: number | null;
   packagingCost: number;
-  grandTotal: number;
+  grandTotal: number | null;
   flowerCount: number;
-  fillerCount: number;
-  characterCount: number;
   totalStemCount: number;
 }
 
@@ -172,7 +114,7 @@ export interface CartBouquetEntry {
     handle: string;
     shopifyVariantId?: string;
     name: string;
-    section: CatalogSection;
+    section: 'flowers';
     colorLabel: string;
     unitPrice: number;
     quantity: number;

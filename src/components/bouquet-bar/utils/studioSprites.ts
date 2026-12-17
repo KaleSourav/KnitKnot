@@ -10,33 +10,13 @@ import { useEffect, useState } from 'react';
  * liquid-satin silk, galvanized-crate, and crinkled-paper recoloring.
  */
 
-import backdropAsset from '../assets/images/studio_room_maroon_butter_1796215640206.jpg';
 import cashRegisterAsset from '../assets/images/vintage_register_knotsnco_1795924658919.jpg';
-import stemsSheetAAsset from '../assets/images/crochet_stems_sheet_a_1795924661115.jpg';
-import stemsSheetBAsset from '../assets/images/crochet_stems_sheet_b_1795924661787.jpg';
-import stemsSheetCAsset from '../assets/images/crochet_blooms_colored_sheet_1796214400328.jpg';
-import crochetLuxeSheetAsset from '../assets/images/crochet_luxe_blooms_sheet_1796786002929.jpg';
-import crochetSticksSheetAsset from '../assets/images/crochet_specialty_sticks_sheet_1796786002664.jpg';
-import companionsSheetAsset from '../assets/images/crochet_companions_sheet_1795924663910.jpg';
-import propsSheetAsset from '../assets/images/bouquet_props_sheet_1795924665805.jpg';
 import wrappersSheetAsset from '../assets/images/vibrant_bouquet_wrappers_1795928578695.jpg';
-import luxuryWrapSheetAsset from '../assets/images/luxury_boutique_wrap_sheet_1796443726135.jpg';
-import shinyPropsSheetAsset from '../assets/images/shiny_ribbons_and_crates_1795928580659.jpg';
 import detailedPapersCardsSheetAsset from '../assets/images/detailed_floral_papers_and_cards_1795972772380.jpg';
 
 export const STUDIO_ASSETS = {
-  backdrop: backdropAsset,
   cashRegister: cashRegisterAsset,
-  stemsSheetA: stemsSheetAAsset,
-  stemsSheetB: stemsSheetBAsset,
-  stemsSheetC: stemsSheetCAsset,
-  crochetLuxeSheet: crochetLuxeSheetAsset,
-  crochetSticksSheet: crochetSticksSheetAsset,
-  companionsSheet: companionsSheetAsset,
-  propsSheet: propsSheetAsset,
   wrappersSheet: wrappersSheetAsset,
-  luxuryWrapSheet: luxuryWrapSheetAsset,
-  shinyPropsSheet: shinyPropsSheetAsset,
   detailedPapersCardsSheet: detailedPapersCardsSheetAsset,
 } as const;
 

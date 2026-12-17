@@ -5,7 +5,7 @@ import {
   buildShopifyCartLines,
   type AddBouquetToCartResult,
 } from '../services/shopifyCart';
-import type { BouquetState, FlowerCategory } from '../types/bouquet';
+import type { BouquetState, CatalogItem, FlowerCategory } from '../types/bouquet';
 import { validateBouquetForCheckout } from '../utils/bouquetLogic';
 import { FloristStudio } from './FloristStudio';
 
@@ -23,13 +23,13 @@ export const BouquetBarPage: React.FC<BouquetBarPageProps> = ({
   const { cartCount, openCart, addBouquetToShopifyCart } = useCart();
 
   const handleSubmitBouquet = useCallback(
-    async (state: BouquetState): Promise<AddBouquetToCartResult> => {
-      const validation = validateBouquetForCheckout(state);
+    async (state: BouquetState, catalog: Record<string, CatalogItem>): Promise<AddBouquetToCartResult> => {
+      const validation = validateBouquetForCheckout(state, catalog);
       if (!validation.valid) {
         return { ok: false, error: validation.error };
       }
 
-      const entry = buildBouquetEntry(state);
+      const entry = buildBouquetEntry(state, catalog);
       const lines = buildShopifyCartLines(entry);
       await addBouquetToShopifyCart(lines);
       return { ok: true, entry };

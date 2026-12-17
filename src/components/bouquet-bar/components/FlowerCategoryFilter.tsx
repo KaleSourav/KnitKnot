@@ -1,41 +1,33 @@
 import React from 'react';
 import { ArrowLeft, Search, ShoppingBag, X } from 'lucide-react';
 import { FLOWER_CATEGORIES } from '../data/catalog';
-import type { CatalogSection, FlowerCategory } from '../types/bouquet';
+import type { FlowerCategory } from '../types/bouquet';
 
 interface FlowerCategoryFilterProps {
-  activeSection: CatalogSection;
-  onSectionChange: (section: CatalogSection) => void;
   activeCategory: 'All Flowers' | FlowerCategory;
   onCategoryChange: (category: 'All Flowers' | FlowerCategory) => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  sectionCounts: {
-    flowers: number;
-    fillers: number;
-    characters: number;
-  };
+  total: string;
+  onReceipt: () => void;
   cartCount?: number;
   onOpenCart?: () => void;
   onBackHome?: () => void;
 }
 
 export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
-  activeSection,
-  onSectionChange,
   activeCategory,
   onCategoryChange,
   searchQuery,
   onSearchChange,
-  sectionCounts,
+  total, onReceipt,
   cartCount = 0,
   onOpenCart,
   onBackHome,
 }) => {
   return (
-    <div className="bg-[#FFFEF8]/95 backdrop-blur-sm border-b border-[#811B2B]/15 px-2.5 sm:px-5 py-1.5">
+    <div className="sticky top-0 z-50 bg-[#FFFEF8]/95 backdrop-blur-sm border-b border-[#811B2B]/15 px-2.5 sm:px-5 py-1.5">
       <div className="max-w-[1400px] mx-auto flex flex-col gap-1.5">
-        {/* Top Row: Back + Section Tabs (Flowers / Fillers / Companions) + Search + Cart */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5 sm:gap-2">
           <div className="flex items-center justify-between sm:justify-start gap-1.5 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
@@ -50,69 +42,9 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
                 </button>
               )}
 
-              <div
-                role="tablist"
-                aria-label="Bouquet catalogue sections"
-                className="inline-flex items-center gap-0.5 sm:gap-1 p-0.5 bg-[#FFF5CC] rounded-xl border border-[#811B2B]/12 overflow-x-auto max-w-full no-scrollbar"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === 'flowers'}
-                  onClick={() => onSectionChange('flowers')}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-rounded font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeSection === 'flowers'
-                      ? 'bg-[#811B2B] text-[#FFFEF8] shadow-sm'
-                      : 'text-[#5E3841] hover:text-[#811B2B]'
-                  }`}
-                >
-                  Flowers (61)
-                  {sectionCounts.flowers > 0 && (
-                    <span className="ml-1 font-mono text-[10.5px] opacity-90">
-                      · {sectionCounts.flowers}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === 'fillers'}
-                  onClick={() => onSectionChange('fillers')}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-rounded font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeSection === 'fillers'
-                      ? 'bg-[#811B2B] text-[#FFFEF8] shadow-sm'
-                      : 'text-[#5E3841] hover:text-[#811B2B]'
-                  }`}
-                >
-                  <span className="sm:hidden">Extras (22)</span>
-                  <span className="hidden sm:inline">Add a Little Extra (22)</span>
-                  {sectionCounts.fillers > 0 && (
-                    <span className="ml-1 font-mono text-[10.5px] opacity-90">
-                      · {sectionCounts.fillers}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSection === 'characters'}
-                  onClick={() => onSectionChange('characters')}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-rounded font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeSection === 'characters'
-                      ? 'bg-[#811B2B] text-[#FFFEF8] shadow-sm'
-                      : 'text-[#5E3841] hover:text-[#811B2B]'
-                  }`}
-                >
-                  <span className="sm:hidden">Companions (9)</span>
-                  <span className="hidden sm:inline">Cute Companions (9)</span>
-                  {sectionCounts.characters > 0 && (
-                    <span className="ml-1 font-mono text-[10.5px] opacity-90">
-                      · {sectionCounts.characters}
-                    </span>
-                  )}
-                </button>
+              <div>
+                <h1 className="font-rounded text-base sm:text-xl font-bold text-[#811B2B]">Choose Your Blooms</h1>
+                <p className="text-[11px] sm:text-xs leading-tight text-[#704952]">Pick your favourite crochet flowers and create a bouquet that's completely yours.</p>
               </div>
             </div>
 
@@ -137,20 +69,16 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1 sm:justify-end">
-            {/* Search input */}
-            <div className="relative flex-1 sm:min-w-[180px] sm:max-w-xs">
+            <button type="button" onClick={onReceipt} aria-live="polite" className="shrink-0 rounded-xl bg-[#811B2B] px-3 py-2 font-bold text-xs text-white cursor-pointer">
+              Receipt · {total}
+            </button>
+            <div className="relative min-w-0 flex-1 sm:min-w-[180px] sm:max-w-xs">
               <Search className="w-3.5 h-3.5 text-[#704952] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder={
-                  activeSection === 'flowers'
-                    ? 'Search roses, lotus, tulip...'
-                    : activeSection === 'fillers'
-                    ? 'Search baby breath, leaf...'
-                    : 'Search bunny, chick, bee...'
-                }
+                placeholder="Search roses, tulips, colours…"
                 aria-label="Search bouquet items"
                 className="w-full pl-8 pr-7 py-1 sm:py-1.5 text-xs sm:text-sm rounded-xl bg-[#FFFEF8] border border-[#811B2B]/20 text-[#3B1820] placeholder:text-[#9A7A82] focus:outline-none focus:border-[#811B2B]"
               />
@@ -188,8 +116,6 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
           </div>
         </div>
 
-        {/* Second Row: 8 Flower Category Filters when viewing Flowers */}
-        {activeSection === 'flowers' && (
           <div
             role="group"
             aria-label="Filter flowers by category"
@@ -213,7 +139,6 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
               );
             })}
           </div>
-        )}
       </div>
     </div>
   );

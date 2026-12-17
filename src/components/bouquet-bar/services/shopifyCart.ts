@@ -1,6 +1,7 @@
-import { RIBBON_MAP, WRAPPING_MAP } from '../data/catalog';
+import { CATALOG_MAP, RIBBON_MAP, WRAPPING_MAP } from '../data/catalog';
 import type {
   BouquetState,
+  CatalogItem,
   CartBouquetEntry,
   PriceMismatchWarning,
 } from '../types/bouquet';
@@ -79,29 +80,26 @@ export function buildShopifyLineAttributes(
   return attributes;
 }
 
-export function buildBouquetEntry(state: BouquetState): CartBouquetEntry {
+export function buildBouquetEntry(state: BouquetState, catalog: Record<string, CatalogItem>): CartBouquetEntry {
+  const validation = validateBouquetForCheckout(state, catalog);
+  if (!validation.valid) throw new Error(validation.error);
   const wrapping = WRAPPING_MAP[state.wrappingId];
-  const ribbon = state.ribbonId ? RIBBON_MAP[state.ribbonId] ?? null : null;
-  const receipt = calculateBouquetReceipt(state.stems, undefined, wrapping, ribbon);
-  const allReceiptLines = [
-    ...receipt.flowerLines,
-    ...receipt.fillerLines,
-    ...receipt.characterLines,
-  ];
-
+  // Match the existing complimentary bow shown on the final review screen.
+  const ribbon = RIBBON_MAP[state.ribbonId ?? 'ribbon-soft-pink'];
+  const receipt = calculateBouquetReceipt(state.stems, catalog, wrapping, ribbon);
   return {
     bouquetId: generateBouquetId(),
     createdAt: new Date().toISOString(),
-    lines: allReceiptLines.map((line) => ({
+    lines: receipt.flowerLines.map((line) => ({
       itemId: line.item.id,
       handle: line.item.handle,
       shopifyVariantId: line.item.shopifyVariantId,
       name: line.item.name,
       section: line.item.section,
       colorLabel: line.item.colorLabel,
-      unitPrice: line.item.price,
+      unitPrice: line.item.price!,
       quantity: line.quantity,
-      lineTotal: line.lineTotal,
+      lineTotal: line.lineTotal!,
     })),
     wrapping,
     ribbon,
@@ -109,7 +107,7 @@ export function buildBouquetEntry(state: BouquetState): CartBouquetEntry {
     stemsSnapshot: state.stems.map((s) => ({ ...s })),
     totalStems: receipt.totalStemCount,
     flowerCount: receipt.flowerCount,
-    grandTotal: receipt.grandTotal,
+    grandTotal: receipt.grandTotal!,
   };
 }
 
@@ -120,7 +118,7 @@ export function buildShopifyCartLines(entry: CartBouquetEntry): Array<{
 }> {
   const attributes = buildShopifyLineAttributes(entry);
   return entry.lines.map((line) => {
-    if (!line.shopifyVariantId) {
+    if (!line.shopifyVariantId || CATALOG_MAP[line.itemId]?.shopifyVariantId !== line.shopifyVariantId) {
       throw new Error(`Missing Shopify variant for ${line.name}`);
     }
     return {
@@ -137,14 +135,15 @@ export function buildShopifyCartLines(entry: CartBouquetEntry): Array<{
  * storefront cart state without faking payments or bypassing checkout.
  */
 export async function addBouquetToCart(
-  state: BouquetState
+  state: BouquetState,
+  catalog: Record<string, CatalogItem>
 ): Promise<AddBouquetToCartResult> {
-  const validation = validateBouquetForCheckout(state);
+  const validation = validateBouquetForCheckout(state, catalog);
   if (!validation.valid) {
     return { ok: false, error: validation.error };
   }
 
-  const entry = buildBouquetEntry(state);
+  const entry = buildBouquetEntry(state, catalog);
 
   // Optional live Shopify Storefront API sync when merchant configures env vars
   const domain = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN as string | undefined;

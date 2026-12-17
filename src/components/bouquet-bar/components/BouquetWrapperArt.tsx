@@ -17,412 +17,71 @@ interface WrapperLayerProps {
   isWrapped?: boolean;
 }
 
-// Deeper, brighter luxury florist wrapper tones so every crinkled fold pops with crisp shadows
-const JEWEL_WRAP_COLORS: Record<string, { hex: string; contrast: number; shadow: number; lift: number }> = {
-  'wrap-burgundy': { hex: '#7A0A22', contrast: 1.28, shadow: 0.32, lift: 0.14 },
-  'wrap-soft-pink': { hex: '#EC5280', contrast: 1.22, shadow: 0.28, lift: 0.16 },
-  'wrap-pastel-blue': { hex: '#389DD9', contrast: 1.22, shadow: 0.28, lift: 0.16 },
-};
-
-function getWrapperSpriteOpts(
-  wrapping: WrappingOption,
-  isWrapped: boolean,
-  coneSplit: 'none' | 'front' | 'open-front'
-): { sheet: string; opts: SpriteProcessOptions } {
-  const isYellow = wrapping.id === 'wrap-butter-yellow';
-  const isCream = wrapping.id === 'wrap-classic-cream';
-  const isFloral =
-    wrapping.id === 'wrap-floral-printed' || wrapping.pattern === 'floral';
-
-  // Real Photorealistic Botanical Wildflower Mulberry Paper (open diamond sheet TL -> wide flared ruffled cone TR)
-  if (isFloral) {
-    return {
-      sheet: STUDIO_ASSETS.detailedPapersCardsSheet,
-      opts: {
-        quadrant: isWrapped ? 'tr' : 'tl',
-        maxSize: 580,
-        coneSplit,
-        vibrancyBoost: 1.28,
-        richnessShift: -0.04,
-        shadowDeepen: 0.26,
-        highlightLift: 0.14,
-        detailSharpen: 0.78,
-      },
-    };
-  }
-
-  // Radiant Sunlit Butter Yellow Paper: Open sheet on workbench -> Architectural sculptural matte-satin cone when wrapped
-  if (isYellow) {
-    if (isWrapped) {
-      return {
-        sheet: STUDIO_ASSETS.luxuryWrapSheet,
-        opts: {
-          quadrant: 'tl',
-          maxSize: 640,
-          coneSplit,
-          vibrancyBoost: 1.18,
-          richnessShift: -0.02,
-          shadowDeepen: 0.18,
-          highlightLift: 0.12,
-          detailSharpen: 0.32,
-        },
-      };
-    }
-    return {
-      sheet: STUDIO_ASSETS.wrappersSheet,
-      opts: {
-        quadrant: 'tl',
-        maxSize: 580,
-        coneSplit,
-        vibrancyBoost: 1.3,
-        richnessShift: -0.05,
-        shadowDeepen: 0.36,
-        highlightLift: 0.16,
-        detailSharpen: 0.82,
-      },
-    };
-  }
-
-  // Warm Ivory Cream Artisan Paper
-  if (isCream) {
-    if (isWrapped) {
-      return {
-        sheet: STUDIO_ASSETS.luxuryWrapSheet,
-        opts: {
-          quadrant: 'tr',
-          maxSize: 640,
-          strictWhiteBg: true,
-          coneSplit,
-          vibrancyBoost: 1.06,
-          richnessShift: -0.01,
-          shadowDeepen: 0.14,
-          highlightLift: 0.1,
-          detailSharpen: 0.28,
-        },
-      };
-    }
-    return {
-      sheet: STUDIO_ASSETS.wrappersSheet,
-      opts: {
-        quadrant: 'bl',
-        maxSize: 580,
-        coneSplit,
-        vibrancyBoost: 1.12,
-        richnessShift: -0.03,
-        shadowDeepen: 0.28,
-        highlightLift: 0.14,
-        detailSharpen: 0.8,
-      },
-    };
-  }
-
-  // Deep jewel-toned Burgundy, Rose Pink, or Pastel Blue
-  const jewel = JEWEL_WRAP_COLORS[wrapping.id];
-  if (isWrapped) {
-    return {
-      sheet: STUDIO_ASSETS.luxuryWrapSheet,
-      opts: {
-        quadrant: 'tr',
-        maxSize: 640,
-        strictWhiteBg: true,
-        recolorHex: jewel?.hex ?? wrapping.outerColor,
-        baseMidL: 0.88,
-        contrastScale: jewel?.contrast ?? 1.16,
-        vibrancyBoost: 1.18,
-        shadowDeepen: 0.16,
-        highlightLift: 0.12,
-        detailSharpen: 0.28,
-        coneSplit,
-      },
-    };
-  }
-  return {
-    sheet: STUDIO_ASSETS.wrappersSheet,
-    opts: {
-      quadrant: 'bl',
-      maxSize: 580,
-      recolorHex: jewel?.hex ?? wrapping.outerColor,
-      baseMidL: 0.87,
-      contrastScale: jewel?.contrast ?? 1.22,
-      vibrancyBoost: 1.24,
-      shadowDeepen: jewel?.shadow ?? 0.28,
-      highlightLift: jewel?.lift ?? 0.15,
-      detailSharpen: 0.78,
-      coneSplit,
-    },
+// Keep the original open-paper workbench. The finished wrap is drawn twice
+// from the same cutout so the front fold covers the gathered stems exactly.
+function getOpenPaper(wrapping: WrappingOption, front: boolean) {
+  const printed = wrapping.pattern === 'floral';
+  const yellow = wrapping.id === 'wrap-butter-yellow';
+  const opts: SpriteProcessOptions = {
+    quadrant: printed || yellow ? 'tl' : 'bl',
+    maxSize: 580,
+    coneSplit: front ? 'open-front' : 'none',
+    recolorHex: printed || yellow || wrapping.pattern === 'stitch' ? undefined : wrapping.outerColor,
+    baseMidL: 0.87,
+    contrastScale: 1.05,
+    detailSharpen: 0.45,
   };
+  return { sheet: printed ? STUDIO_ASSETS.detailedPapersCardsSheet : STUDIO_ASSETS.wrappersSheet, opts };
 }
 
-/**
- * Photorealistic back wrapping paper layer:
- * - Before a ribbon is tied (`isWrapped = false`): wide sunlit open crinkled diamond sheet
- * - After a ribbon is tied (`isWrapped = true`): architectural smooth matte-satin florist cone with crisp diagonal wing folds
- */
-export const BouquetWrapperBack: React.FC<WrapperLayerProps> = ({
-  wrapping,
-  isWrapped = false,
-}) => {
-  const config = useMemo(
-    () => getWrapperSpriteOpts(wrapping, isWrapped, 'none'),
-    [wrapping, isWrapped]
-  );
-  const spriteUrl = useStudioSprite(config.sheet, config.opts);
+const FoldedWrap: React.FC<{ wrapping: WrappingOption; front?: boolean }> = ({ wrapping, front }) => (
+  <img
+    alt=""
+    draggable={false}
+    src={`/bouquet-trims/${wrapping.id}.webp`}
+    className={`w-full h-full object-contain pointer-events-none select-none ${front ? '' : 'drop-shadow-[0_9px_9px_rgba(55,23,13,0.22)]'}`}
+    style={{ clipPath: front ? 'polygon(0 12%, 26% 33%, 50% 56%, 74% 33%, 100% 12%, 100% 100%, 0 100%)' : undefined }}
+  />
+);
 
-  if (spriteUrl) {
-    return (
-      <div className="relative w-full h-full pointer-events-none select-none transition-all duration-300">
-        <img
-          src={spriteUrl}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`w-full h-full object-contain transition-all duration-300 ${
-            isWrapped
-              ? wrapping.pattern === 'floral'
-                ? 'scale-x-[1.16] scale-y-[1.06] translate-y-[4%] drop-shadow-[0_20px_28px_rgba(44,12,22,0.28)]'
-                : 'scale-[1.08] translate-y-[4%] drop-shadow-[0_22px_30px_rgba(44,14,22,0.22)]'
-              : 'scale-[1.02] translate-y-[9%] drop-shadow-[0_16px_22px_rgba(32,8,16,0.3)]'
-          }`}
-        />
-
-        {/* Subtle Inner Bouquet Pocket Shadow (grounds blooms physically inside the paper cone) */}
-        <div
-          aria-hidden="true"
-          className={`absolute left-1/2 -translate-x-1/2 rounded-full pointer-events-none blur-md transition-all duration-300 ${
-            isWrapped
-              ? 'top-[38%] w-[40%] h-[18%] bg-[#3D1418]/18'
-              : 'top-[46%] w-[42%] h-[18%] bg-[#4A1C08]/16'
-          }`}
-        />
-      </div>
-    );
-  }
-
+const PaperLayer: React.FC<WrapperLayerProps & { front?: boolean }> = ({ wrapping, isWrapped, front = false }) => {
+  const { sheet, opts } = getOpenPaper(wrapping, front);
+  const openPaper = useStudioSprite(isWrapped ? null : sheet, opts);
+  if (isWrapped) return <FoldedWrap wrapping={wrapping} front={front} />;
+  if (!openPaper) return null;
   return (
-    <svg
-      viewBox="0 0 360 360"
-      className="w-full h-full pointer-events-none select-none overflow-visible"
-      aria-hidden="true"
-    >
-      <path
-        d="M180 62 L302 152 L212 318 L148 318 L58 152 Z"
-        fill={wrapping.innerColor}
-        stroke={wrapping.foldShadow}
-        strokeWidth="2"
-      />
-    </svg>
-  );
-};
-
-/**
- * Photorealistic front folded crinkled paper collar overlapping lower flower stems:
- * - Open sheet: crisp bottom diamond fold tuck with deep crease shadow
- * - Wrapped cone: deeply creased front wrap collar cradling the blooms + fine stitched hem on Classic Cream
- */
-export const BouquetWrapperFront: React.FC<WrapperLayerProps> = ({
-  wrapping,
-  isWrapped = false,
-}) => {
-  const config = useMemo(
-    () =>
-      getWrapperSpriteOpts(wrapping, isWrapped, isWrapped ? 'front' : 'open-front'),
-    [wrapping, isWrapped]
-  );
-  const spriteUrl = useStudioSprite(config.sheet, config.opts);
-
-  if (spriteUrl) {
-    return (
-      <div className="relative w-full h-full pointer-events-none select-none transition-all duration-300">
-        <img
-          src={spriteUrl}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`w-full h-full object-contain transition-all duration-300 ${
-            isWrapped
-              ? wrapping.pattern === 'floral'
-                ? 'scale-x-[1.16] scale-y-[1.06] translate-y-[4%] drop-shadow-[0_-5px_8px_rgba(32,8,16,0.22)]'
-                : 'scale-[1.08] translate-y-[4%] drop-shadow-[0_-4px_8px_rgba(38,14,18,0.16)]'
-              : 'scale-[1.02] translate-y-[9%] drop-shadow-[0_-3px_5px_rgba(32,8,16,0.16)]'
-          }`}
-        />
-        {wrapping.pattern === 'stitch' && isWrapped && (
-          <svg
-            viewBox="0 0 360 360"
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            aria-hidden="true"
-          >
-            <path
-              d="M94 166 Q180 214 266 166"
-              fill="none"
-              stroke="#7A0A22"
-              strokeOpacity="0.62"
-              strokeDasharray="6 4"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M100 173 Q180 218 260 173"
-              fill="none"
-              stroke="#D4A238"
-              strokeOpacity="0.55"
-              strokeDasharray="2 5"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
-      </div>
-    );
-  }
-
-  return null;
-};
-
-/**
- * Photorealistic miniature crinkled wrapped cone preview for WrappingSelector.
- */
-export const MiniWrappingConeArt: React.FC<{
-  wrapping: WrappingOption;
-  className?: string;
-}> = ({ wrapping, className = 'w-14 h-16' }) => {
-  const config = useMemo(
-    () => getWrapperSpriteOpts(wrapping, true, 'none'),
-    [wrapping]
-  );
-  const spriteUrl = useStudioSprite(config.sheet, config.opts);
-
-  if (spriteUrl) {
-    return (
-      <img
-        src={spriteUrl}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_7px_10px_rgba(34,10,18,0.34)]`}
-      />
-    );
-  }
-
-  return (
-    <div
-      className={`${className} rounded-lg border border-[#811B2B]/25`}
-      style={{ backgroundColor: wrapping.outerColor }}
+    <img
+      src={openPaper}
+      alt=""
+      draggable={false}
+      className={`w-full h-full object-contain pointer-events-none select-none ${front ? 'drop-shadow-sm' : 'drop-shadow-xl'}`}
     />
   );
 };
 
-interface RibbonBowArtProps {
+export const BouquetWrapperBack: React.FC<WrapperLayerProps> = props => <PaperLayer {...props} />;
+export const BouquetWrapperFront: React.FC<WrapperLayerProps> = props => <PaperLayer {...props} front />;
+
+export const MiniWrappingConeArt: React.FC<{
+  wrapping: WrappingOption;
+  className?: string;
+}> = ({ wrapping, className = 'w-14 h-16' }) => (
+  <span className={className}><FoldedWrap wrapping={wrapping} /></span>
+);
+
+export const RibbonBowArt: React.FC<{
   ribbon: RibbonOption;
   className?: string;
   animateKey?: string;
-}
-
-/**
- * Ultra-glossy, deep jewel-bright liquid-satin ribbon bow cutout with razor-sharp
- * silk crease micro-detailing, deep shadowed knot folds, and gleaming specular highlights.
- */
-export const RibbonBowArt: React.FC<RibbonBowArtProps> = ({
-  ribbon,
-  className = 'w-32 h-24',
-  animateKey,
-}) => {
-  const opts = useMemo<SpriteProcessOptions>(() => {
-    const baseDetail = {
-      maxSize: 440,
-      detailSharpen: 0.38,
-      shadowDeepen: 0.16,
-      highlightLift: 0.16,
-    };
-
-    if (ribbon.id === 'ribbon-soft-pink') {
-      return {
-        ...baseDetail,
-        quadrant: 'bl',
-        vibrancyBoost: 1.16,
-        richnessShift: -0.02,
-      };
-    }
-    if (ribbon.id === 'ribbon-burgundy') {
-      return {
-        ...baseDetail,
-        quadrant: 'br',
-        vibrancyBoost: 1.18,
-        richnessShift: -0.02,
-      };
-    }
-    if (ribbon.id === 'ribbon-butter-yellow') {
-      return {
-        ...baseDetail,
-        quadrant: 'bl',
-        recolorHex: '#F3BE22',
-        baseMidL: 0.52,
-        contrastScale: 1.02,
-        vibrancyBoost: 1.2,
-      };
-    }
-    if (ribbon.id === 'ribbon-pastel-blue') {
-      return {
-        ...baseDetail,
-        quadrant: 'bl',
-        recolorHex: '#2898E8',
-        baseMidL: 0.52,
-        contrastScale: 1.06,
-        vibrancyBoost: 1.18,
-      };
-    }
-    if (ribbon.id === 'ribbon-cream') {
-      return {
-        ...baseDetail,
-        quadrant: 'bl',
-        recolorHex: '#F5E4C3',
-        baseMidL: 0.54,
-        contrastScale: 0.72,
-        vibrancyBoost: 1.05,
-      };
-    }
-    // Maroon Bow (deep royal velvet crimson-garnet satin)
-    return {
-      ...baseDetail,
-      quadrant: 'br',
-      recolorHex: '#7A0A26',
-      baseMidL: 0.34,
-      contrastScale: 1.12,
-      vibrancyBoost: 1.2,
-      shadowDeepen: 0.12,
-      highlightLift: 0.22,
-    };
-  }, [ribbon.id]);
-
-  const spriteUrl = useStudioSprite(STUDIO_ASSETS.luxuryWrapSheet, opts);
-
-  if (spriteUrl) {
-    return (
-      <img
-        key={animateKey}
-        src={spriteUrl}
-        alt={ribbon.name}
-        draggable={false}
-        className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_12px_16px_rgba(44,10,20,0.30)] ${
-          animateKey ? 'animate-ribbon-tie' : ''
-        }`}
-      />
-    );
-  }
-
-  return (
-    <div
-      className={`${className} flex items-center justify-center`}
-      role="img"
-      aria-label={ribbon.name}
-    >
-      <span
-        className="w-10 h-6 rounded-full opacity-70"
-        style={{ backgroundColor: ribbon.color }}
-      />
-    </div>
-  );
-};
+}> = ({ ribbon, className = 'w-32 h-24', animateKey }) => (
+  <img
+    key={animateKey}
+    src={`/bouquet-trims/${ribbon.id}.webp`}
+    alt={ribbon.name}
+    draggable={false}
+    className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_3px_3px_rgba(44,10,20,0.3)] ${animateKey ? 'animate-ribbon-tie' : ''}`}
+  />
+);
 
 // Warm artisanal willow tones for the slim twisted twine band on each basket
 const BASKET_TWINE_MAP: Record<string, string> = {

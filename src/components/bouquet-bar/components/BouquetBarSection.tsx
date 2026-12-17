@@ -90,7 +90,7 @@ export const BouquetBarSection: React.FC<BouquetBarSectionProps> = ({ onEnterBou
             </p>
 
             <p className="mt-2 font-body text-xs sm:text-[14px] text-[#641623]/75 leading-relaxed max-w-[40ch]">
-              Handcraft a crochet bouquet from 61 blooms with complimentary ribbon &amp; a handwritten note.
+              Handcraft a crochet bouquet from 12 bloom designs with complimentary ribbon &amp; a handwritten note.
             </p>
 
             {/* Primary Dominant CTA */}

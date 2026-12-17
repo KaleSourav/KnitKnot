@@ -12,18 +12,16 @@ import type {
   CatalogItem,
   PlacedStem,
   PriceMismatchWarning,
-  ReceiptLineItem,
   RibbonOption,
   WrappingOption,
 } from '../types/bouquet';
 
 const inrFormatter = new Intl.NumberFormat('en-IN', {
-  maximumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
-export function formatINR(amount: number): string {
-  const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
-  return `₹${inrFormatter.format(safe)}`;
+export function formatINR(amount: number | null): string {
+  return amount == null || !Number.isFinite(amount) ? 'Price unavailable' : '₹' + inrFormatter.format(amount);
 }
 
 export const INITIAL_NOTE: BouquetNote = {
@@ -36,11 +34,11 @@ export const INITIAL_NOTE: BouquetNote = {
 export function createInitialBouquetState(seedItemIds: string[] = []): BouquetState {
   // Optional starter bouquet: drop pre-chosen stems into natural florist slots so
   // shoppers can remix a real Knotsnco bouquet inside the builder.
-  const stems: PlacedStem[] = [];
+  let stems: PlacedStem[] = [];
   for (const itemId of seedItemIds) {
     const item = CATALOG_MAP[itemId];
     if (!item) continue;
-    stems.push(computeNaturalStemPlacement(stems, item));
+    stems = addStem(stems, item);
   }
 
   return {
@@ -61,79 +59,60 @@ export function clampStemTransform(
 ): { x: number; y: number; rotation: number; scale: number } {
   return {
     x: Math.max(-42, Math.min(42, Math.round(x * 10) / 10)),
-    y: Math.max(-38, Math.min(26, Math.round(y * 10) / 10)),
+    y: Math.max(-30, Math.min(4, Math.round(y * 10) / 10)),
     rotation: Math.max(-65, Math.min(65, Math.round(rotation))),
     scale: Math.max(0.7, Math.min(1.45, Math.round(scale * 100) / 100)),
   };
 }
 
-// Lush, balanced, editorial hand-tied florist fan radiating organically from the bottom paper fold
-const NATURAL_SLOTS: readonly { x: number; y: number; rotation: number; zBias: number; scaleBias: number }[] = [
-  { x: -3, y: -9, rotation: -5, zBias: 14, scaleBias: 1.07 },
-  { x: 9, y: -12, rotation: 10, zBias: 13, scaleBias: 1.08 },
-  { x: -13, y: -5, rotation: -19, zBias: 16, scaleBias: 1.05 },
-  { x: -18, y: 2, rotation: -27, zBias: 20, scaleBias: 1.05 },
-  { x: 15, y: -1, rotation: 21, zBias: 19, scaleBias: 1.06 },
-  { x: -7, y: 2, rotation: -12, zBias: 21, scaleBias: 1.03 },
-  { x: 18, y: 4, rotation: 28, zBias: 18, scaleBias: 1.02 },
-  { x: 1, y: -16, rotation: 2, zBias: 9, scaleBias: 1.04 },
-  { x: 7, y: 4, rotation: 13, zBias: 22, scaleBias: 1.03 },
-  { x: -15, y: -11, rotation: -22, zBias: 10, scaleBias: 1.01 },
-  { x: 14, y: -10, rotation: 19, zBias: 10, scaleBias: 1.01 },
-  { x: 0, y: 5, rotation: 3, zBias: 23, scaleBias: 1.03 },
-  { x: -20, y: -4, rotation: -30, zBias: 8, scaleBias: 0.99 },
-  { x: 20, y: -5, rotation: 29, zBias: 8, scaleBias: 0.99 },
-  { x: -6, y: -15, rotation: -9, zBias: 9, scaleBias: 1.02 },
-];
+// Stems are positioned by their flower heads, in percentages of the square stage.
+// Keep manual adjustments when the automatic rows reflow after an add or removal.
+function layout(count: number) {
+  const rows = Math.max(1, Math.ceil(Math.sqrt(count / 3)));
+  const columns = Math.max(1, Math.ceil(count / rows));
+  const diameter = Math.min(34, 81 / columns, 50 / rows);
+  return { rows, diameter };
+}
 
-export function computeNaturalStemPlacement(
-  existingStems: PlacedStem[],
-  item: CatalogItem,
-  dropOverride?: { x: number; y: number }
-): PlacedStem {
-  const index = existingStems.length;
-  const slot = NATURAL_SLOTS[index % NATURAL_SLOTS.length];
-  const cycle = Math.floor(index / NATURAL_SLOTS.length);
+export function bloomDiameter(count: number) {
+  return layout(count).diameter;
+}
 
-  // Subtle deterministic organic variation per cycle so no two blooms sit identically
-  const jitterX = cycle === 0 ? 0 : ((index * 7) % 11) - 5;
-  const jitterY = cycle === 0 ? 0 : ((index * 5) % 9) - 4;
-  const jitterRot = cycle === 0 ? 0 : ((index * 11) % 13) - 6;
-
-  // Fillers tuck slightly wider & behind; characters perch clearly in front-center
-  let x = dropOverride ? dropOverride.x : slot.x + jitterX;
-  let y = dropOverride ? dropOverride.y : slot.y + jitterY;
-  let rotation = slot.rotation + jitterRot;
-  let zIndex = slot.zBias + index;
-  let baseScale = (item.defaultScale ?? 1) * slot.scaleBias;
-
-  if (!dropOverride && item.section === 'fillers') {
-    x = slot.x * 1.16 + (index % 2 === 0 ? -4 : 4);
-    y = slot.y - 3;
-    rotation = slot.rotation * 1.14;
-    zIndex = Math.max(2, slot.zBias - 6 + cycle);
-    baseScale = (item.defaultScale ?? 1) * 1.06;
-  } else if (!dropOverride && item.section === 'characters') {
-    const charIndex = existingStems.filter(
-      (s) => CATALOG_MAP[s.itemId]?.section === 'characters'
-    ).length;
-    x = charIndex === 0 ? -1 : charIndex % 2 === 1 ? -12 : 11;
-    y = 0 + (charIndex % 2) * 3;
-    rotation = charIndex === 0 ? 3 : charIndex % 2 === 1 ? -8 : 7;
-    zIndex = 34 + index;
-    baseScale = (item.defaultScale ?? 1) * 1.08;
+function arrange(stems: PlacedStem[]): PlacedStem[] {
+  const { rows, diameter } = layout(stems.length);
+  const slots: { x: number; y: number }[] = [];
+  let remaining = stems.length;
+  for (let row = 0; row < rows; row++) {
+    const across = Math.ceil(remaining / (rows - row));
+    remaining -= across;
+    for (let col = 0; col < across; col++) {
+      const x = (col - (across - 1) / 2) * diameter * 0.96;
+      const y = -15 + (row - (rows - 1) / 2) * diameter * 0.82 + Math.abs(x) * 0.09;
+      slots.push({ x, y });
+    }
   }
+  // Reserve the nearest place for each hand-positioned flower.
+  for (const stem of stems) {
+    if (!stem.manual) continue;
+    const distance = (s: typeof slots[number]) => Math.hypot(s.x - stem.x, s.y - stem.y);
+    slots.sort((a, b) => distance(b) - distance(a));
+    slots.pop();
+  }
+  slots.sort((a, b) => a.y - b.y || a.x - b.x);
+  let index = 0;
+  return stems.map(stem => stem.manual ? stem : {
+    ...stem, ...slots[index++], zIndex: index + 1,
+  });
+}
 
-  const clamped = clampStemTransform(x, y, rotation, baseScale);
-  return {
-    instanceId: `stem-${Date.now().toString(36)}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+function addStem(stems: PlacedStem[], item: CatalogItem, drop?: { x: number; y: number }) {
+  return arrange([...stems, {
+    instanceId: `stem-${Date.now().toString(36)}-${stems.length}-${Math.random().toString(36).slice(2, 6)}`,
     itemId: item.id,
-    x: clamped.x,
-    y: clamped.y,
-    rotation: clamped.rotation,
-    scale: clamped.scale,
-    zIndex,
-  };
+    ...clampStemTransform(drop?.x ?? 0, drop?.y ?? 0, 0, item.defaultScale),
+    zIndex: stems.length + 2,
+    manual: Boolean(drop),
+  }]);
 }
 
 export function calculateBouquetReceipt(
@@ -143,59 +122,23 @@ export function calculateBouquetReceipt(
   ribbon?: RibbonOption | null
 ): BouquetReceiptData {
   const counts = new Map<string, number>();
-  for (const stem of stems) {
-    if (!catalogMap[stem.itemId]) continue;
-    counts.set(stem.itemId, (counts.get(stem.itemId) ?? 0) + 1);
+  for (const { itemId } of stems) {
+    if (!CATALOG_MAP[itemId]) throw new Error('Unrecognised bouquet selection.');
+    counts.set(itemId, (counts.get(itemId) ?? 0) + 1);
   }
-
-  const flowerLines: ReceiptLineItem[] = [];
-  const fillerLines: ReceiptLineItem[] = [];
-  const characterLines: ReceiptLineItem[] = [];
-
-  let flowerSubtotal = 0;
-  let fillerSubtotal = 0;
-  let characterSubtotal = 0;
-  let flowerCount = 0;
-  let fillerCount = 0;
-  let characterCount = 0;
-
-  for (const [itemId, quantity] of counts.entries()) {
-    const item = catalogMap[itemId];
-    const lineTotal = item.price * quantity;
-    const entry: ReceiptLineItem = { item, quantity, lineTotal };
-
-    if (item.section === 'flowers') {
-      flowerLines.push(entry);
-      flowerSubtotal += lineTotal;
-      flowerCount += quantity;
-    } else if (item.section === 'fillers') {
-      fillerLines.push(entry);
-      fillerSubtotal += lineTotal;
-      fillerCount += quantity;
-    } else {
-      characterLines.push(entry);
-      characterSubtotal += lineTotal;
-      characterCount += quantity;
-    }
-  }
-
+  const flowerLines = Array.from(counts, ([id, quantity]) => {
+    const item = catalogMap[id];
+    const lineTotal = item.price == null ? null : Math.round(item.price * 100) * quantity / 100;
+    return { item, quantity, lineTotal };
+  });
+  const flowerSubtotal = flowerLines.some(line => line.lineTotal == null)
+    ? null
+    : flowerLines.reduce((sum, line) => sum + Math.round(line.lineTotal! * 100), 0) / 100;
   const packagingCost = (wrapping?.price ?? 0) + (ribbon?.price ?? 0);
-  const grandTotal =
-    flowerSubtotal + fillerSubtotal + characterSubtotal + packagingCost;
-
   return {
-    flowerLines,
-    fillerLines,
-    characterLines,
-    flowerSubtotal,
-    fillerSubtotal,
-    characterSubtotal,
-    packagingCost,
-    grandTotal,
-    flowerCount,
-    fillerCount,
-    characterCount,
-    totalStemCount: flowerCount + fillerCount + characterCount,
+    flowerLines, flowerSubtotal, packagingCost,
+    grandTotal: flowerSubtotal == null ? null : flowerSubtotal + packagingCost,
+    flowerCount: stems.length, totalStemCount: stems.length,
   };
 }
 
@@ -215,14 +158,14 @@ export function validateBouquetForCheckout(
     };
   }
 
-  const hasFlower = state.stems.some(
-    (s) => catalogMap[s.itemId]?.section === 'flowers'
-  );
-  if (!hasFlower) {
-    return {
-      valid: false,
-      error: 'Add at least one crochet flower alongside your extras to complete your bouquet.',
-    };
+  for (const { itemId } of state.stems) {
+    const approved = CATALOG_MAP[itemId];
+    const item = catalogMap[itemId];
+    if (!approved || !item) return { valid: false, error: 'Unrecognised bouquet selection.' };
+    if (!approved.shopifyVariantId || approved.shopifyVariantId !== item.shopifyVariantId ||
+        !Number.isFinite(item.price) || item.price == null || item.price <= 0) {
+      return { valid: false, error: approved.name + ' is preview only. Remove it to continue.' };
+    }
   }
 
   if (!WRAPPING_MAP[state.wrappingId]) {
@@ -262,9 +205,6 @@ export function getFloristEncouragement(
 ): string {
   if (totalStemCount === 0) {
     return 'Pick your flowers from the shelf. We’ll wrap them when you choose a ribbon.';
-  }
-  if (flowerCount === 0) {
-    return 'Lovely extras! Now pick at least one crochet flower for the centerpiece.';
   }
   if (flowerCount < 3) {
     return 'One more bloom? Drag any flower to arrange it just how you like.';
@@ -314,15 +254,12 @@ function pushHistory(state: BouquetState): BouquetSnapshot[] {
 export function bouquetReducer(state: BouquetState, action: BouquetAction): BouquetState {
   switch (action.type) {
     case 'ADD_STEM': {
-      const placed = computeNaturalStemPlacement(
-        state.stems,
-        action.item,
-        action.dropOverride
-      );
+      const approved = CATALOG_MAP[action.item.id];
+      if (!approved) return state;
       return {
         ...state,
         history: pushHistory(state),
-        stems: [...state.stems, placed],
+        stems: addStem(state.stems, approved, action.dropOverride),
         selectedStemId: null,
       };
     }
@@ -333,7 +270,7 @@ export function bouquetReducer(state: BouquetState, action: BouquetAction): Bouq
       return {
         ...state,
         history: pushHistory(state),
-        stems: state.stems.filter((s) => s.instanceId !== action.instanceId),
+        stems: arrange(state.stems.filter((s) => s.instanceId !== action.instanceId)),
         selectedStemId:
           state.selectedStemId === action.instanceId ? null : state.selectedStemId,
       };
@@ -349,7 +286,7 @@ export function bouquetReducer(state: BouquetState, action: BouquetAction): Bouq
       return {
         ...state,
         history: pushHistory(state),
-        stems: state.stems.filter((_, idx) => idx !== actualIndex),
+        stems: arrange(state.stems.filter((_, idx) => idx !== actualIndex)),
         selectedStemId:
           state.selectedStemId === removed.instanceId ? null : state.selectedStemId,
       };
@@ -368,7 +305,7 @@ export function bouquetReducer(state: BouquetState, action: BouquetAction): Bouq
           action.patch.rotation ?? stem.rotation,
           action.patch.scale ?? stem.scale
         );
-        return { ...stem, ...clamped };
+        return { ...stem, ...clamped, manual: true };
       });
       return {
         ...state,
@@ -383,7 +320,7 @@ export function bouquetReducer(state: BouquetState, action: BouquetAction): Bouq
         ...state,
         history: pushHistory(state),
         stems: state.stems.map((s) =>
-          s.instanceId === action.instanceId ? { ...s, zIndex: maxZ + 1 } : s
+          s.instanceId === action.instanceId ? { ...s, manual: true, zIndex: maxZ + 1 } : s
         ),
       };
     }
@@ -395,7 +332,7 @@ export function bouquetReducer(state: BouquetState, action: BouquetAction): Bouq
         history: pushHistory(state),
         stems: state.stems.map((s) =>
           s.instanceId === action.instanceId
-            ? { ...s, zIndex: Math.max(1, minZ - 1) }
+            ? { ...s, manual: true, zIndex: Math.max(1, minZ - 1) }
             : s
         ),
       };
