@@ -89,7 +89,7 @@ export const FLOWER_DESIGNS: FlowerDesign[] = [
   ]),
   design('Sunflower Doll / White-Pink Doll', 'Dolls', [
     ['sunflower-doll', 301, 158, 'Sunflower Doll', '#fac226', undefined, 1000],
-    ['white-pink-doll', 315, 163, 'White-Pink Doll', '#ffc4d8'],
+    ['white-pink-doll', 315, 163, 'White-Pink Doll', '#ffc4d8', undefined, 1000],
   ]),
 ];
 

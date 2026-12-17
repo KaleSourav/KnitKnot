@@ -153,6 +153,7 @@ describe('Bouquet Bar fixed prices', () => {
       ['XL Rose (Red)', 350], ['XL Rose (Shaded Pink)', 350], ['Sunflower (Yellow)', 250],
       ['Spider-Man Tulip (Red)', 250], ['Batman Tulip (Black)', 250], ['Daisy (White)', 300],
       ['Daisy (Pink)', 300], ['Open Tulip with Heart', 350], ['Sunflower Doll', 1000],
+      ['White-Pink Doll', 1000],
     ]);
     expect(readFileSync('public/bouquet-trims/wrap-floral-printed-open.webp').includes(Buffer.from('ALPH'))).toBe(true);
   });
@@ -169,9 +170,9 @@ describe('Bouquet Bar fixed prices', () => {
     state.note = { ...state.note, typedMessage: 'Happy Birthday', inkColor: '#2B4C7E', hasContent: true };
     const entry = buildBouquetEntry(state, prices);
     const lines = buildShopifyCartLines(entry);
-    expect(lines).toHaveLength(28);
-    expect(entry.flowerCount).toBe(10);
-    expect(entry.totalStems).toBe(29);
+    expect(lines).toHaveLength(29);
+    expect(entry.flowerCount).toBe(11);
+    expect(entry.totalStems).toBe(30);
     const items = lines.map(line => {
       const cart = bouquetCartItem(line, 'line', 650)!;
       return { ...cart, productId: cart.lineId, unitPrice: cart.price };

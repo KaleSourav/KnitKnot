@@ -100,7 +100,12 @@ try {
       return { count: images.size, priced };
     });
     const options = await inspect();
-    assert.deepEqual(options, { count: 26, priced: 21 });
+    assert.deepEqual(options, { count: 26, priced: 22 });
+    await click('White-Pink Doll');
+    await click('Add one White-Pink Doll');
+    assert.equal(await page.$eval(shelf + ' [aria-label="Remove one White-Pink Doll"]', b =>
+      b.closest('article').querySelector('p').innerText), '₹1,000');
+    await click('Remove one White-Pink Doll');
     await click('Fillers & Decorative Sticks');
     assert.equal(await page.$$eval(shelf + ' article', cards => cards.length), 13);
     assert.deepEqual(await inspect(), { count: 19, priced: 19 });

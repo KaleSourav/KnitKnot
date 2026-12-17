@@ -78,7 +78,7 @@ var FLOWER_DESIGNS = [
   ]),
   design("Sunflower Doll / White-Pink Doll", "Dolls", [
     ["sunflower-doll", 301, 158, "Sunflower Doll", "#fac226", void 0, 1e3],
-    ["white-pink-doll", 315, 163, "White-Pink Doll", "#ffc4d8"]
+    ["white-pink-doll", 315, 163, "White-Pink Doll", "#ffc4d8", void 0, 1e3]
   ])
 ];
 var character = "flowers-character-";
