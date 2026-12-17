@@ -19,6 +19,7 @@ describe('Clean URL routing & SEO metadata', () => {
     expect(buildRouteUrl('b2b')).toBe('/b2b');
     expect(buildRouteUrl('custom-orders')).toBe('/custom-orders');
     expect(buildRouteUrl('faq')).toBe('/faq');
+    expect(buildRouteUrl('account')).toBe('/account');
     expect(buildRouteUrl('policy', 'shipping')).toBe('/shipping-policy');
     expect(buildRouteUrl('policy', 'returns')).toBe('/return-policy');
   });
@@ -38,6 +39,9 @@ describe('Clean URL routing & SEO metadata', () => {
     expect(parseRouteFromUrl('/b2b')).toMatchObject({ page: 'b2b' });
     expect(parseRouteFromUrl('/custom-orders')).toMatchObject({ page: 'custom-orders' });
     expect(parseRouteFromUrl('/faq')).toMatchObject({ page: 'faq' });
+    expect(parseRouteFromUrl('/account')).toMatchObject({ page: 'account', isLegacyHashRoute: false });
+    expect(parseRouteFromUrl('/my-orders')).toMatchObject({ page: 'account', isLegacyHashRoute: false });
+    expect(parseRouteFromUrl('/orders')).toMatchObject({ page: 'account', isLegacyHashRoute: false });
     expect(parseRouteFromUrl('/shipping-policy')).toMatchObject({ page: 'policy', policyTab: 'shipping' });
     expect(parseRouteFromUrl('/return-policy')).toMatchObject({ page: 'policy', policyTab: 'returns' });
     expect(parseRouteFromUrl('/product', '?id=gid%3A%2F%2Fshopify%2FProduct%2F123')).toMatchObject({
@@ -75,5 +79,9 @@ describe('Clean URL routing & SEO metadata', () => {
 
     const checkoutSeo = getRouteSeoMeta('checkout');
     expect(checkoutSeo.robots).toBe('noindex, nofollow');
+
+    const accountSeo = getRouteSeoMeta('account');
+    expect(accountSeo.canonicalPath).toBe('/account');
+    expect(accountSeo.robots).toBe('noindex, nofollow');
   });
 });

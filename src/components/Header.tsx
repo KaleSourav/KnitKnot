@@ -2,19 +2,20 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Gift, HandHeart, Sparkles } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
+import { useOptionalCustomerAuth } from '../context/CustomerAuthContext';
 import {
   computeCategoryCounts,
   SHOPIFY_COLLECTION_COUNTS,
 } from '../data/categories';
-import { buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
+import { buildRouteUrl, handleSpaLinkClick, type PageId } from '../utils/routes';
 
 interface HeaderProps {
   onSearchClick?: () => void;
   onCartClick?: () => void;
   cartCount?: number;
-  currentPage?: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'order-confirmation';
+  currentPage?: PageId;
   activeCategory?: string;
-  onNavigate?: (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', categoryId?: string) => void;
+  onNavigate?: (page: PageId, categoryId?: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -29,6 +30,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { products, collectionsMeta } = useProducts();
+  const auth = useOptionalCustomerAuth();
+  const isAccountSignedIn = Boolean(auth?.isAuthenticated);
   const closeMenuBtnRef = useRef<HTMLButtonElement>(null);
   const fullHeaderRef = useRef<HTMLDivElement>(null);
   const fullHeaderHeightRef = useRef<number>(129);
@@ -165,11 +168,12 @@ export const Header: React.FC<HeaderProps> = ({
         </svg>
       </button>
 
-      {/* User Profile Icon */}
+      {/* User Profile / My Orders Icon */}
       <button
-        className={`${compact ? 'p-1.5' : 'p-1 sm:p-2'} hover:opacity-80 transition-transform active:scale-95 cursor-pointer`}
-        aria-label="My Account"
-        title="Account"
+        onClick={() => onNavigate?.('account')}
+        className={`${compact ? 'p-1.5' : 'p-1 sm:p-2'} relative hover:opacity-80 transition-transform active:scale-95 cursor-pointer`}
+        aria-label={isAccountSignedIn ? 'My Account & Orders' : 'Sign in / My Orders'}
+        title={isAccountSignedIn ? 'My Account & Orders' : 'Sign in / My Orders'}
       >
         <svg
           className={compact ? 'w-[18px] h-[18px] sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6'}
@@ -183,6 +187,12 @@ export const Header: React.FC<HeaderProps> = ({
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
         </svg>
+        {isAccountSignedIn && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[#FBF8CF]"
+          />
+        )}
       </button>
 
       {/* Cart Bag Icon with Cute Badge */}
@@ -838,6 +848,33 @@ export const Header: React.FC<HeaderProps> = ({
                     <path d="M16 21h5v-5" />
                   </svg>
                   <span className="whitespace-nowrap truncate">shipping &amp; return policy</span>
+                </span>
+                <span className="text-xs opacity-70 flex-shrink-0">→</span>
+              </a>
+
+              {/* My Account & My Orders */}
+              <a
+                href={buildRouteUrl('account')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    onNavigate?.('account');
+                  })
+                }
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
+                  currentPage === 'account'
+                    ? 'bg-[#811B2B] text-white shadow-xs'
+                    : 'text-[#641623] hover:bg-[#FFF5CC]'
+                }`}
+              >
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <svg aria-hidden="true" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span className="whitespace-nowrap truncate">
+                    {isAccountSignedIn ? 'my account & orders' : 'sign in / my orders'}
+                  </span>
                 </span>
                 <span className="text-xs opacity-70 flex-shrink-0">→</span>
               </a>

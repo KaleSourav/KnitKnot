@@ -12,6 +12,7 @@ export type PageId =
   | 'b2b'
   | 'policy'
   | 'faq'
+  | 'account'
   | 'checkout'
   | 'order-confirmation';
 
@@ -78,6 +79,8 @@ export function buildRouteUrl(page: PageId, param: string = 'all'): string {
       return param === 'shipping' ? '/shipping-policy' : '/return-policy';
     case 'faq':
       return '/faq';
+    case 'account':
+      return '/account';
     case 'bouquet-builder':
       return '/build-your-bouquet';
     case 'knotty-dash':
@@ -101,6 +104,18 @@ function parseLegacyHashRoute(hashRaw: string): ParsedRouteState | null {
 
   if (lower.startsWith('#order-confirmation') || lower.startsWith('#/order-confirmation')) {
     return { page: 'order-confirmation', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: true };
+  }
+  if (
+    lower.startsWith('#account') ||
+    lower.startsWith('#/account') ||
+    lower.startsWith('#track') ||
+    lower.startsWith('#/track') ||
+    lower.startsWith('#orders') ||
+    lower.startsWith('#/orders') ||
+    lower.startsWith('#my-orders') ||
+    lower.startsWith('#/my-orders')
+  ) {
+    return { page: 'account', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: true };
   }
   if (lower.startsWith('#checkout') || lower.startsWith('#/checkout')) {
     return { page: 'checkout', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: true };
@@ -287,6 +302,15 @@ export function parseRouteFromUrl(
   ) {
     return { page: 'policy', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
   }
+  if (
+    cleanPath === '/account' ||
+    cleanPath === '/account/callback' ||
+    cleanPath === '/orders' ||
+    cleanPath === '/my-orders' ||
+    cleanPath === '/track'
+  ) {
+    return { page: 'account', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
+  }
   if (cleanPath === '/checkout') {
     return { page: 'checkout', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
   }
@@ -339,6 +363,15 @@ export function getRouteSeoMeta(
       description: seoRoutesData.defaultDescription,
       canonicalPath: productId ? `/product?id=${encodeURIComponent(productId)}` : '/shop',
       robots: 'index, follow, max-image-preview:large',
+    };
+  }
+
+  if (page === 'account') {
+    return {
+      title: 'My Account & Orders | Knotsnco',
+      description: seoRoutesData.defaultDescription,
+      canonicalPath: '/account',
+      robots: 'noindex, nofollow',
     };
   }
 

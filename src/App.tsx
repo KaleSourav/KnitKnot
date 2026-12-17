@@ -14,6 +14,8 @@ import {
 } from './utils/scrollHistory';
 import { ProductProvider, useProducts } from './context/ProductContext';
 import { CartProvider, useCart } from './context/CartContext';
+import { CustomerAuthProvider } from './context/CustomerAuthContext';
+import { AccountPage } from './components/AccountPage';
 import { CartDrawer } from './components/CartDrawer';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { Header } from './components/Header';
@@ -304,7 +306,7 @@ function AppInner() {
   }, [currentPage, selectedProductId, selectedCategory, policyTab, historyEntryKey]);
 
   // Central page navigator
-  const navigateTo = (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'checkout' | 'order-confirmation', param: string = 'all') => {
+  const navigateTo = (page: PageId, param: string = 'all') => {
     setKnottyDashAutoStart(page === 'knotty-dash' && param === 'play');
     cancelRestoreRef.current?.();
     cancelRestoreRef.current = null;
@@ -554,6 +556,15 @@ function AppInner() {
             onNavigateProduct={(id) => navigateTo('product', id)}
             onNavigateFaq={() => navigateTo('faq')}
           />
+        ) : currentPage === 'account' ? (
+          /* =========================================================================
+             DEDICATED SHOPIFY CUSTOMER ACCOUNT & MY ORDERS PAGE
+             ========================================================================= */
+          <AccountPage
+            onNavigateHome={() => navigateTo('home')}
+            onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
+            onNavigateOrder={(orderRef) => navigateTo('order-confirmation', orderRef)}
+          />
         ) : currentPage === 'order-confirmation' ? (
           /* =========================================================================
              DEDICATED ORDER CONFIRMATION VIEW
@@ -724,6 +735,7 @@ function AppInner() {
           isSearchOpen ||
           isCartOpen ||
           isCheckoutOpen ||
+          currentPage === 'account' ||
           currentPage === 'checkout' ||
           currentPage === 'order-confirmation' ||
           currentPage === 'knotty-dash'
@@ -736,9 +748,11 @@ function AppInner() {
 export default function App() {
   return (
     <ProductProvider>
-      <CartProvider>
-        <AppInner />
-      </CartProvider>
+      <CustomerAuthProvider>
+        <CartProvider>
+          <AppInner />
+        </CartProvider>
+      </CustomerAuthProvider>
     </ProductProvider>
   );
 }

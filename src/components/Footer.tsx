@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { COLLECTION_ROUTES, buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
+import { COLLECTION_ROUTES, buildRouteUrl, handleSpaLinkClick, type PageId } from '../utils/routes';
 import { buildWhatsAppUrl } from '../../shared/contact';
 
 // Exact full-screen scalloped cloud path extracted directly from reference (viewBox: 0 0 1440 140)
@@ -26,7 +26,7 @@ const FOOTER_SCALLOP_WAVE =
   'L 1440,60 Z';
 
 interface FooterProps {
-  onNavigate?: (page: 'home' | 'shop' | 'product' | 'artisans' | 'bouquet-builder' | 'knotty-dash' | 'custom-orders' | 'b2b' | 'policy' | 'faq' | 'order-confirmation', categoryOrTab?: string) => void;
+  onNavigate?: (page: PageId, categoryOrTab?: string) => void;
 }
 
 const MASCOT_FOOTER_NOTES = [
@@ -398,8 +398,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     </a>
                   </li>
                   <li>
-                    <a href="/#track" className="hover:text-white transition-colors duration-150 inline-block">
-                      track order
+                    <a
+                      href={buildRouteUrl('account')}
+                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('account'))}
+                      className="hover:text-white transition-colors duration-150 inline-block"
+                    >
+                      my orders / track order
                     </a>
                   </li>
                 </ul>

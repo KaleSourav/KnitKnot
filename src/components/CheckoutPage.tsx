@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
+import { useOptionalCustomerAuth } from '../context/CustomerAuthContext';
 import { calculateCartRewards, isFirstOrderPromoCode } from '../../shared/rewardTiers';
 import { RewardMilestoneBar } from './RewardMilestoneBar';
 import { CartOffersBox } from './CartOffersBox';
@@ -88,6 +89,46 @@ const INDIAN_STATES = [
   'Other State / UT',
 ];
 
+const IN_ZONE_TO_STATE: Record<string, string> = {
+  AN: 'Other State / UT',
+  AP: 'Andhra Pradesh',
+  AR: 'Arunachal Pradesh',
+  AS: 'Assam',
+  BR: 'Bihar',
+  CH: 'Chandigarh',
+  CG: 'Chhattisgarh',
+  CT: 'Chhattisgarh',
+  DL: 'Delhi',
+  GA: 'Goa',
+  GJ: 'Gujarat',
+  HR: 'Haryana',
+  HP: 'Himachal Pradesh',
+  JK: 'Jammu and Kashmir',
+  JH: 'Jharkhand',
+  KA: 'Karnataka',
+  KL: 'Kerala',
+  MP: 'Madhya Pradesh',
+  MH: 'Maharashtra',
+  MN: 'Manipur',
+  ML: 'Meghalaya',
+  MZ: 'Mizoram',
+  NL: 'Nagaland',
+  OD: 'Odisha',
+  OR: 'Odisha',
+  PY: 'Puducherry',
+  PB: 'Punjab',
+  RJ: 'Rajasthan',
+  SK: 'Sikkim',
+  TN: 'Tamil Nadu',
+  TS: 'Telangana',
+  TG: 'Telangana',
+  TR: 'Tripura',
+  UP: 'Uttar Pradesh',
+  UK: 'Uttarakhand',
+  UT: 'Uttarakhand',
+  WB: 'West Bengal',
+};
+
 export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   onBack,
   onEditBag,
@@ -106,6 +147,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     clearCart,
   } = useCart();
   const { products } = useProducts();
+  const customerAuth = useOptionalCustomerAuth();
 
   const [addingAddonId, setAddingAddonId] = useState<string | null>(null);
   const [mobileSummaryExpanded, setMobileSummaryExpanded] = useState(false);
@@ -131,6 +173,33 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       zip: '',
     };
   });
+
+  // Auto-fill empty checkout contact & address fields from logged-in Shopify Customer Account
+  useEffect(() => {
+    const cust = customerAuth?.customer;
+    if (!cust) return;
+    const custEmail = cust.emailAddress?.emailAddress?.trim() || '';
+    const rawPhone = cust.phoneNumber?.phoneNumber || cust.defaultAddress?.phoneNumber || '';
+    const phone10 = rawPhone.replace(/\D/g, '').slice(-10);
+    const fullName =
+      cust.displayName || [cust.firstName, cust.lastName].filter(Boolean).join(' ').trim();
+    const addr = cust.defaultAddress;
+    const mappedState =
+      addr?.zoneCode && IN_ZONE_TO_STATE[addr.zoneCode.toUpperCase()]
+        ? IN_ZONE_TO_STATE[addr.zoneCode.toUpperCase()]
+        : undefined;
+
+    setFormData((prev) => ({
+      name: prev.name.trim() ? prev.name : fullName || prev.name,
+      email: prev.email.trim() ? prev.email : custEmail || prev.email,
+      phone: prev.phone.trim() ? prev.phone : phone10 || prev.phone,
+      address1: prev.address1.trim() ? prev.address1 : addr?.address1 || prev.address1,
+      address2: prev.address2.trim() ? prev.address2 : addr?.address2 || prev.address2,
+      city: prev.city.trim() ? prev.city : addr?.city || prev.city,
+      state: mappedState && prev.state === 'Gujarat' && !prev.address1.trim() ? mappedState : prev.state,
+      zip: prev.zip.trim() ? prev.zip : addr?.zip || prev.zip,
+    }));
+  }, [customerAuth?.customer]);
 
   const activeItems = checkoutItems.length > 0 ? checkoutItems : items;
   const totalQty = activeItems.reduce((acc, it) => acc + it.quantity, 0);
