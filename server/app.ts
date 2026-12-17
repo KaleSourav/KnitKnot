@@ -1,3 +1,4 @@
+import { verifyBouquetItems } from './services/bouquetCheckout';
 import express, { Request, Response, NextFunction } from 'express';
 import { db } from './db';
 import {
@@ -202,9 +203,19 @@ apiRouter.post('/checkout/create-order', async (req: Request, res: Response): Pr
     const orderReference = `KNOTS-${Date.now()}-${randomSuffix}`;
 
     // Calculate totals cleanly, falling back to Shopify Storefront variant price if client sent <= 0
+    const bouquets = await verifyBouquetItems(items, req.body.bouquetDrawings).catch(() => null);
+    if (!bouquets) {
+      res.status(400).json({ error: 'Unable to verify your bouquet. Refresh the bag and check your selections before paying.' });
+      return;
+    }
     let subtotal = 0;
     const sanitizedItems: OrderItem[] = await Promise.all(
       items.map(async (it: any) => {
+        const bouquet = bouquets.get(it);
+        if (bouquet) {
+          subtotal += bouquet.lineTotal;
+          return bouquet;
+        }
         let unitPrice = Math.max(0, Number(it.unitPrice ?? it.price ?? 0));
         const quantity = Math.max(1, Math.floor(Number(it.quantity || 1)));
         const variantId = String(it.variantId || '');
@@ -800,7 +811,7 @@ apiRouter.get('/orders/:orderReference', async (req: Request, res: Response): Pr
     orderReference: order.orderReference,
     status: order.status,
     createdAt: order.createdAt,
-    items: order.items,
+    items: order.items.map(({ drawing, bouquet, ...publicItem }) => publicItem),
     pricing: order.pricing,
     customer: {
       name: order.customer.name,

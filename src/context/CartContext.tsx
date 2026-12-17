@@ -4,6 +4,9 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import {
+  bouquetCartItem, CUSTOM_LINES_KEY, readCustomLines, drawingGroups, storeDrawing, type LineAttribute, type BouquetCartLine,
+} from '../components/bouquet-bar/services/cartLines';
 import { shopifyFetch } from '../services/shopify';
 import {
   computeItemsSubtotal,
@@ -17,6 +20,7 @@ import {
 
 export interface CartItemDetails {
   lineId: string;
+  bouquet?: LineAttribute[];
   variantId: string;
   title: string;
   subtitle?: string;
@@ -85,6 +89,7 @@ const CART_FIELDS = `
       node {
         id
         quantity
+        attributes { key value }
         cost {
           amountPerQuantity { amount currencyCode }
           totalAmount { amount currencyCode }
@@ -170,6 +175,7 @@ interface RawShopifyCart {
       node: {
         id: string;
         quantity: number;
+        attributes?: LineAttribute[];
         cost?: {
           amountPerQuantity?: { amount: string; currencyCode: string };
           totalAmount?: { amount: string; currencyCode: string };
@@ -229,6 +235,9 @@ function parseShopifyCart(raw: RawShopifyCart): {
         ? lineDerivedPrice
         : catalogPrice;
 
+    const selected = bouquetCartItem({ variantId: merch.id, attributes: node.attributes, quantity }, node.id, directPrice);
+    if (selected) return selected;
+
     const shopifyCompareAt = parsePositivePrice(merch?.compareAtPrice?.amount);
     const catalogOrig = lookupCatalogOriginalPrice({
       variantId: merch?.id,
@@ -259,8 +268,9 @@ function parseShopifyCart(raw: RawShopifyCart): {
   const computedSubtotal = computeItemsSubtotal(items);
   const rawSubtotal = parsePositivePrice(raw.cost?.subtotalAmount?.amount);
   const rawTotal = parsePositivePrice(raw.cost?.totalAmount?.amount);
-  const subtotal = rawSubtotal > 0 ? rawSubtotal : computedSubtotal;
-  const total = rawTotal > 0 ? rawTotal : subtotal;
+  const hasBouquet = items.some(item => item.bouquet);
+  const subtotal = !hasBouquet && rawSubtotal > 0 ? rawSubtotal : computedSubtotal;
+  const total = !hasBouquet && rawTotal > 0 ? rawTotal : subtotal;
 
   const cost: CartCost = {
     subtotal,
@@ -303,7 +313,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  const [items, setItems] = useState<CartItemDetails[]>([]);
+  const [shopItems, setItems] = useState<CartItemDetails[]>([]);
+  // Storefront carts only accept merchandise GIDs. Keep approved custom stems
+  // in the same site cart, isolated from the Shopify mutation queue.
+  const [custom, setCustom] = useState<CartItemDetails[]>(readCustomLines);
+  useEffect(() => {
+    try {
+      if (custom.length) localStorage.setItem(CUSTOM_LINES_KEY, JSON.stringify(custom));
+      else localStorage.removeItem(CUSTOM_LINES_KEY);
+    } catch { /* Private browsing can restrict storage. */ }
+  }, [custom]);
+  const items = React.useMemo(() => [...shopItems, ...custom], [shopItems, custom]);
+  const previousGroups = useRef(new Set<string>());
+  useEffect(() => {
+    const active = drawingGroups(items);
+    for (const group of previousGroups.current) {
+      if (!active.has(group)) {
+        try { storeDrawing(group, null); } catch { /* Storage is unavailable. */ }
+      }
+    }
+    previousGroups.current = active;
+  }, [items]);
+  const customTotal = computeItemsSubtotal(custom);
+  const customCount = custom.reduce((count, line) => count + line.quantity, 0);
+  const changeCustom = useCallback((id: string, quantity: number) => {
+    setCustom(lines => lines.flatMap(line =>
+      line.lineId !== id ? [line] : quantity > 0 ? [{ ...line, quantity }] : []));
+  }, []);
   const [cost, setCost] = useState<CartCost>({ subtotal: 0, total: 0, currencyCode: 'INR' });
   const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(() => {
     try {
@@ -438,6 +474,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     const rebuildLines = raw.lines.edges.map((e) => ({
       merchandiseId: e.node.merchandise.id,
+      attributes: e.node.attributes,
       quantity: Math.max(1, Number(e.node.quantity) || 1),
     }));
 
@@ -574,26 +611,32 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   /** Add an entire custom bouquet bundle with multiple flower lines and custom attributes */
   const addBouquetToShopifyCart = useCallback(
-    async (
-      lines: Array<{
-        variantId: string;
-        quantity: number;
-        attributes?: Array<{ key: string; value: string }>;
-      }>
-    ): Promise<number> => {
-      const formattedLines = lines.map((l) => ({
-        merchandiseId: l.variantId,
-        quantity: Math.max(1, l.quantity),
-        attributes: l.attributes || [],
-      }));
-      return upsertCartLines(formattedLines);
+    async (lines: BouquetCartLine[]): Promise<number> => {
+      const local: CartItemDetails[] = [];
+      const live = lines.flatMap(line => {
+        if (!line.variantId.startsWith('byob:')) {
+          return [{ merchandiseId: line.variantId, quantity: line.quantity, attributes: line.attributes ?? [] }];
+        }
+        const item = bouquetCartItem(line);
+        if (!item) throw new Error('Invalid custom bouquet selection.');
+        local.push(item);
+        return [];
+      });
+      // Only append local items after any mapped merchandise has been accepted.
+      const count = live.length ? await upsertCartLines(live) : cartCount;
+      if (local.length) {
+        setCustom(prev => [...prev, ...local]);
+        if (!live.length) window.dispatchEvent(new CustomEvent('knotsnco:cart-added'));
+      }
+      return count + customCount + local.reduce((n, item) => n + item.quantity, 0);
     },
-    [upsertCartLines]
+    [cartCount, customCount, upsertCartLines]
   );
 
   /** Update quantity of an existing line item */
   const updateLineQuantity = useCallback(
     async (lineId: string, quantity: number) => {
+      if (lineId.startsWith('byob:')) return changeCustom(lineId, quantity);
       return enqueueCartMutation(async () => {
         const currentCartId = cartIdRef.current;
         if (!currentCartId) return;
@@ -624,12 +667,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
       });
     },
-    [enqueueCartMutation, applyCart, healNonIndiaCart]
+    [enqueueCartMutation, applyCart, healNonIndiaCart, changeCustom]
   );
 
   /** Remove line item completely */
   const removeLine = useCallback(
     async (lineId: string) => {
+      if (lineId.startsWith('byob:')) return changeCustom(lineId, 0);
       return enqueueCartMutation(async () => {
         const currentCartId = cartIdRef.current;
         if (!currentCartId) return;
@@ -647,7 +691,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
       });
     },
-    [enqueueCartMutation, applyCart, healNonIndiaCart]
+    [enqueueCartMutation, applyCart, healNonIndiaCart, changeCustom]
   );
 
   /** Buy Now: resolves verified positive INR price before opening checkout modal */
@@ -748,6 +792,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   /** Clear entire cart after successful payment */
   const clearCart = useCallback(() => {
+    setCustom([]);
     clearCartFromStorage();
   }, [clearCartFromStorage]);
 
@@ -765,11 +810,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider
       value={{
-        cartCount,
+        cartCount: cartCount + customCount,
         cartId,
-        checkoutUrl,
+        checkoutUrl: items.some(item => item.bouquet) ? null : checkoutUrl,
         items,
-        cost,
+        cost: customTotal ? { ...cost, subtotal: cost.subtotal + customTotal, total: cost.total + customTotal } : cost,
         appliedPromoCode,
         applyPromoCode,
         clearPromoCode,

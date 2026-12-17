@@ -20,18 +20,17 @@ interface WrapperLayerProps {
 // Keep the original open-paper workbench. The finished wrap is drawn twice
 // from the same cutout so the front fold covers the gathered stems exactly.
 function getOpenPaper(wrapping: WrappingOption, front: boolean) {
-  const printed = wrapping.pattern === 'floral';
   const yellow = wrapping.id === 'wrap-butter-yellow';
   const opts: SpriteProcessOptions = {
-    quadrant: printed || yellow ? 'tl' : 'bl',
+    quadrant: yellow ? 'tl' : 'bl',
     maxSize: 580,
     coneSplit: front ? 'open-front' : 'none',
-    recolorHex: printed || yellow || wrapping.pattern === 'stitch' ? undefined : wrapping.outerColor,
+    recolorHex: yellow || wrapping.pattern === 'stitch' ? undefined : wrapping.outerColor,
     baseMidL: 0.87,
     contrastScale: 1.05,
     detailSharpen: 0.45,
   };
-  return { sheet: printed ? STUDIO_ASSETS.detailedPapersCardsSheet : STUDIO_ASSETS.wrappersSheet, opts };
+  return { sheet: STUDIO_ASSETS.wrappersSheet, opts };
 }
 
 const FoldedWrap: React.FC<{ wrapping: WrappingOption; front?: boolean }> = ({ wrapping, front }) => (
@@ -46,8 +45,15 @@ const FoldedWrap: React.FC<{ wrapping: WrappingOption; front?: boolean }> = ({ w
 
 const PaperLayer: React.FC<WrapperLayerProps & { front?: boolean }> = ({ wrapping, isWrapped, front = false }) => {
   const { sheet, opts } = getOpenPaper(wrapping, front);
-  const openPaper = useStudioSprite(isWrapped ? null : sheet, opts);
+  const botanical = wrapping.pattern === 'floral';
+  const openPaper = useStudioSprite(isWrapped || botanical ? null : sheet, opts);
   if (isWrapped) return <FoldedWrap wrapping={wrapping} front={front} />;
+  if (botanical) {
+    return front ? null : (
+      <img src="/bouquet-trims/wrap-floral-printed-open.webp" alt="" draggable={false}
+        className="w-full h-full object-contain pointer-events-none select-none drop-shadow-xl" />
+    );
+  }
   if (!openPaper) return null;
   return (
     <img
@@ -337,7 +343,7 @@ export const TuckedNoteCard: React.FC<TuckedNoteCardProps> = ({
                 ? 'text-xs leading-tight line-clamp-3'
                 : 'text-sm leading-tight line-clamp-3'
             } text-center font-semibold -rotate-2`}
-            style={{ color: style.accentColor, fontFamily: 'var(--font-handwritten)' }}
+            style={{ color: note.inkColor ?? style.accentColor, fontFamily: 'var(--font-handwritten)' }}
           >
             {note.typedMessage}
           </p>

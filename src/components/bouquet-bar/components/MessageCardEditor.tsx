@@ -22,9 +22,9 @@ interface Stroke {
 }
 
 const INK_COLORS = [
-  { label: 'Warm Espresso', value: '#3B1820' },
+  { label: 'Grey / Black', value: '#3B1820' },
   { label: 'Burgundy Ink', value: '#811B2B' },
-  { label: 'Indigo Ink', value: '#2B4C7E' },
+  { label: 'Blue Ink', value: '#2B4C7E' },
 ];
 
 /**
@@ -76,7 +76,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
 }) => {
   const [cardStyleId, setCardStyleId] = useState(initialNote.cardStyleId);
   const [typedMessage, setTypedMessage] = useState(initialNote.typedMessage);
-  const [inkColor, setInkColor] = useState(INK_COLORS[0].value);
+  const [inkColor, setInkColor] = useState(initialNote.inkColor ?? INK_COLORS[0].value);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [preservedDataUrl, setPreservedDataUrl] = useState<string | null>(
     initialNote.handwritingDataUrl
@@ -90,8 +90,11 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
     if (!isOpen) return;
     setCardStyleId(initialNote.cardStyleId);
     setTypedMessage(initialNote.typedMessage);
-    setPreservedDataUrl(initialNote.handwritingDataUrl);
-    setStrokes([]);
+    setInkColor(initialNote.inkColor ?? INK_COLORS[0].value);
+    setPreservedDataUrl(initialNote.strokes?.length ? null : initialNote.handwritingDataUrl);
+    setStrokes(initialNote.strokes ?? []);
+    activeStrokeRef.current = null;
+    isDrawingRef.current = false;
   }, [isOpen, initialNote]);
 
   // Redraw canvas whenever strokes or preserved image change
@@ -121,6 +124,8 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
           const midY = (prev.y + curr.y) / 2;
           ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
         }
+        const last = stroke.points[stroke.points.length - 1];
+        ctx.lineTo(last.x, last.y);
         ctx.stroke();
         ctx.restore();
       }
@@ -133,6 +138,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
         drawAllStrokes();
       };
       img.src = preservedDataUrl;
+      return () => { img.onload = null; };
     } else {
       drawAllStrokes();
     }
@@ -155,6 +161,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getCanvasPoint(e);
     isDrawingRef.current = true;
@@ -167,6 +174,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current || !activeStrokeRef.current) return;
+    if (!e.isPrimary) return;
     const pt = getCanvasPoint(e);
     const stroke = activeStrokeRef.current;
     const prev = stroke.points[stroke.points.length - 1];
@@ -188,7 +196,8 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary) return;
     if (!isDrawingRef.current || !activeStrokeRef.current) return;
     isDrawingRef.current = false;
     const finished = activeStrokeRef.current;
@@ -226,6 +235,8 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
 
     onSave({
       cardStyleId,
+      inkColor,
+      strokes: preservedDataUrl ? undefined : strokes,
       typedMessage: trimmed,
       handwritingDataUrl,
       hasContent: Boolean(trimmed || handwritingDataUrl),
@@ -333,7 +344,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
                 className="absolute bottom-3 inset-x-5 text-center pointer-events-none z-20"
                 style={{
                   fontFamily: 'var(--font-handwritten)',
-                  color: activeStyle.accentColor,
+                  color: inkColor,
                 }}
               >
                 <p className="text-2xl sm:text-[26px] leading-snug drop-shadow-[0_1px_0_rgba(255,254,248,0.9)]">
@@ -354,9 +365,10 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
                 type="button"
                 onClick={() => setInkColor(ink.value)}
                 aria-label={ink.label}
-                className={`w-5 h-5 rounded-full border-2 cursor-pointer transition-transform ${
+                aria-pressed={inkColor === ink.value}
+                className={`w-8 h-8 rounded-full border-4 cursor-pointer transition-transform ${
                   inkColor === ink.value
-                    ? 'scale-115 border-[#3B1820] ring-2 ring-[#FFFEF8]'
+                    ? 'border-[#FFFEF8] ring-2 ring-[#3B1820]'
                     : 'border-[#FFFEF8]/80'
                 }`}
                 style={{ backgroundColor: ink.value }}
@@ -388,6 +400,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
             type="text"
             maxLength={140}
             value={typedMessage}
+            style={{ color: inkColor }}
             onChange={(e) => setTypedMessage(e.target.value)}
             placeholder="Just a little something to make your day brighter."
             className="w-full px-4 py-2.5 rounded-xl bg-[#FFFEF8] border border-[#811B2B]/18 text-base lg:text-sm text-[#3B1820] placeholder:text-[#9A7A82] focus:outline-none focus:border-[#811B2B] shadow-xs"
@@ -398,10 +411,7 @@ export const MessageCardEditor: React.FC<MessageCardEditorProps> = ({
         <div className="mt-3 sm:mt-5 flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => {
-              setTypedMessage('');
-              handleClearCanvas();
-            }}
+            onClick={handleClearCanvas}
             className="text-xs min-h-11 font-semibold text-[#5E3841] underline decoration-[#5E3841]/50 underline-offset-4 hover:text-[#811B2B] cursor-pointer"
           >
             Clear handwriting

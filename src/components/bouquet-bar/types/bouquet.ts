@@ -1,6 +1,7 @@
-export type FlowerCategory = 'Roses' | 'Sunflowers' | 'Tulips' | 'Lilies' | 'Daisies' | 'Dolls' | 'Hearts';
+export type FlowerCategory = 'Roses' | 'Sunflowers' | 'Tulips' | 'Lilies' | 'Daisies' | 'Dolls' | 'Fillers & Decorative Sticks';
 
 export interface FlowerDesign {
+  id: string;
   name: string;
   category: FlowerCategory;
   variants: CatalogItem[];
@@ -13,10 +14,11 @@ export interface CatalogItem {
   variantTitle?: string;
   name: string;
   price: number | null;
-  section: 'flowers';
+  section: 'flowers' | 'fillers';
   category: FlowerCategory;
   colorLabel: string;
   primaryColor: string;
+  fringe?: boolean;
   defaultScale: number;
   imageUrl: string;
   headWidth: number;
@@ -67,6 +69,8 @@ export interface NoteCardStyle {
 
 export interface BouquetNote {
   cardStyleId: string;
+  inkColor?: string;
+  strokes?: { color: string; width: number; points: { x: number; y: number }[] }[];
   typedMessage: string;
   handwritingDataUrl: string | null;
   hasContent: boolean;
@@ -114,7 +118,7 @@ export interface CartBouquetEntry {
     handle: string;
     shopifyVariantId?: string;
     name: string;
-    section: 'flowers';
+    section: 'flowers' | 'fillers';
     colorLabel: string;
     unitPrice: number;
     quantity: number;

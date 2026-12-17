@@ -45,7 +45,10 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
         aria-label={`Place ${item.name} in bouquet`}
         className={`relative flex justify-center w-full cursor-grab active:cursor-grabbing hover:-translate-y-1 transition-transform ${compact ? 'h-36' : 'h-[108px] lg:h-[136px] touch-pan-x'}`}
       >
-        <CrochetStemArt item={item} className="drop-shadow-sm" />
+        <span className="w-full h-full overflow-hidden">
+          <CrochetStemArt item={item} className="drop-shadow-sm origin-top"
+            scale={compact || item.section === 'flowers' ? 1 : Math.min(1.48, 344 / item.headWidth)} />
+        </span>
         {!compact && (
           <span className="absolute bottom-0 w-[76px] h-[46px] lg:w-[94px] lg:h-[57px] pointer-events-none">
             <MiniWovenBasketArt color={['#F8D9D8', '#FFF5CC', '#D9EEF5', '#C5E7D4', '#F5D76E'][tiltIndex % 5]} tiltIndex={tiltIndex} className="w-full h-full" />
@@ -54,7 +57,7 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
       </button>
       <div className={`w-full rounded-2xl px-2 py-2 border bg-[#fffdf6] text-center shadow-md ${count ? 'border-[#811B2B]' : 'border-[#d9c5ac]'}`}>
         <h3 className="font-rounded font-bold text-[12px] lg:text-[13px] leading-tight min-h-8 flex items-center justify-center">{design.name}</h3>
-        {design.variants.length > 1 ? (
+        {item.colorLabel !== 'Standard' && item.colorLabel !== design.name ? (
           <div role="group" aria-label={`${design.name} options`}>
             <div className="flex justify-center">
               {design.variants.map(v => (
@@ -76,7 +79,7 @@ export const FlowerProductCard: React.FC<FlowerProductCardProps> = ({
           </div>
         ) : (
           <div className="h-[56px] flex items-center justify-center">
-            <span className="w-9 h-px bg-[#d7ad9f]" />
+            <span className="text-xs text-[#704952]">{item.colorLabel === 'Standard' ? 'Standard' : '—'}</span>
           </div>
         )}
         <p className="text-xs font-bold tabular-nums my-1" aria-live="polite">{label}</p>

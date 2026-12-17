@@ -8,16 +8,13 @@ import {
 } from 'lucide-react';
 import {
   CATALOG_MAP,
-  FLOWER_DESIGNS,
+  FLOWER_DESIGNS, FILLER_DESIGNS, FILLERS,
   NOTE_CARD_STYLES,
   RIBBON_MAP,
   WRAPPING_MAP,
 } from '../data/catalog';
 import { useStudioDrag } from '../hooks/useStudioDrag';
-import {
-  addBouquetToCart,
-  type AddBouquetToCartResult,
-} from '../services/shopifyCart';
+import type { AddBouquetToCartResult } from '../services/shopifyCart';
 import type {
   BouquetNote,
   BouquetState,
@@ -53,7 +50,7 @@ interface FloristStudioProps {
   initialSeedItemIds?: string[];
   cartCount: number;
   onBouquetAddedToCart: (entry: CartBouquetEntry) => void;
-  submitBouquetToCart?: (state: BouquetState, catalog: Record<string, CatalogItem>) => Promise<AddBouquetToCartResult>;
+  submitBouquetToCart: (state: BouquetState, catalog: Record<string, CatalogItem>) => Promise<AddBouquetToCartResult>;
   onOpenCart: () => void;
   onBackHome: () => void;
 }
@@ -609,7 +606,8 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
 
   const filteredShelfItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return FLOWER_DESIGNS.filter(design =>
+    const designs = activeCategory === FILLERS ? FILLER_DESIGNS : FLOWER_DESIGNS;
+    return designs.filter(design =>
       (activeCategory === 'All Flowers' || design.category === activeCategory) &&
       [design.name, design.category, ...design.variants.map(v => v.name)].some(text => text.toLowerCase().includes(query))
     );
@@ -688,8 +686,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
         setCartError(check.error ?? 'A price has changed. Review the updated total before adding to cart.');
         return;
       }
-      const submitter = submitBouquetToCart ?? addBouquetToCart;
-      const result = await submitter(state, latest);
+      const result = await submitBouquetToCart(state, latest);
       if (!result.ok || !result.entry) {
         setCartError(result.error ?? 'Could not add bouquet to cart.');
         return;
@@ -930,6 +927,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
         activeCategory={activeCategory}
         onCategoryChange={(cat) => {
           setActiveCategory(cat);
+          setSearchQuery('');
           desktopShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
           mobileShelfRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
         }}
@@ -977,7 +975,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
 
           {/* 4. Flower Crates Row Spanning the Full Screen Width on a Display Table */}
           <div
-            aria-label="Florist flower display shelf"
+            aria-label={activeCategory === FILLERS ? FILLERS : 'Florist flower display shelf'}
             className="absolute inset-x-0 top-[22%] z-20"
           >
             {/* Attractive display table the flower crates rest on */}
@@ -1060,7 +1058,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                   receipt={receipt}
                   wrapping={wrapping}
                   ribbon={ribbon}
-                  hasNote={state.note.hasContent}
+                  note={state.note}
                   onAdd={(item) => handleAddItem(item)}
                   onDecrement={handleDecrementItem}
                   onReset={() => dispatch({ type: 'RESET' })}
@@ -1120,7 +1118,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
 
           {/* Flower Crates Spanning the Full Width on a Display Table */}
           <div
-            aria-label="Florist flower display shelf"
+            aria-label={activeCategory === FILLERS ? FILLERS : 'Florist flower display shelf'}
             className="absolute inset-x-0 top-[135px] z-20"
           >
             {/* Attractive display table the flower crates rest on */}
@@ -1237,7 +1235,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
                   receipt={receipt}
                   wrapping={wrapping}
                   ribbon={ribbon}
-                  hasNote={state.note.hasContent}
+                  note={state.note}
                   onAdd={(item) => handleAddItem(item)}
                   onDecrement={handleDecrementItem}
                   onReset={() => dispatch({ type: 'RESET' })}
@@ -1291,7 +1289,7 @@ export const FloristStudio: React.FC<FloristStudioProps> = ({
             <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFF5CC] border-b border-[#811B2B]/15">
               <div>
                 <h2 className="font-script text-lg sm:text-xl font-bold text-[#811B2B]">
-                  {signCopy.modalTitle} ({filteredShelfItems.length})
+                  {activeCategory === FILLERS ? FILLERS : signCopy.modalTitle} ({filteredShelfItems.length})
                 </h2>
                 <p className="text-xs text-[#6E3440]">
                   Pick a swatch to see each colour or design. Preview-only stems can’t be purchased.

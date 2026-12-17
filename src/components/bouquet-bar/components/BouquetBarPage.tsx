@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { storeDrawing } from '../services/cartLines';
 import { useCart } from '../../../context/CartContext';
 import {
   buildBouquetEntry,
@@ -31,7 +32,19 @@ export const BouquetBarPage: React.FC<BouquetBarPageProps> = ({
 
       const entry = buildBouquetEntry(state, catalog);
       const lines = buildShopifyCartLines(entry);
-      await addBouquetToShopifyCart(lines);
+      if (entry.note.handwritingDataUrl) {
+        try {
+          storeDrawing(entry.bouquetId, entry.note.handwritingDataUrl);
+        } catch {
+          return { ok: false, error: 'Could not save the handwritten card on this device. Please check available browser storage.' };
+        }
+      }
+      try {
+        await addBouquetToShopifyCart(lines);
+      } catch (error) {
+        if (entry.note.handwritingDataUrl) storeDrawing(entry.bouquetId, null);
+        throw error;
+      }
       return { ok: true, entry };
     },
     [addBouquetToShopifyCart]

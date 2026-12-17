@@ -2,31 +2,35 @@ import type {
   CatalogItem, FlowerCategory, FlowerDesign, NoteCardStyle, RibbonOption, WrappingOption,
 } from '../types/bouquet';
 
+export const FILLERS = 'Fillers & Decorative Sticks';
 export const FLOWER_CATEGORIES: readonly ('All Flowers' | FlowerCategory)[] = [
-  'All Flowers', 'Roses', 'Sunflowers', 'Tulips', 'Lilies', 'Daisies', 'Dolls', 'Hearts',
+  'All Flowers', FILLERS, 'Roses', 'Sunflowers', 'Tulips', 'Lilies', 'Daisies', 'Dolls',
 ];
 
-// One entry per approved stem. A missing mapping means preview only. To enable
-// sales, supply the exact Storefront handle, variant ID and Shopify option title.
-// Prices always come from that variant in the Indian market.
+// A fixed INR price is specific to the Bouquet Bar. Mapped items still require
+// live variant validation. Without either a mapping or a price, preview only.
 // Head diameter and vertical centre in the 480 × 720 transparent asset.
 type Option = [asset: string, headWidth: number, headCenter: number, label: string, swatch: string, mapping?: [
   handle: string, variant: string, title?: string,
-]];
+], fixedPrice?: number];
 
-function design(name: string, category: FlowerCategory, options: Option[], defaultScale = 1): FlowerDesign {
-  const variants = options.map(([asset, headWidth, headCenter, colorLabel, primaryColor, mapping]): CatalogItem => ({
-    id: 'flower-' + asset,
+function design(name: string, category: FlowerCategory, options: Option[], defaultScale = 1, price: number | null = null, fringe = false): FlowerDesign {
+  const section = category === FILLERS ? 'fillers' : 'flowers';
+  const variants = options.map(([asset, headWidth, headCenter, colorLabel, primaryColor, mapping, fixedPrice]): CatalogItem => Object.freeze({
+    // Preserve the original heart IDs for existing bouquets.
+    id: (section === 'flowers' || asset.startsWith('lavender-heart-') ? 'flower-' : 'filler-') + asset,
     imageUrl: '/bouquet-blooms/' + asset + '.webp',
-    name: name.includes('/') || options.length === 1 ? colorLabel : name + ' (' + colorLabel + ')',
+    name: category === 'Dolls' ? colorLabel : colorLabel === 'Standard' || colorLabel === name
+      ? name : name + ' (' + colorLabel + ')',
     category, headWidth, headCenter, colorLabel, primaryColor, defaultScale,
-    section: 'flowers',
+    section, fringe,
     handle: mapping?.[0] ?? '',
     shopifyVariantId: mapping && 'gid://shopify/ProductVariant/' + mapping[1],
     variantTitle: mapping && (mapping[2] ?? 'Default Title'),
-    price: null,
+    price: fixedPrice ?? price,
   }));
-  return { name, category, variants };
+  Object.freeze(variants);
+  return Object.freeze({ id: variants[0].id, name, category, variants });
 }
 
 const rose = 'flowers-regular-rose-baby-pink';
@@ -50,9 +54,9 @@ export const FLOWER_DESIGNS: FlowerDesign[] = [
   design('XL Rose', 'Roses', [
     ['xl-rose-red', 349, 159, 'Red', '#bd1427', ['flowers-xl-rose-red', '44296315830335']],
     ['xl-rose-shaded-pink', 418, 179, 'Shaded Pink', '#ec7b9d'],
-  ], 1.15),
+  ], 1.15, 350),
   design('Sunflower', 'Sunflowers', [
-    ['sunflower', 353, 182, 'Sunflower', '#fac226', ['flowers-regular-sunflower-pack-of-2', '44407731060799']],
+    ['sunflower', 353, 182, 'Yellow', '#fac226', ['flowers-regular-sunflower-pack-of-2', '44407731060799'], 250],
   ]),
   design('XL Sunflower', 'Sunflowers', [
     ['xl-sunflower-yellow', 372, 185, 'Yellow', '#ffbf1a', [xlSunflower, '44296316387391', 'Regular']],
@@ -65,10 +69,12 @@ export const FLOWER_DESIGNS: FlowerDesign[] = [
     ['tulip-blue', 271, 127, 'Blue', '#6dbcf2'],
     ['tulip-butter-yellow', 254, 146, 'Butter Yellow', '#ffe28a', [tulip, '44296316485695', 'Butter Yellow']],
   ], 0.9),
-  design('Spider-Man / Batman Tulip', 'Tulips', [
-    ['spider-man-tulip', 278, 147, 'Spider-Man Tulip', '#ce162b'],
-    ['batman-tulip', 301, 163, 'Batman Tulip', '#27232b'],
-  ]),
+  design('Spider-Man Tulip', 'Tulips', [
+    ['spider-man-tulip', 278, 147, 'Red', '#ce162b'],
+  ], 0.94, 250),
+  design('Batman Tulip', 'Tulips', [
+    ['batman-tulip', 301, 163, 'Black', '#27232b'],
+  ], 0.94, 250),
   design('Lily', 'Lilies', [
     ['lily-pink', 375, 202, 'Pink', '#eb92a9', [lily, '44933492965439', 'Pink']],
     ['lily-butter-yellow', 382, 183, 'Butter Yellow', '#ffe391', [lily, '44933492998207', 'Butter Yellow']],
@@ -77,24 +83,77 @@ export const FLOWER_DESIGNS: FlowerDesign[] = [
   design('Daisy', 'Daisies', [
     ['daisy-white', 346, 171, 'White', '#ffffff', ['flowers-daisy-white', '44296317534271']],
     ['daisy-pink', 366, 178, 'Pink', '#fd8fae', ['flowers-daisy-pink', '44296317567039']],
-  ]),
+  ], 1, 300),
   design('Open Tulip with Heart', 'Tulips', [
-    ['open-tulip-with-heart', 333, 155, 'Open Tulip with Heart', '#f299ad'],
+    ['open-tulip-with-heart', 333, 155, 'Open Tulip with Heart', '#f299ad', undefined, 350],
   ]),
   design('Sunflower Doll / White-Pink Doll', 'Dolls', [
-    ['sunflower-doll', 301, 158, 'Sunflower Doll', '#fac226'],
+    ['sunflower-doll', 301, 158, 'Sunflower Doll', '#fac226', undefined, 1000],
     ['white-pink-doll', 315, 163, 'White-Pink Doll', '#ffc4d8'],
-  ]),
-  design('Lavender Heart', 'Hearts', [
-    ['lavender-heart-pink', 393, 180, 'Pink', '#f88eb7', [heart, '44296318681151', 'Pink']],
-    ['lavender-heart-red', 392, 183, 'Red', '#d21937', [heart, '44933493227583', 'Red']],
   ]),
 ];
 
-export const FLOWER_CATALOG = FLOWER_DESIGNS.flatMap(design => design.variants);
+const character = 'flowers-character-';
+const breath = 'flowers-baby-breath-off-white';
+export const FILLER_DESIGNS: FlowerDesign[] = [
+  design('Honeybee', FILLERS, [
+    ['honeybee', 227, 122, 'Standard', '#ffbb22', [character + 'honey-bee', '44296319041599']],
+  ], 0.77, 250),
+  design('Dog', FILLERS, [
+    ['dog', 304, 113, 'Standard', '#b87c53'],
+  ], 0.8, 250),
+  design('Hello Kitty', FILLERS, [
+    ['hello-kitty', 226, 102, 'Standard', '#fff6ee', [character + 'hello-kitty', '44296318844991']],
+  ], 0.78, 300),
+  design('Penguin', FILLERS, [
+    ['penguin-blue', 256, 138, 'Blue', '#73bffa', [character + 'blue-penguin', '44296318877759', 'Blue']],
+    ['penguin-pink', 290, 148, 'Pink', '#ffa4bb', [character + 'blue-penguin', '44933493325887', 'Pink']],
+  ], 0.8, 300),
+  design('Birthday Bear', FILLERS, [
+    ['birthday-bear', 232, 117, 'Standard', '#905035', [character + 'birthday-hat-bear', '44296319139903']],
+  ], 0.85, 300),
+  design('Graduation', FILLERS, [
+    ['graduation', 278, 147, 'Standard', '#ffcf56', [character + 'graduation', '44296319107135']],
+  ], 0.85, 300),
+  design('Evil Eye', FILLERS, [
+    ['evil-eye', 214, 114, 'Standard', '#2b4c7e'],
+  ], 0.7, 200),
+  design('Normal Leaf', FILLERS, [
+    ['normal-leaf', 328, 165, 'Standard', '#8c9564', ['flowers-regular-leaf', '44296318058559']],
+  ], 0.95, 200, true),
+  design('Round Leaf', FILLERS, [
+    ['round-leaf', 365, 184, 'Standard', '#93a575', ['flowers-round-leaf', '44296318091327']],
+  ], 1, 200, true),
+  design('Sage Leaf', FILLERS, [
+    ['sage-leaf', 392, 196, 'Standard', '#96a580', ['flowers-sage-leaf', '44296318124095']],
+  ], 0.95, 200, true),
+  design('Baby Breath', FILLERS, [
+    ['baby-breath-white', 317, 161, 'White', '#ffffff', [breath, '44296318189631', 'Off White']],
+    ['baby-breath-pink', 271, 131, 'Pink', '#ff9ab5', [breath, '44933492736063', 'Pink']],
+    ['baby-breath-shaded-blue', 338, 159, 'Shaded Blue', '#559cd7'],
+  ], 0.82, 250),
+  design('Dancing Lady', FILLERS, [
+    ['dancing-lady-white', 390, 195, 'White', '#ffffff'],
+    ['dancing-lady-butter-yellow', 370, 182, 'Butter Yellow', '#ffe28a'],
+    ['dancing-lady-pink', 355, 178, 'Pink', '#ffa4bb'],
+  ], 1, 250),
+  design('Lavender Heart Stick', FILLERS, [
+    ['lavender-heart-pink', 393, 180, 'Pink', '#f88eb7', [heart, '44296318681151', 'Pink']],
+    ['lavender-heart-red', 392, 183, 'Red', '#d21937', [heart, '44933493227583', 'Red']],
+  ], 0.88, 250),
+];
+
+Object.freeze(FLOWER_DESIGNS);
+Object.freeze(FILLER_DESIGNS);
+
+export const FLOWER_CATALOG = Object.freeze(
+  [...FLOWER_DESIGNS, ...FILLER_DESIGNS].flatMap(design => design.variants)
+);
 export const CATALOG_MAP: Record<string, CatalogItem> = Object.assign(
   Object.create(null), Object.fromEntries(FLOWER_CATALOG.map(item => [item.id, item]))
 );
+
+Object.freeze(CATALOG_MAP);
 
 export const WRAPPING_OPTIONS: WrappingOption[] = [
   {

@@ -7,30 +7,8 @@ import type {
 } from '../types/bouquet';
 import {
   calculateBouquetReceipt,
-  detectPriceMismatches,
   validateBouquetForCheckout,
 } from '../utils/bouquetLogic';
-
-const CART_STORAGE_KEY = 'knotsnco_bouquet_cart_v1';
-
-export function loadCartFromStorage(): CartBouquetEntry[] {
-  try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveCartToStorage(entries: CartBouquetEntry[]): void {
-  try {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(entries));
-  } catch {
-    // Storage quota or private browsing fallback
-  }
-}
 
 export function generateBouquetId(): string {
   const random = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -62,6 +40,11 @@ export function buildShopifyLineAttributes(
       value: entry.lines.map((l) => `${l.name} x${l.quantity}`).join(', '),
     },
   ];
+
+  if (entry.note.hasContent) {
+    attributes.push({ key: 'Note Card', value: entry.note.cardStyleId });
+    if (entry.note.inkColor) attributes.push({ key: 'Note Ink', value: entry.note.inkColor });
+  }
 
   if (entry.note.typedMessage.trim()) {
     attributes.push({
@@ -111,137 +94,24 @@ export function buildBouquetEntry(state: BouquetState, catalog: Record<string, C
   };
 }
 
-export function buildShopifyCartLines(entry: CartBouquetEntry): Array<{
-  variantId: string;
-  quantity: number;
-  attributes: ShopifyLineAttribute[];
-}> {
+export function buildShopifyCartLines(entry: CartBouquetEntry) {
   const attributes = buildShopifyLineAttributes(entry);
-  return entry.lines.map((line) => {
-    if (!line.shopifyVariantId || CATALOG_MAP[line.itemId]?.shopifyVariantId !== line.shopifyVariantId) {
-      throw new Error(`Missing Shopify variant for ${line.name}`);
+  return entry.lines.map(line => {
+    const item = CATALOG_MAP[line.itemId];
+    if (!item || item.shopifyVariantId !== line.shopifyVariantId ||
+        (!item.shopifyVariantId && !item.price) || (item.price && item.price !== line.unitPrice)) {
+      throw new Error('Invalid Bouquet Bar item');
     }
     return {
-      variantId: line.shopifyVariantId,
+      // Local keys are never sent as Shopify merchandise IDs.
+      variantId: item.shopifyVariantId ?? 'byob:' + item.id,
       quantity: line.quantity,
-      attributes,
+      attributes: [
+        ...attributes,
+        { key: '_byob_item', value: item.id },
+        { key: 'Selection', value: item.name },
+        { key: 'Bouquet unit price (INR)', value: String(line.unitPrice) },
+      ],
     };
   });
-}
-
-/**
- * Adds a custom bouquet to Shopify Storefront Cart when configured with valid live
- * credentials & variant IDs, and always preserves the itemized bouquet entry in the
- * storefront cart state without faking payments or bypassing checkout.
- */
-export async function addBouquetToCart(
-  state: BouquetState,
-  catalog: Record<string, CatalogItem>
-): Promise<AddBouquetToCartResult> {
-  const validation = validateBouquetForCheckout(state, catalog);
-  if (!validation.valid) {
-    return { ok: false, error: validation.error };
-  }
-
-  const entry = buildBouquetEntry(state, catalog);
-
-  // Optional live Shopify Storefront API sync when merchant configures env vars
-  const domain = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN as string | undefined;
-  const token = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN as string | undefined;
-  const apiVersion =
-    (import.meta.env.VITE_SHOPIFY_API_VERSION as string | undefined) || '2025-01';
-
-  const allHaveLiveVariants = entry.lines.every((l) => Boolean(l.shopifyVariantId));
-
-  if (domain && token && allHaveLiveVariants) {
-    try {
-      const attributes = buildShopifyLineAttributes(entry);
-      const query = `
-        mutation cartCreate($input: CartInput!) {
-          cartCreate(input: $input) {
-            cart {
-              id
-              checkoutUrl
-              lines(first: 100) {
-                edges {
-                  node {
-                    merchandise {
-                      ... on ProductVariant {
-                        id
-                        price {
-                          amount
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            userErrors {
-              message
-            }
-          }
-        }
-      `;
-
-      const response = await fetch(
-        `https://${domain}/api/${apiVersion}/graphql.json`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Shopify-Storefront-Access-Token': token,
-          },
-          body: JSON.stringify({
-            query,
-            variables: {
-              input: {
-                attributes,
-                lines: entry.lines.map((line) => ({
-                  merchandiseId: line.shopifyVariantId,
-                  quantity: line.quantity,
-                  attributes,
-                })),
-              },
-            },
-          }),
-        }
-      );
-
-      if (response.ok) {
-        const json = await response.json();
-        const cart = json?.data?.cartCreate?.cart;
-        if (cart) {
-          const livePriceMap: Record<string, number> = {};
-          const edges = cart.lines?.edges ?? [];
-          for (const edge of edges) {
-            const variantId = edge?.node?.merchandise?.id;
-            const amount = Number(edge?.node?.merchandise?.price?.amount);
-            const matchedLine = entry.lines.find(
-              (l) => l.shopifyVariantId === variantId
-            );
-            if (matchedLine && Number.isFinite(amount)) {
-              livePriceMap[matchedLine.itemId] = Math.round(amount);
-            }
-          }
-
-          const mismatches = detectPriceMismatches(entry.lines, livePriceMap);
-          if (mismatches.length > 0) {
-            entry.priceMismatches = mismatches;
-          }
-          if (cart.checkoutUrl) {
-            entry.shopifyCartUrl = cart.checkoutUrl;
-          }
-        }
-      }
-    } catch {
-      // Preserve local cart entry even if Storefront endpoint is unreachable
-    }
-  }
-
-  return {
-    ok: true,
-    entry,
-    priceMismatches: entry.priceMismatches,
-  };
 }

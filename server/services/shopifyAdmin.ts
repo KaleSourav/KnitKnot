@@ -1,3 +1,4 @@
+import { shopifyItemIdentity } from './bouquetCheckout';
 import { InternalOrder } from '../types';
 
 export interface ShopifyAdminConfig {
@@ -236,9 +237,7 @@ export function buildShopifyOrderCreatePayload(
   const lastName = nameParts.slice(1).join(' ') || '';
 
   const lineItems = order.items.map((item) => ({
-    variantId: item.variantId.startsWith('gid://')
-      ? item.variantId
-      : `gid://shopify/ProductVariant/${item.variantId}`,
+    ...shopifyItemIdentity(item),
     quantity: item.quantity,
     priceSet: {
       shopMoney: {
@@ -248,10 +247,18 @@ export function buildShopifyOrderCreatePayload(
     },
   }));
 
+  const drawings = order.items.flatMap(item => {
+    const group = item.bouquet?.find(a => a.key === '_custom_bouquet_id')?.value;
+    return group && item.drawing ? [{ group, png: item.drawing }] : [];
+  });
+
   const finalAmountStr = Number(order.pricing.finalAmount).toFixed(2);
 
   const orderInput: Record<string, any> = {
     lineItems,
+    ...(drawings.length ? { metafields: [{
+      namespace: 'knotsnco', key: 'bouquet_cards', type: 'json', value: JSON.stringify(drawings),
+    }] } : {}),
     financialStatus: 'PAID',
     transactions: [
       {

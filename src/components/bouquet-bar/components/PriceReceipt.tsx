@@ -1,7 +1,7 @@
 import React from 'react';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import type {
-  BouquetReceiptData,
+  BouquetReceiptData, BouquetNote,
   CatalogItem,
   RibbonOption,
   WrappingOption,
@@ -12,7 +12,7 @@ interface PriceReceiptProps {
   receipt: BouquetReceiptData;
   wrapping: WrappingOption;
   ribbon: RibbonOption | null;
-  hasNote: boolean;
+  note: BouquetNote;
   onAdd?: (item: CatalogItem) => void;
   onDecrement?: (itemId: string) => void;
   onReset?: () => void;
@@ -23,7 +23,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
   receipt,
   wrapping,
   ribbon,
-  hasNote,
+  note,
   onAdd,
   onDecrement,
   onReset,
@@ -73,7 +73,7 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
             {receipt.flowerLines.length > 0 && (
               <div>
                 <p className="font-rounded font-bold text-[11.5px] text-[#8B0822] mb-2">
-                  Flower subtotal ({formatINR(receipt.flowerSubtotal)})
+                  Stem subtotal ({formatINR(receipt.flowerSubtotal)})
                 </p>
                 <ul className="space-y-2">
                   {receipt.flowerLines.map((line) => (
@@ -113,13 +113,19 @@ export const PriceReceipt: React.FC<PriceReceiptProps> = ({
           <span>Personal Note Card</span>
           <span
             className={`font-mono font-semibold ${
-              hasNote ? 'text-[#1D6B44]' : 'text-[#704952]'
+              note.hasContent ? 'text-[#1D6B44]' : 'text-[#704952]'
             }`}
           >
-            {hasNote ? 'Added · Free' : 'Optional'}
+            {note.hasContent ? 'Added · Free' : 'Optional'}
           </span>
         </div>
 
+        {note.hasContent && (
+          <div className="max-h-20 overflow-auto break-words text-center" style={{ color: note.inkColor }}>
+            {note.handwritingDataUrl && <img className="mx-auto h-10" src={note.handwritingDataUrl} alt="Handwritten note" />}
+            {note.typedMessage}
+          </div>
+        )}
         <div className="pt-2.5 mt-2 border-t-2 border-dashed border-[#8B0822]/32 flex items-baseline justify-between">
           <span className="font-rounded text-base font-bold text-[#4A0916]">
             Grand Total

@@ -1,3 +1,4 @@
+import { checkoutDrawings } from './bouquet-bar/services/cartLines';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { handleSpaLinkClick } from '../utils/routes';
 import {
@@ -267,8 +268,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          bouquetDrawings: checkoutDrawings(activeItems),
           items: activeItems.map((it) => ({
             productId: it.lineId,
+            bouquet: it.bouquet,
             variantId: it.variantId,
             title: it.title,
             subtitle: it.subtitle,

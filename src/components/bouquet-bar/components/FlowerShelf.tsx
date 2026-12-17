@@ -14,15 +14,15 @@ export const FlowerShelf: React.FC<FlowerShelfProps> = ({
 }) => (
   <>
     {designs.map((design, index) => {
-      const selected = design.variants.find(v => v.id === selections[design.name]) ?? design.variants[0];
+      const selected = design.variants.find(v => v.id === selections[design.id]) ?? design.variants[0];
       return (
         <FlowerProductCard
           {...props}
-          key={design.name}
+          key={design.id}
           design={design}
           item={catalog[selected.id]}
           tiltIndex={index}
-          onSelect={v => onSelect(design.name, v.id)}
+          onSelect={v => onSelect(design.id, v.id)}
         />
       );
     })}

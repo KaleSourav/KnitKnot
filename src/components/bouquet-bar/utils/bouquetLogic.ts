@@ -99,10 +99,27 @@ function arrange(stems: PlacedStem[]): PlacedStem[] {
     slots.pop();
   }
   slots.sort((a, b) => a.y - b.y || a.x - b.x);
-  let index = 0;
-  return stems.map(stem => stem.manual ? stem : {
-    ...stem, ...slots[index++], zIndex: index + 1,
+  // Reserve outer positions for leafy sprigs. Interleave other fillers with
+  // blooms in row order, retaining the original array order for undo/removal.
+  const automatic = stems.filter(stem => !stem.manual);
+  const blooms = automatic.filter(stem => CATALOG_MAP[stem.itemId].section === 'flowers');
+  const accents = automatic.filter(stem => CATALOG_MAP[stem.itemId].section === 'fillers');
+  const placements = new Map<string, typeof slots[number] & { zIndex: number }>();
+  const fringe = accents.filter(stem => CATALOG_MAP[stem.itemId].fringe);
+  const middle = accents.filter(stem => !CATALOG_MAP[stem.itemId].fringe);
+  const edges = [...slots].sort((a, b) => Math.abs(b.x) - Math.abs(a.x) || a.y - b.y);
+  const outer = new Set(edges.slice(0, fringe.length));
+  const innerCount = blooms.length + middle.length;
+  const fillerCount = middle.length;
+  let i = 0;
+  slots.forEach((slot, index) => {
+    const isOuter = outer.has(slot);
+    const useFiller = !isOuter && Math.round((i + 1) * fillerCount / innerCount) > Math.round(i * fillerCount / innerCount);
+    const stem = isOuter ? fringe.shift() : useFiller ? middle.shift() : blooms.shift();
+    if (!isOuter) i++;
+    if (stem) placements.set(stem.instanceId, { ...slot, zIndex: index + 2 });
   });
+  return stems.map(stem => stem.manual ? stem : { ...stem, ...placements.get(stem.instanceId) });
 }
 
 function addStem(stems: PlacedStem[], item: CatalogItem, drop?: { x: number; y: number }) {
@@ -138,7 +155,8 @@ export function calculateBouquetReceipt(
   return {
     flowerLines, flowerSubtotal, packagingCost,
     grandTotal: flowerSubtotal == null ? null : flowerSubtotal + packagingCost,
-    flowerCount: stems.length, totalStemCount: stems.length,
+    flowerCount: stems.filter(s => CATALOG_MAP[s.itemId].section === 'flowers').length,
+    totalStemCount: stems.length,
   };
 }
 
@@ -162,7 +180,8 @@ export function validateBouquetForCheckout(
     const approved = CATALOG_MAP[itemId];
     const item = catalogMap[itemId];
     if (!approved || !item) return { valid: false, error: 'Unrecognised bouquet selection.' };
-    if (!approved.shopifyVariantId || approved.shopifyVariantId !== item.shopifyVariantId ||
+    if (approved.shopifyVariantId !== item.shopifyVariantId ||
+        (approved.price == null ? !approved.shopifyVariantId : item.price !== approved.price) ||
         !Number.isFinite(item.price) || item.price == null || item.price <= 0) {
       return { valid: false, error: approved.name + ' is preview only. Remove it to continue.' };
     }

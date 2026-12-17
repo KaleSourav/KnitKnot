@@ -127,8 +127,9 @@ export const FlowerCategoryFilter: React.FC<FlowerCategoryFilterProps> = ({
                 <button
                   key={category}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => onCategoryChange(category)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 min-h-8 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#F8D9D8] text-[#811B2B] border border-[#811B2B]/35'
                       : 'bg-transparent text-[#5E3841] hover:bg-[#FFF5CC]/80 hover:text-[#811B2B] border border-transparent'

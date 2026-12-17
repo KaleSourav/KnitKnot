@@ -217,7 +217,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                   {receipt.flowerLines.length > 0 && (
                     <div>
                       <p className="text-[11px] font-semibold text-[#8A4E5B] mb-2">
-                        Selected Blooms
+                        Selected stems
                       </p>
                       <ul className="space-y-2">
                         {receipt.flowerLines.map((line) => (
@@ -226,7 +226,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                             className="flex items-baseline justify-between gap-3 text-[13px] text-[#3B1820]"
                           >
                             <div className="min-w-0 flex items-baseline gap-1.5">
-                              <span className="font-semibold truncate">
+                              <span className="font-semibold break-words">
                                 {line.item.name}
                               </span>
                               <span className="text-xs font-mono tabular-nums text-[#845E67] shrink-0">
@@ -248,7 +248,7 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                 {/* Finishing Touches Summary */}
                 <div className="mt-4 pt-3.5 border-t border-[#7D1429]/10 space-y-1.5 text-xs">
                   <div className="flex justify-between text-[#5E3841]">
-                    <span>Flower subtotal</span><strong>{formatINR(receipt.flowerSubtotal)}</strong>
+                    <span>Stem subtotal</span><strong>{formatINR(receipt.flowerSubtotal)}</strong>
                   </div>
                   <div className="flex justify-between text-[#5E3841]">
                     <span>Wrapping · {wrapping.name}</span>
@@ -283,8 +283,8 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
                       </p>
                       {note.typedMessage.trim() && (
                         <p
-                          className="text-lg leading-snug text-[#4A0E1B] truncate mt-0.5"
-                          style={{ fontFamily: 'var(--font-handwritten)' }}
+                          className="text-lg leading-snug text-[#4A0E1B] break-words mt-0.5"
+                          style={{ color: note.inkColor, fontFamily: 'var(--font-handwritten)' }}
                         >
                           &ldquo;{note.typedMessage.trim()}&rdquo;
                         </p>

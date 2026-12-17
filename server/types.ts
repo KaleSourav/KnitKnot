@@ -10,6 +10,8 @@ export type OrderPaymentStatus =
   | 'CANCELLED';
 
 export interface OrderItem {
+  drawing?: string;
+  bouquet?: { key: string; value: string }[];
   productId: string;
   variantId: string;
   title: string;

@@ -1,3 +1,416 @@
+// src/components/bouquet-bar/data/catalog.ts
+var FILLERS = "Fillers & Decorative Sticks";
+function design(name, category, options, defaultScale = 1, price = null, fringe = false) {
+  const section = category === FILLERS ? "fillers" : "flowers";
+  const variants = options.map(([asset, headWidth, headCenter, colorLabel, primaryColor, mapping, fixedPrice]) => Object.freeze({
+    // Preserve the original heart IDs for existing bouquets.
+    id: (section === "flowers" || asset.startsWith("lavender-heart-") ? "flower-" : "filler-") + asset,
+    imageUrl: "/bouquet-blooms/" + asset + ".webp",
+    name: category === "Dolls" ? colorLabel : colorLabel === "Standard" || colorLabel === name ? name : name + " (" + colorLabel + ")",
+    category,
+    headWidth,
+    headCenter,
+    colorLabel,
+    primaryColor,
+    defaultScale,
+    section,
+    fringe,
+    handle: mapping?.[0] ?? "",
+    shopifyVariantId: mapping && "gid://shopify/ProductVariant/" + mapping[1],
+    variantTitle: mapping && (mapping[2] ?? "Default Title"),
+    price: fixedPrice ?? price
+  }));
+  Object.freeze(variants);
+  return Object.freeze({ id: variants[0].id, name, category, variants });
+}
+var rose = "flowers-regular-rose-baby-pink";
+var shadedRose = "flowers-shaded-rose-blue";
+var xlSunflower = "flowers-xl-sunflower-double-layered-regular";
+var tulip = "flowers-regular-tulip-butter-yellow";
+var lily = "flowers-tiger-lily-makeup-pink";
+var heart = "flowers-lavender-heart-stick-pink";
+var FLOWER_DESIGNS = [
+  design("Rose", "Roses", [
+    ["rose-off-white", 316, 150, "Off White", "#fff6e5", [rose, "44933492834367", "Off White"]],
+    ["rose-pink", 276, 129, "Pink", "#ffa4bb", [rose, "44296315338815", "Baby Pink"]],
+    ["rose-red", 300, 129, "Red", "#ca1430", [rose, "44933492867135", "Red"]]
+  ]),
+  design("Shaded Rose", "Roses", [
+    ["shaded-rose-pink", 340, 150, "Pink", "#df5984", [shadedRose, "44933493260351", "Pink"]],
+    ["shaded-rose-blue", 337, 144, "Blue", "#4aa6dd", [shadedRose, "44296316223551", "Blue"]],
+    ["shaded-rose-purple", 350, 158, "Purple", "#a458bf"]
+  ]),
+  design("XL Rose", "Roses", [
+    ["xl-rose-red", 349, 159, "Red", "#bd1427", ["flowers-xl-rose-red", "44296315830335"]],
+    ["xl-rose-shaded-pink", 418, 179, "Shaded Pink", "#ec7b9d"]
+  ], 1.15, 350),
+  design("Sunflower", "Sunflowers", [
+    ["sunflower", 353, 182, "Yellow", "#fac226", ["flowers-regular-sunflower-pack-of-2", "44407731060799"], 250]
+  ]),
+  design("XL Sunflower", "Sunflowers", [
+    ["xl-sunflower-yellow", 372, 185, "Yellow", "#ffbf1a", [xlSunflower, "44296316387391", "Regular"]],
+    ["xl-sunflower-red", 344, 172, "Red", "#ba1834"],
+    ["xl-sunflower-pink", 362, 186, "Pink", "#ef92ac", [xlSunflower, "44933493424191", "Pink"]]
+  ], 1.18),
+  design("Tulip", "Tulips", [
+    ["tulip-white", 260, 144, "White", "#ffffff", [tulip, "44933492899903", "Off White"]],
+    ["tulip-pink", 237, 136, "Pink", "#f391af", [tulip, "44933492932671", "Pink"]],
+    ["tulip-blue", 271, 127, "Blue", "#6dbcf2"],
+    ["tulip-butter-yellow", 254, 146, "Butter Yellow", "#ffe28a", [tulip, "44296316485695", "Butter Yellow"]]
+  ], 0.9),
+  design("Spider-Man Tulip", "Tulips", [
+    ["spider-man-tulip", 278, 147, "Red", "#ce162b"]
+  ], 0.94, 250),
+  design("Batman Tulip", "Tulips", [
+    ["batman-tulip", 301, 163, "Black", "#27232b"]
+  ], 0.94, 250),
+  design("Lily", "Lilies", [
+    ["lily-pink", 375, 202, "Pink", "#eb92a9", [lily, "44933492965439", "Pink"]],
+    ["lily-butter-yellow", 382, 183, "Butter Yellow", "#ffe391", [lily, "44933492998207", "Butter Yellow"]],
+    ["lily-blue-shaded", 402, 189, "Blue Shaded", "#92c4ed"]
+  ], 1.08),
+  design("Daisy", "Daisies", [
+    ["daisy-white", 346, 171, "White", "#ffffff", ["flowers-daisy-white", "44296317534271"]],
+    ["daisy-pink", 366, 178, "Pink", "#fd8fae", ["flowers-daisy-pink", "44296317567039"]]
+  ], 1, 300),
+  design("Open Tulip with Heart", "Tulips", [
+    ["open-tulip-with-heart", 333, 155, "Open Tulip with Heart", "#f299ad", void 0, 350]
+  ]),
+  design("Sunflower Doll / White-Pink Doll", "Dolls", [
+    ["sunflower-doll", 301, 158, "Sunflower Doll", "#fac226", void 0, 1e3],
+    ["white-pink-doll", 315, 163, "White-Pink Doll", "#ffc4d8"]
+  ])
+];
+var character = "flowers-character-";
+var breath = "flowers-baby-breath-off-white";
+var FILLER_DESIGNS = [
+  design("Honeybee", FILLERS, [
+    ["honeybee", 227, 122, "Standard", "#ffbb22", [character + "honey-bee", "44296319041599"]]
+  ], 0.77, 250),
+  design("Dog", FILLERS, [
+    ["dog", 304, 113, "Standard", "#b87c53"]
+  ], 0.8, 250),
+  design("Hello Kitty", FILLERS, [
+    ["hello-kitty", 226, 102, "Standard", "#fff6ee", [character + "hello-kitty", "44296318844991"]]
+  ], 0.78, 300),
+  design("Penguin", FILLERS, [
+    ["penguin-blue", 256, 138, "Blue", "#73bffa", [character + "blue-penguin", "44296318877759", "Blue"]],
+    ["penguin-pink", 290, 148, "Pink", "#ffa4bb", [character + "blue-penguin", "44933493325887", "Pink"]]
+  ], 0.8, 300),
+  design("Birthday Bear", FILLERS, [
+    ["birthday-bear", 232, 117, "Standard", "#905035", [character + "birthday-hat-bear", "44296319139903"]]
+  ], 0.85, 300),
+  design("Graduation", FILLERS, [
+    ["graduation", 278, 147, "Standard", "#ffcf56", [character + "graduation", "44296319107135"]]
+  ], 0.85, 300),
+  design("Evil Eye", FILLERS, [
+    ["evil-eye", 214, 114, "Standard", "#2b4c7e"]
+  ], 0.7, 200),
+  design("Normal Leaf", FILLERS, [
+    ["normal-leaf", 328, 165, "Standard", "#8c9564", ["flowers-regular-leaf", "44296318058559"]]
+  ], 0.95, 200, true),
+  design("Round Leaf", FILLERS, [
+    ["round-leaf", 365, 184, "Standard", "#93a575", ["flowers-round-leaf", "44296318091327"]]
+  ], 1, 200, true),
+  design("Sage Leaf", FILLERS, [
+    ["sage-leaf", 392, 196, "Standard", "#96a580", ["flowers-sage-leaf", "44296318124095"]]
+  ], 0.95, 200, true),
+  design("Baby Breath", FILLERS, [
+    ["baby-breath-white", 317, 161, "White", "#ffffff", [breath, "44296318189631", "Off White"]],
+    ["baby-breath-pink", 271, 131, "Pink", "#ff9ab5", [breath, "44933492736063", "Pink"]],
+    ["baby-breath-shaded-blue", 338, 159, "Shaded Blue", "#559cd7"]
+  ], 0.82, 250),
+  design("Dancing Lady", FILLERS, [
+    ["dancing-lady-white", 390, 195, "White", "#ffffff"],
+    ["dancing-lady-butter-yellow", 370, 182, "Butter Yellow", "#ffe28a"],
+    ["dancing-lady-pink", 355, 178, "Pink", "#ffa4bb"]
+  ], 1, 250),
+  design("Lavender Heart Stick", FILLERS, [
+    ["lavender-heart-pink", 393, 180, "Pink", "#f88eb7", [heart, "44296318681151", "Pink"]],
+    ["lavender-heart-red", 392, 183, "Red", "#d21937", [heart, "44933493227583", "Red"]]
+  ], 0.88, 250)
+];
+Object.freeze(FLOWER_DESIGNS);
+Object.freeze(FILLER_DESIGNS);
+var FLOWER_CATALOG = Object.freeze(
+  [...FLOWER_DESIGNS, ...FILLER_DESIGNS].flatMap((design2) => design2.variants)
+);
+var CATALOG_MAP = Object.assign(
+  /* @__PURE__ */ Object.create(null),
+  Object.fromEntries(FLOWER_CATALOG.map((item) => [item.id, item]))
+);
+Object.freeze(CATALOG_MAP);
+var WRAPPING_OPTIONS = [
+  {
+    id: "wrap-butter-yellow",
+    name: "Butter Yellow Wrap",
+    shortName: "Butter Yellow",
+    outerColor: "#F5D76E",
+    innerColor: "#FFF5CC",
+    foldShadow: "#D9B542",
+    pattern: "solid",
+    price: 0
+  },
+  {
+    id: "wrap-classic-cream",
+    name: "Classic Cream Wrap",
+    shortName: "Classic Cream",
+    outerColor: "#F7EFE0",
+    innerColor: "#FFFEF8",
+    foldShadow: "#DDD0B6",
+    pattern: "stitch",
+    price: 0
+  },
+  {
+    id: "wrap-burgundy",
+    name: "Burgundy Wrap",
+    shortName: "Burgundy",
+    outerColor: "#811B2B",
+    innerColor: "#FFF5CC",
+    foldShadow: "#5A101C",
+    pattern: "solid",
+    price: 0
+  },
+  {
+    id: "wrap-soft-pink",
+    name: "Soft Pink Wrap",
+    shortName: "Soft Pink",
+    outerColor: "#F6C1C8",
+    innerColor: "#FFF2F4",
+    foldShadow: "#DC959F",
+    pattern: "solid",
+    price: 0
+  },
+  {
+    id: "wrap-pastel-blue",
+    name: "Pastel Blue Wrap",
+    shortName: "Pastel Blue",
+    outerColor: "#BFE0EE",
+    innerColor: "#EEF8FC",
+    foldShadow: "#90BED4",
+    pattern: "solid",
+    price: 0
+  },
+  {
+    id: "wrap-floral-printed",
+    name: "Floral Printed Wrap",
+    shortName: "Floral Print",
+    outerColor: "#FFF5CC",
+    innerColor: "#FFFEF8",
+    foldShadow: "#E5CE8B",
+    pattern: "floral",
+    price: 0
+  }
+];
+var RIBBON_OPTIONS = [
+  {
+    id: "ribbon-burgundy",
+    name: "Burgundy Ribbon",
+    shortName: "Burgundy",
+    color: "#811B2B",
+    highlight: "#B1364A",
+    shadow: "#540E1A",
+    style: "satin",
+    price: 0
+  },
+  {
+    id: "ribbon-butter-yellow",
+    name: "Butter Yellow Ribbon",
+    shortName: "Butter Yellow",
+    color: "#F5D76E",
+    highlight: "#FFF0AE",
+    shadow: "#C9A232",
+    style: "satin",
+    price: 0
+  },
+  {
+    id: "ribbon-soft-pink",
+    name: "Soft Pink Ribbon",
+    shortName: "Soft Pink",
+    color: "#F09BB0",
+    highlight: "#FCD0DC",
+    shadow: "#C46880",
+    style: "satin",
+    price: 0
+  },
+  {
+    id: "ribbon-pastel-blue",
+    name: "Pastel Blue Ribbon",
+    shortName: "Pastel Blue",
+    color: "#8EC5E0",
+    highlight: "#D3ECF8",
+    shadow: "#5B98B8",
+    style: "satin",
+    price: 0
+  },
+  {
+    id: "ribbon-cream",
+    name: "Cream Ribbon",
+    shortName: "Cream",
+    color: "#EFE5CE",
+    highlight: "#FFFEF8",
+    shadow: "#CBBFA2",
+    style: "satin",
+    price: 0
+  },
+  {
+    id: "ribbon-maroon-bow",
+    name: "Maroon Bow",
+    shortName: "Maroon Bow",
+    color: "#631320",
+    highlight: "#96293B",
+    shadow: "#3D0A12",
+    style: "velvet-bow",
+    price: 0
+  }
+];
+var NOTE_CARD_STYLES = [
+  {
+    id: "note-pink-scallop",
+    name: "Pink Scallop",
+    bgColor: "#FFFEF8",
+    borderColor: "#E88DA2",
+    accentColor: "#811B2B",
+    pattern: "scallop"
+  },
+  {
+    id: "note-butter-check",
+    name: "Butter Cream Check",
+    bgColor: "#FFFDF2",
+    borderColor: "#E5BE4B",
+    accentColor: "#811B2B",
+    pattern: "check"
+  },
+  {
+    id: "note-blue-floral",
+    name: "Pastel Blue Blossom",
+    bgColor: "#F8FDFF",
+    borderColor: "#8AC1DC",
+    accentColor: "#366988",
+    pattern: "floral"
+  },
+  {
+    id: "note-burgundy-stitch",
+    name: "Burgundy Stitch",
+    bgColor: "#FFFEF8",
+    borderColor: "#811B2B",
+    accentColor: "#811B2B",
+    pattern: "stitch"
+  }
+];
+var WRAPPING_MAP = Object.fromEntries(
+  WRAPPING_OPTIONS.map((w) => [w.id, w])
+);
+var RIBBON_MAP = Object.fromEntries(
+  RIBBON_OPTIONS.map((r) => [r.id, r])
+);
+var NOTE_STYLE_MAP = Object.fromEntries(
+  NOTE_CARD_STYLES.map((n) => [n.id, n])
+);
+
+// src/components/bouquet-bar/data/pricing.ts
+var BOUQUET_QUERY = `
+    query BouquetPrices($ids: [ID!]!) @inContext(country: IN) {
+      nodes(ids: $ids) {
+        ... on ProductVariant {
+          id title availableForSale product { handle } price { amount currencyCode }
+        }
+      }
+    }
+  `;
+function resolvePrice(item, node) {
+  if (!item.shopifyVariantId) return item.price;
+  const amount = Number(node?.price.amount);
+  return node && node.id === item.shopifyVariantId && node.availableForSale && node.product.handle === item.handle && node.title === item.variantTitle && node.price.currencyCode === "INR" && Number.isFinite(amount) && amount > 0 ? item.price ?? amount : null;
+}
+
+// server/services/bouquetCheckout.ts
+var noteKeys = /* @__PURE__ */ new Set([
+  "Wrapping Paper",
+  "Ribbon",
+  "Note Card",
+  "Note Ink",
+  "Personal Note",
+  "Handwritten Note Attached"
+]);
+async function verifyBouquetItems(items, drawings = {}) {
+  const verified = /* @__PURE__ */ new Map();
+  const ids = /* @__PURE__ */ new Set();
+  const selections = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const input of items) {
+    if (input.bouquet === void 0 && !String(input.variantId).startsWith("byob:")) continue;
+    if (!Array.isArray(input.bouquet)) throw new Error("Missing bouquet attributes");
+    const fields = new Map(input.bouquet.map((a) => [a.key, a.value]));
+    const group = fields.get("_custom_bouquet_id");
+    const item = CATALOG_MAP[fields.get("_byob_item") ?? ""];
+    if (!item || !group || !/^KNC-BQ-[A-Z0-9]{6,12}$/.test(group) || input.variantId !== (item.shopifyVariantId ?? "byob:" + item.id) || !Number.isSafeInteger(input.quantity) || input.quantity < 1 || seen.has(group + ":" + item.id)) throw new Error("Invalid bouquet selection");
+    seen.add(group + ":" + item.id);
+    if (item.shopifyVariantId) ids.add(item.shopifyVariantId);
+    selections.push({ item, input, group, fields });
+  }
+  let nodes = [];
+  if (ids.size) {
+    const domain = process.env.VITE_SHOPIFY_STORE_DOMAIN || process.env.SHOPIFY_STORE_DOMAIN;
+    const version = process.env.VITE_SHOPIFY_API_VERSION || "2026-10";
+    const token = process.env.VITE_SHOPIFY_STOREFRONT_TOKEN;
+    if (!token || !domain) throw new Error("Storefront unavailable");
+    const response = await fetch(`https://${domain}/api/${version}/graphql.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token },
+      body: JSON.stringify({ query: BOUQUET_QUERY, variables: { ids: [...ids] } }),
+      signal: AbortSignal.timeout(9e3)
+    });
+    if (!response.ok) throw new Error("Unable to check bouquet prices");
+    nodes = (await response.json()).data.nodes;
+  }
+  const attached = /* @__PURE__ */ new Set();
+  for (const { item, input, group, fields } of selections) {
+    const price = resolvePrice(item, nodes.find((v) => v?.id === item.shopifyVariantId));
+    if (!price || price !== input.unitPrice) throw new Error("Bouquet price changed");
+    const bouquet = [
+      { key: "_custom_bouquet_id", value: group },
+      { key: "_byob_item", value: item.id },
+      { key: "Selection", value: item.name }
+    ];
+    for (const key of noteKeys) {
+      const value = fields.get(key);
+      if (typeof value === "string" && value) bouquet.push({ key, value: value.slice(0, 240) });
+    }
+    let drawing;
+    if (fields.has("Handwritten Note Attached") && !attached.has(group)) {
+      drawing = drawings[group];
+      if (typeof drawing !== "string" || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+=*$/.test(drawing)) {
+        throw new Error("Invalid handwritten card");
+      }
+      attached.add(group);
+    }
+    verified.set(input, {
+      ...drawing ? { drawing } : {},
+      productId: item.id,
+      variantId: input.variantId,
+      title: item.name,
+      subtitle: "The Bouquet Bar \xB7 " + group,
+      image: item.imageUrl,
+      quantity: input.quantity,
+      unitPrice: price,
+      lineTotal: price * input.quantity,
+      bouquet
+    });
+  }
+  return verified;
+}
+function shopifyItemIdentity(item) {
+  const properties = item.bouquet?.map(({ key, value }) => ({ name: key, value }));
+  if (item.bouquet && item.variantId.startsWith("byob:")) {
+    return { title: item.title, sku: item.productId, requiresShipping: true, properties };
+  }
+  return {
+    variantId: item.variantId.startsWith("gid://") ? item.variantId : "gid://shopify/ProductVariant/" + item.variantId,
+    ...properties ? { properties } : {}
+  };
+}
+
 // server/app.ts
 import express2 from "express";
 
@@ -719,7 +1132,7 @@ function buildShopifyOrderCreatePayload(order, razorpayPaymentId) {
   const firstName = nameParts[0] || "Customer";
   const lastName = nameParts.slice(1).join(" ") || "";
   const lineItems = order.items.map((item) => ({
-    variantId: item.variantId.startsWith("gid://") ? item.variantId : `gid://shopify/ProductVariant/${item.variantId}`,
+    ...shopifyItemIdentity(item),
     quantity: item.quantity,
     priceSet: {
       shopMoney: {
@@ -728,9 +1141,19 @@ function buildShopifyOrderCreatePayload(order, razorpayPaymentId) {
       }
     }
   }));
+  const drawings = order.items.flatMap((item) => {
+    const group = item.bouquet?.find((a) => a.key === "_custom_bouquet_id")?.value;
+    return group && item.drawing ? [{ group, png: item.drawing }] : [];
+  });
   const finalAmountStr = Number(order.pricing.finalAmount).toFixed(2);
   const orderInput = {
     lineItems,
+    ...drawings.length ? { metafields: [{
+      namespace: "knotsnco",
+      key: "bouquet_cards",
+      type: "json",
+      value: JSON.stringify(drawings)
+    }] } : {},
     financialStatus: "PAID",
     transactions: [
       {
@@ -15468,9 +15891,19 @@ apiRouter.post("/checkout/create-order", async (req, res) => {
     }
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     const orderReference = `KNOTS-${Date.now()}-${randomSuffix}`;
+    const bouquets = await verifyBouquetItems(items, req.body.bouquetDrawings).catch(() => null);
+    if (!bouquets) {
+      res.status(400).json({ error: "Unable to verify your bouquet. Refresh the bag and check your selections before paying." });
+      return;
+    }
     let subtotal = 0;
     const sanitizedItems = await Promise.all(
       items.map(async (it) => {
+        const bouquet = bouquets.get(it);
+        if (bouquet) {
+          subtotal += bouquet.lineTotal;
+          return bouquet;
+        }
         let unitPrice = Math.max(0, Number(it.unitPrice ?? it.price ?? 0));
         const quantity = Math.max(1, Math.floor(Number(it.quantity || 1)));
         const variantId = String(it.variantId || "");
@@ -15943,7 +16376,7 @@ apiRouter.get("/orders/:orderReference", async (req, res) => {
     orderReference: order.orderReference,
     status: order.status,
     createdAt: order.createdAt,
-    items: order.items,
+    items: order.items.map(({ drawing, bouquet, ...publicItem }) => publicItem),
     pricing: order.pricing,
     customer: {
       name: order.customer.name,
