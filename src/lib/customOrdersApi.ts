@@ -39,10 +39,57 @@ export async function fetchUploadConfig(force = false): Promise<UploadConfig> {
     if (!res.ok) throw new Error('config_unavailable');
     const data = (await res.json()) as UploadConfig;
     cachedConfig = { ...FALLBACK_CONFIG, ...data };
+    return cachedConfig;
   } catch {
-    cachedConfig = FALLBACK_CONFIG;
+    return FALLBACK_CONFIG;
   }
-  return cachedConfig;
+}
+
+const SERVERLESS_SAFE_BYTES = 2.6 * 1024 * 1024;
+
+/**
+ * Downscales large mobile/camera photos in the browser when using the serverless fallback
+ * so uploads stay well below Vercel's 4.5 MB request body ceiling without quality loss.
+ */
+async function prepareImageForServerUpload(file: File): Promise<File> {
+  if (
+    file.size <= SERVERLESS_SAFE_BYTES ||
+    typeof document === 'undefined' ||
+    typeof createImageBitmap === 'undefined'
+  ) {
+    return file;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1800;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      bitmap.close?.();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+
+    const targetType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, targetType, 0.86)
+    );
+    if (!blob || blob.size === 0 || blob.size >= file.size) {
+      return file;
+    }
+    const baseName = (file.name || 'reference').replace(/\.[^.]+$/, '');
+    const ext = targetType === 'image/webp' ? 'webp' : 'jpg';
+    return new File([blob], `${baseName}.${ext}`, { type: targetType });
+  } catch {
+    return file;
+  }
 }
 
 function extensionFor(file: File): string {
@@ -76,11 +123,13 @@ export async function uploadReferenceImage(
     return { url: result.url, name: file.name, size: file.size, type: file.type };
   }
 
+  const payloadFile = await prepareImageForServerUpload(file);
+
   return new Promise<CustomOrderImageRef>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/custom-orders/upload');
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-    xhr.setRequestHeader('x-file-name', encodeURIComponent(file.name));
+    xhr.setRequestHeader('Content-Type', payloadFile.type || 'application/octet-stream');
+    xhr.setRequestHeader('x-file-name', encodeURIComponent(payloadFile.name));
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
@@ -98,16 +147,16 @@ export async function uploadReferenceImage(
         onProgress?.(100);
         resolve({
           url: payload.url,
-          name: payload.name || file.name,
-          size: payload.size || file.size,
-          type: payload.type || file.type,
+          name: payload.name || payloadFile.name,
+          size: payload.size || payloadFile.size,
+          type: payload.type || payloadFile.type,
         });
       } else {
         reject(new Error(payload?.error || 'Upload failed. Please try again.'));
       }
     };
     xhr.onerror = () => reject(new Error('Network error while uploading. Please check your connection.'));
-    xhr.send(file);
+    xhr.send(payloadFile);
   });
 }
 

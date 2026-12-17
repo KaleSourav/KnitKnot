@@ -20,7 +20,7 @@ import { customOrdersStore } from '../services/customOrdersStore';
 import {
   getUploadMode,
   isBlobConfigured,
-  resolveLocalUploadFile,
+  readStoredUploadAsset,
   storeImageBuffer,
 } from '../services/objectStorage';
 import { isEmailConfigured, notifyCustomOrderSubmitted } from '../services/customOrderNotifications';
@@ -157,14 +157,16 @@ export function registerCustomOrdersRoutes(router: Router): void {
     }
   );
 
-  // ─── Serve locally-stored images (dev / self-hosted fallback only) ─────────
-  router.get('/custom-orders/uploads/:name', (req: Request, res: Response) => {
-    const file = resolveLocalUploadFile(String(req.params.name || ''));
-    if (!file) {
+  // ─── Serve stored images (local disk or Redis cross-lambda fallback) ─────
+  router.get('/custom-orders/uploads/:name', async (req: Request, res: Response) => {
+    const asset = await readStoredUploadAsset(String(req.params.name || ''));
+    if (!asset) {
       res.status(404).json({ error: 'File not found.' });
       return;
     }
-    res.sendFile(file);
+    res.setHeader('Content-Type', asset.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.send(asset.buffer);
   });
 
   // ─── Create a custom order request (public) ────────────────────────────────
