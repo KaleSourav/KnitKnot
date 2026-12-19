@@ -148,15 +148,21 @@ function buildCustomerBody(req: CustomOrderRequest): string {
     '',
     `Your request reference: ${req.referenceNumber}`,
     '',
-    `Product: ${req.customCategory || req.productCategory}`,
+    req.preferredSize ? `Size: ${req.preferredSize}` : '',
     `Quantity: ${req.quantity}`,
-    `Budget preference: ${req.budgetRange}`,
-    `Required by: ${req.requiredBy}`,
+    req.budgetRange ? `Budget preference: ${req.budgetRange}` : '',
+    req.requiredByDate
+      ? `Required date: ${req.requiredByDate}`
+      : req.requiredBy
+      ? `Required by: ${req.requiredBy}`
+      : '',
     '',
     'We are excited to see what we can create together!',
     '',
     '— Team Knotsnco',
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 function buildTeamBody(req: CustomOrderRequest, attachmentCount = 0): string {
@@ -174,24 +180,32 @@ function buildTeamBody(req: CustomOrderRequest, attachmentCount = 0): string {
     `Location: ${req.customer.city}, ${req.customer.state} — ${req.customer.pinCode}`,
     req.customer.contactPreference ? `Contact Preference: ${req.customer.contactPreference}` : '',
     '',
-    `Product: ${req.customCategory || req.productCategory}`,
+    req.customCategory || req.productCategory ? `Product: ${req.customCategory || req.productCategory}` : '',
     `Quantity: ${req.quantity}${req.quantityNotes ? ` (${req.quantityNotes})` : ''}`,
-    `Size: ${req.preferredSize}${measurementText ? ` (${measurementText})` : ''}`,
-    `Colours: ${(req.colours || []).join(', ') || 'No preference stated'}${req.colourDescription ? ` — ${req.colourDescription}` : ''}`,
-    `Style: ${req.preferredStyle}`,
-    `Budget: ${req.budgetRange}`,
-    `Required by: ${req.requiredBy}${req.requiredByDate ? ` (${req.requiredByDate})` : ''}`,
+    req.preferredSize ? `Size: ${req.preferredSize}${measurementText ? ` (${measurementText})` : ''}` : '',
+    req.colourDescription
+      ? `Preferred Colour: ${req.colourDescription}`
+      : req.colours?.length
+      ? `Colours: ${req.colours.join(', ')}`
+      : '',
+    req.preferredMaterial ? `Preferred Material: ${req.preferredMaterial}` : '',
+    req.preferredStyle ? `Style: ${req.preferredStyle}` : '',
+    req.budgetRange ? `Budget: ${req.budgetRange}` : '',
+    req.requiredByDate
+      ? `Required Date: ${req.requiredByDate}`
+      : req.requiredBy
+      ? `Required by: ${req.requiredBy}`
+      : '',
     req.occasion ? `Occasion: ${req.occasion}${req.occasionDate ? ` (${req.occasionDate})` : ''}` : '',
     req.recipient ? `Recipient: ${req.recipient}` : '',
-    req.personalisation ? `Personalisation: ${req.personalisation}` : '',
+    req.personalisation ? `Personal Touch: ${req.personalisation}` : '',
     `Attached reference images: ${attachmentCount || (req.referenceImages || []).length}`,
     req.referenceNote ? `Image notes: ${req.referenceNote}` : '',
     '',
-    'Description:',
-    req.productDescription,
+    req.productDescription ? `Description:\n${req.productDescription}` : '',
     req.additionalRequirements ? `\nAdditional requirements:\n${req.additionalRequirements}` : '',
   ]
-    .filter((line) => line !== undefined)
+    .filter((line) => line !== undefined && line !== '')
     .join('\n');
 }
 
@@ -210,7 +224,7 @@ export async function notifyCustomOrderSubmitted(
   const team = await sendEmail({
     to: teamInbox,
     replyTo: req.customer.email,
-    subject: `New Custom Order (${req.referenceNumber}) — ${req.customCategory || req.productCategory} — ${req.customer.name}`,
+    subject: `New Custom Order (${req.referenceNumber}) — ${req.customCategory || req.productCategory || 'Custom Creation'} — ${req.customer.name}`,
     text: buildTeamBody(req, attachments.length),
     attachments,
   });

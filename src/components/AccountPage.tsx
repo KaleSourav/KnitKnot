@@ -285,7 +285,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
             ← Back to Knotsnco Home
           </button>
           <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#DEEEF5] border border-[#641623]/15 text-[#641623]">
-            Shopify Customer Account
+            KNOTSNCO ACCOUNT
           </span>
         </div>
 
@@ -294,8 +294,8 @@ export const AccountPage: React.FC<AccountPageProps> = ({
             <div className="w-10 h-10 mx-auto border-4 border-[#641623]/20 border-t-[#641623] rounded-full animate-spin" />
             <p className="font-ui font-bold text-[#641623]">
               {isExchangingCode
-                ? 'Completing secure Shopify login & loading your orders...'
-                : 'Checking your Shopify account session...'}
+                ? 'Completing secure sign-in & loading your orders...'
+                : 'Checking your Knotsnco account session...'}
             </p>
           </div>
         )}
@@ -329,10 +329,8 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                   My Account &amp; Orders
                 </h1>
                 <p className="text-sm text-[#2D2424]/80 mt-2 leading-relaxed">
-                  Sign in with your <strong>Shopify Customer Account</strong> using a fast,
-                  passwordless <strong>6-digit email verification code</strong> — automatically
-                  loading all orders placed under your email address, saved addresses, and live
-                  tracking links.
+                  Sign in to your Knotsnco account to view your orders, saved addresses and order
+                  updates — all in one place.
                 </p>
               </div>
 
@@ -343,8 +341,12 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                 className="w-full py-3.5 px-6 rounded-full bg-[#641623] hover:bg-[#811B2B] text-[#FBF8CF] font-ui font-bold text-sm sm:text-base uppercase tracking-[0.05em] border-2 border-[#3F0812] shadow-[0_4px_0_0_#3F0812] active:translate-y-[2px] transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-70"
               >
                 <LogIn className="w-4 h-4" />
-                <span>{isLoggingIn ? 'Redirecting to Shopify...' : 'Sign In with Shopify (Email Code)'}</span>
+                <span>{isLoggingIn ? 'Signing you in...' : 'Continue with Email'}</span>
               </button>
+
+              <p className="text-xs text-center text-[#641623]/75 font-medium -mt-2">
+                We&apos;ll send you a secure verification code to your email address.
+              </p>
 
               <div className="rounded-2xl bg-[#FBF8CF]/75 border border-[#641623]/12 p-3.5 text-xs text-[#641623]/85 space-y-1.5">
                 <p className="font-bold flex items-center gap-1.5">
@@ -352,7 +354,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                   <span>Works even if you checked out as a guest</span>
                 </p>
                 <p className="text-[11px] leading-relaxed text-[#2D2424]/75">
-                  Enter the same email address you used at Checkout and Shopify will automatically
+                  Enter the same email address you used at Checkout and we&apos;ll automatically
                   display all your past Knotsnco orders.
                 </p>
               </div>
@@ -369,7 +371,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                   <span>Quick Order Lookup</span>
                 </h2>
                 <p className="text-xs text-[#2D2424]/70">
-                  Have your checkout reference (e.g. <span className="font-mono font-bold">KNOTS-...</span>)? View its summary right away.
+                  Have your Knotsnco order reference? Enter it below to view your order receipt.
                 </p>
                 <input
                   type="text"
@@ -421,7 +423,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
                     </h1>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
                       <CheckCircle2 className="w-3 h-3" />
-                      Shopify Verified
+                      Knotsnco Verified
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#2D2424]/75 truncate">

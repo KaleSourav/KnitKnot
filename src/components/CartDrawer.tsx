@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductContext';
 import { calculateCartRewards } from '../../shared/rewardTiers';
@@ -137,19 +138,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!isCartOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+  const drawerContent = (
+    <div className="fixed inset-0 z-[80] flex justify-end overflow-hidden">
       {/* 1. Backdrop Overlay */}
       <div
         onClick={closeCart}
-        className="fixed inset-0 bg-[#2D2424]/45 backdrop-blur-[2px] transition-opacity duration-300"
+        className="fixed inset-0 bg-[#2D2424]/50 backdrop-blur-[2px] transition-opacity duration-300"
         aria-hidden="true"
       />
 
       {/* 2. Slide-Over Panel */}
       <aside
         data-testid="cart-drawer"
-        className="relative w-full max-w-md knots-cart-bg text-[#2D2424] h-full shadow-[0_0_50px_rgba(100,22,35,0.2)] flex flex-col font-ui z-10 transition-transform duration-300 ease-out transform translate-x-0"
+        className="relative w-full max-w-md knots-cart-bg bg-[#FBF8CF] text-[#2D2424] h-dvh max-h-dvh overflow-hidden shadow-[0_0_50px_rgba(100,22,35,0.25)] flex flex-col font-ui z-10 transition-transform duration-300 ease-out transform translate-x-0"
         aria-label="Shopping Cart Drawer"
       >
         {/* Floating decorative daisy accents */}
@@ -531,11 +532,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           )}
         </div>
 
-        {/* Compact Bottom Checkout Footer */}
+        {/* Compact Bottom Checkout Footer — fully opaque with safe-area bottom spacing */}
         {items.length > 0 && (
           <div
             data-testid="cart-drawer-footer"
-            className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-[#641623]/15 bg-gradient-to-b from-white to-[#FFFDF8] space-y-2 shadow-[0_-6px_20px_rgba(100,22,35,0.08)] shrink-0"
+            className="relative z-20 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-5 sm:pt-3.5 sm:pb-4 border-t-2 border-[#641623]/15 bg-[#FFFDF8] space-y-2 shadow-[0_-10px_28px_rgba(100,22,35,0.14)] shrink-0"
           >
             {/* Single Clean Total + Savings Summary Row */}
             <div className="flex items-center justify-between gap-2">
@@ -628,5 +629,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       </aside>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(drawerContent, document.body) : drawerContent;
 };
 

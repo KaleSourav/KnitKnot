@@ -1,24 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Check,
-  Flower,
-  Flower2,
-  Gift,
-  Home,
-  KeyRound,
   Loader2,
   MessageCircle,
-  Package,
+  Minus,
   PartyPopper,
-  Scissors,
+  Plus,
   Send,
-  ShoppingBag,
   Sparkles,
-  Wand2,
-  AlertCircle,
 } from 'lucide-react';
 import {
   KNOTSNCO_EMAIL,
@@ -27,16 +20,9 @@ import {
 } from '../../../shared/contact';
 import {
   BUDGET_RANGES,
-  COLOUR_OPTIONS,
   MAX_DESCRIPTION_LENGTH,
   MAX_QUANTITY,
-  MIN_DESCRIPTION_LENGTH,
-  OCCASION_OPTIONS,
-  PRODUCT_CATEGORIES,
-  RECIPIENT_OPTIONS,
   SIZE_OPTIONS,
-  STYLE_OPTIONS,
-  TIMELINE_OPTIONS,
   validateCustomOrderPayload,
   type CustomOrderImageRef,
   type CustomOrderPayload,
@@ -48,34 +34,16 @@ interface CustomOrderFormProps {
   onSubmitted: (result: SubmitResult) => void;
 }
 
-interface DraftMeasurements {
-  unit: 'cm' | 'in';
-  height: string;
-  width: string;
-  depth: string;
-}
-
 interface Draft {
-  productCategory: string;
-  customCategory: string;
-  productDescription: string;
   referenceImages: CustomOrderImageRef[];
-  referenceNote: string;
-  recipient: string;
-  occasion: string;
-  occasionDate: string;
-  personalisation: string;
-  preferredSize: string;
-  measurements: DraftMeasurements;
-  quantity: number;
-  quantityNotes: string;
-  colours: string[];
   colourDescription: string;
-  preferredStyle: string;
+  preferredSize: string;
+  productDescription: string;
   budgetRange: string;
-  requiredBy: string;
   requiredByDate: string;
-  additionalRequirements: string;
+  preferredMaterial: string;
+  quantity: number;
+  personalisation: string;
   customer: {
     name: string;
     email: string;
@@ -88,59 +56,41 @@ interface Draft {
   consent: boolean;
 }
 
-const DRAFT_KEY = 'knotsnco:custom-order:draft:v1';
-const SUBMISSION_KEY = 'knotsnco:custom-order:submission-id:v1';
+const DRAFT_KEY = 'knotsnco:custom-order:draft:v2';
+const SUBMISSION_KEY = 'knotsnco:custom-order:submission-id:v2';
 
 const createEmptyDraft = (): Draft => ({
-  productCategory: '',
-  customCategory: '',
-  productDescription: '',
   referenceImages: [],
-  referenceNote: '',
-  recipient: '',
-  occasion: '',
-  occasionDate: '',
-  personalisation: '',
-  preferredSize: '',
-  measurements: { unit: 'cm', height: '', width: '', depth: '' },
-  quantity: 1,
-  quantityNotes: '',
-  colours: [],
   colourDescription: '',
-  preferredStyle: '',
+  preferredSize: '',
+  productDescription: '',
   budgetRange: '',
-  requiredBy: '',
   requiredByDate: '',
-  additionalRequirements: '',
+  preferredMaterial: '',
+  quantity: 1,
+  personalisation: '',
   customer: { name: '', email: '', phone: '', city: '', state: '', pinCode: '', contactPreference: '' },
   consent: false,
 });
 
 const STEPS = [
-  { id: 'inspiration', label: 'Inspiration' },
   { id: 'idea', label: 'Your Idea' },
-  { id: 'details', label: 'Details' },
   { id: 'contact', label: 'Contact & Review' },
 ] as const;
 
-const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
-  'Crochet Bouquet': Flower2,
-  'Custom Plushie / Amigurumi': Sparkles,
-  'Crochet Flowers': Flower,
-  'Keychain or Bag Charm': KeyRound,
-  'Customised Bag': ShoppingBag,
-  'Flower Pot': Package,
-  'Home Décor': Home,
-  'Crochet Accessories': Scissors,
-  'Personalised Gift': Gift,
-  'Something Else': Wand2,
-};
-
 const STEP_FIELDS: Record<number, string[]> = {
-  0: ['referenceImages'],
-  1: ['productCategory', 'customCategory', 'productDescription', 'recipient', 'occasion', 'occasionDate'],
-  2: ['preferredSize', 'quantity', 'colours', 'preferredStyle', 'budgetRange', 'requiredBy', 'requiredByDate'],
-  3: [
+  0: [
+    'referenceImages',
+    'colourDescription',
+    'preferredSize',
+    'productDescription',
+    'budgetRange',
+    'requiredByDate',
+    'preferredMaterial',
+    'quantity',
+    'personalisation',
+  ],
+  1: [
     'customer.name',
     'customer.email',
     'customer.phone',
@@ -358,26 +308,19 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
     setDraft((prev) => ({ ...prev, customer: { ...prev.customer, [key]: value } }));
 
   const toPayload = (d: Draft): CustomOrderPayload => ({
-    productCategory: d.productCategory,
-    customCategory: d.productCategory === 'Something Else' ? d.customCategory : undefined,
+    productCategory: '',
     productDescription: d.productDescription,
     referenceImages: d.referenceImages,
-    referenceNote: d.referenceNote || undefined,
-    recipient: d.recipient || undefined,
-    occasion: d.occasion || undefined,
-    occasionDate: d.occasion ? d.occasionDate || undefined : undefined,
     personalisation: d.personalisation || undefined,
     preferredSize: d.preferredSize,
-    measurements: d.preferredSize === 'Custom Size' ? d.measurements : null,
     quantity: d.quantity,
-    quantityNotes: d.quantityNotes || undefined,
-    colours: d.colours,
+    colours: [],
     colourDescription: d.colourDescription || undefined,
-    preferredStyle: d.preferredStyle,
+    preferredMaterial: d.preferredMaterial || undefined,
+    preferredStyle: '',
     budgetRange: d.budgetRange,
-    requiredBy: d.requiredBy,
-    requiredByDate: d.requiredBy === 'Specific Date' ? d.requiredByDate || undefined : undefined,
-    additionalRequirements: d.additionalRequirements || undefined,
+    requiredBy: d.requiredByDate ? 'Specific Date' : '',
+    requiredByDate: d.requiredByDate || undefined,
     customer: d.customer,
     consent: d.consent,
   });
@@ -525,307 +468,127 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
             >
               {step === 0 && (
                 <StepPanel
-                  title="Show Us What You're Imagining"
-                  subtitle="Have a reference photo, Pinterest inspiration, a sketch or something you've seen somewhere? Upload it here. It helps us understand your idea."
+                  title="Tell Us What You're Imagining"
+                  subtitle="A quick, simple form — share your idea in your own words and skip anything you're unsure about."
                 >
-                  <ImageUploader
-                    images={draft.referenceImages}
-                    onChange={(images) => update('referenceImages', images)}
-                    onUploadingChange={setIsUploading}
-                  />
-                  <TextArea
-                    id="referenceNote"
-                    label="Anything specific we should notice in these images?"
-                    value={draft.referenceNote}
-                    onChange={(v) => update('referenceNote', v)}
-                    placeholder="Example: I love the colours, but I want a smaller version..."
-                    maxLength={600}
-                    rows={3}
-                  />
-                </StepPanel>
-              )}
-
-              {step === 1 && (
-                <StepPanel
-                  title="Tell Us What You Have in Mind"
-                  subtitle="Every little detail helps us understand what you want us to create."
-                >
-                  {/* Q1 category grid */}
+                  {/* Field 1 — Share Your Inspiration */}
                   <div>
-                    <Label required>What would you like us to make?</Label>
-                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                      {PRODUCT_CATEGORIES.map((opt) => {
-                        const Icon = CATEGORY_ICONS[opt.value] || Sparkles;
-                        const selected = draft.productCategory === opt.value;
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <Label hint="Upload a photo, sketch, or inspiration image (JPG, PNG, or WEBP).">
+                        Share Your Inspiration
+                      </Label>
+                      {draft.referenceImages.length === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById('colourDescription')?.focus()}
+                          className="text-xs font-ui font-semibold text-[#811B2B]/75 hover:text-[#811B2B] underline-offset-2 hover:underline shrink-0 cursor-pointer"
+                        >
+                          Skip
+                        </button>
+                      )}
+                    </div>
+                    <ImageUploader
+                      images={draft.referenceImages}
+                      onChange={(images) => update('referenceImages', images)}
+                      onUploadingChange={setIsUploading}
+                    />
+                  </div>
+
+                  {/* Field 2 — Preferred Colour */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="colourDescription" hint="Optional — describe one or more colours in plain words.">
+                        Preferred Colour
+                      </Label>
+                      {draft.colourDescription && (
+                        <button
+                          type="button"
+                          onClick={() => update('colourDescription', '')}
+                          className="text-xs font-ui font-semibold text-[#811B2B]/75 hover:text-[#811B2B] shrink-0 cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      id="colourDescription"
+                      type="text"
+                      value={draft.colourDescription}
+                      maxLength={300}
+                      placeholder="Tell us which colours you would like..."
+                      onChange={(e) => update('colourDescription', e.target.value)}
+                      className="mt-2 w-full rounded-2xl border-2 border-[#811B2B]/25 bg-[#FFFEF8] px-4 py-3 font-ui text-sm text-[#2D2424] outline-none transition placeholder:text-[#2D2424]/35 focus:border-[#811B2B] focus:ring-4 focus:ring-[#811B2B]/15"
+                    />
+                    <p className="mt-1.5 text-xs text-[#2D2424]/55">
+                      Example: Pastel pink, white and a little lavender.
+                    </p>
+                  </div>
+
+                  {/* Field 3 — Size (Small, Medium, Big) */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <Label>What Size Would You Like?</Label>
+                      {draft.preferredSize && (
+                        <button
+                          type="button"
+                          onClick={() => update('preferredSize', '')}
+                          className="text-xs font-ui font-semibold text-[#811B2B]/75 hover:text-[#811B2B] shrink-0 cursor-pointer"
+                        >
+                          Skip
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-3">
+                      {SIZE_OPTIONS.map((opt) => {
+                        const selected = draft.preferredSize === opt.value;
                         return (
                           <button
                             key={opt.value}
                             type="button"
-                            onClick={() => update('productCategory', opt.value)}
                             aria-pressed={selected}
+                            onClick={() => update('preferredSize', selected ? '' : opt.value)}
                             className={[
-                              'flex flex-col items-center gap-2 rounded-2xl border-2 px-3 py-4 text-center transition-all duration-150',
+                              'rounded-2xl border-2 py-3.5 px-4 text-center font-ui text-sm font-bold transition-all cursor-pointer',
                               selected
-                                ? 'border-[#811B2B] bg-[#FFF5CC] shadow-[4px_4px_0_0_#811B2B]'
-                                : 'border-[#811B2B]/25 bg-[#FFFEF8] hover:-translate-y-[2px] hover:border-[#811B2B]/60',
+                                ? 'border-[#811B2B] bg-[#FFF5CC] text-[#811B2B] shadow-[4px_4px_0_0_#811B2B]'
+                                : 'border-[#811B2B]/25 bg-[#FFFEF8] text-[#2D2424] hover:-translate-y-[1px] hover:border-[#811B2B]/60',
                             ].join(' ')}
                           >
-                            <Icon className="h-6 w-6 text-[#811B2B]" strokeWidth={2.2} />
-                            <span className="font-ui text-xs font-semibold leading-tight text-[#2D2424]">
-                              {opt.label}
-                            </span>
+                            {opt.label}
                           </button>
                         );
                       })}
-                    </div>
-                    <FieldError message={err('productCategory')} />
-                  </div>
-
-                  {draft.productCategory === 'Something Else' && (
-                    <TextInput
-                      id="customCategory"
-                      label="Tell us what you would like us to create."
-                      required
-                      value={draft.customCategory}
-                      onChange={(v) => update('customCategory', v)}
-                      placeholder="Example: A crochet hanging for my nursery wall"
-                      error={err('customCategory')}
-                      maxLength={160}
-                    />
-                  )}
-
-                  {/* Q2 description */}
-                  <TextArea
-                    id="productDescription"
-                    label="What exactly would you like us to make?"
-                    required
-                    hint={`Please share at least ${MIN_DESCRIPTION_LENGTH} characters.`}
-                    value={draft.productDescription}
-                    onChange={(v) => update('productDescription', v)}
-                    placeholder="Describe your idea in your own words. For example, I want a crochet bouquet with five pink roses, two white daisies and a personalised ribbon..."
-                    error={err('productDescription')}
-                    maxLength={MAX_DESCRIPTION_LENGTH}
-                    rows={6}
-                  />
-
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <SelectField
-                      id="recipient"
-                      label="Who is this custom creation for?"
-                      value={draft.recipient}
-                      onChange={(v) => update('recipient', v)}
-                      options={RECIPIENT_OPTIONS}
-                      placeholder="Select (optional)"
-                      error={err('recipient')}
-                    />
-                    <SelectField
-                      id="occasion"
-                      label="Is this for a special occasion?"
-                      value={draft.occasion}
-                      onChange={(v) => update('occasion', v)}
-                      options={OCCASION_OPTIONS}
-                      placeholder="Select (optional)"
-                      error={err('occasion')}
-                    />
-                  </div>
-
-                  {draft.occasion && (
-                    <TextInput
-                      id="occasionDate"
-                      label="When is the occasion?"
-                      type="date"
-                      value={draft.occasionDate}
-                      onChange={(v) => update('occasionDate', v)}
-                      error={err('occasionDate')}
-                    />
-                  )}
-
-                  <TextInput
-                    id="personalisation"
-                    label="Additional personalisation"
-                    hint="Optional — a name, initials, date, message or any other personal touch."
-                    value={draft.personalisation}
-                    onChange={(v) => update('personalisation', v)}
-                    placeholder="Example: Add the name 'Aarav' on the ribbon."
-                    maxLength={400}
-                  />
-                </StepPanel>
-              )}
-
-              {step === 2 && (
-                <StepPanel
-                  title="Let's Get the Little Details Right"
-                  subtitle="Tell us how you want your creation to look and what you're comfortable spending."
-                >
-                  {/* Size */}
-                  <div>
-                    <Label required>What size would you prefer?</Label>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {SIZE_OPTIONS.map((opt) => (
-                        <Chip
-                          key={opt.value}
-                          label={opt.label}
-                          selected={draft.preferredSize === opt.value}
-                          onClick={() => update('preferredSize', opt.value)}
-                        />
-                      ))}
                     </div>
                     <FieldError message={err('preferredSize')} />
                   </div>
 
-                  {draft.preferredSize === 'Custom Size' && (
-                    <div className="rounded-2xl border-2 border-dashed border-[#811B2B]/35 bg-[#FFF5CC]/50 p-4">
-                      <p className="font-ui text-sm font-semibold text-[#2D2424]">
-                        Approximate measurements
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#2D2424]/60">
-                        Rough numbers are perfectly fine — we'll confirm everything together.
-                      </p>
-                      <div className="mt-3 flex flex-wrap items-end gap-3">
-                        {(['height', 'width', 'depth'] as const).map((dim) => (
-                          <div key={dim} className="w-24">
-                            <label
-                              htmlFor={`measure-${dim}`}
-                              className="block font-ui text-xs font-medium capitalize text-[#2D2424]/80"
-                            >
-                              {dim}
-                            </label>
-                            <input
-                              id={`measure-${dim}`}
-                              value={draft.measurements[dim]}
-                              inputMode="decimal"
-                              onChange={(e) =>
-                                update('measurements', { ...draft.measurements, [dim]: e.target.value })
-                              }
-                              className="mt-1 w-full rounded-xl border-2 border-[#811B2B]/25 bg-[#FFFEF8] px-3 py-2 font-ui text-sm outline-none focus:border-[#811B2B]"
-                            />
-                          </div>
-                        ))}
-                        <div className="w-28">
-                          <label
-                            htmlFor="measure-unit"
-                            className="block font-ui text-xs font-medium text-[#2D2424]/80"
-                          >
-                            Unit
-                          </label>
-                          <select
-                            id="measure-unit"
-                            value={draft.measurements.unit}
-                            onChange={(e) =>
-                              update('measurements', {
-                                ...draft.measurements,
-                                unit: e.target.value === 'in' ? 'in' : 'cm',
-                              })
-                            }
-                            className="mt-1 w-full rounded-xl border-2 border-[#811B2B]/25 bg-[#FFFEF8] px-3 py-2 font-ui text-sm outline-none focus:border-[#811B2B]"
-                          >
-                            <option value="cm">cm</option>
-                            <option value="in">inches</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Quantity */}
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor="quantity" required hint={`Between 1 and ${MAX_QUANTITY}.`}>
-                        How many would you like?
-                      </Label>
-                      <input
-                        id="quantity"
-                        type="number"
-                        min={1}
-                        max={MAX_QUANTITY}
-                        value={draft.quantity}
-                        aria-invalid={Boolean(err('quantity'))}
-                        onChange={(e) => update('quantity', Math.max(1, Math.min(MAX_QUANTITY, Number(e.target.value) || 1)))}
-                        className={[
-                          'mt-2 w-full rounded-2xl border-2 bg-[#FFFEF8] px-4 py-3 font-ui text-sm outline-none focus:ring-4 focus:ring-[#811B2B]/15',
-                          err('quantity') ? 'border-[#D2312B]' : 'border-[#811B2B]/25 focus:border-[#811B2B]',
-                        ].join(' ')}
-                      />
-                      <FieldError message={err('quantity')} />
-                    </div>
-                  </div>
-
+                  {/* Field 4 — Extra Description */}
                   <TextArea
-                    id="quantityNotes"
-                    label="Different designs across your quantities?"
-                    hint="Optional — tell us if each piece has different colours or personalisation."
-                    value={draft.quantityNotes}
-                    onChange={(v) => update('quantityNotes', v)}
-                    maxLength={400}
-                    rows={3}
+                    id="productDescription"
+                    label="Tell Us More About Your Idea"
+                    hint="Optional — anything else that helps us understand what you'd like."
+                    value={draft.productDescription}
+                    onChange={(v) => update('productDescription', v)}
+                    placeholder="Describe what you want us to create..."
+                    error={err('productDescription')}
+                    maxLength={MAX_DESCRIPTION_LENGTH}
+                    rows={4}
                   />
 
-                  {/* Colours */}
+                  {/* Field 5 — Budget (Exact 5 Ranges) */}
                   <div>
-                    <Label hint="Select all that apply (optional).">Which colours would you prefer?</Label>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {COLOUR_OPTIONS.map((colour) => {
-                        const selected = draft.colours.includes(colour.value);
-                        return (
-                          <button
-                            key={colour.value}
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() =>
-                              update(
-                                'colours',
-                                selected
-                                  ? draft.colours.filter((c) => c !== colour.value)
-                                  : [...draft.colours, colour.value]
-                              )
-                            }
-                            className={[
-                              'flex items-center gap-2 rounded-full border-2 px-3 py-1.5 font-ui text-xs font-medium transition',
-                              selected
-                                ? 'border-[#811B2B] bg-[#FFF5CC] shadow-[3px_3px_0_0_#811B2B]'
-                                : 'border-[#811B2B]/25 bg-[#FFFEF8] hover:border-[#811B2B]/60',
-                            ].join(' ')}
-                          >
-                            <span
-                              className="h-4 w-4 rounded-full border border-[#2D2424]/25"
-                              style={{ background: colour.hex }}
-                            />
-                            {colour.label}
-                          </button>
-                        );
-                      })}
+                    <div className="flex items-center justify-between gap-2">
+                      <Label>What&apos;s Your Budget?</Label>
+                      {draft.budgetRange && (
+                        <button
+                          type="button"
+                          onClick={() => update('budgetRange', '')}
+                          className="text-xs font-ui font-semibold text-[#811B2B]/75 hover:text-[#811B2B] shrink-0 cursor-pointer"
+                        >
+                          Skip
+                        </button>
+                      )}
                     </div>
-                    <FieldError message={err('colours')} />
-                  </div>
-
-                  <TextArea
-                    id="colourDescription"
-                    label="Describe your preferred colour combination"
-                    value={draft.colourDescription}
-                    onChange={(v) => update('colourDescription', v)}
-                    maxLength={400}
-                    rows={2}
-                  />
-
-                  {/* Style */}
-                  <div>
-                    <Label required>Preferred design or style</Label>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {STYLE_OPTIONS.map((opt) => (
-                        <Chip
-                          key={opt.value}
-                          label={opt.label}
-                          selected={draft.preferredStyle === opt.value}
-                          onClick={() => update('preferredStyle', opt.value)}
-                        />
-                      ))}
-                    </div>
-                    <FieldError message={err('preferredStyle')} />
-                  </div>
-
-                  {/* Budget */}
-                  <div>
-                    <Label required>What is your approximate budget?</Label>
                     <div className="mt-3 flex flex-wrap gap-2.5">
                       {BUDGET_RANGES.map((opt) => (
                         <Chip
@@ -833,64 +596,119 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
                           label={opt.label}
                           tone="budget"
                           selected={draft.budgetRange === opt.value}
-                          onClick={() => update('budgetRange', opt.value)}
+                          onClick={() =>
+                            update('budgetRange', draft.budgetRange === opt.value ? '' : opt.value)
+                          }
                         />
                       ))}
                     </div>
                     <FieldError message={err('budgetRange')} />
-                    <p className="mt-2 rounded-xl bg-[#D9EEF5]/70 px-4 py-2.5 text-xs leading-relaxed text-[#2D2424]/75">
-                      Your budget helps us understand your expectations. Final pricing depends on the design,
-                      materials, size and craftsmanship required.
+                    <p className="mt-2 rounded-xl bg-[#D9EEF5]/70 px-4 py-2 text-xs leading-relaxed text-[#2D2424]/75">
+                      Your selected range helps us understand your preference — it isn&apos;t an automatic final quotation.
                     </p>
                   </div>
 
-                  {/* Timeline */}
-                  <div>
-                    <Label required>When do you need it?</Label>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {TIMELINE_OPTIONS.map((opt) => (
-                        <Chip
-                          key={opt.value}
-                          label={opt.label}
-                          selected={draft.requiredBy === opt.value}
-                          onClick={() => update('requiredBy', opt.value)}
-                        />
-                      ))}
+                  {/* Field 6 — Required Date */}
+                  <div className="max-w-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor="requiredByDate" hint="Optional — skip if you have no fixed deadline.">
+                        When Do You Need It?
+                      </Label>
+                      {draft.requiredByDate && (
+                        <button
+                          type="button"
+                          onClick={() => update('requiredByDate', '')}
+                          className="text-xs font-ui font-semibold text-[#811B2B]/75 hover:text-[#811B2B] shrink-0 cursor-pointer"
+                        >
+                          Skip
+                        </button>
+                      )}
                     </div>
-                    <FieldError message={err('requiredBy')} />
-                    {draft.requiredBy === 'Specific Date' && (
-                      <div className="mt-3 max-w-xs">
-                        <TextInput
-                          id="requiredByDate"
-                          label="Your required date"
-                          type="date"
-                          required
-                          value={draft.requiredByDate}
-                          onChange={(v) => update('requiredByDate', v)}
-                          error={err('requiredByDate')}
-                        />
-                      </div>
-                    )}
-                    <p className="mt-2 rounded-xl bg-[#F8D9D8]/70 px-4 py-2.5 text-xs leading-relaxed text-[#2D2424]/75">
-                      Custom crochet products are handmade, so production time depends on the complexity and
-                      availability of materials. We will confirm the feasible timeline after reviewing your
-                      request.
-                    </p>
+                    <input
+                      id="requiredByDate"
+                      type="date"
+                      min={new Date().toISOString().slice(0, 10)}
+                      value={draft.requiredByDate}
+                      aria-invalid={Boolean(err('requiredByDate'))}
+                      onChange={(e) => update('requiredByDate', e.target.value)}
+                      className={[
+                        'mt-2 w-full rounded-2xl border-2 bg-[#FFFEF8] px-4 py-3 font-ui text-sm text-[#2D2424] outline-none transition focus:ring-4 focus:ring-[#811B2B]/15',
+                        err('requiredByDate')
+                          ? 'border-[#D2312B]'
+                          : 'border-[#811B2B]/25 focus:border-[#811B2B]',
+                      ].join(' ')}
+                    />
+                    <FieldError message={err('requiredByDate')} />
                   </div>
 
-                  <TextArea
-                    id="additionalRequirements"
-                    label="Anything else we should know?"
+                  {/* Field 7 — Preferred Material */}
+                  <TextInput
+                    id="preferredMaterial"
+                    label="Preferred Material"
                     hint="Optional"
-                    value={draft.additionalRequirements}
-                    onChange={(v) => update('additionalRequirements', v)}
-                    maxLength={800}
-                    rows={3}
+                    value={draft.preferredMaterial}
+                    onChange={(v) => update('preferredMaterial', v)}
+                    placeholder="Any preferred yarn or material?"
+                    maxLength={200}
+                  />
+
+                  {/* Field 8 — Quantity Stepper (min 1, default 1) */}
+                  <div>
+                    <Label htmlFor="quantity" hint={`Between 1 and ${MAX_QUANTITY}.`}>
+                      How Many Would You Like?
+                    </Label>
+                    <div className="mt-2 inline-flex items-center rounded-2xl border-2 border-[#811B2B]/25 bg-[#FFFEF8] overflow-hidden">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        onClick={() => update('quantity', Math.max(1, draft.quantity - 1))}
+                        disabled={draft.quantity <= 1}
+                        className="w-11 h-11 flex items-center justify-center text-[#641623] hover:bg-[#FFF5CC] disabled:opacity-40 cursor-pointer transition-colors"
+                      >
+                        <Minus className="w-4 h-4" strokeWidth={2.6} />
+                      </button>
+                      <input
+                        id="quantity"
+                        type="number"
+                        min={1}
+                        max={MAX_QUANTITY}
+                        value={draft.quantity}
+                        aria-invalid={Boolean(err('quantity'))}
+                        onChange={(e) =>
+                          update(
+                            'quantity',
+                            Math.max(1, Math.min(MAX_QUANTITY, Math.floor(Number(e.target.value) || 1)))
+                          )
+                        }
+                        className="w-16 h-11 text-center font-ui text-sm font-bold text-[#2D2424] bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        onClick={() => update('quantity', Math.min(MAX_QUANTITY, draft.quantity + 1))}
+                        disabled={draft.quantity >= MAX_QUANTITY}
+                        className="w-11 h-11 flex items-center justify-center text-[#641623] hover:bg-[#FFF5CC] disabled:opacity-40 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-4 h-4" strokeWidth={2.6} />
+                      </button>
+                    </div>
+                    <FieldError message={err('quantity')} />
+                  </div>
+
+                  {/* Field 9 — Additional Personalisation */}
+                  <TextInput
+                    id="personalisation"
+                    label="Any Personal Touch?"
+                    hint="Optional"
+                    value={draft.personalisation}
+                    onChange={(v) => update('personalisation', v)}
+                    placeholder="Name, initials, message or anything special..."
+                    maxLength={400}
                   />
                 </StepPanel>
               )}
 
-              {step === 3 && (
+              {step === 1 && (
                 <StepPanel
                   title="Where Can We Reach You?"
                   subtitle="We'll contact you to discuss your idea, clarify requirements and share a quotation."
@@ -994,29 +812,13 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
 
                     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                       {[
-                        { label: 'Product type', value: draft.productCategory === 'Something Else' ? draft.customCategory : draft.productCategory, target: 1 },
-                        { label: 'Quantity', value: String(draft.quantity), target: 2 },
-                        { label: 'Preferred size', value: draft.preferredSize, target: 2 },
-                        {
-                          label: 'Measurements',
-                          value:
-                            draft.preferredSize === 'Custom Size'
-                              ? [draft.measurements.height, draft.measurements.width, draft.measurements.depth]
-                                  .filter(Boolean)
-                                  .join(' × ') + (draft.measurements.unit === 'in' ? ' in' : ' cm')
-                              : '',
-                          target: 2,
-                        },
-                        { label: 'Colours', value: draft.colours.join(', '), target: 2 },
-                        { label: 'Style', value: draft.preferredStyle, target: 2 },
-                        { label: 'Budget', value: draft.budgetRange, target: 2 },
-                        {
-                          label: 'Required date',
-                          value: draft.requiredBy === 'Specific Date' ? draft.requiredByDate : draft.requiredBy,
-                          target: 2,
-                        },
-                        { label: 'Occasion', value: draft.occasion, target: 1 },
-                        { label: 'Recipient', value: draft.recipient, target: 1 },
+                        { label: 'Preferred colour', value: draft.colourDescription, target: 0 },
+                        { label: 'Size', value: draft.preferredSize, target: 0 },
+                        { label: 'Budget', value: draft.budgetRange, target: 0 },
+                        { label: 'Required date', value: draft.requiredByDate, target: 0 },
+                        { label: 'Preferred material', value: draft.preferredMaterial, target: 0 },
+                        { label: 'Quantity', value: String(draft.quantity), target: 0 },
+                        { label: 'Personal touch', value: draft.personalisation, target: 0 },
                       ]
                         .filter((row) => row.value && String(row.value).trim().length > 0)
                         .map((row) => (
@@ -1052,12 +854,12 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
 
                     <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                       {[
-                        { label: 'Name', value: draft.customer.name, target: 3 },
-                        { label: 'Email', value: draft.customer.email, target: 3 },
-                        { label: 'Mobile', value: draft.customer.phone, target: 3 },
-                        { label: 'City', value: draft.customer.city, target: 3 },
-                        { label: 'State', value: draft.customer.state, target: 3 },
-                        { label: 'PIN', value: draft.customer.pinCode, target: 3 },
+                        { label: 'Name', value: draft.customer.name, target: 1 },
+                        { label: 'Email', value: draft.customer.email, target: 1 },
+                        { label: 'Mobile', value: draft.customer.phone, target: 1 },
+                        { label: 'City', value: draft.customer.city, target: 1 },
+                        { label: 'State', value: draft.customer.state, target: 1 },
+                        { label: 'PIN', value: draft.customer.pinCode, target: 1 },
                       ]
                         .filter((row) => row.value)
                         .map((row) => (
@@ -1108,7 +910,7 @@ export const CustomOrderForm: React.FC<CustomOrderFormProps> = ({ onSubmitted })
                       </div>
                       <a
                         href={buildWhatsAppUrl(
-                          `Hi Knotsnco! I want to share a custom order (${draft.customCategory || draft.productCategory || 'custom piece'}): ${draft.productDescription}`
+                          `Hi Knotsnco! I want to share a custom order idea: ${draft.productDescription || draft.colourDescription || draft.preferredSize || 'Custom piece'}`
                         )}
                         target="_blank"
                         rel="noopener noreferrer"

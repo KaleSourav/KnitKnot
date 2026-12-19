@@ -684,6 +684,96 @@ export function getCategorySlug(categoryName: string): string {
   return norm.replace(/\s+/g, '-');
 }
 
+const FLOWER_FILLER_OR_STICK_KEYWORDS = [
+  'leaf',
+  'leaves',
+  'baby breath',
+  "baby's breath",
+  'babys breath',
+  'dancing lady',
+  'filler',
+  'foliage',
+  'stem filler',
+  'decorative stick',
+  'heart stick',
+  'lavender heart stick',
+  'stick',
+  'character -',
+  'character ',
+  'charm',
+  'spidey',
+  'batman',
+  'hello kitty',
+  'honey bee',
+  'birthday hat bear',
+  'bear',
+  'rabbit',
+  'chick',
+  'duck',
+  'penguin',
+  'eucalyptus',
+];
+
+const MAIN_FLOWER_KEYWORDS = [
+  'rose',
+  'tulip',
+  'sunflower',
+  'lily',
+  'daisy',
+  'daisies',
+  'orchid',
+  'peony',
+  'carnation',
+  'marigold',
+  'lotus',
+  'lavender',
+  'poppy',
+  'hibiscus',
+  'hydrangea',
+  'gerbera',
+  'magnolia',
+  'cherry blossom',
+];
+
+/**
+ * Splits items inside the Flowers collection into Section A (main crochet flowers)
+ * and Section B (sticks, leaves, fillers & character stems) purely for storefront
+ * visual organization without altering Shopify collection membership or titles.
+ */
+export function isFlowerFillerOrStick(product: ProductLike): boolean {
+  const title = (product.name || product.title || '').toLowerCase().trim();
+  const productType = (product.productType || product.rawCategory || '').toLowerCase().trim();
+  const tags = Array.isArray(product.tags) ? product.tags.map((t) => String(t).toLowerCase()) : [];
+
+  if (
+    tags.some(
+      (t) =>
+        t.includes('filler') ||
+        t.includes('flower-stick') ||
+        t.includes('leaf-stick') ||
+        t.includes('leaves') ||
+        t === 'sticks'
+    ) ||
+    productType.includes('filler') ||
+    productType.includes('leaf') ||
+    productType.includes('stick')
+  ) {
+    return true;
+  }
+
+  // Explicitly catch sticks/leaves/character stems even when their title mentions "lavender" or "heart"
+  if (FLOWER_FILLER_OR_STICK_KEYWORDS.some((kw) => title.includes(kw))) {
+    return true;
+  }
+
+  // Pure flower names always belong in Section A
+  if (MAIN_FLOWER_KEYWORDS.some((kw) => title.includes(kw))) {
+    return false;
+  }
+
+  return false;
+}
+
 // Backward compatibility alias
 export const CATEGORIES_DATA = MAIN_CATEGORIES;
 

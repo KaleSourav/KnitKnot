@@ -193,7 +193,7 @@ async function submitCustomOrderViaFormSubmit(
   referenceNumber: string
 ): Promise<SubmitResult> {
   const formData = new FormData();
-  const categoryLabel = payload.customCategory || payload.productCategory;
+  const categoryLabel = payload.customCategory || payload.productCategory || 'Custom Creation';
 
   formData.append(
     '_subject',
@@ -214,44 +214,17 @@ async function submitCustomOrderViaFormSubmit(
   if (payload.customer.contactPreference) {
     formData.append('Contact Preference', payload.customer.contactPreference);
   }
-  formData.append('Product Type', categoryLabel);
-  formData.append('Description', payload.productDescription);
-  formData.append('Preferred Size', payload.preferredSize);
-  if (payload.preferredSize === 'Custom Size' && payload.measurements) {
-    const dims = [
-      payload.measurements.height,
-      payload.measurements.width,
-      payload.measurements.depth,
-    ]
-      .filter(Boolean)
-      .join(' x ');
-    if (dims) formData.append('Measurements', `${dims} ${payload.measurements.unit}`);
-  }
+  if (payload.colourDescription) formData.append('Preferred Colour', payload.colourDescription);
+  if (payload.preferredSize) formData.append('Preferred Size', payload.preferredSize);
+  if (payload.productDescription) formData.append('Idea Description', payload.productDescription);
+  if (payload.budgetRange) formData.append('Budget Range', payload.budgetRange);
+  if (payload.requiredByDate) formData.append('Required Date', payload.requiredByDate);
+  if (payload.preferredMaterial) formData.append('Preferred Material', payload.preferredMaterial);
   formData.append('Quantity', String(payload.quantity));
-  if (payload.quantityNotes) formData.append('Quantity Notes', payload.quantityNotes);
-  formData.append(
-    'Colours',
-    payload.colours?.length ? payload.colours.join(', ') : 'No preference'
-  );
-  if (payload.colourDescription) formData.append('Colour Details', payload.colourDescription);
-  formData.append('Preferred Style', payload.preferredStyle);
-  formData.append('Budget Range', payload.budgetRange);
-  formData.append(
-    'Required By',
-    payload.requiredByDate ? `${payload.requiredBy} (${payload.requiredByDate})` : payload.requiredBy
-  );
-  if (payload.occasion) {
-    formData.append(
-      'Occasion',
-      payload.occasionDate ? `${payload.occasion} (${payload.occasionDate})` : payload.occasion
-    );
-  }
-  if (payload.recipient) formData.append('Recipient', payload.recipient);
-  if (payload.personalisation) formData.append('Personalisation', payload.personalisation);
-  if (payload.referenceNote) formData.append('Reference Image Notes', payload.referenceNote);
-  if (payload.additionalRequirements) {
-    formData.append('Additional Requirements', payload.additionalRequirements);
-  }
+  if (payload.personalisation) formData.append('Personal Touch', payload.personalisation);
+  if (payload.productCategory) formData.append('Legacy Product Type', categoryLabel);
+  if (payload.colours?.length) formData.append('Legacy Colours', payload.colours.join(', '));
+  if (payload.preferredStyle) formData.append('Legacy Style', payload.preferredStyle);
 
   let attachedCount = 0;
   payload.referenceImages.forEach((img, idx) => {

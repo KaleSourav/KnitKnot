@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Gift, HandHeart, Sparkles } from 'lucide-react';
+import { Flower2, Gamepad2, Gift, HandHeart, Sparkles } from 'lucide-react';
 import { useProducts } from '../context/ProductContext';
 import { useOptionalCustomerAuth } from '../context/CustomerAuthContext';
 import {
@@ -271,7 +271,29 @@ export const Header: React.FC<HeaderProps> = ({
           <span>Shop all</span>
         </a>
 
-        {/* 2. Dadi */}
+        {/* 2. The Bouquet Bar (BYOB) */}
+        <a
+          href={buildRouteUrl('bouquet-builder')}
+          onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('bouquet-builder'))}
+          className={`${baseLink} ${currentPage === 'bouquet-builder' ? activePill : idlePill}`}
+          title="The Bouquet Bar — Build Your Own Bouquet"
+        >
+          <Flower2 aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
+          <span>Build Your Bouquet</span>
+        </a>
+
+        {/* 3. Knotty Dash Game */}
+        <a
+          href={buildRouteUrl('knotty-dash')}
+          onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('knotty-dash'))}
+          className={`${baseLink} ${currentPage === 'knotty-dash' ? activePill : idlePill}`}
+          title="Play Knotty Dash — The Bloom Run"
+        >
+          <Gamepad2 aria-hidden="true" strokeWidth={2.2} className={`${iconSize} flex-shrink-0`} />
+          <span>Play Knotty Dash</span>
+        </a>
+
+        {/* 4. Dadi */}
         <a
           href={buildRouteUrl('artisans')}
           onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('artisans'))}
@@ -686,28 +708,71 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </div>
 
-              {/* Make Your Own Bouquet (Interactive Flower Bar) - Hidden for now per user request */}
-              {/*
-              <button
-                onClick={() => {
-                  onNavigate?.('bouquet-builder');
-                  setMobileMenuOpen(false);
-                }}
-                className={`w-full text-left px-4 py-3 rounded-xl font-ui font-semibold text-base transition-all flex items-center justify-between cursor-pointer group ${
+              {/* The Bouquet Bar (Build Your Own Bouquet) */}
+              <a
+                href={buildRouteUrl('bouquet-builder')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    onNavigate?.('bouquet-builder');
+                  })
+                }
+                aria-label="Build Your Bouquet at The Bouquet Bar"
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                   currentPage === 'bouquet-builder'
                     ? 'bg-[#811B2B] text-white shadow-xs'
                     : 'text-[#641623] hover:bg-[#FFF5CC]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <span className="text-lg">🌸</span>
-                  <span>make your own bouquet</span>
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <Flower2
+                    aria-hidden="true"
+                    strokeWidth={2.2}
+                    className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  />
+                  <span className="whitespace-nowrap truncate">build your bouquet</span>
                 </span>
-                <span className="text-xs text-[#811B2B] font-bold bg-[#FFF5CC] px-2 py-0.5 rounded-full border border-[#811B2B]/20">
-                  interactive ✨
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                  currentPage === 'bouquet-builder'
+                    ? 'bg-[#F7BE44] text-[#641623]'
+                    : 'bg-[#FFF5CC] text-[#811B2B] border border-[#811B2B]/20'
+                }`}>
+                  BYOB
                 </span>
-              </button>
-              */}
+              </a>
+
+              {/* Knotty Dash (Bloom Run Game) */}
+              <a
+                href={buildRouteUrl('knotty-dash')}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, () => {
+                    setMobileMenuOpen(false);
+                    onNavigate?.('knotty-dash');
+                  })
+                }
+                aria-label="Play Knotty Dash — The Bloom Run"
+                className={`w-full text-left px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-ui font-semibold text-[14px] sm:text-base transition-all flex items-center justify-between gap-2 cursor-pointer group ${
+                  currentPage === 'knotty-dash'
+                    ? 'bg-[#811B2B] text-white shadow-xs'
+                    : 'text-[#641623] hover:bg-[#FFF5CC]'
+                }`}
+              >
+                <span className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <Gamepad2
+                    aria-hidden="true"
+                    strokeWidth={2.2}
+                    className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  />
+                  <span className="whitespace-nowrap truncate">play knotty dash</span>
+                </span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                  currentPage === 'knotty-dash'
+                    ? 'bg-[#F7BE44] text-[#641623]'
+                    : 'bg-[#DEEEF5] text-[#641623] border border-[#641623]/20'
+                }`}>
+                  Game
+                </span>
+              </a>
 
               {/* Dadi (Dedicated Artisan Story Page) */}
               <a

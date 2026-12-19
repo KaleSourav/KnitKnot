@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Check, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
-import { ShopProduct } from '../data/allProductsData';
+import { ProductVariantOption, ShopProduct } from '../data/allProductsData';
 
 export interface ProductCardProps {
   product: ShopProduct;
@@ -10,6 +10,46 @@ export interface ProductCardProps {
   onToggleWishlist?: (productId: string, e: React.MouseEvent) => void;
   className?: string;
 }
+
+const VARIANT_COLOUR_HEX_MAP: Array<{ match: RegExp; hex: string }> = [
+  { match: /off[\s-]*white|cream|ivory/i, hex: '#FAF4E6' },
+  { match: /pearl[\s-]*purple|lavender|lilac/i, hex: '#C8B2E6' },
+  { match: /purple|violet|plum/i, hex: '#8A56AC' },
+  { match: /maroon|burgundy|wine/i, hex: '#7D1935' },
+  { match: /makeup[\s-]*pink|blush|soft[\s-]*pink|baby[\s-]*pink/i, hex: '#F4BCCB' },
+  { match: /shaded[\s-]*pink|rose[\s-]*pink|hot[\s-]*pink/i, hex: '#E8739B' },
+  { match: /pink/i, hex: '#F29AB3' },
+  { match: /red|crimson|ruby/i, hex: '#C92A2A' },
+  { match: /butter[\s-]*yellow|pastel[\s-]*yellow/i, hex: '#FBE68A' },
+  { match: /yellow|gold|mustard|sunflower/i, hex: '#F3C13A' },
+  { match: /shaded[\s-]*blue|sky[\s-]*blue|baby[\s-]*blue|light[\s-]*blue/i, hex: '#8AC4EC' },
+  { match: /navy|royal[\s-]*blue/i, hex: '#284B8C' },
+  { match: /blue/i, hex: '#5596D6' },
+  { match: /sage|mint|olive|leaf/i, hex: '#7EA87C' },
+  { match: /green/i, hex: '#528B55' },
+  { match: /orange|peach|coral/i, hex: '#EC8A5C' },
+  { match: /brown|chocolate|beige|tan/i, hex: '#8D6346' },
+  { match: /black|charcoal/i, hex: '#2A2424' },
+  { match: /white/i, hex: '#FFFFFF' },
+];
+
+const resolveVariantSwatchHex = (label: string, fallbackIndex: number): string => {
+  const cleaned = label.trim();
+  for (const entry of VARIANT_COLOUR_HEX_MAP) {
+    if (entry.match.test(cleaned)) {
+      return entry.hex;
+    }
+  }
+  const palette = ['#F29AB3', '#FBE68A', '#8AC4EC', '#C8B2E6', '#7EA87C', '#EC8A5C'];
+  return palette[fallbackIndex % palette.length];
+};
+
+const getVariantDisplayLabel = (variant: ProductVariantOption): string => {
+  const colorOpt = variant.selectedOptions?.find((opt) =>
+    /colou?r|shade|variant/i.test(opt.name)
+  );
+  return (colorOpt?.value || variant.title || '').trim();
+};
 
 const optimizeShopifyUrl = (url: string, width = 500) => {
   if (!url) return url;
@@ -34,19 +74,76 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const touchStartY = useRef<number | null>(null);
   const lastSwipeAtRef = useRef<number>(0);
 
-  // Deduplicated gallery images for direct card carousel (up to 6 slides cleanly)
-  const cardImages = useMemo(() => {
-    const raw = [product.image, ...(product.images || [])].filter(
-      (u): u is string => typeof u === 'string' && u.trim().length > 0
-    );
-    return Array.from(new Set(raw)).slice(0, 6);
-  }, [product.image, product.images]);
+  // Real Shopify variants (only shown when product has 2+ non-default variants)
+  const variantOptions = useMemo(() => {
+    const list = (product.variants || []).filter((v) => {
+      const label = getVariantDisplayLabel(v).toLowerCase();
+      return label.length > 0 && label !== 'default title';
+    });
+    return list.length > 1 ? list : [];
+  }, [product.variants]);
+
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(() => {
+    if (!product.variants || product.variants.length <= 1) return null;
+    const initial =
+      product.variants.find((v) => v.id === product.variantId) ||
+      product.variants.find((v) => v.availableForSale) ||
+      product.variants[0];
+    return initial?.id ?? null;
+  });
 
   useEffect(() => {
+    if (variantOptions.length > 1) {
+      const initial =
+        variantOptions.find((v) => v.id === product.variantId) ||
+        variantOptions.find((v) => v.availableForSale) ||
+        variantOptions[0];
+      setSelectedVariantId(initial?.id ?? null);
+    } else {
+      setSelectedVariantId(null);
+    }
     setSlideIndex(0);
-  }, [product.id]);
+  }, [product.id, product.variantId, variantOptions]);
+
+  const activeVariant = useMemo(() => {
+    if (variantOptions.length <= 1) return null;
+    return variantOptions.find((v) => v.id === selectedVariantId) || variantOptions[0];
+  }, [variantOptions, selectedVariantId]);
+
+  const activePrice = activeVariant ? activeVariant.price : product.price;
+  const activeOriginalPrice = activeVariant
+    ? activeVariant.originalPrice
+    : product.originalPrice;
+  const activeDiscount =
+    activeOriginalPrice && activeOriginalPrice > activePrice
+      ? `${Math.round(((activeOriginalPrice - activePrice) / activeOriginalPrice) * 100)}% OFF`
+      : activeVariant
+      ? undefined
+      : product.discount;
+
+  // Deduplicated gallery images for direct card carousel (includes variant images)
+  const cardImages = useMemo(() => {
+    const variantImgs = (product.variants || [])
+      .map((v) => v.image)
+      .filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+    const raw = [product.image, ...(product.images || []), ...variantImgs].filter(
+      (u): u is string => typeof u === 'string' && u.trim().length > 0
+    );
+    return Array.from(new Set(raw)).slice(0, 8);
+  }, [product.image, product.images, product.variants]);
 
   const safeSlideIndex = slideIndex < cardImages.length ? slideIndex : 0;
+
+  const handleSelectVariant = (variant: ProductVariantOption, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedVariantId(variant.id);
+    if (variant.image) {
+      const matchedIdx = cardImages.findIndex((url) => url === variant.image);
+      if (matchedIdx >= 0) {
+        setSlideIndex(matchedIdx);
+      }
+    }
+  };
 
   const goToPrevSlide = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -84,12 +181,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     touchStartY.current = null;
   };
 
-  // Quick Add click handler with instant visual feedback only when cart mutation succeeds
+  // Quick Add click handler — always passes the exact selected Shopify variant
   const handleQuickAdd = async (e: React.MouseEvent) => {
     e.stopPropagation(); // Avoid card click navigation
     if (onAddToCart) {
+      const payload: ShopProduct = activeVariant
+        ? {
+            ...product,
+            variantId: activeVariant.id,
+            price: activeVariant.price,
+            originalPrice: activeVariant.originalPrice,
+            image: activeVariant.image || product.image,
+            color: getVariantDisplayLabel(activeVariant) || product.color,
+            inStock: activeVariant.availableForSale,
+          }
+        : product;
       try {
-        await onAddToCart(product);
+        await onAddToCart(payload);
         setIsJustAdded(true);
         setTimeout(() => {
           setIsJustAdded(false);
@@ -131,9 +239,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Top Image Container */}
       <div className="relative aspect-[5/6] w-full overflow-hidden bg-[#FAF2E8]/60">
         {/* Discount Badge (when on sale) */}
-        {product.discount && (
+        {activeDiscount && (
           <div className="absolute top-2.5 left-2.5 z-20 rounded-full bg-[#E8553A] text-white font-ui text-[10px] font-semibold uppercase tracking-[0.05em] px-2.5 py-1 shadow-md">
-            {product.discount}
+            {activeDiscount}
           </div>
         )}
 
@@ -301,15 +409,57 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </p>
         </div>
 
+        {/* Colour Variant Swatches (directly on card from real Shopify variants) */}
+        {variantOptions.length > 1 && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center gap-1.5 flex-wrap pt-1"
+            role="radiogroup"
+            aria-label={`Choose colour for ${product.name}`}
+          >
+            {variantOptions.map((variant, idx) => {
+              const label = getVariantDisplayLabel(variant);
+              const swatchHex = resolveVariantSwatchHex(label, idx);
+              const isSelected = activeVariant?.id === variant.id;
+              const isLight = /^#(fff|faf|fbe)/i.test(swatchHex);
+
+              return (
+                <button
+                  key={variant.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  aria-label={`${label}${!variant.availableForSale ? ' (Out of stock)' : ''}`}
+                  title={label}
+                  onClick={(e) => handleSelectVariant(variant, e)}
+                  className={`relative w-5 h-5 rounded-full transition-all cursor-pointer flex-shrink-0 ${
+                    isSelected
+                      ? 'ring-2 ring-[#811B2B] ring-offset-1 ring-offset-[#FFFBF7] scale-110'
+                      : 'hover:scale-110 opacity-85 hover:opacity-100'
+                  } ${isLight ? 'border border-[#641623]/30' : 'border border-black/15'} ${
+                    !variant.availableForSale ? 'opacity-45' : ''
+                  }`}
+                  style={{ backgroundColor: swatchHex }}
+                />
+              );
+            })}
+            {activeVariant && (
+              <span className="font-ui text-[10px] font-medium text-[#641623]/75 ml-0.5 truncate max-w-[110px]">
+                {getVariantDisplayLabel(activeVariant)}
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Price Row */}
         <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap pt-1 font-ui">
           <span className="text-[14px] sm:text-[16px] font-bold text-[#811B2B] tracking-tight">
-            ₹{product.price.toLocaleString('en-IN')}
+            ₹{activePrice.toLocaleString('en-IN')}
           </span>
 
-          {product.originalPrice && (
+          {activeOriginalPrice && activeOriginalPrice > activePrice && (
             <span className="text-[10px] sm:text-[11px] text-[#2D2424]/45 line-through">
-              ₹{product.originalPrice.toLocaleString('en-IN')}
+              ₹{activeOriginalPrice.toLocaleString('en-IN')}
             </span>
           )}
         </div>

@@ -200,6 +200,8 @@ export interface DailyMission {
 export interface PersonalRecords {
   playerId: string;
   nickname: string;
+  playerNameConfirmed?: boolean;
+  playerBestsByName?: Record<string, number>;
   personalBest: number;
   highestDistance: number;
   highestFlowerCount: number;

@@ -16,6 +16,7 @@ import type {
 } from '../game/types';
 import { BouquetIcon, FlowerIcon, PowerUpIcon, YarnSpoolIcon } from './Icons';
 import { MascotPortrait } from './MascotPortrait';
+import { MascotWardrobePreview } from './MascotWardrobePreview';
 
 export type ActiveModalType = 'leaderboard' | 'missions' | 'customize' | 'howto' | null;
 
@@ -34,12 +35,29 @@ export function FeatureModals({
   onClaimMission,
   onSelectCosmetic,
 }: FeatureModalsProps) {
+  useEffect(() => {
+    if (!activeModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeModal, onClose]);
+
   if (!activeModal) return null;
+
+  const isCustomize = activeModal === 'customize';
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center p-4 overflow-y-auto"
-      style={{ backgroundColor: 'rgba(42, 22, 26, 0.62)' }}
+      className={`fixed inset-0 z-[110] flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto ${
+        isCustomize ? 'backdrop-blur-[2px]' : ''
+      }`}
+      style={{
+        backgroundColor: isCustomize
+          ? 'rgba(42, 22, 26, 0.36)'
+          : 'rgba(42, 22, 26, 0.62)',
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={
@@ -51,8 +69,15 @@ export function FeatureModals({
               ? 'Mascot Customization'
               : 'How to Play'
       }
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-[#FFFEF8] border-2 border-[#811B2B] shadow-[0_10px_0_rgba(92,17,30,0.92)] overflow-hidden">
+      <div
+        className={`w-full ${
+          isCustomize ? 'max-w-4xl max-h-[92dvh]' : 'max-w-2xl max-h-[88vh]'
+        } flex flex-col rounded-3xl bg-[#FFFEF8] border-2 border-[#811B2B] shadow-[0_10px_0_rgba(92,17,30,0.92)] overflow-hidden`}
+      >
         {activeModal === 'leaderboard' && (
           <LeaderboardContent records={records} onClose={onClose} />
         )}
@@ -466,7 +491,7 @@ function CustomizeContent({
     <>
       <ModalHeader
         title="Mascot Wardrobe"
-        subtitle="Unlock handmade cosmetics with yarn spools earned in runs"
+        subtitle="Preview outfits live on your 3D mascot before equipping"
         onClose={onClose}
         rightSlot={
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFEF8] border border-[#811B2B]/25 text-xs font-bold text-[#2A161A] font-mono-num">
@@ -475,92 +500,140 @@ function CustomizeContent({
           </div>
         }
       />
-      <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
-        <div className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#FFF5CC] border-2 border-[#811B2B]/20">
-          {slots.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setActiveSlot(s.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-rounded font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                activeSlot === s.id
-                  ? 'bg-[#811B2B] text-[#FFF5CC] shadow-sm'
-                  : 'text-[#5C111E] hover:bg-[#F5D76E]/50 hover:text-[#2A161A]'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+
+      {/* Responsive Split Layout: Mobile pinned top preview + lower scroll; Desktop 2-panel side-by-side */}
+      <div
+        data-testid="wardrobe-split-layout"
+        className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[minmax(300px,360px)_1fr] overflow-hidden"
+      >
+        {/* LIVE 3D MASCOT PREVIEW — always visible on both mobile and desktop */}
+        <div className="shrink-0 p-3 pb-2 sm:p-4 lg:p-5 lg:border-r-2 lg:border-[#811B2B]/12 bg-[#FAF4E8]/60 flex flex-col gap-2">
+          <MascotWardrobePreview
+            equipped={records.equippedCosmetics}
+            className="w-full h-[190px] sm:h-[220px] lg:h-[340px]"
+          />
+
+          {/* Compact currently equipped chips on desktop */}
+          <div className="hidden lg:flex flex-wrap gap-1.5 pt-1">
+            {slots.map((slot) => {
+              const equippedItem = COSMETIC_CATALOG.find(
+                (c) => c.id === records.equippedCosmetics[slot.id]
+              );
+              if (!equippedItem) return null;
+              return (
+                <span
+                  key={slot.id}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#811B2B]/15 text-[10px] font-semibold text-[#5C111E]"
+                >
+                  <span
+                    className="w-2 h-2 rounded-full border border-black/15"
+                    style={{ backgroundColor: equippedItem.swatch }}
+                  />
+                  <span className="truncate max-w-[115px]">{equippedItem.name}</span>
+                </span>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {items.map((item) => {
-            const unlocked = records.unlockedCosmetics.includes(item.id);
-            const equipped = records.equippedCosmetics[item.slot] === item.id;
-            const canAfford = records.yarnBalance >= item.cost;
-
-            return (
-              <div
-                key={item.id}
-                className={`rounded-2xl p-4 border-2 flex items-center justify-between gap-3 ${
-                  equipped
-                    ? 'bg-[#FFF5CC]/80 border-[#811B2B]'
-                    : 'bg-white border-[#811B2B]/15'
+        {/* CUSTOMISATION CONTROLS — scrollable category tabs & item cards */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-3.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl bg-[#FFF5CC] border-2 border-[#811B2B]/20 lg:flex-wrap">
+            {slots.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setActiveSlot(s.id)}
+                className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-rounded font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeSlot === s.id
+                    ? 'bg-[#811B2B] text-[#FFF5CC] shadow-sm'
+                    : 'text-[#5C111E] hover:bg-[#F5D76E]/50 hover:text-[#2A161A]'
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className="w-11 h-11 rounded-2xl border-2 border-[#2A161A]/20 shrink-0 flex items-center justify-center shadow-inner"
-                    style={{ backgroundColor: item.swatch }}
-                  >
-                    <Palette
-                      className="w-5 h-5"
-                      style={{ color: item.swatch === '#811B2B' ? '#FFF5CC' : '#811B2B' }}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-rounded font-bold text-sm text-[#2A161A] truncate">
-                      {item.name}
-                    </div>
-                    <p className="text-xs text-[#6C4D53] line-clamp-2">{item.description}</p>
-                  </div>
-                </div>
+                {s.label}
+              </button>
+            ))}
+          </div>
 
-                <button
-                  type="button"
-                  disabled={!unlocked && !canAfford}
-                  onClick={() => onSelectCosmetic(item.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-rounded font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            {items.map((item) => {
+              const unlocked = records.unlockedCosmetics.includes(item.id);
+              const equipped = records.equippedCosmetics[item.slot] === item.id;
+              const canAfford = records.yarnBalance >= item.cost;
+
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    if (unlocked || canAfford) onSelectCosmetic(item.id);
+                  }}
+                  className={`rounded-2xl p-3 sm:p-3.5 border-2 flex items-center justify-between gap-2.5 transition-colors ${
                     equipped
-                      ? 'bg-[#C5E7D4] text-[#2A161A] cursor-default'
-                      : unlocked
-                        ? 'bg-[#811B2B] hover:bg-[#5C111E] text-[#FFF5CC] cursor-pointer'
-                        : canAfford
-                          ? 'bg-[#F5D76E] hover:bg-[#eac44b] text-[#2A161A] cursor-pointer'
-                          : 'bg-[#F8D9D8]/50 text-[#6C4D53] cursor-not-allowed'
+                      ? 'bg-[#FFF5CC]/85 border-[#811B2B]'
+                      : unlocked || canAfford
+                        ? 'bg-white border-[#811B2B]/15 hover:border-[#811B2B]/45 cursor-pointer'
+                        : 'bg-white/80 border-[#811B2B]/12'
                   }`}
                 >
-                  {equipped ? (
-                    <>
-                      <Check className="w-3.5 h-3.5" /> Equipped
-                    </>
-                  ) : unlocked ? (
-                    'Equip'
-                  ) : (
-                    <>
-                      {!canAfford && <Lock className="w-3 h-3" />}
-                      {item.cost} Yarn
-                    </>
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className="w-10 h-10 rounded-xl border-2 border-[#2A161A]/20 shrink-0 flex items-center justify-center shadow-inner"
+                      style={{ backgroundColor: item.swatch }}
+                    >
+                      <Palette
+                        className="w-4 h-4"
+                        style={{ color: item.swatch === '#811B2B' ? '#FFF5CC' : '#811B2B' }}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-rounded font-bold text-xs sm:text-sm text-[#2A161A] truncate">
+                        {item.name}
+                      </div>
+                      <p className="text-[11px] text-[#6C4D53] line-clamp-2 leading-snug">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
 
-        <p className="text-xs text-[#6C4D53]">
-          All cosmetics are purely decorative and earned exclusively through gameplay — never sold for real money.
-        </p>
+                  <button
+                    type="button"
+                    disabled={!unlocked && !canAfford}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectCosmetic(item.id);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-rounded font-bold whitespace-nowrap shrink-0 inline-flex items-center gap-1 transition-colors ${
+                      equipped
+                        ? 'bg-[#C5E7D4] text-[#1F4F38] cursor-default'
+                        : unlocked
+                          ? 'bg-[#811B2B] hover:bg-[#5C111E] text-[#FFF5CC] cursor-pointer'
+                          : canAfford
+                            ? 'bg-[#F5D76E] hover:bg-[#eac44b] text-[#2A161A] cursor-pointer'
+                            : 'bg-[#F8D9D8]/50 text-[#6C4D53] cursor-not-allowed'
+                    }`}
+                  >
+                    {equipped ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Equipped
+                      </>
+                    ) : unlocked ? (
+                      'Equip'
+                    ) : (
+                      <>
+                        {!canAfford && <Lock className="w-3 h-3" />}
+                        {item.cost} Yarn
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="text-[11px] text-[#6C4D53] pt-1">
+            All cosmetics are purely decorative and earned exclusively through gameplay — never sold for real money.
+          </p>
+        </div>
       </div>
     </>
   );

@@ -79,28 +79,28 @@ export const BouquetSummary: React.FC<BouquetSummaryProps> = ({
       {/* Main Editorial Checkout Stage */}
       <div className="relative z-10 min-h-full max-w-[1140px] mx-auto px-4 sm:px-8 py-5 sm:py-8 flex flex-col justify-center">
         {/* Clean 3-Zone Atelier Top Strip */}
-        <div className="flex items-center justify-between gap-4 mb-5 sm:mb-6">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 mb-5 sm:mb-6">
           <button
             type="button"
             onClick={onEditBouquet}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#5E2A36] hover:text-[#7D1429] transition-colors cursor-pointer whitespace-nowrap"
+            className="justify-self-start inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-[#5E2A36] hover:text-[#7D1429] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to The Bouquet Bar</span>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="hidden xs:inline sm:inline">Back to The Bouquet Bar</span>
+            <span className="xs:hidden sm:hidden">Back</span>
           </button>
 
-          <span
-            className="hidden sm:inline-block text-lg font-semibold tracking-tight text-[#7D1429] select-none"
-            style={{ fontFamily: 'var(--font-script)' }}
-          >
-            knotsnco.
-          </span>
+          <img
+            src="/logo-knotsnco.png"
+            alt="Knotsnco"
+            className="justify-self-center h-7 sm:h-9 md:h-10 w-auto max-w-[130px] sm:max-w-[180px] object-contain select-none"
+          />
 
           <button
             type="button"
             onClick={onEditBouquet}
             aria-label="Close bouquet preview"
-            className="w-9 h-9 rounded-full bg-[#FFFEFB] hover:bg-[#FAF1E6] border border-[#7D1429]/14 text-[#5E2A36] hover:text-[#7D1429] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+            className="justify-self-end w-9 h-9 rounded-full bg-[#FFFEFB] hover:bg-[#FAF1E6] border border-[#7D1429]/14 text-[#5E2A36] hover:text-[#7D1429] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
           >
             <X className="w-4 h-4" />
           </button>

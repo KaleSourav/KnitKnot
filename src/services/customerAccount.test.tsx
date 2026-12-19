@@ -135,7 +135,7 @@ describe('Shopify Customer Account PKCE OAuth client', () => {
 });
 
 describe('AccountPage — Shopify Sign In & My Orders view', () => {
-  it('renders Sign In with Shopify button when unauthenticated', async () => {
+  it('renders Knotsnco-branded Continue with Email button when unauthenticated', async () => {
     render(
       <CustomerAuthProvider>
         <AccountPage
@@ -147,8 +147,9 @@ describe('AccountPage — Shopify Sign In & My Orders view', () => {
     );
 
     expect(
-      await screen.findByRole('button', { name: /Sign In with Shopify \(Email Code\)/i })
+      await screen.findByRole('button', { name: /Continue with Email/i })
     ).toBeInTheDocument();
+    expect(screen.queryByText(/shopify/i)).not.toBeInTheDocument();
   });
 
   it('renders customer My Orders, items, total paid, and tracking link when signed in', async () => {

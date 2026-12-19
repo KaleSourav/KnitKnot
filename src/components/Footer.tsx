@@ -81,47 +81,63 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </svg>
 
           {/* Centered responsive content container matching reference */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 lg:gap-8">
-            {/* Left Content: Envelope Icon + Heading + Subtitle */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-5 text-center sm:text-left w-full lg:w-auto">
-              {/* Rounded Envelope Icon */}
-              <div className="w-11 h-9 sm:w-14 sm:h-12 rounded-xl border-2 border-[#641623] bg-transparent flex items-center justify-center flex-shrink-0 text-[#641623]">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 lg:gap-10">
+            {/* Left Content: Vertically centered Envelope Icon + Heading + Description */}
+            <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-5 text-center sm:text-left w-full lg:w-auto">
+              {/* Mobile: icon + heading side-by-side, desktop: centered beside heading + description */}
+              <div className="flex sm:hidden items-center justify-center gap-2.5">
+                <div className="w-10 h-8 rounded-xl border-2 border-[#641623] bg-transparent flex items-center justify-center flex-shrink-0 text-[#641623]">
+                  <svg
+                    className="w-5 h-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="4" width="20" height="16" rx="4" />
+                    <path d="M22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </div>
+                <h3 className="font-editorial text-2xl font-extrabold text-[#6E122B] tracking-[-0.02em] leading-none lowercase">
+                  stay in the loop
+                </h3>
+              </div>
+
+              {/* Desktop Rounded Envelope Icon — vertically centered with text group */}
+              <div className="hidden sm:flex w-14 h-12 rounded-xl border-2 border-[#641623] bg-transparent items-center justify-center flex-shrink-0 text-[#641623]">
                 <svg
-                  className="w-6 h-6 sm:w-8 sm:h-8"
+                  className="w-7 h-7"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  aria-hidden="true"
                 >
                   <rect x="2" y="4" width="20" height="16" rx="4" />
                   <path d="M22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               </div>
 
-              <div>
-                <h3 className="font-editorial text-2xl sm:text-4xl font-extrabold text-[#6E122B] tracking-[-0.02em] leading-[1.02] lowercase">
+              <div className="flex flex-col justify-center">
+                <h3 className="hidden sm:block font-editorial text-3xl md:text-[2.25rem] font-extrabold text-[#6E122B] tracking-[-0.02em] leading-[1.05] lowercase">
                   stay in the loop
                 </h3>
-                <p className="font-body text-xs sm:text-base text-[#641623]/80 font-normal mt-1 lowercase leading-snug max-w-md">
+                <p className="font-body text-xs sm:text-sm md:text-[15px] text-[#641623]/80 font-normal sm:mt-1 lowercase leading-snug max-w-md">
                   new drops, special offers and little stories from our studio.
                 </p>
               </div>
             </div>
 
-            {/* Right Form: Pill Input + Sign up Button + Cute Sunburst Rays */}
-            <div className="relative w-full lg:w-auto flex justify-center flex-shrink-0">
-              {/* Cute 3 red accent rays above the button matching Image */}
-              <div className="absolute -top-3.5 right-10 sm:right-12 pointer-events-none hidden sm:flex gap-1.5 items-end">
-                <span className="w-0.5 h-3 bg-[#641623] rotate-[-25deg] rounded-full" />
-                <span className="w-0.5 h-4 bg-[#641623] -translate-y-0.5 rounded-full" />
-                <span className="w-0.5 h-3 bg-[#641623] rotate-[25deg] rounded-full" />
-              </div>
-
+            {/* Right Form: Pill Input + Sign up Button (vertically centered, rays positioned cleanly above button) */}
+            <div className="relative w-full lg:w-auto flex flex-col sm:flex-row items-center justify-center flex-shrink-0">
               <form
                 onSubmit={handleSubmit}
-                className="relative flex items-center bg-white rounded-full p-1 sm:p-2 border border-[#641623]/15 shadow-sm max-w-md w-full"
+                className="relative flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-0 bg-white sm:rounded-full rounded-2xl p-2 sm:p-1.5 border border-[#641623]/15 shadow-sm max-w-md w-full lg:min-w-[380px]"
               >
                 <input
                   type="email"
@@ -129,27 +145,39 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your email address"
                   required
-                  className="flex-1 min-w-0 bg-transparent px-3 sm:px-5 py-2 text-xs sm:text-base text-[#641623] placeholder-[#641623]/50 focus:outline-none lowercase font-medium"
+                  aria-label="Email address for newsletter"
+                  className="flex-1 min-w-0 bg-transparent px-3.5 sm:px-5 py-2.5 text-sm text-[#641623] placeholder-[#641623]/50 focus:outline-none lowercase font-medium"
                 />
 
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#641623] hover:bg-[#7e1c2d] active:scale-95 text-white font-ui text-xs sm:text-sm font-semibold uppercase tracking-[0.05em] px-4 sm:px-7 py-2 sm:py-3 rounded-full transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer"
-                >
-                  <span>{isSubscribed ? 'joined!' : 'sign up'}</span>
-                  <svg
-                    className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-1"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                <div className="relative flex-shrink-0">
+                  {/* Cute 3 red accent rays cleanly anchored above the sign-up button (never clipped by the pill) */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden sm:flex absolute -top-5 left-1/2 -translate-x-1/2 pointer-events-none gap-1.5 items-end"
                   >
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
-                  </svg>
-                </button>
+                    <span className="w-[2px] h-2.5 bg-[#641623] rotate-[-24deg] rounded-full" />
+                    <span className="w-[2px] h-3.5 bg-[#641623] -translate-y-0.5 rounded-full" />
+                    <span className="w-[2px] h-2.5 bg-[#641623] rotate-[24deg] rounded-full" />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-[#641623] hover:bg-[#7e1c2d] active:scale-95 text-white font-ui text-xs sm:text-sm font-semibold uppercase tracking-[0.05em] px-5 sm:px-7 py-2.5 sm:py-3 rounded-full transition-all duration-200 shadow-sm cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{isSubscribed ? 'joined!' : 'sign up'}</span>
+                    <svg
+                      className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:translate-x-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+                </div>
               </form>
             </div>
           </div>

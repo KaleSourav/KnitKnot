@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
   Check,
+  Edit3,
   HelpCircle,
   Home,
   Maximize2,
@@ -11,9 +13,11 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
+  User,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { sanitizeNickname } from '../game/scoreValidation';
 import type { AchievementDef, AudioSettings, GamePhase, PersonalRecords, RunStats } from '../game/types';
 import { BouquetIcon, FlowerIcon, KnottyDashEmblem, YarnSpoolIcon } from './Icons';
 import { MascotPortrait } from './MascotPortrait';
@@ -24,6 +28,7 @@ interface TitleOverlayProps {
   embedded?: boolean;
   topActionLabel?: string;
   onStart: () => void;
+  onSavePlayerName?: (name: string) => void;
   onOpenMissions: () => void;
   onOpenLeaderboard: () => void;
   onOpenCustomize: () => void;
@@ -38,6 +43,7 @@ export function TitleOverlay({
   embedded = false,
   topActionLabel,
   onStart,
+  onSavePlayerName,
   onOpenMissions,
   onOpenLeaderboard,
   onOpenCustomize,
@@ -45,12 +51,54 @@ export function TitleOverlay({
   onToggleMute,
   onBackToKnotsnco,
 }: TitleOverlayProps) {
+  const hasSavedName = Boolean(
+    records.playerNameConfirmed ||
+      (records.nickname && records.nickname !== 'Crochet Runner')
+  );
+  const [step, setStep] = useState<'intro' | 'name' | 'menu'>(() =>
+    hasSavedName ? 'menu' : 'intro'
+  );
+  const [nameInput, setNameInput] = useState<string>(
+    hasSavedName ? records.nickname : ''
+  );
+  const [nameError, setNameError] = useState<string | null>(null);
+
   const completedMissions = records.dailyMissions.filter(
     (m) => m.claimed || m.progress >= m.target,
   ).length;
   const claimableMissions = records.dailyMissions.filter(
     (m) => !m.claimed && m.progress >= m.target,
   ).length;
+
+  const handleConfirmName = (e: FormEvent) => {
+    e.preventDefault();
+    const raw = nameInput.trim();
+    if (raw.length < 2) {
+      setNameError('Please enter at least 2 characters for your name.');
+      return;
+    }
+    if (raw.length > 16) {
+      setNameError('Keep your name under 16 characters.');
+      return;
+    }
+    const clean = sanitizeNickname(raw).slice(0, 16);
+    if (!clean || clean === 'Crochet Runner' && raw.toLowerCase() !== 'crochet runner') {
+      setNameError('Please use letters or numbers for your name.');
+      return;
+    }
+    setNameError(null);
+    onSavePlayerName?.(clean);
+    setNameInput(clean);
+    setStep('menu');
+  };
+
+  const handlePlayClick = () => {
+    if (!hasSavedName) {
+      setStep('name');
+      return;
+    }
+    onStart();
+  };
 
   return (
     <div
@@ -88,7 +136,127 @@ export function TitleOverlay({
             </p>
           </div>
 
-          <div className="p-3.5 sm:p-4 space-y-3">
+          {step === 'intro' && (
+            <div className="p-4 sm:p-5 space-y-3.5 text-center" data-testid="knotty-dash-intro-screen">
+              <div className="mx-auto w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#FAF4E8] border-2 border-[#811B2B]/15 p-1.5 flex items-center justify-center shadow-inner">
+                <MascotPortrait
+                  view="front"
+                  alt="Knotty Dash Mascot"
+                  className="w-full h-full"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <h2 className="font-rounded font-extrabold text-lg sm:text-xl text-[#811B2B]">
+                  Welcome to The Bloom Run
+                </h2>
+                <p className="text-xs sm:text-sm text-[#5C111E]/85 leading-relaxed">
+                  Jump, slide, and dash through four handmade crochet worlds to gather blooms, yarn spools &amp; rare bouquets!
+                </p>
+              </div>
+
+              {records.personalBest > 0 && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF5CC] border border-[#811B2B]/20 text-xs font-bold text-[#641623]">
+                  <Trophy className="w-3.5 h-3.5 text-[#811B2B]" />
+                  <span>Highest Score: {records.personalBest.toLocaleString()}</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                data-testid="knotty-dash-intro-continue"
+                onClick={() => setStep('name')}
+                className="w-full py-3 sm:py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-rounded font-extrabold text-base sm:text-lg tracking-wide border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Continue</span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+
+          {step === 'name' && (
+            <form
+              onSubmit={handleConfirmName}
+              className="p-4 sm:p-5 space-y-3.5"
+              data-testid="knotty-dash-name-screen"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-1">
+                  <h2 className="font-rounded font-extrabold text-lg sm:text-xl text-[#811B2B]">
+                    Who&apos;s running today?
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#5C111E]/80">
+                    Enter your name and let&apos;s collect some blooms!
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep(hasSavedName ? 'menu' : 'intro')}
+                  aria-label="Back"
+                  className="p-1.5 rounded-xl bg-[#FFF5CC] text-[#641623] hover:bg-[#F5D76E] border border-[#811B2B]/20 cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="relative">
+                  <User className="w-4 h-4 text-[#811B2B]/65 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={nameInput}
+                    onChange={(e) => {
+                      setNameInput(e.target.value.slice(0, 16));
+                      if (nameError) setNameError(null);
+                    }}
+                    placeholder="Your name..."
+                    maxLength={16}
+                    autoFocus
+                    aria-label="Player name"
+                    className="w-full pl-10 pr-14 py-3 rounded-2xl bg-white border-2 border-[#811B2B]/30 focus:border-[#811B2B] focus:outline-none text-sm sm:text-base font-rounded font-bold text-[#2A161A] placeholder:text-[#6C4D53]/60"
+                  />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono-num font-bold text-[#6C4D53]/70">
+                    {nameInput.trim().length}/16
+                  </span>
+                </div>
+                {nameError && (
+                  <p className="text-xs font-semibold text-rose-700 px-1">{nameError}</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                data-testid="knotty-dash-name-continue"
+                className="w-full py-3 sm:py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-rounded font-extrabold text-base sm:text-lg tracking-wide border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Continue</span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </form>
+          )}
+
+          {step === 'menu' && (
+          <div className="p-3.5 sm:p-4 space-y-3" data-testid="knotty-dash-menu-screen">
+            {/* Active Player Badge + Change Name option */}
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#DEEEF5]/75 border border-[#811B2B]/15 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-rounded font-bold text-[#2A161A] truncate">
+                <User className="w-3.5 h-3.5 text-[#811B2B] shrink-0" />
+                <span className="truncate">Player: {records.nickname}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setNameInput(records.nickname === 'Crochet Runner' ? '' : records.nickname);
+                  setNameError(null);
+                  setStep('name');
+                }}
+                className="inline-flex items-center gap-1 font-bold text-[#811B2B] hover:underline shrink-0 cursor-pointer"
+              >
+                <Edit3 className="w-3 h-3" />
+                <span>Change</span>
+              </button>
+            </div>
+
             {/* Steady 3-Tile Vibrant Player Dashboard */}
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-2xl bg-[#FFF5CC] border-2 border-[#811B2B]/20 px-2 py-2 text-center">
@@ -128,7 +296,7 @@ export function TitleOverlay({
             <button
               type="button"
               data-start="true"
-              onClick={onStart}
+              onClick={handlePlayClick}
               className="w-full py-3 sm:py-3.5 rounded-2xl bg-[#811B2B] hover:bg-[#5C111E] active:translate-y-0.5 text-[#FFF5CC] font-rounded font-extrabold text-lg sm:text-xl tracking-wide border-2 border-[#5C111E] shadow-[0_4px_0_#5C111E] transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
             >
               <Play className="w-5 h-5 fill-current" />
@@ -210,6 +378,7 @@ export function TitleOverlay({
               </button>
             </div>
           </div>
+          )}
         </div>
       </div>
 

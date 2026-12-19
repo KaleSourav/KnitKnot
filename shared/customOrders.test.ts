@@ -76,8 +76,8 @@ describe('validateCustomOrderPayload — required fields', () => {
     expect(result.errors['customer.pinCode']).toBeTruthy();
   });
 
-  it('rejects a missing product type', () => {
-    const result = validateCustomOrderPayload(validPayload({ productCategory: '' }));
+  it('rejects an invalid product type when provided', () => {
+    const result = validateCustomOrderPayload(validPayload({ productCategory: 'Invalid Category' }));
     expect(result.errors.productCategory).toBeTruthy();
   });
 
@@ -88,19 +88,38 @@ describe('validateCustomOrderPayload — required fields', () => {
     expect(result.errors.customCategory).toBeTruthy();
   });
 
-  it('rejects a description shorter than the minimum', () => {
-    const result = validateCustomOrderPayload(validPayload({ productDescription: 'too short' }));
-    expect(result.errors.productDescription).toBeTruthy();
+  it('accepts a simplified payload with only optional idea fields skipped', () => {
+    const result = validateCustomOrderPayload(
+      validPayload({
+        productCategory: '',
+        productDescription: '',
+        preferredSize: '',
+        preferredStyle: '',
+        budgetRange: '',
+        requiredBy: '',
+        colours: [],
+      })
+    );
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual({});
   });
 
-  it('rejects a missing description', () => {
-    const result = validateCustomOrderPayload(validPayload({ productDescription: '' }));
-    expect(result.errors.productDescription).toBeTruthy();
+  it('rejects an unsupported size value', () => {
+    const result = validateCustomOrderPayload(validPayload({ preferredSize: 'Extra Large' }));
+    expect(result.errors.preferredSize).toBeTruthy();
   });
 
-  it('rejects a missing budget range', () => {
-    const result = validateCustomOrderPayload(validPayload({ budgetRange: '' }));
-    expect(result.errors.budgetRange).toBeTruthy();
+  it('accepts exact simplified sizes Small, Medium, and Big', () => {
+    for (const s of ['Small', 'Medium', 'Big']) {
+      expect(validateCustomOrderPayload(validPayload({ preferredSize: s })).errors.preferredSize).toBeUndefined();
+    }
+  });
+
+  it('accepts exact simplified budget ranges and rejects unsupported values', () => {
+    for (const b of ['₹0–₹500', '₹500–₹1,000', '₹1,000–₹1,500', '₹1,500–₹2,000', '₹2,000+']) {
+      expect(validateCustomOrderPayload(validPayload({ budgetRange: b })).errors.budgetRange).toBeUndefined();
+    }
+    expect(validateCustomOrderPayload(validPayload({ budgetRange: 'Below ₹300' })).errors.budgetRange).toBeTruthy();
   });
 
   it('rejects a missing consent', () => {
@@ -108,8 +127,8 @@ describe('validateCustomOrderPayload — required fields', () => {
     expect(result.errors.consent).toBeTruthy();
   });
 
-  it('rejects a missing timeline', () => {
-    const result = validateCustomOrderPayload(validPayload({ requiredBy: '' }));
+  it('rejects an invalid timeline enum when provided', () => {
+    const result = validateCustomOrderPayload(validPayload({ requiredBy: 'Someday' }));
     expect(result.errors.requiredBy).toBeTruthy();
   });
 });
@@ -126,11 +145,11 @@ describe('validateCustomOrderPayload — quantity bounds', () => {
 });
 
 describe('validateCustomOrderPayload — timeline dates', () => {
-  it('requires a date when "Specific Date" is chosen', () => {
+  it('allows skipping the required date', () => {
     const result = validateCustomOrderPayload(
-      validPayload({ requiredBy: 'Specific Date', requiredByDate: '' })
+      validPayload({ requiredBy: '', requiredByDate: '' })
     );
-    expect(result.errors.requiredByDate).toBeTruthy();
+    expect(result.errors.requiredByDate).toBeUndefined();
   });
 
   it('rejects an invalid date format', () => {

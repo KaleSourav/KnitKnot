@@ -1,6 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Cat,
+  ChevronLeft,
+  ChevronRight,
   Flower,
   Flower2,
   Home,
@@ -256,6 +258,40 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
     return allMergedCategories;
   }, [activeFilter, dynamicCollections, allMergedCategories]);
 
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const updateScrollArrows = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(maxScroll - el.scrollLeft > 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollArrows();
+    const el = scrollerRef.current;
+    if (!el) return;
+    const onScroll = () => updateScrollArrows();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateScrollArrows);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateScrollArrows);
+    };
+  }, [visibleItems, updateScrollArrows]);
+
+  const scrollCategoriesBy = (direction: 'left' | 'right') => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const step = Math.max(260, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({
+      left: direction === 'left' ? -step : step,
+      behavior: 'smooth',
+    });
+  };
+
   const handleItemClick = (cat: CategoryItem) => {
     // Ignore the click that ends a horizontal drag gesture
     if (dragState.current.moved) return;
@@ -506,7 +542,31 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-14 lg:w-20 z-20 bg-gradient-to-l from-[#D4EFF4] to-transparent"
           />
 
-          {/* Horizontally scrollable garland — manual drag / swipe, no auto-scroll */}
+          {/* Left Category Carousel Arrow */}
+          <button
+            type="button"
+            data-testid="category-scroll-left"
+            onClick={() => scrollCategoriesBy('left')}
+            disabled={!canScrollLeft}
+            aria-label="Scroll categories left"
+            className={`absolute left-2 sm:left-3 lg:left-5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#811B2B] text-[#FFF5CC] border-2 border-[#FFFEF8] shadow-[0_6px_16px_rgba(100,22,35,0.28)] flex items-center justify-center transition-all duration-200 cursor-pointer hover:bg-[#641623] hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none`}
+          >
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.6]" />
+          </button>
+
+          {/* Right Category Carousel Arrow */}
+          <button
+            type="button"
+            data-testid="category-scroll-right"
+            onClick={() => scrollCategoriesBy('right')}
+            disabled={!canScrollRight}
+            aria-label="Scroll categories right"
+            className={`absolute right-2 sm:right-3 lg:right-5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#811B2B] text-[#FFF5CC] border-2 border-[#FFFEF8] shadow-[0_6px_16px_rgba(100,22,35,0.28)] flex items-center justify-center transition-all duration-200 cursor-pointer hover:bg-[#641623] hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none`}
+          >
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.6]" />
+          </button>
+
+          {/* Horizontally scrollable garland — manual drag / swipe / arrows, no auto-scroll */}
           <div
             ref={scrollerRef}
             data-testid="category-slider-track"
@@ -515,7 +575,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             aria-label="Scrollable category garland — drag to explore"
             className="relative z-10 w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623]/40 rounded-lg"
           >
-            <div className="flex w-max items-stretch gap-4 sm:gap-5 lg:gap-6 px-4 sm:px-6 lg:px-8 py-2">
+            <div className="flex w-max items-stretch gap-4 sm:gap-5 lg:gap-6 px-10 sm:px-14 lg:px-16 py-2">
               {visibleItems.map((cat, idx) => renderCard(cat, idx))}
             </div>
           </div>

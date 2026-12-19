@@ -14765,7 +14765,6 @@ import crypto3 from "node:crypto";
 // shared/customOrders.ts
 var MAX_CUSTOM_ORDER_IMAGES = 5;
 var MAX_CUSTOM_ORDER_IMAGE_BYTES = 10 * 1024 * 1024;
-var MIN_DESCRIPTION_LENGTH = 20;
 var MAX_DESCRIPTION_LENGTH = 2e3;
 var MAX_QUANTITY = 50;
 var ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -14803,13 +14802,9 @@ var OCCASION_OPTIONS = [
   { value: "Other", label: "Other" }
 ];
 var SIZE_OPTIONS = [
-  { value: "Mini", label: "Mini" },
   { value: "Small", label: "Small" },
   { value: "Medium", label: "Medium" },
-  { value: "Large", label: "Large" },
-  { value: "Extra Large", label: "Extra Large" },
-  { value: "Custom Size", label: "Custom Size" },
-  { value: "Not Sure Yet", label: "Not Sure Yet" }
+  { value: "Big", label: "Big" }
 ];
 var COLOUR_OPTIONS = [
   { value: "Pink", label: "Pink", hex: "#F4A7BB" },
@@ -14839,14 +14834,11 @@ var STYLE_OPTIONS = [
   { value: "No Specific Preference", label: "No Specific Preference" }
 ];
 var BUDGET_RANGES = [
-  { value: "Below \u20B9300", label: "Below \u20B9300" },
-  { value: "\u20B9300\u2013\u20B9500", label: "\u20B9300\u2013\u20B9500" },
+  { value: "\u20B90\u2013\u20B9500", label: "\u20B90\u2013\u20B9500" },
   { value: "\u20B9500\u2013\u20B91,000", label: "\u20B9500\u2013\u20B91,000" },
   { value: "\u20B91,000\u2013\u20B91,500", label: "\u20B91,000\u2013\u20B91,500" },
-  { value: "\u20B91,500\u2013\u20B92,500", label: "\u20B91,500\u2013\u20B92,500" },
-  { value: "\u20B92,500\u2013\u20B95,000", label: "\u20B92,500\u2013\u20B95,000" },
-  { value: "Above \u20B95,000", label: "Above \u20B95,000" },
-  { value: "I need your recommendation", label: "I need your recommendation" }
+  { value: "\u20B91,500\u2013\u20B92,000", label: "\u20B91,500\u2013\u20B92,000" },
+  { value: "\u20B92,000+", label: "\u20B92,000+" }
 ];
 var TIMELINE_OPTIONS = [
   { value: "No Rush", label: "No Rush" },
@@ -14911,16 +14903,14 @@ function validateCustomOrderPayload(payload) {
   if (!payload || typeof payload !== "object") {
     return { valid: false, errors: { _form: "Request body is missing or malformed." } };
   }
-  if (!payload.productCategory || !categoryValues.has(payload.productCategory)) {
+  if (payload.productCategory && !categoryValues.has(payload.productCategory)) {
     errors.productCategory = "Please choose what you would like us to make.";
   } else if (payload.productCategory === "Something Else" && !sanitizeText(payload.customCategory, 120)) {
     errors.customCategory = "Please tell us what you would like us to create.";
   }
   const description = sanitizeMultiline(payload.productDescription, MAX_DESCRIPTION_LENGTH);
-  if (!description) {
-    errors.productDescription = "Please describe what exactly you would like us to make.";
-  } else if (description.length < MIN_DESCRIPTION_LENGTH) {
-    errors.productDescription = `Please add a little more detail (at least ${MIN_DESCRIPTION_LENGTH} characters).`;
+  if (description.length > MAX_DESCRIPTION_LENGTH) {
+    errors.productDescription = `Please keep your description under ${MAX_DESCRIPTION_LENGTH} characters.`;
   }
   const images = Array.isArray(payload.referenceImages) ? payload.referenceImages : [];
   if (images.length > MAX_CUSTOM_ORDER_IMAGES) {
@@ -14932,31 +14922,30 @@ function validateCustomOrderPayload(payload) {
   if (colours.some((c) => !colourValues.has(c))) {
     errors.colours = "Please pick your colours from the available options.";
   }
-  if (!payload.preferredSize || !sizeValues.has(payload.preferredSize)) {
-    errors.preferredSize = "Please choose a preferred size.";
+  if (payload.preferredSize && !sizeValues.has(payload.preferredSize)) {
+    errors.preferredSize = "Please choose Small, Medium, or Big.";
   }
-  const quantity = Number(payload.quantity);
+  const quantity = Number(payload.quantity ?? 1);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
     errors.quantity = `Please enter a quantity between 1 and ${MAX_QUANTITY}.`;
   }
-  if (!payload.preferredStyle || !styleValues.has(payload.preferredStyle)) {
+  if (payload.preferredStyle && !styleValues.has(payload.preferredStyle)) {
     errors.preferredStyle = "Please choose a preferred design or style.";
   }
-  if (!payload.budgetRange || !budgetValues.has(payload.budgetRange)) {
-    errors.budgetRange = "Please select an approximate budget.";
+  if (payload.budgetRange && !budgetValues.has(payload.budgetRange)) {
+    errors.budgetRange = "Please select one of the listed budget ranges.";
   }
-  if (!payload.requiredBy || !timelineValues.has(payload.requiredBy)) {
+  if (payload.requiredBy && !timelineValues.has(payload.requiredBy)) {
     errors.requiredBy = "Please tell us when you need it.";
-  } else if (payload.requiredBy === "Specific Date") {
-    const date = (payload.requiredByDate || "").trim();
-    if (!date) {
-      errors.requiredByDate = "Please choose your required date.";
-    } else if (!isValidIsoDate(date)) {
+  }
+  const reqDate = (payload.requiredByDate || "").trim();
+  if (reqDate) {
+    if (!isValidIsoDate(reqDate)) {
       errors.requiredByDate = "Please enter a valid date.";
     } else {
       const today = /* @__PURE__ */ new Date();
       today.setHours(0, 0, 0, 0);
-      if ((/* @__PURE__ */ new Date(`${date}T00:00:00`)).getTime() < today.getTime()) {
+      if ((/* @__PURE__ */ new Date(`${reqDate}T00:00:00`)).getTime() < today.getTime()) {
         errors.requiredByDate = "Please choose today or a future date.";
       }
     }
@@ -15024,6 +15013,7 @@ function normalizeCustomOrderPayload(payload) {
     quantityNotes: sanitizeMultiline(payload.quantityNotes, 400) || void 0,
     colours: (Array.isArray(payload.colours) ? payload.colours : []).filter((c) => colourValues.has(c)).slice(0, COLOUR_OPTIONS.length),
     colourDescription: sanitizeMultiline(payload.colourDescription, 400) || void 0,
+    preferredMaterial: sanitizeText(payload.preferredMaterial, 200) || void 0,
     preferredStyle: sanitizeText(payload.preferredStyle, 80),
     budgetRange: sanitizeText(payload.budgetRange, 80),
     requiredBy: sanitizeText(payload.requiredBy, 80),
@@ -15152,15 +15142,15 @@ function buildCustomerBody(req) {
     "",
     `Your request reference: ${req.referenceNumber}`,
     "",
-    `Product: ${req.customCategory || req.productCategory}`,
+    req.preferredSize ? `Size: ${req.preferredSize}` : "",
     `Quantity: ${req.quantity}`,
-    `Budget preference: ${req.budgetRange}`,
-    `Required by: ${req.requiredBy}`,
+    req.budgetRange ? `Budget preference: ${req.budgetRange}` : "",
+    req.requiredByDate ? `Required date: ${req.requiredByDate}` : req.requiredBy ? `Required by: ${req.requiredBy}` : "",
     "",
     "We are excited to see what we can create together!",
     "",
     "\u2014 Team Knotsnco"
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 function buildTeamBody(req, attachmentCount = 0) {
   const measurementText = req.preferredSize === "Custom Size" && req.measurements ? `${[req.measurements.height, req.measurements.width, req.measurements.depth].filter(Boolean).join(" x ")} ${req.measurements.unit}` : "";
@@ -15173,32 +15163,33 @@ function buildTeamBody(req, attachmentCount = 0) {
     `Location: ${req.customer.city}, ${req.customer.state} \u2014 ${req.customer.pinCode}`,
     req.customer.contactPreference ? `Contact Preference: ${req.customer.contactPreference}` : "",
     "",
-    `Product: ${req.customCategory || req.productCategory}`,
+    req.customCategory || req.productCategory ? `Product: ${req.customCategory || req.productCategory}` : "",
     `Quantity: ${req.quantity}${req.quantityNotes ? ` (${req.quantityNotes})` : ""}`,
-    `Size: ${req.preferredSize}${measurementText ? ` (${measurementText})` : ""}`,
-    `Colours: ${(req.colours || []).join(", ") || "No preference stated"}${req.colourDescription ? ` \u2014 ${req.colourDescription}` : ""}`,
-    `Style: ${req.preferredStyle}`,
-    `Budget: ${req.budgetRange}`,
-    `Required by: ${req.requiredBy}${req.requiredByDate ? ` (${req.requiredByDate})` : ""}`,
+    req.preferredSize ? `Size: ${req.preferredSize}${measurementText ? ` (${measurementText})` : ""}` : "",
+    req.colourDescription ? `Preferred Colour: ${req.colourDescription}` : req.colours?.length ? `Colours: ${req.colours.join(", ")}` : "",
+    req.preferredMaterial ? `Preferred Material: ${req.preferredMaterial}` : "",
+    req.preferredStyle ? `Style: ${req.preferredStyle}` : "",
+    req.budgetRange ? `Budget: ${req.budgetRange}` : "",
+    req.requiredByDate ? `Required Date: ${req.requiredByDate}` : req.requiredBy ? `Required by: ${req.requiredBy}` : "",
     req.occasion ? `Occasion: ${req.occasion}${req.occasionDate ? ` (${req.occasionDate})` : ""}` : "",
     req.recipient ? `Recipient: ${req.recipient}` : "",
-    req.personalisation ? `Personalisation: ${req.personalisation}` : "",
+    req.personalisation ? `Personal Touch: ${req.personalisation}` : "",
     `Attached reference images: ${attachmentCount || (req.referenceImages || []).length}`,
     req.referenceNote ? `Image notes: ${req.referenceNote}` : "",
     "",
-    "Description:",
-    req.productDescription,
+    req.productDescription ? `Description:
+${req.productDescription}` : "",
     req.additionalRequirements ? `
 Additional requirements:
 ${req.additionalRequirements}` : ""
-  ].filter((line) => line !== void 0).join("\n");
+  ].filter((line) => line !== void 0 && line !== "").join("\n");
 }
 async function notifyCustomOrderSubmitted(req, attachments = []) {
   const teamInbox = getTeamNotificationEmail();
   const team = await sendEmail({
     to: teamInbox,
     replyTo: req.customer.email,
-    subject: `New Custom Order (${req.referenceNumber}) \u2014 ${req.customCategory || req.productCategory} \u2014 ${req.customer.name}`,
+    subject: `New Custom Order (${req.referenceNumber}) \u2014 ${req.customCategory || req.productCategory || "Custom Creation"} \u2014 ${req.customer.name}`,
     text: buildTeamBody(req, attachments.length),
     attachments
   });

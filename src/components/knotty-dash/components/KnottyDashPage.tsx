@@ -142,7 +142,11 @@ export function KnottyDashPage({
     if (params.get('night') === '1') {
       engine.setNightOverride(true);
     }
-    if (autoStart || params.get('autostart') === '1') {
+    const hasConfirmedName = Boolean(
+      recordsRef.current.playerNameConfirmed ||
+        (recordsRef.current.nickname && recordsRef.current.nickname !== 'Crochet Runner')
+    );
+    if ((autoStart || params.get('autostart') === '1') && hasConfirmedName) {
       engine.startRun();
     }
 
@@ -158,7 +162,27 @@ export function KnottyDashPage({
     engineRef.current?.applyCosmetics(records.equippedCosmetics);
   }, [records.equippedCosmetics]);
 
+  const handleSavePlayerName = useCallback((rawName: string) => {
+    const cleanName = sanitizeNickname(rawName).slice(0, 16);
+    setRecords((prev) => {
+      const next: PersonalRecords = {
+        ...prev,
+        nickname: cleanName,
+        playerNameConfirmed: true,
+      };
+      savePersonalRecords(next);
+      return next;
+    });
+  }, []);
+
   const handleStartGame = useCallback(() => {
+    const hasConfirmedName = Boolean(
+      recordsRef.current.playerNameConfirmed ||
+        (recordsRef.current.nickname && recordsRef.current.nickname !== 'Crochet Runner')
+    );
+    if (!hasConfirmedName) {
+      return;
+    }
     audioRef.current?.unlock();
     setActiveModal(null);
     setNewAchievements([]);
@@ -233,6 +257,7 @@ export function KnottyDashPage({
           records={records}
           isMuted={isMuted}
           onStart={handleStartGame}
+          onSavePlayerName={handleSavePlayerName}
           onOpenMissions={() => setActiveModal('missions')}
           onOpenLeaderboard={() => setActiveModal('leaderboard')}
           onOpenCustomize={() => setActiveModal('customize')}

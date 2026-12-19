@@ -930,9 +930,18 @@ export function applyRunToRecords(
     };
   });
 
+  const nextScore = Math.round(run.score);
+  const nameKey = (records.nickname || 'player').trim().toLowerCase();
+  const prevMap = records.playerBestsByName ?? {};
+  const nextBestForName = Math.max(prevMap[nameKey] ?? 0, nextScore);
+
   const next: PersonalRecords = {
     ...records,
-    personalBest: Math.max(records.personalBest, Math.round(run.score)),
+    playerBestsByName: {
+      ...prevMap,
+      [nameKey]: nextBestForName,
+    },
+    personalBest: Math.max(records.personalBest, nextScore),
     highestDistance: Math.max(records.highestDistance, Math.round(run.distance)),
     highestFlowerCount: Math.max(records.highestFlowerCount, run.flowers),
     totalGamesPlayed: records.totalGamesPlayed + 1,

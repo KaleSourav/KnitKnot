@@ -6,6 +6,7 @@ import {
   compareProductsNewestFirst,
   computeCategoryCounts,
   formatCategoryDisplayName,
+  isFlowerFillerOrStick,
   normalizeCategory,
   productBelongsToCollection,
   SHOPIFY_COLLECTION_COUNTS,
@@ -968,6 +969,87 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
                 Reset all filters
               </button>
             </div>
+          ) : activeSingleCategoryKey === 'flowers' ? (
+            /* Flowers Collection: Section A (Crochet Flowers) first, Section B (Sticks & Fillers) below */
+            (() => {
+              const mainFlowers = filteredProducts.filter((p) => !isFlowerFillerOrStick(p));
+              const sticksAndFillers = filteredProducts.filter((p) => isFlowerFillerOrStick(p));
+
+              return (
+                <div className="space-y-10 sm:space-y-12" data-testid="flowers-split-view">
+                  {mainFlowers.length > 0 && (
+                    <section aria-labelledby="section-crochet-flowers" data-testid="flowers-main-section">
+                      <div className="flex items-end justify-between gap-3 border-b-2 border-[#641623]/12 pb-3 mb-5">
+                        <div>
+                          <span className="font-label text-[10px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]/75">
+                            Section A
+                          </span>
+                          <h2
+                            id="section-crochet-flowers"
+                            className="font-heading-playful text-xl sm:text-2xl font-bold text-[#6E122B] leading-tight"
+                          >
+                            Crochet Flowers
+                          </h2>
+                        </div>
+                        <span className="font-ui text-xs sm:text-sm font-semibold text-[#641623]/70 bg-[#FFF5CC] border border-[#641623]/15 px-3 py-1 rounded-full shrink-0">
+                          {mainFlowers.length} {mainFlowers.length === 1 ? 'bloom' : 'blooms'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6">
+                        {mainFlowers.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            isLiked={wishlist[product.id] ?? false}
+                            onProductClick={onProductClick}
+                            onAddToCart={onAddToCart}
+                            onToggleWishlist={toggleWishlist}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {sticksAndFillers.length > 0 && (
+                    <section aria-labelledby="section-sticks-fillers" data-testid="flowers-sticks-section">
+                      <div className="flex items-end justify-between gap-3 border-b-2 border-[#641623]/12 pb-3 mb-5">
+                        <div>
+                          <span className="font-label text-[10px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#811B2B]/75">
+                            Section B
+                          </span>
+                          <h2
+                            id="section-sticks-fillers"
+                            className="font-heading-playful text-xl sm:text-2xl font-bold text-[#6E122B] leading-tight"
+                          >
+                            Sticks &amp; Fillers
+                          </h2>
+                          <p className="font-body text-xs sm:text-sm text-[#641623]/70 mt-0.5">
+                            Leaves, baby&apos;s breath, decorative stems &amp; character sticks to pair with your blooms.
+                          </p>
+                        </div>
+                        <span className="font-ui text-xs sm:text-sm font-semibold text-[#641623]/70 bg-[#DEEEF5] border border-[#641623]/15 px-3 py-1 rounded-full shrink-0">
+                          {sticksAndFillers.length} {sticksAndFillers.length === 1 ? 'item' : 'items'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6">
+                        {sticksAndFillers.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            isLiked={wishlist[product.id] ?? false}
+                            onProductClick={onProductClick}
+                            onAddToCart={onAddToCart}
+                            onToggleWishlist={toggleWishlist}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                </div>
+              );
+            })()
           ) : (
             /* Full-Width Product Cards Grid: 2 cols Mobile, 3 cols Tablet, 4 cols Desktop */
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6">

@@ -81,13 +81,9 @@ export const OCCASION_OPTIONS: SelectOption[] = [
 ];
 
 export const SIZE_OPTIONS: SelectOption[] = [
-  { value: 'Mini', label: 'Mini' },
   { value: 'Small', label: 'Small' },
   { value: 'Medium', label: 'Medium' },
-  { value: 'Large', label: 'Large' },
-  { value: 'Extra Large', label: 'Extra Large' },
-  { value: 'Custom Size', label: 'Custom Size' },
-  { value: 'Not Sure Yet', label: 'Not Sure Yet' },
+  { value: 'Big', label: 'Big' },
 ];
 
 export interface ColourOption extends SelectOption {
@@ -124,14 +120,11 @@ export const STYLE_OPTIONS: SelectOption[] = [
 ];
 
 export const BUDGET_RANGES: SelectOption[] = [
-  { value: 'Below ₹300', label: 'Below ₹300' },
-  { value: '₹300–₹500', label: '₹300–₹500' },
+  { value: '₹0–₹500', label: '₹0–₹500' },
   { value: '₹500–₹1,000', label: '₹500–₹1,000' },
   { value: '₹1,000–₹1,500', label: '₹1,000–₹1,500' },
-  { value: '₹1,500–₹2,500', label: '₹1,500–₹2,500' },
-  { value: '₹2,500–₹5,000', label: '₹2,500–₹5,000' },
-  { value: 'Above ₹5,000', label: 'Above ₹5,000' },
-  { value: 'I need your recommendation', label: 'I need your recommendation' },
+  { value: '₹1,500–₹2,000', label: '₹1,500–₹2,000' },
+  { value: '₹2,000+', label: '₹2,000+' },
 ];
 
 export const TIMELINE_OPTIONS: SelectOption[] = [
@@ -184,6 +177,7 @@ export interface CustomOrderPayload {
   quantityNotes?: string;
   colours: string[];
   colourDescription?: string;
+  preferredMaterial?: string;
   preferredStyle: string;
   budgetRange: string;
   requiredBy: string;
@@ -373,8 +367,8 @@ export function validateCustomOrderPayload(
     return { valid: false, errors: { _form: 'Request body is missing or malformed.' } };
   }
 
-  // Product category
-  if (!payload.productCategory || !categoryValues.has(payload.productCategory)) {
+  // Product category (optional in simplified flow; validate if provided)
+  if (payload.productCategory && !categoryValues.has(payload.productCategory)) {
     errors.productCategory = 'Please choose what you would like us to make.';
   } else if (
     payload.productCategory === 'Something Else' &&
@@ -383,15 +377,13 @@ export function validateCustomOrderPayload(
     errors.customCategory = 'Please tell us what you would like us to create.';
   }
 
-  // Description
+  // Description (optional in simplified flow; validate max length)
   const description = sanitizeMultiline(payload.productDescription, MAX_DESCRIPTION_LENGTH);
-  if (!description) {
-    errors.productDescription = 'Please describe what exactly you would like us to make.';
-  } else if (description.length < MIN_DESCRIPTION_LENGTH) {
-    errors.productDescription = `Please add a little more detail (at least ${MIN_DESCRIPTION_LENGTH} characters).`;
+  if (description.length > MAX_DESCRIPTION_LENGTH) {
+    errors.productDescription = `Please keep your description under ${MAX_DESCRIPTION_LENGTH} characters.`;
   }
 
-  // Images (references are uploaded separately; validate the metadata shape)
+  // Images (optional; validate shape & max count when provided)
   const images = Array.isArray(payload.referenceImages) ? payload.referenceImages : [];
   if (images.length > MAX_CUSTOM_ORDER_IMAGES) {
     errors.referenceImages = `Please upload at most ${MAX_CUSTOM_ORDER_IMAGES} images.`;
@@ -399,46 +391,45 @@ export function validateCustomOrderPayload(
     errors.referenceImages = 'One of your uploaded images could not be verified. Please re-upload it.';
   }
 
-  // Colours (optional, but values must be from the known list)
+  // Colours (optional)
   const colours = Array.isArray(payload.colours) ? payload.colours : [];
   if (colours.some((c) => !colourValues.has(c))) {
     errors.colours = 'Please pick your colours from the available options.';
   }
 
-  // Size
-  if (!payload.preferredSize || !sizeValues.has(payload.preferredSize)) {
-    errors.preferredSize = 'Please choose a preferred size.';
+  // Size (optional if skipped, validate when provided)
+  if (payload.preferredSize && !sizeValues.has(payload.preferredSize)) {
+    errors.preferredSize = 'Please choose Small, Medium, or Big.';
   }
 
-  // Quantity
-  const quantity = Number(payload.quantity);
+  // Quantity (defaults to 1, validate when provided)
+  const quantity = Number(payload.quantity ?? 1);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
     errors.quantity = `Please enter a quantity between 1 and ${MAX_QUANTITY}.`;
   }
 
-  // Style
-  if (!payload.preferredStyle || !styleValues.has(payload.preferredStyle)) {
+  // Style (optional legacy field; validate only if provided)
+  if (payload.preferredStyle && !styleValues.has(payload.preferredStyle)) {
     errors.preferredStyle = 'Please choose a preferred design or style.';
   }
 
-  // Budget (required)
-  if (!payload.budgetRange || !budgetValues.has(payload.budgetRange)) {
-    errors.budgetRange = 'Please select an approximate budget.';
+  // Budget (optional if skipped, validate exact range when provided)
+  if (payload.budgetRange && !budgetValues.has(payload.budgetRange)) {
+    errors.budgetRange = 'Please select one of the listed budget ranges.';
   }
 
-  // Timeline
-  if (!payload.requiredBy || !timelineValues.has(payload.requiredBy)) {
+  // Required date (optional, validate when provided)
+  if (payload.requiredBy && !timelineValues.has(payload.requiredBy)) {
     errors.requiredBy = 'Please tell us when you need it.';
-  } else if (payload.requiredBy === 'Specific Date') {
-    const date = (payload.requiredByDate || '').trim();
-    if (!date) {
-      errors.requiredByDate = 'Please choose your required date.';
-    } else if (!isValidIsoDate(date)) {
+  }
+  const reqDate = (payload.requiredByDate || '').trim();
+  if (reqDate) {
+    if (!isValidIsoDate(reqDate)) {
       errors.requiredByDate = 'Please enter a valid date.';
     } else {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      if (new Date(`${date}T00:00:00`).getTime() < today.getTime()) {
+      if (new Date(`${reqDate}T00:00:00`).getTime() < today.getTime()) {
         errors.requiredByDate = 'Please choose today or a future date.';
       }
     }
@@ -523,6 +514,7 @@ export function normalizeCustomOrderPayload(payload: Partial<CustomOrderPayload>
       .filter((c) => colourValues.has(c))
       .slice(0, COLOUR_OPTIONS.length),
     colourDescription: sanitizeMultiline(payload.colourDescription, 400) || undefined,
+    preferredMaterial: sanitizeText(payload.preferredMaterial, 200) || undefined,
     preferredStyle: sanitizeText(payload.preferredStyle, 80),
     budgetRange: sanitizeText(payload.budgetRange, 80),
     requiredBy: sanitizeText(payload.requiredBy, 80),

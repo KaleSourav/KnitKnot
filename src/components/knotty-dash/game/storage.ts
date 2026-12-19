@@ -29,6 +29,8 @@ export function createInitialRecords(): PersonalRecords {
   return {
     playerId: generateAnonymousPlayerId(),
     nickname: 'Crochet Runner',
+    playerNameConfirmed: false,
+    playerBestsByName: {},
     personalBest: 0,
     highestDistance: 0,
     highestFlowerCount: 0,
@@ -70,11 +72,22 @@ export function loadPersonalRecords(): PersonalRecords {
       ...(Array.isArray(parsed.unlockedCosmetics) ? parsed.unlockedCosmetics : []),
     ]);
 
+    const cleanedNickname = sanitizeNickname(parsed.nickname ?? fallback.nickname);
+    const inferredConfirmed =
+      typeof parsed.playerNameConfirmed === 'boolean'
+        ? parsed.playerNameConfirmed
+        : cleanedNickname !== 'Crochet Runner' && cleanedNickname.length > 0;
+
     const merged: PersonalRecords = {
       ...fallback,
       ...parsed,
       playerId: typeof parsed.playerId === 'string' && parsed.playerId.length >= 6 ? parsed.playerId : fallback.playerId,
-      nickname: sanitizeNickname(parsed.nickname ?? fallback.nickname),
+      nickname: cleanedNickname,
+      playerNameConfirmed: inferredConfirmed,
+      playerBestsByName:
+        parsed.playerBestsByName && typeof parsed.playerBestsByName === 'object'
+          ? parsed.playerBestsByName
+          : {},
       unlockedCosmetics: Array.from(unlockedSet),
       equippedCosmetics: {
         ...DEFAULT_EQUIPPED,

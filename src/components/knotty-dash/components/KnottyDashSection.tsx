@@ -8,8 +8,10 @@ import {
   loadAudioSettings,
   loadPersonalRecords,
   saveAudioSettings,
+  savePersonalRecords,
   unlockOrEquipCosmetic,
 } from '../game/storage';
+import { sanitizeNickname } from '../game/scoreValidation';
 import type { AudioSettings, PersonalRecords } from '../game/types';
 
 interface KnottyDashSectionProps {
@@ -134,6 +136,19 @@ export function KnottyDashSection({ onEnterGame }: KnottyDashSectionProps) {
     });
   }, []);
 
+  const handleSavePlayerName = useCallback((rawName: string) => {
+    const cleanName = sanitizeNickname(rawName).slice(0, 16);
+    setRecords((prev) => {
+      const next: PersonalRecords = {
+        ...prev,
+        nickname: cleanName,
+        playerNameConfirmed: true,
+      };
+      savePersonalRecords(next);
+      return next;
+    });
+  }, []);
+
   const isMuted = !audioSettings.musicEnabled && !audioSettings.sfxEnabled;
 
   return (
@@ -154,9 +169,14 @@ export function KnottyDashSection({ onEnterGame }: KnottyDashSectionProps) {
         records={records}
         isMuted={isMuted}
         embedded
+        onSavePlayerName={handleSavePlayerName}
         onStart={() => {
           audioRef.current?.unlock();
-          onEnterGame(true);
+          const confirmed = Boolean(
+            records.playerNameConfirmed ||
+              (records.nickname && records.nickname !== 'Crochet Runner')
+          );
+          onEnterGame(confirmed);
         }}
         onOpenMissions={() => setActiveModal('missions')}
         onOpenLeaderboard={() => setActiveModal('leaderboard')}
