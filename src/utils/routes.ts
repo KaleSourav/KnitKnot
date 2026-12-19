@@ -57,6 +57,13 @@ export function findCollectionRoute(categoryOrSlug?: string | null) {
   return COLLECTION_ALIASES[cleaned];
 }
 
+export const YARN_TYPES = COLLECTION_ROUTES.filter(route => route.parent === 'yarn');
+
+export function yarnRoute(category: string) {
+  const route = findCollectionRoute(category);
+  return route?.slug === 'yarn' || route?.parent === 'yarn' ? route : undefined;
+}
+
 export function buildRouteUrl(page: PageId, param: string = 'all'): string {
   switch (page) {
     case 'home':

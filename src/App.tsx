@@ -3,6 +3,7 @@ import {
   applySeoMetaToDocument,
   buildRouteUrl,
   getRouteSeoMeta,
+  yarnRoute,
   parseRouteFromUrl,
   type PageId,
 } from './utils/routes';
@@ -373,7 +374,8 @@ function AppInner() {
     openCart();
   };
 
-  const isYarnPage = currentPage === 'shop' && selectedCategory.toLowerCase() === 'yarn';
+  const activeYarn = currentPage === 'shop' ? yarnRoute(selectedCategory) : undefined;
+  const isYarnPage = Boolean(activeYarn);
 
   return (
     <div className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] antialiased flex flex-col font-body">
@@ -530,8 +532,10 @@ function AppInner() {
             onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
             onNavigateFaq={() => navigateTo('faq')}
           />
-        ) : isYarnPage ? (
-          <YarnCollection onProductClick={(id) => navigateTo('product', id)} />
+        ) : activeYarn ? (
+          <YarnCollection key={activeYarn.slug} route={activeYarn}
+            onCategoryClick={category => navigateTo('shop', category)}
+            onProductClick={id => navigateTo('product', id)} />
         ) : currentPage === 'shop' ? (
           /* =========================================================================
              DEDICATED SHOP PAGE VIEW (All Products Shop)

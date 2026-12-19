@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { YarnCollection } from './YarnCollection';
-import { applySeoMetaToDocument, buildRouteUrl, getRouteSeoMeta, parseRouteFromUrl } from '../utils/routes';
+import { YARN_TYPES, applySeoMetaToDocument, buildRouteUrl, getRouteSeoMeta, parseRouteFromUrl } from '../utils/routes';
 
 const cart = vi.fn();
 let lastSynced = new Date(0);
@@ -18,17 +18,27 @@ const fixture = {
   images: { edges: [{ node: { url: '/test.png' } }] },
   variants: { edges: ['Pink', 'Blue', 'White'].map((title, i) => ({
     node: {
+      image: { url: '/test-' + i + '.png' },
       id: 'gid://shopify/ProductVariant/' + (i + 1), title, availableForSale: i !== 2,
       price: { amount: String(200 + i * 50) }, compareAtPrice: { amount: '400' },
     },
   })) },
 };
 
-function response(nodes: typeof fixture[], hasNextPage = false) {
+function response(nodes: typeof fixture[], hasNextPage = false, handle = 'yarn') {
   return { ok: true, json: async () => ({ data: { collection: {
-    id: 'gid://shopify/Collection/9', handle: 'yarn', title: 'Yarn',
+    id: 'gid://shopify/Collection/9', handle, title: 'Yarn',
     products: { edges: nodes.map(node => ({ node })), pageInfo: { hasNextPage, endCursor: 'next' } },
   } } }) };
+}
+
+function mockRequests(request: (url: string, init: RequestInit) => unknown) {
+  vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+    if (JSON.parse(String(init.body)).query.includes('YarnCategoryImages')) {
+      return Promise.resolve({ ok: true, json: async () => ({ data: { c4: { handle: 'hooks', image: { url: '/hooks.png' } } } }) });
+    }
+    return request(url, init);
+  });
 }
 
 describe('Yarn collection', () => {
@@ -58,10 +68,19 @@ describe('Yarn collection', () => {
   it('shows only the supplied hero and empty rail when all listings are unavailable', async () => {
     const unavailable = { ...fixture, variants: { edges: fixture.variants.edges.slice(2) } };
     const request = vi.fn().mockResolvedValue(response([unavailable]));
-    vi.stubGlobal('fetch', request);
+    mockRequests(request);
     const { container } = render(<YarnCollection onProductClick={vi.fn()} />);
-    expect(await screen.findByText('New yarns coming soon!')).toBeInTheDocument();
+    expect(await screen.findByText('Your next favourite yarn is coming soon!')).toBeInTheDocument();
     expect(screen.getByRole('list')).toBeEmptyDOMElement();
+    const links = screen.getByRole('navigation', { name: 'Yarn types' }).querySelectorAll('a');
+    expect([...links].map(link => link.pathname)).toEqual([
+      '/collections/blankie-yarn', '/collections/cotton-yarn', '/collections/t-shirt-yarn',
+      '/collections/acrylic-yarn', '/collections/hooks', '/collections/yarn-kits', '/collections/others',
+    ]);
+    expect(screen.getByAltText('Hooks')).toHaveAttribute('src', '/hooks.png');
+    for (const route of YARN_TYPES.slice(0, 4)) {
+      expect(screen.getByAltText(route.label)).toHaveAttribute('src', '/yarn/' + route.slug + '.webp');
+    }
     expect(container.querySelector('picture source')).toHaveAttribute('srcset', '/banners/yarn-banner-mobile.png');
     expect(container.querySelector('picture img')).toHaveAttribute('src', '/banners/yarn-banner-desktop.png');
     expect(JSON.parse(request.mock.calls[0][1].body).variables.handle).toBe('yarn');
@@ -72,27 +91,52 @@ describe('Yarn collection', () => {
       .mockResolvedValueOnce(response([fixture], true))
       .mockResolvedValueOnce(response([fixture]))
       .mockResolvedValueOnce(response([]));
-    vi.stubGlobal('fetch', request);
+    mockRequests(request);
     const navigate = vi.fn();
     const page = <YarnCollection onProductClick={navigate} />;
     const { rerender } = render(page);
-    await screen.findByText('New yarns coming soon!');
+    await screen.findByText('Your next favourite yarn is coming soon!');
     lastSynced = new Date(1);
     rerender(<YarnCollection onProductClick={navigate} />);
     const title = await screen.findByText('Test item');
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(JSON.parse(request.mock.calls[2][1].body).variables.cursor).toBe('next');
-    expect(screen.getByRole('radio', { name: /White/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
+    expect(screen.getByRole('option', { name: /White/ })).toBeDisabled();
+    fireEvent.click(screen.getByLabelText('Increase quantity'));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'gid://shopify/ProductVariant/2' } });
+    expect(screen.getByAltText('Test item')).toHaveAttribute('src', '/test-1.png');
     expect(screen.getByText('₹250')).toBeInTheDocument();
     expect(screen.getByText('₹400')).toBeInTheDocument();
-    fireEvent.click(screen.getAllByLabelText('Quick add Test item to cart')[0]);
-    await waitFor(() => expect(cart).toHaveBeenCalledWith('gid://shopify/ProductVariant/2', 1));
+    fireEvent.click(screen.getByLabelText('Add Test item to cart'));
+    await waitFor(() => expect(cart).toHaveBeenCalledWith('gid://shopify/ProductVariant/2', 2));
     fireEvent.click(title);
     expect(navigate).toHaveBeenCalledWith(fixture.id);
     lastSynced = new Date(2);
     rerender(<YarnCollection onProductClick={navigate} />);
-    await screen.findByText('New yarns coming soon!');
+    await screen.findByText('Your next favourite yarn is coming soon!');
     expect(screen.getByRole('list')).toBeEmptyDOMElement();
+  });
+
+  it.each(YARN_TYPES)('requests only $slug and links back to Yarn', async route => {
+    const request = vi.fn().mockResolvedValue(response([fixture], false, route.slug));
+    mockRequests(request);
+    render(<YarnCollection route={route} onProductClick={vi.fn()} />);
+    await screen.findByText('Test item');
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(request.mock.calls[0][1].body).variables.handle).toBe(route.slug);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(route.label);
+    expect(screen.getByRole('link', { name: 'Back to Yarn' })).toHaveAttribute('href', '/collections/yarn');
+    expect(parseRouteFromUrl(route.path).category).toBe(route.category);
+    expect(getRouteSeoMeta('shop', route.category).canonicalPath).toBe(route.path);
+  });
+
+  it('rejects unrelated Shopify responses and retries without invented stock', async () => {
+    const request = vi.fn().mockResolvedValueOnce(response([fixture], false, 'bags'))
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ data: { collection: null } }) });
+    mockRequests(request);
+    render(<YarnCollection route={YARN_TYPES[6]} onProductClick={vi.fn()} />);
+    fireEvent.click(await screen.findByText('Try again'));
+    await screen.findByText('New arrivals coming soon!');
+    expect(screen.queryByText('Test item')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
 import { Plus, Check, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductVariantOption, ShopProduct } from '../data/allProductsData';
 
@@ -6,7 +7,8 @@ export interface ProductCardProps {
   product: ShopProduct;
   isLiked?: boolean;
   onProductClick?: (productId: string) => void;
-  onAddToCart?: (product: ShopProduct) => void;
+  onAddToCart?: (product: ShopProduct, quantity?: number) => void;
+  showQuantity?: boolean;
   onToggleWishlist?: (productId: string, e: React.MouseEvent) => void;
   className?: string;
   inHorizontalRail?: boolean;
@@ -68,7 +70,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onToggleWishlist,
   className = '',
   inHorizontalRail = false,
+  showQuantity = false,
 }) => {
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const [cartError, setCartError] = useState(false);
   const [isJustAdded, setIsJustAdded] = useState(false);
   const [isHeartPopping, setIsHeartPopping] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -95,6 +101,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   });
 
   useEffect(() => {
+    if (showQuantity && variantOptions.some(v => v.id === selectedVariantId && v.availableForSale)) return;
     if (variantOptions.length > 1) {
       const initial =
         variantOptions.find((v) => v.id === product.variantId) ||
@@ -105,7 +112,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       setSelectedVariantId(null);
     }
     setSlideIndex(0);
-  }, [product.id, product.variantId, variantOptions]);
+  }, [product.id, product.variantId, variantOptions, showQuantity]);
 
   const activeVariant = useMemo(() => {
     if (variantOptions.length <= 1) return null;
@@ -131,15 +138,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     const raw = [product.image, ...(product.images || []), ...variantImgs].filter(
       (u): u is string => typeof u === 'string' && u.trim().length > 0
     );
+    // Keep the selected yarn image in the gallery even for a large shade range.
+    if (showQuantity && activeVariant?.image) raw.unshift(activeVariant.image);
     return Array.from(new Set(raw)).slice(0, 8);
-  }, [product.image, product.images, product.variants]);
+  }, [product.image, product.images, product.variants, showQuantity, activeVariant?.image]);
 
   const safeSlideIndex = slideIndex < cardImages.length ? slideIndex : 0;
 
   const handleSelectVariant = (variant: ProductVariantOption, e: React.MouseEvent) => {
     e.stopPropagation();
     setSelectedVariantId(variant.id);
-    if (variant.image) {
+    if (showQuantity) setSlideIndex(0);
+    else if (variant.image) {
       const matchedIdx = cardImages.findIndex((url) => url === variant.image);
       if (matchedIdx >= 0) {
         setSlideIndex(matchedIdx);
@@ -199,13 +209,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           }
         : product;
       try {
-        await onAddToCart(payload);
+        if (showQuantity) {
+          if (adding || !payload.inStock) return;
+          setAdding(true);
+          setCartError(false);
+          await onAddToCart(payload, quantity);
+        } else {
+          await onAddToCart(payload);
+        }
         setIsJustAdded(true);
         setTimeout(() => {
           setIsJustAdded(false);
         }, 1600);
       } catch (err) {
+        if (showQuantity) setCartError(true);
         console.error('[ProductCard] Failed to add item to cart:', err);
+      } finally {
+        if (showQuantity) setAdding(false);
       }
     }
   };
@@ -222,8 +242,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
+      role={showQuantity ? 'group' : 'button'}
+      tabIndex={showQuantity ? undefined : 0}
       onClick={() => {
         if (Date.now() - lastSwipeAtRef.current < 250) {
           return;
@@ -231,7 +251,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         onProductClick?.(product.id);
       }}
       onKeyDown={(e) => {
-        if (inHorizontalRail && e.currentTarget !== e.target) return;
+        if ((inHorizontalRail || showQuantity) && e.currentTarget !== e.target) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onProductClick?.(product.id);
@@ -352,6 +372,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         )}
 
+        {!showQuantity && <>
         {/* Desktop Quick Add Button: Slides smoothly upwards into bottom of image */}
         <div className="hidden sm:block absolute bottom-3 left-3 right-3 z-20 pointer-events-none">
           <button
@@ -396,6 +417,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <Plus className="w-4 h-4 stroke-[2.4]" />
           )}
         </button>
+        </>}
       </div>
 
       {/* Bottom Details Container */}
@@ -403,7 +425,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div>
           {/* Title */}
           <h3 className="font-handwritten font-semibold text-[clamp(1.1875rem,1.05rem+0.45vw,1.4375rem)] text-[#641623] group-hover:text-[#811B2B] transition-colors line-clamp-1 leading-[1.15] pb-0.5">
-            {product.name}
+            {showQuantity ? (
+              <a href={buildRouteUrl('product', product.id)} onClick={e => {
+                e.stopPropagation();
+                if (onProductClick) handleSpaLinkClick(e, () => onProductClick(product.id));
+              }}>{product.name}</a>
+            ) : product.name}
           </h3>
 
           {/* Subtitle / Type */}
@@ -413,7 +440,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Colour Variant Swatches (directly on card from real Shopify variants) */}
-        {variantOptions.length > 1 && (
+        {showQuantity && variantOptions.length > 1 ? (
+          <select aria-label={`Choose variant for ${product.name}`} value={activeVariant?.id}
+            className="w-full min-w-0 rounded-xl border border-[#811B2B]/20 bg-white px-2 py-2 font-ui text-sm"
+            onClick={e => e.stopPropagation()}
+            onChange={e => { setSelectedVariantId(e.target.value); setSlideIndex(0); setCartError(false); }}>
+            {variantOptions.map(v => (
+              <option key={v.id} value={v.id} disabled={!v.availableForSale || v.price <= 0}>
+                {v.title}{!v.availableForSale || v.price <= 0 ? ' (Out of stock)' : ''}
+              </option>
+            ))}
+          </select>
+        ) : variantOptions.length > 1 && (
           <div
             onClick={(e) => e.stopPropagation()}
             className="flex items-center gap-1.5 flex-wrap pt-1"
@@ -467,6 +505,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </span>
           )}
         </div>
+        {showQuantity && (
+          <div className="font-ui text-sm mt-1" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
+              <span className="text-[11px] font-medium">{activeVariant?.availableForSale ?? product.inStock ? 'In stock' : 'Out of stock'}</span>
+              <div className="inline-flex items-center border border-[#811B2B]/20 rounded-full bg-white">
+                <button type="button" className="size-9 disabled:opacity-40" aria-label="Decrease quantity" disabled={quantity <= 1}
+                  onClick={() => setQuantity(q => q - 1)}>−</button>
+                <span className="min-w-5 text-center">{quantity}</span>
+                <button type="button" className="size-9" aria-label="Increase quantity" onClick={() => setQuantity(q => q + 1)}>+</button>
+              </div>
+            </div>
+            <button type="button" disabled={adding || !(activeVariant?.availableForSale ?? product.inStock)}
+              aria-label={`Add ${product.name} to cart`} onClick={handleQuickAdd}
+              className="rounded-full w-full py-2.5 bg-[#811B2B] hover:bg-[#641623] text-white font-bold disabled:opacity-60 cursor-pointer">
+              {adding ? 'Adding…' : isJustAdded ? 'Added!' : 'Add to Cart'}
+            </button>
+            {cartError && <p role="alert" className="mt-1 text-xs">Couldn’t add this item. Please try again.</p>}
+          </div>
+        )}
       </div>
     </div>
   );

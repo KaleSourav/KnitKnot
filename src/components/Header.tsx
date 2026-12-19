@@ -8,7 +8,7 @@ import {
   computeCategoryCounts,
   SHOPIFY_COLLECTION_COUNTS,
 } from '../data/categories';
-import { buildRouteUrl, handleSpaLinkClick, type PageId } from '../utils/routes';
+import { buildRouteUrl, handleSpaLinkClick, yarnRoute, type PageId } from '../utils/routes';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -60,10 +60,10 @@ export const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener('scroll', syncScrollState);
   }, []);
 
-  const yarnActive = currentPage === 'shop' && activeCategory.toLowerCase() === 'yarn';
+  const yarnActive = currentPage === 'shop' && Boolean(yarnRoute(activeCategory));
   const yarnLink = {
     href: buildRouteUrl('shop', 'Yarn'),
-    'aria-current': yarnActive ? 'page' as const : undefined,
+    'aria-current': yarnActive ? (activeCategory.toLowerCase() === 'yarn' ? 'page' as const : 'location' as const) : undefined,
     onClick: (event: React.MouseEvent<HTMLAnchorElement>) =>
       handleSpaLinkClick(event, () => {
         setMobileMenuOpen(false);

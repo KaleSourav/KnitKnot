@@ -42,6 +42,7 @@ export function generateSeoAssets(options = {}) {
       title: c.title,
       description: c.description,
       image: c.image,
+      parent: c.parent,
       priority: c.priority,
       changefreq: c.changefreq,
       isCollection: true,
@@ -101,7 +102,8 @@ ${urlNodes}
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
           ...(entry.path.startsWith('/collections/')
             ? [{ '@type': 'ListItem', position: 2, name: 'Shop All', item: `${siteUrl}/shop` },
-               { '@type': 'ListItem', position: 3, name: entry.label, item: fullUrl }]
+               ...(entry.parent === 'yarn' ? [{ '@type': 'ListItem', position: 3, name: 'Yarn', item: `${siteUrl}/collections/yarn` }] : []),
+               { '@type': 'ListItem', position: entry.parent ? 4 : 3, name: entry.label, item: fullUrl }]
             : [{ '@type': 'ListItem', position: 2, name: entry.label, item: fullUrl }]),
         ],
       },

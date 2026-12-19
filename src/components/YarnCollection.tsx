@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { transformShopifyNode, useProducts } from '../context/ProductContext';
 import { useCart } from '../context/CartContext';
@@ -8,7 +8,8 @@ import { compareProductsNewestFirst } from '../data/categories';
 import { fetchStorefrontCollectionByHandle } from '../services/shopify';
 import { ProductCard } from './ProductCard';
 
-const HANDLE = 'yarn';
+import { CategoryPhoto, YarnTypes, type YarnRoute } from './YarnTypes';
+import { buildRouteUrl, handleSpaLinkClick, yarnRoute } from '../utils/routes';
 
 function YarnThread() {
   const reduced = useReducedMotion();
@@ -31,7 +32,16 @@ function YarnThread() {
   );
 }
 
-export function YarnCollection({ onProductClick }: { onProductClick: (id: string) => void }) {
+interface YarnCollectionProps {
+  route?: YarnRoute;
+  onCategoryClick?: (category: string) => void;
+  onProductClick: (id: string) => void;
+}
+
+export function YarnCollection({ route = yarnRoute('yarn')!, onCategoryClick, onProductClick }: YarnCollectionProps) {
+  const main = route.slug === 'yarn';
+  const [photo, setPhoto] = useState<string>();
+  const [description, setDescription] = useState('');
   const { lastSynced } = useProducts();
   const { addToShopifyCart } = useCart();
   const [yarns, setYarns] = useState<ShopProduct[] | null>(null);
@@ -45,8 +55,10 @@ export function YarnCollection({ onProductClick }: { onProductClick: (id: string
   useEffect(() => {
     let cancelled = false;
     setFailed(false);
-    fetchStorefrontCollectionByHandle(HANDLE).then(collection => {
+    fetchStorefrontCollectionByHandle(route.slug).then(collection => {
       if (cancelled) return;
+      setPhoto(collection?.image?.url);
+      setDescription(collection?.description ?? '');
       const existing = new Map<string, ShopProduct>();
       const items = (collection?.nodes ?? [])
         .filter(node => node.variants.edges.some(({ node: v }) => v.availableForSale && Number(v.price.amount) > 0))
@@ -57,7 +69,7 @@ export function YarnCollection({ onProductClick }: { onProductClick: (id: string
       if (!cancelled) setFailed(true);
     });
     return () => { cancelled = true; };
-  }, [lastSynced, retry]);
+  }, [route.slug, lastSynced, retry]);
 
   useEffect(() => {
     const list = rail.current;
@@ -86,17 +98,34 @@ export function YarnCollection({ onProductClick }: { onProductClick: (id: string
 
   return (
     <div className="bg-[#FFFEF8] pt-4 text-[#811B2B]">
+      {main && <>
       <picture>
         <source media="(max-width: 767px)" srcSet="/banners/yarn-banner-mobile.png" width="1024" height="1280" />
         <img src="/banners/yarn-banner-desktop.png" width="1774" height="887" fetchPriority="high"
           className="block w-full h-auto"
           alt="Had a bad day? Get more yarn! A pile of colourful yarn in warm sunlight." />
       </picture>
+      <YarnTypes onCategoryClick={onCategoryClick} />
+      </>}
       <section aria-labelledby="yarn-heading" className="mx-auto max-w-7xl px-5 sm:px-8 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
-        <div className="relative">
-          <h1 id="yarn-heading" className="font-editorial text-[clamp(2rem,4vw,3.25rem)] font-bold tracking-tight leading-tight">
-            Explore Our <em>Yarns</em>
-          </h1>
+        {!main ? (
+          <>
+            <a href={buildRouteUrl('shop', 'Yarn')}
+              onClick={onCategoryClick && (e => handleSpaLinkClick(e, () => onCategoryClick('Yarn')))}
+              className="flex items-center gap-2 w-fit font-ui font-bold text-sm rounded-full bg-[#FFF5CC] px-4 py-3 hover:bg-[#F8D9D8] transition-colors">
+              <ArrowLeft size={16} aria-hidden="true" /> Back to Yarn
+            </a>
+            <div className="mt-4 mx-auto w-36 sm:w-44 rounded-2xl overflow-hidden border border-[#811B2B]/10">
+              <CategoryPhoto route={route} photo={photo} />
+            </div>
+            <h1 id="yarn-heading" className="mt-5 font-editorial font-bold text-3xl sm:text-5xl">{route.label}</h1>
+            {description && <p className="mt-3 mx-auto max-w-2xl font-ui text-[#641623]/80">{description}</p>}
+          </>
+        ) : (
+        <div className="relative border-t border-[#811B2B]/10 pt-9 sm:pt-12">
+          <h2 id="yarn-heading" className="font-editorial text-[clamp(1.45rem,3.4vw,2.6rem)] font-bold tracking-tight leading-tight">
+            EXPLORE YARNS
+          </h2>
           <p className="mt-2 font-ui text-sm sm:text-base text-[#641623]/80">Find the perfect yarn for your next little creation.</p>
           {(edges.left || edges.right) && (
             <div className="hidden md:flex absolute bottom-0 right-0 gap-2">
@@ -115,14 +144,16 @@ export function YarnCollection({ onProductClick }: { onProductClick: (id: string
             </div>
           )}
         </div>
-        <ul ref={rail} id="yarn-rail" aria-label="Available yarns"
-          className="flex gap-5 snap-x snap-mandatory scroll-px-1 motion-safe:scroll-smooth overflow-x-auto no-scrollbar text-left not-empty:pt-8 not-empty:pb-6 px-1">
+        )}
+        <ul ref={rail} id="yarn-rail" aria-label={main ? 'Available yarns' : route.label}
+          className={main ? "flex gap-5 snap-x snap-mandatory scroll-px-1 motion-safe:scroll-smooth overflow-x-auto no-scrollbar text-left not-empty:pt-8 not-empty:pb-6 px-1"
+            : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 not-empty:mt-9 text-left"}>
           {yarns?.map(product => (
-            <li key={product.id} className="w-[76%] max-w-[305px] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] shrink-0 snap-start">
-              <ProductCard product={product} className="h-full" inHorizontalRail onProductClick={onProductClick}
-                onAddToCart={async item => {
+            <li key={product.id} className={main ? "w-[76%] max-w-[305px] sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] shrink-0 snap-start" : "min-w-0"}>
+              <ProductCard product={product} className="h-full" inHorizontalRail={main} showQuantity onProductClick={onProductClick}
+                onAddToCart={async (item, quantity) => {
                   if (!item.variantId) throw new Error('This yarn is unavailable.');
-                  await addToShopifyCart(item.variantId, 1);
+                  await addToShopifyCart(item.variantId, quantity ?? 1);
                 }} />
             </li>
           ))}
@@ -135,7 +166,7 @@ export function YarnCollection({ onProductClick }: { onProductClick: (id: string
           ) : !yarns.length && (
             <div className="mt-7 sm:mt-9">
               <YarnThread />
-              <p className="font-handwritten mt-2 text-2xl sm:text-3xl font-semibold">New yarns coming soon!</p>
+              <p className="font-handwritten mt-2 text-2xl sm:text-3xl font-semibold">{main ? 'Your next favourite yarn is coming soon!' : 'New arrivals coming soon!'}</p>
             </div>
           )}
         </div>

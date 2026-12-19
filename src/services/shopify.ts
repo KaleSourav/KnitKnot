@@ -182,12 +182,36 @@ export interface StorefrontCollectionNode {
   };
 }
 
+export interface StorefrontCollectionInfo {
+  id: string;
+  handle: string;
+  title: string;
+  description: string;
+  image?: { url: string; altText?: string | null } | null;
+}
+
+const COLLECTION_INFO = 'id handle title description image { url altText }';
+
+// One metadata-only request for the configured category tiles. The product
+// requests remain scoped to the route being visited.
+export async function fetchCollectionImages(handles: string[]) {
+  const args = handles.map((_, i) => `$h${i}: String!`).join(', ');
+  const fields = handles.map((_, i) => `c${i}: collection(handle: $h${i}) { ${COLLECTION_INFO} }`).join(' ');
+  const data = await onlineStoreFetch<Record<string, StorefrontCollectionInfo | null>>(
+    `query YarnCategoryImages(${args}) @inContext(country: IN) { ${fields} }`,
+    Object.fromEntries(handles.map((handle, i) => [`h${i}`, handle]))
+  );
+  const images: Record<string, string> = {};
+  for (const item of Object.values(data)) {
+    if (item?.image?.url && handles.includes(item.handle)) images[item.handle] = item.image.url;
+  }
+  return images;
+}
+
 const GET_COLLECTION_BY_HANDLE_QUERY = `
   query GetCollectionByHandle($handle: String!, $cursor: String) @inContext(country: IN) {
     collection(handle: $handle) {
-      id
-      handle
-      title
+      ${COLLECTION_INFO}
       products(first: 100, after: $cursor, sortKey: CREATED, reverse: true) {
         pageInfo {
           hasNextPage
@@ -221,7 +245,7 @@ const GET_COLLECTION_BY_HANDLE_QUERY = `
                 }
               }
             }
-            variants(first: 20) {
+            variants(first: 100) {
               edges {
                 node {
                   id
@@ -247,6 +271,8 @@ export async function fetchStorefrontCollectionByHandle(
   collectionId: string;
   handle: string;
   title: string;
+  description: string;
+  image: StorefrontCollectionInfo['image'];
   nodes: StorefrontCollectionNode[];
 } | null> {
   const handle = getShopifyHandleForCategory(categoryOrHandle);
@@ -254,16 +280,13 @@ export async function fetchStorefrontCollectionByHandle(
 
   let hasNextPage = true;
   let cursor: string | null = null;
-  let collectionMeta: { id: string; handle: string; title: string } | null = null;
+  let collectionMeta: StorefrontCollectionInfo | null = null;
   const nodeMap = new Map<string, StorefrontCollectionNode>();
 
   const cursors = new Set<string>();
   while (hasNextPage) {
     const data: {
-      collection?: {
-        id: string;
-        handle: string;
-        title: string;
+      collection?: StorefrontCollectionInfo & {
         products: {
           pageInfo: { hasNextPage: boolean; endCursor: string | null };
           edges: Array<{ node: StorefrontCollectionNode }>;
@@ -275,13 +298,10 @@ export async function fetchStorefrontCollectionByHandle(
       return null;
     }
 
-    if (!collectionMeta) {
-      collectionMeta = {
-        id: data.collection.id,
-        handle: data.collection.handle,
-        title: data.collection.title,
-      };
+    if (data.collection.handle !== handle || (collectionMeta && collectionMeta.id !== data.collection.id)) {
+      throw new Error('Unexpected collection returned by Shopify');
     }
+    collectionMeta ??= data.collection;
 
     const edges = data.collection.products?.edges || [];
     for (const edge of edges) {
@@ -304,6 +324,8 @@ export async function fetchStorefrontCollectionByHandle(
     collectionId: collectionMeta.id,
     handle: collectionMeta.handle,
     title: collectionMeta.title,
+    description: collectionMeta.description,
+    image: collectionMeta.image,
     nodes: Array.from(nodeMap.values()).filter(
       (n) => !isProductExcludedFromCollection({ id: n.id }, handle)
     ),
