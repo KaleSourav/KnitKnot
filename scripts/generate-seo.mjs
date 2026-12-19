@@ -41,6 +41,7 @@ export function generateSeoAssets(options = {}) {
       label: c.label,
       title: c.title,
       description: c.description,
+      image: c.image,
       priority: c.priority,
       changefreq: c.changefreq,
       isCollection: true,
@@ -86,6 +87,7 @@ ${urlNodes}
   for (const entry of allEntries) {
     if (entry.path === '/') continue;
 
+    const shareImage = entry.image ? new URL(entry.image, siteUrl).href : config.defaultImage;
     const fullUrl = `${siteUrl}${entry.path}`;
     const routeLd = JSON.stringify({
       '@context': 'https://schema.org',
@@ -135,6 +137,8 @@ ${urlNodes}
         /<meta[^>]*name="twitter:description"[^>]*>/i,
         `<meta name="twitter:description" content="${escapeAttr(entry.description)}" />`
       )
+      .replace(/<meta[^>]*property="og:image"[^>]*>/i, `<meta property="og:image" content="${escapeAttr(shareImage)}" />`)
+      .replace(/<meta[^>]*name="twitter:image"[^>]*>/i, `<meta name="twitter:image" content="${escapeAttr(shareImage)}" />`)
       .replace(
         '</head>',
         `  <script type="application/ld+json">${routeLd}</script>\n</head>`

@@ -9,6 +9,7 @@ export interface ProductCardProps {
   onAddToCart?: (product: ShopProduct) => void;
   onToggleWishlist?: (productId: string, e: React.MouseEvent) => void;
   className?: string;
+  inHorizontalRail?: boolean;
 }
 
 const VARIANT_COLOUR_HEX_MAP: Array<{ match: RegExp; hex: string }> = [
@@ -66,6 +67,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onAddToCart,
   onToggleWishlist,
   className = '',
+  inHorizontalRail = false,
 }) => {
   const [isJustAdded, setIsJustAdded] = useState(false);
   const [isHeartPopping, setIsHeartPopping] = useState(false);
@@ -229,6 +231,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         onProductClick?.(product.id);
       }}
       onKeyDown={(e) => {
+        if (inHorizontalRail && e.currentTarget !== e.target) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onProductClick?.(product.id);
@@ -266,9 +269,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Swipeable / Slideable Product Image Track */}
         <div
-          className="w-full h-full relative overflow-hidden touch-pan-y"
-          onTouchStart={handleImageTouchStart}
-          onTouchEnd={handleImageTouchEnd}
+          className={`w-full h-full relative overflow-hidden ${inHorizontalRail ? '' : 'touch-pan-y'}`}
+          onTouchStart={inHorizontalRail ? undefined : handleImageTouchStart}
+          onTouchEnd={inHorizontalRail ? undefined : handleImageTouchEnd}
         >
           {cardImages.length > 0 ? (
             <div
@@ -429,6 +432,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  disabled={inHorizontalRail && !variant.availableForSale}
                   aria-label={`${label}${!variant.availableForSale ? ' (Out of stock)' : ''}`}
                   title={label}
                   onClick={(e) => handleSelectVariant(variant, e)}

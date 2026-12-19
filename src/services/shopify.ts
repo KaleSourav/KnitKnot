@@ -183,7 +183,7 @@ export interface StorefrontCollectionNode {
 }
 
 const GET_COLLECTION_BY_HANDLE_QUERY = `
-  query GetCollectionByHandle($handle: String!, $cursor: String) {
+  query GetCollectionByHandle($handle: String!, $cursor: String) @inContext(country: IN) {
     collection(handle: $handle) {
       id
       handle
@@ -257,7 +257,8 @@ export async function fetchStorefrontCollectionByHandle(
   let collectionMeta: { id: string; handle: string; title: string } | null = null;
   const nodeMap = new Map<string, StorefrontCollectionNode>();
 
-  while (hasNextPage && nodeMap.size < 500) {
+  const cursors = new Set<string>();
+  while (hasNextPage) {
     const data: {
       collection?: {
         id: string;
@@ -291,7 +292,10 @@ export async function fetchStorefrontCollectionByHandle(
 
     hasNextPage = Boolean(data.collection.products?.pageInfo?.hasNextPage);
     cursor = data.collection.products?.pageInfo?.endCursor || null;
-    if (!cursor) break;
+    if (hasNextPage) {
+      if (!cursor || cursors.has(cursor)) throw new Error('Invalid collection pagination');
+      cursors.add(cursor);
+    }
   }
 
   if (!collectionMeta) return null;

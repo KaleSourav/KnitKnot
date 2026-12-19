@@ -18,6 +18,7 @@ import { CustomerAuthProvider } from './context/CustomerAuthContext';
 import { AccountPage } from './components/AccountPage';
 import { CartDrawer } from './components/CartDrawer';
 import { AnnouncementBar } from './components/AnnouncementBar';
+import { YarnCollection } from './components/YarnCollection';
 import { Header } from './components/Header';
 import { HeroBanner } from './components/HeroBanner';
 import { CategoriesSection } from './components/CategoriesSection';
@@ -372,6 +373,8 @@ function AppInner() {
     openCart();
   };
 
+  const isYarnPage = currentPage === 'shop' && selectedCategory.toLowerCase() === 'yarn';
+
   return (
     <div className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] antialiased flex flex-col font-body">
       {/* 1. Top Announcement Bar (hidden in full-screen bouquet builder & Knotty Dash) */}
@@ -390,7 +393,7 @@ function AppInner() {
       )}
 
       {/* Christmas Snowflake Flurry (plays on site entry and cart add only) */}
-      <DynamicScrollBackground />
+      {!isYarnPage && <DynamicScrollBackground />}
 
       {/* 3. Main Content: Dedicated Page Routing */}
       <main className="relative z-10 flex-1">
@@ -527,6 +530,8 @@ function AppInner() {
             onNavigateShop={(cat) => navigateTo('shop', cat || 'all')}
             onNavigateFaq={() => navigateTo('faq')}
           />
+        ) : isYarnPage ? (
+          <YarnCollection onProductClick={(id) => navigateTo('product', id)} />
         ) : currentPage === 'shop' ? (
           /* =========================================================================
              DEDICATED SHOP PAGE VIEW (All Products Shop)
@@ -703,10 +708,12 @@ function AppInner() {
       />
 
       {/* 5b. Scroll-Reactive Brand Mascot Companion (clears FloatingCartBar automatically) */}
-      <ScrollMascot
-        currentPage={currentPage}
-        onNavigateShop={() => navigateTo('shop', 'all')}
-      />
+      {!isYarnPage && (
+        <ScrollMascot
+          currentPage={currentPage}
+          onNavigateShop={() => navigateTo('shop', 'all')}
+        />
+      )}
 
       {/* 6. Intelligent Storefront Search Overlay (fuzzy, price & keyword aware) */}
       <SearchOverlay
@@ -732,6 +739,7 @@ function AppInner() {
       {/* 8. First-Order 10% Discount Welcome Popup */}
       <FirstOrderDiscountModal
         blocked={
+          isYarnPage ||
           isSearchOpen ||
           isCartOpen ||
           isCheckoutOpen ||

@@ -27,6 +27,7 @@ export interface ParsedRouteState {
 export interface SeoMeta {
   title: string;
   description: string;
+  image?: string;
   canonicalPath: string;
   robots: string;
 }
@@ -334,6 +335,7 @@ export function getRouteSeoMeta(
         title: col.title,
         description: col.description,
         canonicalPath: col.path,
+        image: col.image,
         robots: 'index, follow, max-image-preview:large',
       };
     }
@@ -414,6 +416,10 @@ export function applySeoMetaToDocument(meta: SeoMeta): void {
   setMeta('meta[property="og:url"]', ['property', 'og:url'], `${SITE_URL}${meta.canonicalPath}`);
   setMeta('meta[name="twitter:title"]', ['name', 'twitter:title'], meta.title);
   setMeta('meta[name="twitter:description"]', ['name', 'twitter:description'], meta.description);
+
+  const shareImage = meta.image ? new URL(meta.image, SITE_URL).href : seoRoutesData.defaultImage;
+  setMeta('meta[property="og:image"]', ['property', 'og:image'], shareImage);
+  setMeta('meta[name="twitter:image"]', ['name', 'twitter:image'], shareImage);
 
   let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonicalLink) {

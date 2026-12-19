@@ -166,7 +166,7 @@ function normalizeHandles(handles: string[], productId: string): string[] {
   return combined;
 }
 
-function transformShopifyNode(
+export function transformShopifyNode(
   node: RawShopifyProductNode,
   existingMap: Map<string, ShopProduct>
 ): ShopProduct {

@@ -84,6 +84,17 @@
       "description": "Handmade crochet flower hairclips, scrunchies and charming giftable accessories by Knotsnco.",
       "priority": "0.8",
       "changefreq": "weekly"
+    },
+    {
+      "slug": "yarn",
+      "category": "Yarn",
+      "label": "Yarn",
+      "path": "/collections/yarn",
+      "title": "Yarn Collection | Knotsnco — Everything Crochet",
+      "description": "Explore the Knotsnco yarn collection and discover materials for your next handmade crochet creation.",
+      "image": "/banners/yarn-banner-desktop.png",
+      "priority": "0.85",
+      "changefreq": "weekly"
     }
   ],
   "pages": [
