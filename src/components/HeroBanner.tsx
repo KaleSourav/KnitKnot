@@ -62,27 +62,9 @@ const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
     category: 'Bouquets',
   },
   {
-    id: 'mob-1',
-    src: '/banners-mobile/banner-mobile-1.jpg',
-    alt: 'Sunflower Valley handmade crochet bouquet with plushie',
-    category: 'Bouquets',
-  },
-  {
-    id: 'mob-2',
-    src: '/banners-mobile/banner-mobile-2.jpg',
-    alt: 'French baker handmade crochet plushie',
-    category: 'Plushies',
-  },
-  {
-    id: 'mob-3',
-    src: '/banners-mobile/banner-mobile-3.jpg',
-    alt: 'Cutu Penguin handmade crochet bouquet',
-    category: 'Bouquets',
-  },
-  {
-    id: 'mob-4',
-    src: '/banners-mobile/banner-mobile-4.jpg',
-    alt: 'Birthday cake handmade crochet plushie',
+    id: 'mob-radha-krishna-swing',
+    src: '/banners-mobile/radha-krishna-swing.jpg',
+    alt: 'Handmade crochet Radha and Krishna on a flower-decorated swing',
     category: 'Plushies',
   },
   {
@@ -92,41 +74,10 @@ const MOBILE_BANNER_SLIDES: MobileBannerSlide[] = [
     category: 'Bags',
   },
   {
-    id: 'mob-6',
-    src: '/banners-mobile/banner-mobile-6.jpg',
-    alt: 'Blush bunny handmade crochet bouquet',
-    category: 'Bouquets',
-  },
-  {
-    id: 'mob-7',
-    src: '/banners-mobile/banner-mobile-7.jpg',
-    alt: 'Handcrafted superhero crochet plushies collection',
-    category: 'Plushies',
-  },
-  {
     id: 'mob-8',
     src: '/banners-mobile/banner-mobile-8.jpg',
     alt: 'Handmade pastel daisy granny square crochet bag',
     category: 'Bags',
-  },
-  {
-    id: 'mob-9',
-    src: '/banners-mobile/banner-mobile-9.jpg',
-    alt: 'Burgundy and cream handmade crochet lily bouquet',
-    category: 'Bouquets',
-  },
-  {
-    id: 'mob-10',
-    src: '/banners-mobile/banner-mobile-10.jpg',
-    alt: 'Cloud Plushie handmade crochet cushion',
-    category: 'Plushies',
-    productId: 'plushies-cloud-plushie',
-  },
-  {
-    id: 'mob-11',
-    src: '/banners-mobile/banner-mobile-11.jpg',
-    alt: 'Lavender and cream handmade crochet lily bouquet',
-    category: 'Bouquets',
   },
 ];
 
@@ -243,7 +194,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onShopClick, onProductCl
         }
       `}</style>
 
-      {/* Mobile View: 12-Slide Automatic Carousel with Silky Crossfade Transition */}
+      {/* Mobile slideshow with crossfade */}
       <div
         className="block sm:hidden relative w-full aspect-[1086/1448] overflow-hidden bg-[#FBF8CF] select-none"
         onTouchStart={handleMobileTouchStart}
