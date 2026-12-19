@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { ALL_PRODUCTS, ProductVariantOption, ShopProduct } from '../data/allProductsData';
+import { yarnCategory } from '../utils/routes';
 import {
   onlineStoreFetch,
   type LiveShopifyCollectionSummary,
@@ -18,7 +19,7 @@ import {
 const LS_CATALOG_KEY = 'knotsnco_live_catalog';
 const LS_CATALOG_TS_KEY = 'knotsnco_catalog_timestamp';
 const LS_CATALOG_SCHEMA_KEY = 'knotsnco_catalog_schema';
-const CURRENT_CATALOG_SCHEMA = 'online-store-v4';
+const CURRENT_CATALOG_SCHEMA = 'online-store-v5';
 
 // The local snapshot only seeds first paint. A visible tab always checks Shopify.
 const CACHE_MAX_AGE_MS = 5 * 60 * 1000;
@@ -168,23 +169,32 @@ function normalizeHandles(handles: string[], productId: string): string[] {
 
 export function transformShopifyNode(
   node: RawShopifyProductNode,
-  existingMap: Map<string, ShopProduct>
+  existingMap: Map<string, ShopProduct>,
+  collectionHandle?: string
 ): ShopProduct {
-  const existing = existingMap.get(node.id) || existingMap.get(node.handle);
+  const storefrontCollectionEdges = node.collections?.edges || [];
+  const storefrontHandles = storefrontCollectionEdges.map((e) => e.node.handle).filter(Boolean);
+  if (collectionHandle) storefrontHandles.push(collectionHandle);
+  const collectionIds = storefrontCollectionEdges.map((e) => e.node.id).filter(Boolean);
+  const collectionHandles = normalizeHandles(storefrontHandles, node.id);
+  const yarn = yarnCategory(collectionHandles);
+  // Yarn listings can be published before pricing, photos or inventory are ready.
+  // Never reintroduce removed fields from a previous snapshot.
+  const existing = yarn ? undefined : existingMap.get(node.id) || existingMap.get(node.handle);
   const variantEdges = node.variants?.edges || [];
   const mappedVariants: ProductVariantOption[] = variantEdges
     .map((edge) => {
       const v = edge.node;
-      const vPrice = Math.round(parseFloat(v.price?.amount || '0')) || 0;
-      const vCompare = v.compareAtPrice
-        ? Math.round(parseFloat(v.compareAtPrice.amount))
-        : undefined;
+      const amount = parseFloat(v.price?.amount || '0') || 0;
+      const vPrice = yarn ? amount : Math.round(amount);
+      const compare = v.compareAtPrice ? parseFloat(v.compareAtPrice.amount) : undefined;
+      const vCompare = compare && !yarn ? Math.round(compare) : compare;
       return {
         id: v.id,
         title: v.title,
         price: vPrice,
-        originalPrice: vCompare && vCompare > vPrice ? vCompare : vPrice,
-        availableForSale: v.availableForSale !== false,
+        originalPrice: vCompare && vCompare > vPrice && (!yarn || vPrice > 0) ? vCompare : vPrice,
+        availableForSale: yarn ? v.availableForSale === true && vPrice > 0 : v.availableForSale !== false,
         image: v.image?.url || undefined,
         selectedOptions: v.selectedOptions || [],
       };
@@ -201,14 +211,10 @@ export function transformShopifyNode(
   const mainImage = imageUrls[0] || existing?.image || '';
 
   const parsedPrice = firstVariant ? parseFloat(firstVariant.price.amount) : NaN;
-  const price =
-    Number.isFinite(parsedPrice) && parsedPrice > 0
-      ? parsedPrice
-      : existing?.price && existing.price > 0
-      ? existing.price
-      : 499;
+  const fallbackPrice = yarn ? 0 : existing?.price && existing.price > 0 ? existing.price : 499;
+  const price = Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : fallbackPrice;
   const compareAt = firstVariant?.compareAtPrice ? parseFloat(firstVariant.compareAtPrice.amount) : null;
-  const originalPrice = compareAt && compareAt > price ? compareAt : existing?.originalPrice || null;
+  const originalPrice = price > 0 && compareAt && compareAt > price ? compareAt : existing?.originalPrice || null;
 
   let discount: string | null = null;
   if (originalPrice && originalPrice > price) {
@@ -216,12 +222,7 @@ export function transformShopifyNode(
     discount = `${pct}% OFF`;
   }
 
-  const storefrontCollectionEdges = node.collections?.edges || [];
-  const storefrontHandles = storefrontCollectionEdges.map((e) => e.node.handle).filter(Boolean);
-  const collectionIds = storefrontCollectionEdges.map((e) => e.node.id).filter(Boolean);
-  const collectionHandles = normalizeHandles(storefrontHandles, node.id);
-
-  const category = mapToMainCategory(
+  const category = yarn ?? mapToMainCategory(
     node.productType,
     node.title,
     node.tags,
@@ -240,7 +241,7 @@ export function transformShopifyNode(
     variants: mappedVariants.length > 0 ? mappedVariants : existing?.variants,
     handle: node.handle,
     name: node.title,
-    subtitle: node.productType ? `Handmade Crochet ${node.productType}` : (existing?.subtitle || 'Handmade Crochet Creation'),
+    subtitle: yarn ?? (node.productType ? `Handmade Crochet ${node.productType}` : (existing?.subtitle || 'Handmade Crochet Creation')),
     category,
     rawCategory: node.productType || '',
     price,
@@ -250,7 +251,7 @@ export function transformShopifyNode(
     image: mainImage,
     images: imageUrls.length > 0 ? imageUrls : existing?.images || [mainImage],
     colorSwatches: existing?.colorSwatches || ['#641623', '#FAF4ED'],
-    inStock: firstVariant ? firstVariant.availableForSale !== false : true,
+    inStock: yarn ? firstVariant?.availableForSale === true && price > 0 : firstVariant?.availableForSale !== false,
     occasions: existing?.occasions || ['Just Because', 'Birthdays', 'Anniversary'],
     color: existing?.color || 'Multi',
     description: desc,
@@ -267,7 +268,7 @@ function reconcileProductCategories(items: ShopProduct[]): ShopProduct[] {
   for (const item of items) {
     if (!item?.id || deduped.has(item.id)) continue;
     const normalizedHandles = normalizeHandles(item.collectionHandles || [], item.id);
-    const resolvedCategory = mapToMainCategory(
+    const resolvedCategory = yarnCategory(normalizedHandles) ?? mapToMainCategory(
       item.rawCategory || '',
       item.name,
       item.tags || [],

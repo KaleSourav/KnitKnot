@@ -59,6 +59,11 @@ export function findCollectionRoute(categoryOrSlug?: string | null) {
 
 export const YARN_TYPES = COLLECTION_ROUTES.filter(route => route.parent === 'yarn');
 
+export function yarnCategory(handles: string[] = []) {
+  return YARN_TYPES.find(route => handles.includes(route.slug))?.category
+    ?? (handles.includes('yarn') ? 'Yarn' : undefined);
+}
+
 export function yarnRoute(category: string) {
   const route = findCollectionRoute(category);
   return route?.slug === 'yarn' || route?.parent === 'yarn' ? route : undefined;

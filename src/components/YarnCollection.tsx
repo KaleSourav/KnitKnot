@@ -61,8 +61,8 @@ export function YarnCollection({ route = yarnRoute('yarn')!, onCategoryClick, on
       setDescription(collection?.description ?? '');
       const existing = new Map<string, ShopProduct>();
       const items = (collection?.nodes ?? [])
-        .filter(node => node.variants.edges.some(({ node: v }) => v.availableForSale && Number(v.price.amount) > 0))
-        .map(node => transformShopifyNode(node, existing))
+        // Shopify collection membership controls visibility. Stock controls purchasing.
+        .map(node => transformShopifyNode(node, existing, route.slug))
         .sort(compareProductsNewestFirst);
       setYarns(items);
     }).catch(() => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useProducts } from '../context/ProductContext';
+import { yarnCategory } from '../utils/routes';
 import { ShopProduct } from '../data/allProductsData';
 import {
   formatCategoryDisplayName,
@@ -533,6 +534,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
   }, []);
 
   // Pricing & Discount calculation
+  const unavailableYarn = Boolean(yarnCategory(product.collectionHandles)) && !variantedProduct.inStock;
   const currentPrice = variantedProduct.price;
   const originalPrice = variantedProduct.originalPrice;
   const savings =
@@ -739,7 +741,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   className="w-full h-full object-cover select-none transition-all duration-300"
                 />
               ) : (
-                <div className="w-full h-full bg-[#FBF8CF] flex items-center justify-center select-none" />
+                <div className="w-full h-full bg-[#fff6e4] flex items-center justify-center font-ui text-[#811B2B]/75">Photo unavailable</div>
               )}
             </div>
 
@@ -785,9 +787,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             <div className="flex items-center gap-2 mb-1.5 flex-wrap font-label text-xs font-medium uppercase tracking-[0.08em] text-[#811B2B]/80">
               <span className="uppercase tracking-[0.12em]">{product.category}</span>
               <span className="text-[#641623]/30">•</span>
-              <span className="inline-flex items-center gap-1.5 text-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                In stock
+              <span className={`inline-flex items-center gap-1.5 ${unavailableYarn ? 'text-[#811B2B]' : 'text-emerald-800'}`}>
+                <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                {unavailableYarn ? 'Out of stock' : 'In stock'}
               </span>
             </div>
 
@@ -927,7 +929,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
             })()}
 
             {/* QUANTITY Stepper Section */}
-            <div className="mt-4 sm:mt-5">
+            {!unavailableYarn && <div className="mt-4 sm:mt-5">
               <p className="font-label font-medium text-xs uppercase tracking-[0.08em] text-[#641623] mb-2">
                 QUANTITY
               </p>
@@ -950,7 +952,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
                   +
                 </button>
               </div>
-            </div>
+            </div>}
 
             {/* Action Buttons: Add to Cart & Buy Now */}
             <div className="mt-4 sm:mt-5 space-y-2.5">
@@ -958,14 +960,14 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <button
                 onClick={handleAddToCartClick}
                 type="button"
-                disabled={isAddingToCart}
+                disabled={isAddingToCart || unavailableYarn}
                 className={`w-full py-3.5 sm:py-4 rounded-full active:scale-[0.99] text-white font-ui font-semibold text-sm sm:text-base uppercase tracking-[0.05em] flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed ${
                   addedToast
                     ? 'bg-[#2E7D32] shadow-[0_4px_16px_rgba(46,125,50,0.28)]'
                     : 'bg-[#641623] hover:bg-[#52121c] shadow-[0_4px_16px_rgba(100,22,35,0.2)]'
                 }`}
               >
-                {isAddingToCart ? (
+                {unavailableYarn ? 'Out of stock' : isAddingToCart ? (
                   <>
                     <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
@@ -1012,7 +1014,7 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({
               <button
                 onClick={handleBuyNow}
                 type="button"
-                disabled={isBuyingNow}
+                disabled={isBuyingNow || unavailableYarn}
                 className="w-full py-3 sm:py-3.5 rounded-full bg-[#FFE9A7] hover:bg-[#FDD874] active:scale-[0.99] text-[#641623] font-ui font-semibold text-sm sm:text-base uppercase tracking-[0.05em] flex items-center justify-center gap-2.5 transition-all border border-[#641623]/15 shadow-2xs cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isBuyingNow ? (

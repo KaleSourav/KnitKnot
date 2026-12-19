@@ -65,9 +65,8 @@ describe('Yarn collection', () => {
     expect(image?.getAttribute('content')).not.toContain('yarn-banner');
   });
 
-  it('shows only the supplied hero and empty rail when all listings are unavailable', async () => {
-    const unavailable = { ...fixture, variants: { edges: fixture.variants.edges.slice(2) } };
-    const request = vi.fn().mockResolvedValue(response([unavailable]));
+  it('shows the supplied hero and empty rail for an empty collection', async () => {
+    const request = vi.fn().mockResolvedValue(response([]));
     mockRequests(request);
     const { container } = render(<YarnCollection onProductClick={vi.fn()} />);
     expect(await screen.findByText('Your next favourite yarn is coming soon!')).toBeInTheDocument();
@@ -87,6 +86,34 @@ describe('Yarn collection', () => {
     expect(container.querySelector('picture source')).toHaveAttribute('srcset', '/banners/yarn-banner-mobile.png');
     expect(container.querySelector('picture img')).toHaveAttribute('src', '/banners/yarn-banner-desktop.png');
     expect(JSON.parse(request.mock.calls[0][1].body).variables.handle).toBe('yarn');
+  });
+
+  it.each([undefined, YARN_TYPES[1]])('shows published listings without photos or stock and enables purchases on restock', async route => {
+    const handle = route?.slug ?? 'yarn';
+    const draft = (amount: string) => ({
+      ...fixture, id: fixture.id + amount, title: 'Sample ' + amount, images: { edges: [] },
+      variants: { edges: [{ node: { ...fixture.variants.edges[0].node, title: 'Default Title',
+        image: { url: '' }, availableForSale: false, price: { amount }, compareAtPrice: { amount: '0' },
+      } }] },
+    });
+    const restocked = draft('1000');
+    restocked.variants.edges[0].node.availableForSale = true;
+    const request = vi.fn().mockResolvedValueOnce(response([draft('0'), draft('1000')], false, handle))
+      .mockResolvedValueOnce(response([restocked], false, handle));
+    mockRequests(request);
+    const page = <YarnCollection route={route} onProductClick={vi.fn()} />;
+    const { rerender } = render(page);
+    await screen.findByText('Sample 0');
+    expect(screen.getAllByText('Out of stock')).toHaveLength(2);
+    expect(screen.getAllByText('Photo unavailable')).toHaveLength(2);
+    expect(screen.getByText('₹0')).toBeInTheDocument();
+    expect(screen.getByText('₹1,000')).toBeInTheDocument();
+    expect(screen.queryByText('₹499')).not.toBeInTheDocument();
+    expect(screen.queryByText('Add to Cart')).not.toBeInTheDocument();
+    lastSynced = new Date();
+    rerender(React.cloneElement(page));
+    expect(await screen.findByLabelText('Add Sample 1000 to cart')).toBeEnabled();
+    expect(screen.queryByText('Sample 0')).not.toBeInTheDocument();
   });
 
   it('follows catalog sync, paginates, uses the selected variant, and removes unassigned yarns', async () => {

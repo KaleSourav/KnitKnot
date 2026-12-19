@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Check,
   SlidersHorizontal,
+  ImageOff,
 } from 'lucide-react';
 import type { ShopProduct } from '../data/allProductsData';
 import { optimizeShopifyImageUrl } from '../utils/priceResolution';
@@ -332,13 +333,13 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                       }}
                       className="flex items-center gap-3 p-2.5 rounded-2xl bg-white border border-[#641623]/12 hover:border-[#641623]/45 hover:shadow-sm transition-all cursor-pointer group"
                     >
-                      <img
+                      {product.image ? <img
                         src={optimizeShopifyImageUrl(product.image, 200)}
                         alt={product.name}
                         loading="eager"
                         decoding="async"
                         className="w-16 h-16 rounded-xl object-cover bg-[#FBF8CF] shrink-0"
-                      />
+                      /> : <ImageOff className="w-16 h-16 p-5 bg-[#fff6e4] rounded-xl shrink-0" aria-label="Photo unavailable" />}
                       <div className="min-w-0 flex-1">
                         <p className="text-[11px] uppercase tracking-wider text-[#811B2B]/75 truncate">
                           {product.category}
@@ -444,13 +445,13 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                           }`}
                         >
                           <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#FBF8CF] shrink-0">
-                            <img
+                            {product.image ? <img
                               src={optimizeShopifyImageUrl(product.image, 240)}
                               alt={product.name}
                               loading="eager"
                               decoding="async"
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
+                            /> : <ImageOff className="w-full h-full p-7 bg-[#fff6e4]" aria-label="Photo unavailable" />}
                             {!product.inStock && (
                               <span className="absolute inset-x-0 bottom-0 bg-[#2D2424]/75 text-white text-[10px] text-center py-0.5 font-medium">
                                 Sold out

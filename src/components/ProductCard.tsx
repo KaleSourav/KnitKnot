@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { buildRouteUrl, handleSpaLinkClick } from '../utils/routes';
-import { Plus, Check, Heart, ChevronLeft, ChevronRight } from 'lucide-react';
+import { buildRouteUrl, handleSpaLinkClick, yarnCategory } from '../utils/routes';
+import { Plus, Check, Heart, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { ProductVariantOption, ShopProduct } from '../data/allProductsData';
 
 export interface ProductCardProps {
@@ -119,6 +119,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     return variantOptions.find((v) => v.id === selectedVariantId) || variantOptions[0];
   }, [variantOptions, selectedVariantId]);
 
+  const yarn = showQuantity || Boolean(yarnCategory(product.collectionHandles));
+  const canOrder = !yarn || (activeVariant?.availableForSale ?? product.inStock);
   const activePrice = activeVariant ? activeVariant.price : product.price;
   const activeOriginalPrice = activeVariant
     ? activeVariant.originalPrice
@@ -196,7 +198,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   // Quick Add click handler — always passes the exact selected Shopify variant
   const handleQuickAdd = async (e: React.MouseEvent) => {
     e.stopPropagation(); // Avoid card click navigation
-    if (onAddToCart) {
+    if (onAddToCart && canOrder) {
       const payload: ShopProduct = activeVariant
         ? {
             ...product,
@@ -317,9 +319,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="w-full h-full bg-[#FBF8CF]" />
-          )}
+          ) : yarn ? (
+            <div className="w-full h-full grid place-content-center justify-items-center gap-2 bg-[#fff6e4] text-[#811B2B]/75 font-ui text-xs">
+              <ImageOff aria-hidden="true" size={26} strokeWidth={1.4} />
+              Photo unavailable
+            </div>
+          ) : <div className="w-full h-full bg-[#FBF8CF]" />}
         </div>
 
         {/* Desktop Prev/Next Slide Arrows on Hover (when product has > 1 image) */}
@@ -372,7 +377,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         )}
 
-        {!showQuantity && <>
+        {!showQuantity && canOrder && <>
         {/* Desktop Quick Add Button: Slides smoothly upwards into bottom of image */}
         <div className="hidden sm:block absolute bottom-3 left-3 right-3 z-20 pointer-events-none">
           <button
@@ -496,7 +501,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Price Row */}
         <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap pt-1 font-ui">
           <span className="text-[14px] sm:text-[16px] font-bold text-[#811B2B] tracking-tight">
-            ₹{activePrice.toLocaleString('en-IN')}
+            {activePrice > 0 || activeVariant || product.variantId ? '₹' + activePrice.toLocaleString('en-IN') : 'Price unavailable'}
           </span>
 
           {activeOriginalPrice && activeOriginalPrice > activePrice && (
@@ -505,10 +510,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </span>
           )}
         </div>
-        {showQuantity && (
+        {!canOrder && (
+          <span className="mt-1 rounded-full bg-[#811B2B]/10 text-[#811B2B] py-2.5 font-ui text-center text-sm font-semibold">Out of stock</span>
+        )}
+        {showQuantity && canOrder && (
           <div className="font-ui text-sm mt-1" onClick={e => e.stopPropagation()}>
             <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
-              <span className="text-[11px] font-medium">{activeVariant?.availableForSale ?? product.inStock ? 'In stock' : 'Out of stock'}</span>
+              <span className="text-[11px] font-medium">In stock</span>
               <div className="inline-flex items-center border border-[#811B2B]/20 rounded-full bg-white">
                 <button type="button" className="size-9 disabled:opacity-40" aria-label="Decrease quantity" disabled={quantity <= 1}
                   onClick={() => setQuantity(q => q - 1)}>−</button>
@@ -516,7 +524,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 <button type="button" className="size-9" aria-label="Increase quantity" onClick={() => setQuantity(q => q + 1)}>+</button>
               </div>
             </div>
-            <button type="button" disabled={adding || !(activeVariant?.availableForSale ?? product.inStock)}
+            <button type="button" disabled={adding}
               aria-label={`Add ${product.name} to cart`} onClick={handleQuickAdd}
               className="rounded-full w-full py-2.5 bg-[#811B2B] hover:bg-[#641623] text-white font-bold disabled:opacity-60 cursor-pointer">
               {adding ? 'Adding…' : isJustAdded ? 'Added!' : 'Add to Cart'}

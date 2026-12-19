@@ -105,6 +105,27 @@ describe('Live Online Store catalog', () => {
     expect(screen.getByRole('status').textContent).toContain('Aurora');
   });
 
+  it('keeps published yarn searchable through zero-price, restock and removal updates', async () => {
+    const { state } = mockCatalog();
+    render(<ProductProvider><OpenSearch /></ProductProvider>);
+    await tick(0);
+    const sample = product(3, 'Aurora Scarf', '2026-03-02', ['yarn', 'cotton-yarn']);
+    const variant = sample.variants.edges[0].node;
+    variant.price.amount = '0.0';
+    variant.availableForSale = false;
+    state.items = [sample, old];
+    await tick();
+    expect(screen.getByRole('status')).toHaveTextContent('Aurora Scarf 0');
+    variant.price.amount = '1250';
+    variant.availableForSale = true;
+    state.version = 'b';
+    await tick();
+    expect(screen.getByRole('status')).toHaveTextContent('Aurora Scarf 1250');
+    state.items = [old];
+    await tick();
+    expect(screen.getByRole('status')).not.toHaveTextContent('Aurora Scarf');
+  });
+
   it('suspends checks in hidden tabs and refreshes immediately on return', async () => {
     const { state } = mockCatalog();
     render(<ProductProvider><OpenSearch /></ProductProvider>);
