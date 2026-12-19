@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Cat,
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
   Sparkles,
   Sprout,
 } from 'lucide-react';
+import { categoryThread } from './categoryThread';
 import { useProducts } from '../context/ProductContext';
 import {
   computeCategoryCounts,
@@ -219,7 +220,6 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   onCategorySelect,
   onOccasionSelect,
 }) => {
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'collections' | 'occasions'>('all');
   const { products, collectionsMeta } = useProducts();
 
@@ -258,43 +258,66 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
     return allMergedCategories;
   }, [activeFilter, dynamicCollections, allMergedCategories]);
 
+  const threadRef = useRef<SVGPathElement>(null);
+  const stepRef = useRef(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const updateScrollArrows = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(maxScroll - el.scrollLeft > 4);
-  }, []);
+  useLayoutEffect(() => {
+    const track = scrollerRef.current!;
+    const thread = threadRef.current!;
+    const row = track.firstElementChild as HTMLElement;
+    const cards = Array.from(row.querySelectorAll('button'));
+    let anchors: number[] = [];
+    let curve: ReturnType<typeof categoryThread>;
+    let maxScroll = 0;
 
-  useEffect(() => {
-    updateScrollArrows();
-    const el = scrollerRef.current;
-    if (!el) return;
-    const onScroll = () => updateScrollArrows();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateScrollArrows);
-    return () => {
-      el.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', updateScrollArrows);
+    const positionCards = () => {
+      const left = track.scrollLeft;
+      cards.forEach((card, i) => {
+        const { y, tilt } = curve.pinAt(anchors[i] - left);
+        // Rotate around the pin itself, ten pixels below the button's top.
+        card.style.transform = `translate3d(0,${y - 10}px,0) rotate(${tilt}deg)`;
+      });
+      setCanScrollLeft(left > 4);
+      setCanScrollRight(maxScroll - left > 4);
     };
-  }, [visibleItems, updateScrollArrows]);
+
+    const measure = () => {
+      anchors = cards.map(card => card.offsetLeft + card.offsetWidth / 2);
+      stepRef.current = anchors.length > 1 ? anchors[1] - anchors[0] : 280;
+      curve = categoryThread(track.clientWidth, stepRef.current);
+      thread.setAttribute('d', curve.path);
+      maxScroll = track.scrollWidth - track.clientWidth;
+      positionCards();
+    };
+
+    track.scrollLeft = 0;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    observer.observe(row);
+    // Native scroll events already track the display refresh. Update the pins
+    // immediately so a fast swipe never waits for another animation frame.
+    track.addEventListener('scroll', positionCards, { passive: true });
+    return () => {
+      observer.disconnect();
+      track.removeEventListener('scroll', positionCards);
+    };
+  }, [activeFilter]);
 
   const scrollCategoriesBy = (direction: 'left' | 'right') => {
     const el = scrollerRef.current;
-    if (!el) return;
-    const step = Math.max(260, Math.round(el.clientWidth * 0.72));
+    const step = stepRef.current;
+    if (!el || !step) return;
+    const distance = step * Math.max(1, Math.round(el.clientWidth * 0.72 / step));
     el.scrollBy({
-      left: direction === 'left' ? -step : step,
-      behavior: 'smooth',
+      left: direction === 'left' ? -distance : distance,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   };
 
   const handleItemClick = (cat: CategoryItem) => {
-    // Ignore the click that ends a horizontal drag gesture
-    if (dragState.current.moved) return;
     if (cat.kind === 'occasion') {
       if (onOccasionSelect) {
         onOccasionSelect(cat.id);
@@ -306,56 +329,50 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
     onCategorySelect?.(cat.id);
   };
 
-  // Pointer-driven manual scrolling (desktop mouse drag); touch falls back to native swipe scrolling
+  // Capture only after a deliberate drag so a normal click still reaches its card.
   const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const el = scrollerRef.current;
-    if (!el) return;
-    dragState.current = { active: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
-
-    const onMove = (ev: PointerEvent) => {
-      if (!dragState.current.active) return;
-      const dx = ev.clientX - dragState.current.startX;
-      if (Math.abs(dx) > 6) dragState.current.moved = true;
-      el.scrollLeft = dragState.current.startScroll - dx;
+    if (!e.isPrimary || e.button !== 0) return;
+    dragState.current = {
+      active: e.pointerType !== 'touch', startX: e.clientX,
+      startScroll: e.currentTarget.scrollLeft, moved: false,
     };
-    const onEnd = () => {
-      dragState.current.active = false;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
   };
 
-  const renderCard = (cat: CategoryItem, idx: number) => {
-    const hoverId = `${cat.id}-${idx}`;
-    const isHovered = hoveredKey === hoverId;
-    const isOccasion = cat.kind === 'occasion';
-    const tiltClass = idx % 2 === 0 ? '-rotate-[1.6deg] translate-y-0.5' : 'rotate-[1.6deg] -translate-y-0.5';
+  const handleDragMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragState.current;
+    if (!drag.active || !e.isPrimary || !(e.buttons & 1)) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved) {
+      if (Math.abs(dx) <= 6) return;
+      drag.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    e.currentTarget.scrollLeft = drag.startScroll - dx;
+  };
 
+  const handleDragEnd = () => { dragState.current.active = false; };
+
+  const renderCard = (cat: CategoryItem) => {
+    const isOccasion = cat.kind === 'occasion';
     return (
       <button
-        key={hoverId}
+        key={cat.id}
         type="button"
-        onClick={() => handleItemClick(cat)}
-        onMouseEnter={() => setHoveredKey(hoverId)}
-        onMouseLeave={() => setHoveredKey(null)}
+        onClick={event => {
+          if (event.detail === 0 || !dragState.current.moved) handleItemClick(cat);
+        }}
         aria-label={
           isOccasion
             ? `${cat.buttonLabel} gifts (${cat.badgeLabel})`
             : `${cat.buttonLabel} (${cat.count})`
         }
         title={isOccasion ? `${cat.buttonLabel} — ${cat.badgeLabel}` : `${cat.buttonLabel} (${cat.count})`}
-        className={`group flex-shrink-0 w-[56vw] max-w-[225px] sm:w-[228px] sm:max-w-none md:w-[248px] lg:w-[264px] pt-3 cursor-pointer flex flex-col items-center relative transition-all duration-300 ease-out hover:rotate-0 hover:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623] rounded-[22px] sm:rounded-[28px] ${tiltClass}`}
+        className="group flex-shrink-0 w-[56vw] max-w-[225px] sm:w-[228px] sm:max-w-none md:w-[248px] lg:w-[264px] pt-[32px] cursor-pointer flex flex-col items-center relative origin-[50%_10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623] rounded-[22px] sm:rounded-[28px]"
       >
-        {/* Whimsical Wooden Yarn Clothespin Dot at Top of Card */}
+        <span aria-hidden="true" className="absolute top-[10px] h-[26px] w-2 rounded-full border-2 border-[#641623] bg-[#FFE24A]" />
         <span
           aria-hidden="true"
-          className="absolute top-0.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center w-6 h-4 rounded-full bg-[#FFE24A] border-[1.8px] border-[#641623] shadow-[0_2px_0_0_#641623] transition-transform duration-300 group-hover:scale-110"
+          className="absolute top-[2px] left-1/2 -translate-x-1/2 z-20 flex items-center justify-center w-6 h-[16px] rounded-full bg-[#FFE24A] border-[1.8px] border-[#641623] shadow-[0_2px_0_0_#641623] transition-transform duration-300 group-hover:scale-110"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#641623]" />
         </span>
@@ -372,9 +389,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               src={optimizeShopifyUrl(cat.image, 450)}
               alt={cat.buttonLabel}
               draggable={false}
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out select-none ${
-                isHovered ? 'opacity-0 scale-105' : 'opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105'
-              }`}
+              className="absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out select-none opacity-100 scale-100 group-hover:opacity-0 group-hover:scale-105"
               loading="lazy"
               decoding="async"
             />
@@ -384,9 +399,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               src={optimizeShopifyUrl(cat.hoverImage, 450)}
               alt=""
               draggable={false}
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out select-none ${
-                isHovered ? 'opacity-100 scale-105' : 'opacity-0 scale-100 group-hover:opacity-100 group-hover:scale-105'
-              }`}
+              className="absolute inset-0 w-full h-full object-cover transition-all duration-300 ease-out select-none opacity-0 scale-100 group-hover:opacity-100 group-hover:scale-105"
               loading="lazy"
               decoding="async"
             />
@@ -502,34 +515,11 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
           role="region"
           aria-roledescription="carousel"
           aria-label="Shop by category and occasion"
-          className="relative w-full py-4 sm:py-5"
+          className="relative w-full"
         >
-          {/* Curly Yarn Rope Hanger — the garland the cards clip onto (stays fixed) */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 w-full h-20 z-0"
-          >
-            <defs>
-              <pattern
-                id="categoryRopeWave"
-                x="0"
-                y="4"
-                width="120"
-                height="60"
-                patternUnits="userSpaceOnUse"
-              >
-                <path
-                  d="M0 30 C 20 19, 40 19, 60 30 C 80 41, 100 41, 120 30"
-                  fill="none"
-                  stroke="#641623"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeDasharray="8 7"
-                  opacity="0.55"
-                />
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="100%" height="100%" fill="url(#categoryRopeWave)" />
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 w-full h-20">
+            <path ref={threadRef} fill="none" stroke="#641623" strokeWidth="2.4"
+              strokeLinecap="round" strokeDasharray="8 7" opacity="0.65" />
           </svg>
 
           {/* Edge Feather Gradients on Larger Screens */}
@@ -571,12 +561,16 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             ref={scrollerRef}
             data-testid="category-slider-track"
             onPointerDown={handleDragStart}
+            onPointerMove={handleDragMove}
+            onPointerUp={handleDragEnd}
+            onPointerCancel={handleDragEnd}
+            onLostPointerCapture={handleDragEnd}
             tabIndex={0}
             aria-label="Scrollable category garland — drag to explore"
-            className="relative z-10 w-full overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623]/40 rounded-lg"
+            className="relative z-10 w-full overflow-x-auto overflow-y-hidden no-scrollbar cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#641623]/40 rounded-lg"
           >
-            <div className="flex w-max items-stretch gap-4 sm:gap-5 lg:gap-6 px-10 sm:px-14 lg:px-16 py-2">
-              {visibleItems.map((cat, idx) => renderCard(cat, idx))}
+            <div className="flex w-max items-stretch gap-4 sm:gap-5 lg:gap-6 px-10 sm:px-14 lg:px-16 pb-[80px]">
+              {visibleItems.map(renderCard)}
             </div>
           </div>
         </div>
