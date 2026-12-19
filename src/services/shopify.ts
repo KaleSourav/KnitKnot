@@ -70,15 +70,26 @@ function getCategoryGroup(productType: string = ''): string {
   return 'Handcrafted Curations';
 }
 
-/**
- * Generic helper to send GraphQL requests to Shopify Storefront API
- */
-export async function shopifyFetch<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+// The configured token selects the Headless publication. Public Storefront
+// requests see Online Store listings and their collections, including products
+// the merchant hasn't separately published to Headless.
+export function onlineStoreFetch<T>(query: string, variables: Record<string, unknown> = {}, signal?: AbortSignal) {
+  return storefrontRequest<T>(query, variables, undefined, signal);
+}
+
+export function shopifyFetch<T>(query: string, variables: Record<string, unknown> = {}) {
+  return storefrontRequest<T>(query, variables, SHOPIFY_STOREFRONT_TOKEN);
+}
+
+async function storefrontRequest<T>(
+  query: string, variables: Record<string, unknown>, token?: string, signal?: AbortSignal
+): Promise<T> {
   const response = await fetch(GRAPHQL_ENDPOINT, {
     method: 'POST',
+    signal,
     headers: {
       'Content-Type': 'application/json',
-      'X-Shopify-Storefront-Access-Token': SHOPIFY_STOREFRONT_TOKEN,
+      ...(token ? { 'X-Shopify-Storefront-Access-Token': token } : {}),
     },
     body: JSON.stringify({ query, variables }),
   });
@@ -257,7 +268,7 @@ export async function fetchStorefrontCollectionByHandle(
           edges: Array<{ node: StorefrontCollectionNode }>;
         };
       } | null;
-    } = await shopifyFetch(GET_COLLECTION_BY_HANDLE_QUERY, { handle, cursor });
+    } = await onlineStoreFetch(GET_COLLECTION_BY_HANDLE_QUERY, { handle, cursor });
 
     if (!data.collection) {
       return null;
@@ -410,7 +421,7 @@ async function fetchProductsBatch(cursor: string | null): Promise<ProductsPageRe
     }
   `;
 
-  return shopifyFetch<ProductsPageResponse>(query, { cursor });
+  return onlineStoreFetch<ProductsPageResponse>(query, { cursor });
 }
 
 /**
@@ -546,7 +557,7 @@ export async function createShopifyCheckout(cartItems: CartItem[]): Promise<stri
     }
   `;
 
-  const data = await shopifyFetch<{
+  const data = await onlineStoreFetch<{
     cartCreate: {
       cart: { id: string; checkoutUrl: string } | null;
       userErrors: Array<{ field: string[]; message: string }>;

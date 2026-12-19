@@ -1,5 +1,5 @@
 import type { ShopProduct } from '../data/allProductsData';
-import { getShopifyCollection } from '../data/categories';
+import { compareProductsNewestFirst, getShopifyCollection } from '../data/categories';
 
 export interface SearchCategoryMatch {
   collectionKey: string;
@@ -428,6 +428,7 @@ export function buildProductSearchIndex(products: ShopProduct[]): SearchIndex {
       }
     };
 
+    product.collectionHandles?.forEach(addCategoryField);
     addCategoryField(product.category);
     addCategoryField(product.rawCategory);
     addCategoryField(product.subtitle);
@@ -856,7 +857,7 @@ export function runProductSearch(index: SearchIndex, rawQuery: string): ProductS
 
   results.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    return a.product.name.localeCompare(b.product.name);
+    return compareProductsNewestFirst(a.product, b.product) || a.product.name.localeCompare(b.product.name);
   });
 
   // Identify matching Shopify categories to show quick collection pills

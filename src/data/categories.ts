@@ -173,11 +173,11 @@ export function extractNumericShopifyId(id?: string): string {
 
 /**
  * Comparator placing newly added Shopify products at the upper/top side of every category.
- * Uses `createdAt` / `publishedAt` timestamps first, falling back to monotonic Shopify numeric IDs.
+ * Uses publication time (including newly released drafts), then creation time, falling back to monotonic Shopify numeric IDs.
  */
 export function compareProductsNewestFirst(a: ProductLike, b: ProductLike): number {
-  const timeA = Date.parse(a.createdAt || a.publishedAt || '');
-  const timeB = Date.parse(b.createdAt || b.publishedAt || '');
+  const timeA = Date.parse(a.publishedAt || a.createdAt || '');
+  const timeB = Date.parse(b.publishedAt || b.createdAt || '');
   const validA = Number.isFinite(timeA);
   const validB = Number.isFinite(timeB);
 

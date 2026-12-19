@@ -123,8 +123,6 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     products,
     collectionsMeta,
     isSyncing,
-    refreshProducts,
-    fetchCollectionProducts,
   } = useProducts();
 
   // Deduplicated base catalog (stable Shopify product ID as unique identifier)
@@ -173,58 +171,8 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     return [...CATEGORIES, ...extras];
   }, [collectionsMeta, categoryCounts]);
 
-  // Active single-collection live fetch state with stale-response race protection
-  const activeSingleCategory = selectedCategories.length === 1 ? selectedCategories[0] : null;
-  const activeSingleCategoryKey = activeSingleCategory ? normalizeCategory(activeSingleCategory) : null;
-  const collectionRequestSeqRef = useRef<number>(0);
-  const [collectionFetchState, setCollectionFetchState] = useState<{
-    key: string | null;
-    items: ShopProduct[];
-    loading: boolean;
-    error: string | null;
-  }>({ key: null, items: [], loading: false, error: null });
-
-  const loadSelectedCollection = React.useCallback(
-    async (categoryId: string, forceRefresh = false) => {
-      const targetKey = normalizeCategory(categoryId);
-      const reqId = ++collectionRequestSeqRef.current;
-      setCollectionFetchState((prev) => ({
-        key: targetKey,
-        items: prev.key === targetKey ? prev.items : [],
-        loading: true,
-        error: null,
-      }));
-      try {
-        const items = await fetchCollectionProducts(categoryId, { forceRefresh });
-        if (collectionRequestSeqRef.current !== reqId) return;
-        const deduped = Array.from(new Map(items.map((item) => [item.id, item])).values());
-        setCollectionFetchState({
-          key: targetKey,
-          items: deduped,
-          loading: false,
-          error: null,
-        });
-      } catch (err: any) {
-        if (collectionRequestSeqRef.current !== reqId) return;
-        setCollectionFetchState({
-          key: targetKey,
-          items: [],
-          loading: false,
-          error: err?.message || 'Unable to load collection from Shopify',
-        });
-      }
-    },
-    [fetchCollectionProducts]
-  );
-
-  useEffect(() => {
-    if (!activeSingleCategory) {
-      collectionRequestSeqRef.current++;
-      setCollectionFetchState({ key: null, items: [], loading: false, error: null });
-      return;
-    }
-    loadSelectedCollection(activeSingleCategory);
-  }, [activeSingleCategory, dedupedProducts, loadSelectedCollection]);
+  const activeSingleCategoryKey = selectedCategories.length === 1
+    ? normalizeCategory(selectedCategories[0]) : null;
 
   const BUDGET_TIERS = useMemo(
     () => [
@@ -412,31 +360,10 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
 
   // Filter & Sort Logic (immutable; never mutates original Shopify catalog arrays)
   const filteredProducts = useMemo(() => {
-    let sourceList: ShopProduct[];
-
-    if (selectedCategories.length === 1) {
-      const targetCat = selectedCategories[0];
-      const targetKey = normalizeCategory(targetCat);
-      const hasFetchedForActive =
-        collectionFetchState.key === targetKey && collectionFetchState.items.length > 0;
-      const basePool = hasFetchedForActive ? collectionFetchState.items : dedupedProducts;
-      sourceList = basePool.filter((p) => productBelongsToCollection(p, targetCat));
-    } else if (selectedCategories.length > 1) {
-      sourceList = dedupedProducts.filter((p) =>
-        selectedCategories.some((cat) => productBelongsToCollection(p, cat))
-      );
-    } else {
-      sourceList = [...dedupedProducts];
-    }
-
-    // Ensure unique products by stable Shopify ID
-    const uniqueById = new Map<string, ShopProduct>();
-    for (const item of sourceList) {
-      if (item?.id && !uniqueById.has(item.id)) {
-        uniqueById.set(item.id, item);
-      }
-    }
-    let result = Array.from(uniqueById.values());
+    // A separate cached category result can hide new products in an open tab.
+    let result = selectedCategories.length
+      ? dedupedProducts.filter(p => selectedCategories.some(cat => productBelongsToCollection(p, cat)))
+      : dedupedProducts;
 
     // Price filter
     result = result.filter((p) => {
@@ -497,8 +424,6 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
     return result;
   }, [
     dedupedProducts,
-    collectionFetchState.key,
-    collectionFetchState.items,
     selectedCategories,
     minPrice,
     maxPrice,
@@ -910,35 +835,14 @@ export const AllProductsShopSection: React.FC<AllProductsShopSectionProps> = ({
             </div>
           )}
 
-          {/* Loading / Error / Empty / Product Grid States */}
-          {activeSingleCategoryKey &&
-          collectionFetchState.key === activeSingleCategoryKey &&
-          collectionFetchState.loading &&
+          {/* Loading / Empty / Product Grid States */}
+          {isSyncing &&
           filteredProducts.length === 0 ? (
             <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/10 flex flex-col items-center justify-center">
               <div className="w-9 h-9 rounded-full border-3 border-[#641623]/20 border-t-[#641623] animate-spin mb-3" />
               <p className="font-ui font-semibold text-base text-[#641623]">
                 Loading Shopify collection...
               </p>
-            </div>
-          ) : activeSingleCategoryKey &&
-            collectionFetchState.key === activeSingleCategoryKey &&
-            collectionFetchState.error &&
-            filteredProducts.length === 0 ? (
-            <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/15 flex flex-col items-center justify-center">
-              <h3 className="font-handwritten font-semibold text-[23px] text-[#641623]">
-                Could not sync this collection
-              </h3>
-              <p className="font-body text-sm text-[#2D2424]/70 max-w-md mt-2">
-                {collectionFetchState.error}
-              </p>
-              <button
-                onClick={() => activeSingleCategory && loadSelectedCollection(activeSingleCategory, true)}
-                type="button"
-                className="mt-5 px-6 py-2.5 rounded-full bg-[#641623] hover:bg-[#52121c] text-white font-ui font-semibold text-sm transition-all shadow-xs cursor-pointer active:scale-95"
-              >
-                Retry collection fetch
-              </button>
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="w-full py-16 px-4 text-center rounded-[24px] bg-white/70 border border-[#641623]/10 flex flex-col items-center justify-center">

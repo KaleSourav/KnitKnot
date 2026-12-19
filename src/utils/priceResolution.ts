@@ -1,6 +1,6 @@
 import { ALL_PRODUCTS, ShopProduct } from '../data/allProductsData';
 import { FLOWER_STEMS } from '../data/bouquetFlowers';
-import { shopifyFetch } from '../services/shopify';
+import { onlineStoreFetch } from '../services/shopify';
 
 const LS_CATALOG_KEY = 'knotsnco_live_catalog';
 
@@ -208,7 +208,7 @@ const GET_VARIANT_PRICE_QUERY = `
 export async function fetchVariantPriceFromShopify(variantId: string): Promise<number> {
   if (!variantId) return 0;
   try {
-    const data = await shopifyFetch<{
+    const data = await onlineStoreFetch<{
       node?: { price?: { amount?: string } } | null;
     }>(GET_VARIANT_PRICE_QUERY, { id: variantId });
     return parsePositivePrice(data.node?.price?.amount);

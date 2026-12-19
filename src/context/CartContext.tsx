@@ -7,7 +7,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import {
   bouquetCartItem, CUSTOM_LINES_KEY, readCustomLines, drawingGroups, storeDrawing, type LineAttribute, type BouquetCartLine,
 } from '../components/bouquet-bar/services/cartLines';
-import { shopifyFetch } from '../services/shopify';
+import { onlineStoreFetch } from '../services/shopify';
 import {
   computeItemsSubtotal,
   fetchVariantPriceFromShopify,
@@ -479,7 +479,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }));
 
     try {
-      const rebuilt = await shopifyFetch<{
+      const rebuilt = await onlineStoreFetch<{
         cartCreate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
       }>(CART_CREATE_MUTATION, {
         lines: rebuildLines,
@@ -502,7 +502,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     async function loadCart() {
       try {
-        const data = await shopifyFetch<{ cart: RawShopifyCart | null }>(GET_CART_QUERY, {
+        const data = await onlineStoreFetch<{ cart: RawShopifyCart | null }>(GET_CART_QUERY, {
           id: initialCartId,
         });
         if (!isMounted) return;
@@ -541,7 +541,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
           if (existingCartId) {
             try {
-              const res = await shopifyFetch<{
+              const res = await onlineStoreFetch<{
                 cartLinesAdd: { cart: RawShopifyCart | null; userErrors: Array<{ field?: string[]; message: string }> };
               }>(CART_LINES_ADD_MUTATION, { cartId: existingCartId, lines });
 
@@ -567,7 +567,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           }
 
           if (!activeCart) {
-            const res = await shopifyFetch<{
+            const res = await onlineStoreFetch<{
               cartCreate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
             }>(CART_CREATE_MUTATION, {
               lines,
@@ -643,7 +643,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setIsLoading(true);
         try {
           if (quantity <= 0) {
-            const res = await shopifyFetch<{
+            const res = await onlineStoreFetch<{
               cartLinesRemove: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
             }>(CART_LINES_REMOVE_MUTATION, { cartId: currentCartId, lineIds: [lineId] });
             if (res.cartLinesRemove?.cart) {
@@ -651,7 +651,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
               applyCart(healthyCart);
             }
           } else {
-            const res = await shopifyFetch<{
+            const res = await onlineStoreFetch<{
               cartLinesUpdate: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
             }>(CART_LINES_UPDATE_MUTATION, {
               cartId: currentCartId,
@@ -679,7 +679,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (!currentCartId) return;
         setIsLoading(true);
         try {
-          const res = await shopifyFetch<{
+          const res = await onlineStoreFetch<{
             cartLinesRemove: { cart: RawShopifyCart | null; userErrors: Array<{ message: string }> };
           }>(CART_LINES_REMOVE_MUTATION, { cartId: currentCartId, lineIds: [lineId] });
           if (res.cartLinesRemove?.cart) {
