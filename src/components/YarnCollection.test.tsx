@@ -78,6 +78,9 @@ describe('Yarn collection', () => {
       '/collections/acrylic-yarn', '/collections/hooks', '/collections/yarn-kits', '/collections/others',
     ]);
     expect(screen.getByAltText('Hooks')).toHaveAttribute('src', '/hooks.png');
+    fireEvent.error(screen.getByAltText('Hooks'));
+    expect(screen.getByRole('link', { name: 'Hooks' })).toHaveAttribute('href', '/collections/hooks');
+    expect(screen.queryByAltText('Hooks')).not.toBeInTheDocument();
     for (const route of YARN_TYPES.slice(0, 4)) {
       expect(screen.getByAltText(route.label)).toHaveAttribute('src', '/yarn/' + route.slug + '.webp');
     }

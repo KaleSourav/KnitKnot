@@ -1,0 +1,162 @@
+.yarn-types {
+  --grid-line: #b4765220;
+  padding: clamp(2rem, 5vw, 4rem) 4% clamp(2rem, 4vw, 3rem);
+  background:
+    linear-gradient(transparent 80%, #fffef8),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) center / 26px 26px,
+    linear-gradient(var(--grid-line) 1px, transparent 1px) center / 26px 26px,
+    #fff9eb;
+}
+
+.yarn-types-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5%;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.yarn-types-title h1 {
+  font: 800 clamp(1.1rem, 5vw, 3rem)/1.2 var(--font-editorial);
+  letter-spacing: -.04em;
+  text-align: center;
+}
+
+.yarn-types-title span {
+  position: relative;
+  white-space: nowrap;
+}
+
+.yarn-types-title span::after {
+  content: "";
+  position: absolute;
+  inset: 96% -2% auto;
+  height: .32em;
+  border-top: .12em solid #f695a5;
+  border-radius: 50%;
+  rotate: -2deg;
+}
+
+.yarn-types-title svg { width: min(17%, 10rem); }
+
+.yarn-types-grid {
+  display: grid;
+  max-width: 69rem;
+  margin-inline: auto;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.25rem) clamp(.8rem, 2vw, 1.65rem);
+}
+
+.yarn-swatch {
+  --fabric: #ffd4df;
+  --tape: #ef879b;
+  --angle: -5deg;
+  --pad: clamp(.6rem, 1.25vw, 1rem);
+  --radius: clamp(1rem, 2vw, 1.45rem);
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  padding: var(--pad);
+  border-radius: var(--radius);
+  background: var(--fabric);
+  box-shadow: inset 0 0 0 1px #75213822, 0 3px 0 color-mix(in srgb, var(--fabric) 75%, #864531), 0 9px 15px -6px #652b2033;
+  outline-offset: 5px;
+}
+
+.yarn-swatch[data-type="cotton-yarn"], .yarn-swatch[data-type="hooks"] {
+  --fabric: #c9e6f6;
+  --tape: #68aaca;
+  --angle: 4deg;
+}
+.yarn-swatch[data-type="t-shirt-yarn"] {
+  --fabric: #ccead6;
+  --tape: #70b99c;
+  --angle: -3deg;
+}
+.yarn-swatch[data-type="acrylic-yarn"] {
+  --fabric: #e5d7f8;
+  --tape: #ac93d7;
+  --angle: 6deg;
+}
+.yarn-swatch[data-type="others"] { --fabric: #ffe5a9; }
+
+.yarn-swatch::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pad) * .4);
+  border: 1.5px dashed #80304673;
+  border-radius: calc(var(--radius) - var(--pad) * .4);
+  pointer-events: none;
+}
+
+.yarn-sample { grid-column: span 3; row-gap: var(--pad); }
+
+.yarn-sample::after {
+  content: "";
+  position: absolute;
+  width: 36%;
+  height: clamp(1rem, 2.1vw, 1.6rem);
+  top: 0;
+  left: 32%;
+  translate: 0 -40%;
+  rotate: var(--angle);
+  background:
+    repeating-linear-gradient(90deg, #fff9 0 5px, transparent 5px 10px),
+    repeating-linear-gradient(#fff9 0 5px, transparent 5px 10px),
+    var(--tape);
+  clip-path: polygon(0 0,100% 0,97% 25%,100% 50%,97% 75%,100% 100%,0 100%,3% 75%,0 50%,3% 25%);
+  pointer-events: none;
+}
+
+.yarn-sample .yarn-swatch-art {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * .6);
+  box-shadow: 0 0 0 2px #fffdf4, 0 3px 6px #68352c1a;
+}
+
+.yarn-swatch-label {
+  padding-inline: .15em;
+  font: 600 clamp(1rem, 2vw, 1.45rem)/1.1 var(--font-rounded);
+  color: #70182a;
+}
+
+.yarn-swatch-arrow {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #841c34;
+  width: clamp(1.5rem, 3vw, 2.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.yarn-swatch-arrow svg { width: 60%; height: auto; }
+
+.yarn-accessory {
+  grid-column: span 4;
+  grid-template-columns: 28% 1fr auto;
+  gap: 5%;
+}
+.yarn-accessory .yarn-swatch-art img { border-radius: .65rem; }
+.yarn-patch { width: 100%; }
+
+@media (max-width: 767px) {
+  .yarn-swatch { grid-column: span 6; --pad: clamp(.65rem, 3vw, 1rem); }
+  .yarn-swatch-label { font-size: clamp(.835rem, 3.95vw, 1.25rem); }
+  .yarn-accessory { grid-template-columns: 1fr auto; gap: .4rem; }
+  .yarn-accessory .yarn-swatch-art { grid-column: 1 / -1; width: 55%; margin: auto; }
+  .yarn-accessory:last-child { grid-column: 4 / span 6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yarn-swatch, .yarn-swatch-arrow svg, .yarn-patch { transition: transform .25s ease; }
+  .yarn-swatch:active { transform: scale(.98); }
+  @media (hover: hover) {
+    .yarn-swatch:hover { transform: translateY(-5px) rotate(-1deg); }
+    .yarn-swatch:nth-child(even):hover { transform: translateY(-5px) rotate(1deg); }
+    .yarn-swatch:hover .yarn-swatch-arrow svg { transform: rotate(45deg); }
+    .yarn-swatch:hover .yarn-patch { transform: rotate(-9deg); }
+  }
+}
