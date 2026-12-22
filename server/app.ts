@@ -28,9 +28,24 @@ export interface ExtendedRequest extends Request {
 export const app = express();
 export const apiRouter = express.Router();
 
-// Enable CORS headers for development and storefront
+// Explicit origin allowlist for Knotsnco main storefront, Knotsnclub Yarn subdomain & local dev
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://www.knotsnco.com',
+  'https://knotsnco.com',
+  'https://knotsnclub.knotsnco.com',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://knotsnclub.localhost:3000',
+]);
+
 app.use((req: Request, res: Response, next: NextFunction) => {
-  res.header('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && ALLOWED_CORS_ORIGINS.has(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Vary', 'Origin');
+  }
   res.header(
     'Access-Control-Allow-Headers',
     'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Razorpay-Signature, x-razorpay-event-id, x-file-name, x-admin-token'

@@ -10,6 +10,7 @@ import { ProductCard } from './ProductCard';
 
 import { CategoryPhoto, YarnTypes, type YarnRoute } from './YarnTypes';
 import { buildRouteUrl, handleSpaLinkClick, yarnRoute } from '../utils/routes';
+import { isKnotsnclubHost } from '../utils/storefrontHost';
 
 function YarnThread() {
   const reduced = useReducedMotion();
@@ -34,11 +35,17 @@ function YarnThread() {
 
 interface YarnCollectionProps {
   route?: YarnRoute;
+  isKnotsnclub?: boolean;
   onCategoryClick?: (category: string) => void;
   onProductClick: (id: string) => void;
 }
 
-export function YarnCollection({ route = yarnRoute('yarn')!, onCategoryClick, onProductClick }: YarnCollectionProps) {
+export function YarnCollection({
+  route = yarnRoute('yarn')!,
+  isKnotsnclub = isKnotsnclubHost(),
+  onCategoryClick,
+  onProductClick,
+}: YarnCollectionProps) {
   const main = route.slug === 'yarn';
   const [photo, setPhoto] = useState<string>();
   const [description, setDescription] = useState('');
@@ -110,7 +117,7 @@ export function YarnCollection({ route = yarnRoute('yarn')!, onCategoryClick, on
       <section aria-labelledby="yarn-heading" className="mx-auto max-w-7xl px-5 sm:px-8 pt-10 sm:pt-14 pb-12 sm:pb-16 text-center">
         {!main ? (
           <>
-            <a href={buildRouteUrl('shop', 'Yarn')}
+            <a href={isKnotsnclub ? '/' : buildRouteUrl('shop', 'Yarn')}
               onClick={onCategoryClick && (e => handleSpaLinkClick(e, () => onCategoryClick('Yarn')))}
               className="flex items-center gap-2 w-fit font-ui font-bold text-sm rounded-full bg-[#FFF5CC] px-4 py-3 hover:bg-[#F8D9D8] transition-colors">
               <ArrowLeft size={16} aria-hidden="true" /> Back to Yarn
@@ -123,6 +130,11 @@ export function YarnCollection({ route = yarnRoute('yarn')!, onCategoryClick, on
           </>
         ) : (
         <div className="relative border-t border-[#811B2B]/10 pt-9 sm:pt-12">
+          {isKnotsnclub && (
+            <p className="font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[#811B2B]/75 mb-1.5">
+              Knotsnclub — Yarn by Knotsnco
+            </p>
+          )}
           <h2 id="yarn-heading" className="font-editorial text-[clamp(1.45rem,3.4vw,2.6rem)] font-bold tracking-tight leading-tight">
             EXPLORE YARNS
           </h2>

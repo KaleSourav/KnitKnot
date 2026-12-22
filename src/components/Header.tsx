@@ -9,6 +9,7 @@ import {
   SHOPIFY_COLLECTION_COUNTS,
 } from '../data/categories';
 import { buildRouteUrl, handleSpaLinkClick, yarnRoute, type PageId } from '../utils/routes';
+import { KNOTSNCLUB_ORIGIN } from '../utils/storefrontHost';
 
 interface HeaderProps {
   onSearchClick?: () => void;
@@ -61,14 +62,13 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   const yarnActive = currentPage === 'shop' && Boolean(yarnRoute(activeCategory));
+  // Cross-hostname absolute link so "Yarn" opens the dedicated Knotsnclub storefront directly
   const yarnLink = {
-    href: buildRouteUrl('shop', 'Yarn'),
+    href: `${KNOTSNCLUB_ORIGIN}/`,
     'aria-current': yarnActive ? (activeCategory.toLowerCase() === 'yarn' ? 'page' as const : 'location' as const) : undefined,
-    onClick: (event: React.MouseEvent<HTMLAnchorElement>) =>
-      handleSpaLinkClick(event, () => {
-        setMobileMenuOpen(false);
-        onNavigate?.('shop', 'Yarn');
-      }),
+    onClick: () => {
+      setMobileMenuOpen(false);
+    },
   };
 
   const openMenuDrawer = () => {

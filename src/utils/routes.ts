@@ -1,5 +1,11 @@
 import type React from 'react';
 import seoRoutesData from '../data/seoRoutes.json';
+import {
+  KNOTSNCLUB_ORIGIN,
+  MAIN_STOREFRONT_ORIGIN,
+  getStorefrontOrigin,
+  isKnotsnclubHost,
+} from './storefrontHost';
 
 export type PageId =
   | 'home'
@@ -69,15 +75,23 @@ export function yarnRoute(category: string) {
   return route?.slug === 'yarn' || route?.parent === 'yarn' ? route : undefined;
 }
 
-export function buildRouteUrl(page: PageId, param: string = 'all'): string {
+export function buildRouteUrl(
+  page: PageId,
+  param: string = 'all',
+  hostname?: string
+): string {
+  const onKnotsnclub = isKnotsnclubHost(hostname);
   switch (page) {
     case 'home':
       return '/';
     case 'shop': {
       const col = findCollectionRoute(param);
+      if (onKnotsnclub && col?.slug === 'yarn') return '/';
       if (col) return col.path;
       return param && param !== 'all'
         ? `/shop?category=${encodeURIComponent(param)}`
+        : onKnotsnclub
+        ? '/'
         : '/shop';
     }
     case 'product':
@@ -222,21 +236,41 @@ function parseLegacyHashRoute(hashRaw: string): ParsedRouteState | null {
 export function parseRouteFromUrl(
   pathnameRaw: string,
   searchRaw: string = '',
-  hashRaw: string = ''
+  hashRaw: string = '',
+  hostname?: string
 ): ParsedRouteState {
+  const onKnotsnclub = isKnotsnclubHost(hostname);
+
   // Backwards compatibility for existing #/... links
   const fromHash = parseLegacyHashRoute(hashRaw);
-  if (fromHash) return fromHash;
+  if (fromHash) {
+    if (onKnotsnclub && fromHash.page === 'home') {
+      return { page: 'shop', category: 'Yarn', productId: null, policyTab: 'returns', isLegacyHashRoute: true };
+    }
+    return fromHash;
+  }
 
   const cleanPath = (pathnameRaw || '/').replace(/\/+$/, '').toLowerCase() || '/';
   const params = new URLSearchParams(searchRaw.startsWith('?') ? searchRaw : `?${searchRaw}`);
 
   if (cleanPath === '/' || cleanPath === '/index.html') {
+    if (onKnotsnclub) {
+      return { page: 'shop', category: 'Yarn', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
+    }
     return { page: 'home', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
   }
   if (cleanPath === '/shop') {
     const rawCat = params.get('category') || 'all';
     const matchedCol = findCollectionRoute(rawCat);
+    if (onKnotsnclub && (!matchedCol || !(matchedCol.slug === 'yarn' || matchedCol.parent === 'yarn'))) {
+      return {
+        page: 'shop',
+        category: 'Yarn',
+        productId: null,
+        policyTab: 'returns',
+        isLegacyHashRoute: false,
+      };
+    }
     return {
       page: 'shop',
       category: matchedCol?.category || rawCat,
@@ -246,7 +280,13 @@ export function parseRouteFromUrl(
     };
   }
   if (cleanPath === '/collections') {
-    return { page: 'shop', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
+    return {
+      page: 'shop',
+      category: onKnotsnclub ? 'Yarn' : 'all',
+      productId: null,
+      policyTab: 'returns',
+      isLegacyHashRoute: false,
+    };
   }
   if (cleanPath.startsWith('/collections/')) {
     const slug = decodeURIComponent(cleanPath.slice('/collections/'.length));
@@ -331,6 +371,10 @@ export function parseRouteFromUrl(
     return { page: 'order-confirmation', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
   }
 
+  if (onKnotsnclub) {
+    return { page: 'shop', category: 'Yarn', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
+  }
+
   return { page: 'home', category: 'all', productId: null, policyTab: 'returns', isLegacyHashRoute: false };
 }
 
@@ -338,8 +382,101 @@ export function getRouteSeoMeta(
   page: PageId,
   category: string = 'all',
   policyTab: 'returns' | 'shipping' = 'returns',
-  productId: string | null = null
+  productId: string | null = null,
+  hostname?: string
 ): SeoMeta {
+  const onKnotsnclub = isKnotsnclubHost(hostname);
+
+  if (onKnotsnclub) {
+    const currentPath =
+      typeof window !== 'undefined' && window.location?.pathname
+        ? window.location.pathname.replace(/\/+$/, '') || '/'
+        : '/';
+
+    if (page === 'shop') {
+      const col = findCollectionRoute(category);
+      if (col && col.parent === 'yarn') {
+        return {
+          title: `${col.label} | Knotsnclub — Yarn by Knotsnco`,
+          description: col.description,
+          canonicalPath: col.path,
+          image: col.image || '/banners/yarn-banner-desktop.png',
+          robots: 'index, follow, max-image-preview:large',
+        };
+      }
+      const isParentCollectionPath = currentPath.toLowerCase() === '/collections/yarn';
+      return {
+        title: 'Knotsnclub — Yarn by Knotsnco | Crochet Yarns, Hooks & Kits',
+        description:
+          'Shop Blankie Yarn, Cotton Yarn, T-shirt Yarn, Acrylic Yarn, crochet hooks, yarn kits and supplies at Knotsnclub — Yarn by Knotsnco.',
+        canonicalPath: isParentCollectionPath ? '/collections/yarn' : '/',
+        image: '/banners/yarn-banner-desktop.png',
+        robots: 'index, follow, max-image-preview:large',
+      };
+    }
+
+    if (page === 'product') {
+      return {
+        title: 'Yarn & Supplies | Knotsnclub — Yarn by Knotsnco',
+        description: 'Explore yarn and crochet supplies from Knotsnclub — Yarn by Knotsnco.',
+        canonicalPath: productId ? `/product?id=${encodeURIComponent(productId)}` : '/',
+        image: '/banners/yarn-banner-desktop.png',
+        robots: 'index, follow, max-image-preview:large',
+      };
+    }
+
+    if (page === 'account') {
+      return {
+        title: 'My Account & Orders | Knotsnclub — Yarn by Knotsnco',
+        description: 'Sign in to view your Knotsnclub & Knotsnco orders.',
+        canonicalPath: '/account',
+        robots: 'noindex, nofollow',
+      };
+    }
+
+    if (page === 'checkout' || page === 'order-confirmation') {
+      return {
+        title:
+          page === 'checkout'
+            ? 'Secure Checkout | Knotsnclub — Yarn by Knotsnco'
+            : 'Order Confirmed | Knotsnclub — Yarn by Knotsnco',
+        description: 'Secure checkout for Knotsnclub — Yarn by Knotsnco.',
+        canonicalPath: buildRouteUrl(page, 'all', hostname),
+        robots: 'noindex, nofollow',
+      };
+    }
+
+    if (page === 'policy') {
+      const key = policyTab === 'shipping' ? 'shipping-policy' : 'return-policy';
+      const meta = PAGE_SEO_ROUTES.find((p) => p.page === key)!;
+      return {
+        title: `${meta.label} | Knotsnclub — Yarn by Knotsnco`,
+        description: meta.description,
+        canonicalPath: meta.path,
+        robots: 'index, follow',
+      };
+    }
+
+    if (page === 'faq') {
+      const meta = PAGE_SEO_ROUTES.find((p) => p.page === 'faq')!;
+      return {
+        title: 'FAQ | Knotsnclub — Yarn by Knotsnco',
+        description: meta.description,
+        canonicalPath: meta.path,
+        robots: 'index, follow',
+      };
+    }
+
+    return {
+      title: 'Knotsnclub — Yarn by Knotsnco | Crochet Yarns, Hooks & Kits',
+      description:
+        'Shop Blankie Yarn, Cotton Yarn, T-shirt Yarn, Acrylic Yarn, crochet hooks, yarn kits and supplies at Knotsnclub — Yarn by Knotsnco.',
+      canonicalPath: '/',
+      image: '/banners/yarn-banner-desktop.png',
+      robots: 'index, follow, max-image-preview:large',
+    };
+  }
+
   if (page === 'shop') {
     const col = findCollectionRoute(category);
     if (col) {
@@ -407,8 +544,11 @@ export function getRouteSeoMeta(
   };
 }
 
-export function applySeoMetaToDocument(meta: SeoMeta): void {
+export function applySeoMetaToDocument(meta: SeoMeta, hostname?: string): void {
   if (typeof document === 'undefined') return;
+  const origin = getStorefrontOrigin(hostname);
+  const onKnotsnclub = origin === KNOTSNCLUB_ORIGIN;
+  const siteName = onKnotsnclub ? 'Knotsnclub — Yarn by Knotsnco' : seoRoutesData.siteName;
   document.title = meta.title;
 
   const setMeta = (selector: string, createAttr: [string, string], content: string) => {
@@ -423,13 +563,18 @@ export function applySeoMetaToDocument(meta: SeoMeta): void {
 
   setMeta('meta[name="description"]', ['name', 'description'], meta.description);
   setMeta('meta[name="robots"]', ['name', 'robots'], meta.robots);
+  setMeta('meta[property="og:site_name"]', ['property', 'og:site_name'], siteName);
   setMeta('meta[property="og:title"]', ['property', 'og:title'], meta.title);
   setMeta('meta[property="og:description"]', ['property', 'og:description'], meta.description);
-  setMeta('meta[property="og:url"]', ['property', 'og:url'], `${SITE_URL}${meta.canonicalPath}`);
+  setMeta('meta[property="og:url"]', ['property', 'og:url'], `${origin}${meta.canonicalPath}`);
   setMeta('meta[name="twitter:title"]', ['name', 'twitter:title'], meta.title);
   setMeta('meta[name="twitter:description"]', ['name', 'twitter:description'], meta.description);
 
-  const shareImage = meta.image ? new URL(meta.image, SITE_URL).href : seoRoutesData.defaultImage;
+  const shareImage = meta.image
+    ? new URL(meta.image, origin).href
+    : onKnotsnclub
+    ? `${KNOTSNCLUB_ORIGIN}/banners/yarn-banner-desktop.png`
+    : `${MAIN_STOREFRONT_ORIGIN}/apple-touch-icon.png`;
   setMeta('meta[property="og:image"]', ['property', 'og:image'], shareImage);
   setMeta('meta[name="twitter:image"]', ['name', 'twitter:image'], shareImage);
 
@@ -439,7 +584,7 @@ export function applySeoMetaToDocument(meta: SeoMeta): void {
     canonicalLink.setAttribute('rel', 'canonical');
     document.head.appendChild(canonicalLink);
   }
-  canonicalLink.setAttribute('href', `${SITE_URL}${meta.canonicalPath}`);
+  canonicalLink.setAttribute('href', `${origin}${meta.canonicalPath}`);
 }
 
 export function handleSpaLinkClick(

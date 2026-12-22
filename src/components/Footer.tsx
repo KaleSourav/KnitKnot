@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import { COLLECTION_ROUTES, buildRouteUrl, handleSpaLinkClick, type PageId } from '../utils/routes';
+import {
+  buildKnotsnclubUrl,
+  buildMainStoreUrl,
+  isYarnCollectionSlug,
+} from '../utils/storefrontHost';
 import { buildWhatsAppUrl } from '../../shared/contact';
 
 // Exact full-screen scalloped cloud path extracted directly from reference (viewBox: 0 0 1440 140)
@@ -27,6 +32,7 @@ const FOOTER_SCALLOP_WAVE =
 
 interface FooterProps {
   onNavigate?: (page: PageId, categoryOrTab?: string) => void;
+  isKnotsnclub?: boolean;
 }
 
 const MASCOT_FOOTER_NOTES = [
@@ -37,7 +43,7 @@ const MASCOT_FOOTER_NOTES = [
   { text: 'back to the top, friend?', sub: 'tap to float up ↑', withHeart: false, isTopPrompt: true },
 ] as const;
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, isKnotsnclub = false }) => {
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [noteIdx, setNoteIdx] = useState(0);
@@ -308,25 +314,61 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </h4>
                 <ul className="space-y-2 text-sm sm:text-base text-white/80 lowercase">
                   <li>
-                    <a
-                      href={buildRouteUrl('shop', 'all')}
-                      onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', 'all'))}
-                      className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
-                    >
-                      all products
-                    </a>
-                  </li>
-                  {COLLECTION_ROUTES.map((col) => (
-                    <li key={col.slug}>
+                    {isKnotsnclub ? (
                       <a
-                        href={col.path}
-                        onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', col.category))}
+                        href={buildMainStoreUrl('/shop')}
                         className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
                       >
-                        {col.label.toLowerCase()}
+                        all products
                       </a>
-                    </li>
-                  ))}
+                    ) : (
+                      <a
+                        href={buildRouteUrl('shop', 'all')}
+                        onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', 'all'))}
+                        className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
+                      >
+                        all products
+                      </a>
+                    )}
+                  </li>
+                  {COLLECTION_ROUTES.map((col) => {
+                    const isYarn = isYarnCollectionSlug(col.slug);
+                    if (!isKnotsnclub && isYarn) {
+                      return (
+                        <li key={col.slug}>
+                          <a
+                            href={buildKnotsnclubUrl(col.slug === 'yarn' ? '/' : col.path)}
+                            className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
+                          >
+                            {col.label.toLowerCase()}
+                          </a>
+                        </li>
+                      );
+                    }
+                    if (isKnotsnclub && !isYarn) {
+                      return (
+                        <li key={col.slug}>
+                          <a
+                            href={buildMainStoreUrl(col.path)}
+                            className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
+                          >
+                            {col.label.toLowerCase()}
+                          </a>
+                        </li>
+                      );
+                    }
+                    return (
+                      <li key={col.slug}>
+                        <a
+                          href={isKnotsnclub && col.slug === 'yarn' ? '/' : col.path}
+                          onClick={(e) => handleSpaLinkClick(e, () => onNavigate?.('shop', col.category))}
+                          className="hover:text-white transition-colors duration-150 cursor-pointer inline-block"
+                        >
+                          {col.label.toLowerCase()}
+                        </a>
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
 

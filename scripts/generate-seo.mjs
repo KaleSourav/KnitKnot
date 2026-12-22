@@ -26,6 +26,11 @@ export function generateSeoAssets(options = {}) {
   const siteUrl = config.siteUrl.replace(/\/+$/, '');
   const today = new Date().toISOString().split('T')[0];
 
+  const isYarnEntry = (c) => c.slug === 'yarn' || c.parent === 'yarn';
+  const mainCollections = config.collections.filter((c) => !isYarnEntry(c));
+  const yarnCollections = config.collections.filter((c) => isYarnEntry(c));
+  const knotsnclubUrl = 'https://knotsnclub.knotsnco.com';
+
   const allEntries = [
     ...config.pages.filter((p) => p.indexable !== false).map((p) => ({
       path: p.path,
@@ -36,7 +41,7 @@ export function generateSeoAssets(options = {}) {
       changefreq: p.changefreq,
       isCollection: p.page === 'shop',
     })),
-    ...config.collections.map((c) => ({
+    ...mainCollections.map((c) => ({
       path: c.path,
       label: c.label,
       title: c.title,
@@ -49,7 +54,7 @@ export function generateSeoAssets(options = {}) {
     })),
   ];
 
-  // 1. Write XML sitemap to public/ and dist/ (if dist exists)
+  // 1. Write main XML sitemap (excludes Yarn routes served on knotsnclub.knotsnco.com)
   const urlNodes = allEntries
     .map(
       (entry) => `  <url>
@@ -71,6 +76,34 @@ ${urlNodes}
   fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
   if (fs.existsSync(distDir)) {
     fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+  }
+
+  // 1b. Write dedicated Knotsnclub Yarn subdomain XML sitemap
+  const yarnUrls = [
+    { path: '/', priority: '1.0', changefreq: 'daily' },
+    ...yarnCollections.map((c) => ({
+      path: c.path,
+      priority: c.priority,
+      changefreq: c.changefreq,
+    })),
+  ];
+  const knotsnclubSitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${yarnUrls
+  .map(
+    (u) => `  <url>
+    <loc>${escapeXml(`${knotsnclubUrl}${u.path}`)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${escapeXml(u.changefreq)}</changefreq>
+    <priority>${escapeXml(u.priority)}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+  fs.writeFileSync(path.join(publicDir, 'knotsnclub-sitemap.xml'), knotsnclubSitemapXml, 'utf8');
+  if (fs.existsSync(distDir)) {
+    fs.writeFileSync(path.join(distDir, 'knotsnclub-sitemap.xml'), knotsnclubSitemapXml, 'utf8');
   }
 
   // 2. Write static SEO HTML shells inside dist/ for clean route pre-rendering

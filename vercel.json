@@ -1,5 +1,29 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/collections/:slug(yarn|blankie-yarn|cotton-yarn|t-shirt-yarn|acrylic-yarn|hooks|yarn-kits|others)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.knotsnco.com"
+        }
+      ],
+      "destination": "https://knotsnclub.knotsnco.com/collections/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/collections/:slug(yarn|blankie-yarn|cotton-yarn|t-shirt-yarn|acrylic-yarn|hooks|yarn-kits|others)",
+      "has": [
+        {
+          "type": "host",
+          "value": "knotsnco.com"
+        }
+      ],
+      "destination": "https://knotsnclub.knotsnco.com/collections/:slug",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api",

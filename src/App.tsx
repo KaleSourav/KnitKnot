@@ -7,6 +7,7 @@ import {
   parseRouteFromUrl,
   type PageId,
 } from './utils/routes';
+import { isKnotsnclubHost } from './utils/storefrontHost';
 import {
   createHistoryKey,
   getSavedScrollY,
@@ -21,6 +22,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { YarnCollection } from './components/YarnCollection';
 import { Header } from './components/Header';
+import { KnotsnclubHeader } from './components/KnotsnclubHeader';
 import { HeroBanner } from './components/HeroBanner';
 import { CategoriesSection } from './components/CategoriesSection';
 import { BestsellersSection } from './components/BestsellersSection';
@@ -84,6 +86,7 @@ function getLocationRouteToken(): string {
 }
 
 function AppInner() {
+  const isKnotsnclub = isKnotsnclubHost();
   const { cartCount, addToShopifyCart, buyNow, openCart, isCartOpen, isCheckoutOpen, closeCheckout } = useCart();
   const { products } = useProducts();
 
@@ -308,8 +311,18 @@ function AppInner() {
   }, [currentPage, selectedProductId, selectedCategory, policyTab, historyEntryKey]);
 
   // Central page navigator
-  const navigateTo = (page: PageId, param: string = 'all') => {
-    setKnottyDashAutoStart(page === 'knotty-dash' && param === 'play');
+  const navigateTo = (requestedPage: PageId, param: string = 'all') => {
+    // On the Knotsnclub subdomain, "home" and "shop all" resolve to the Knotsnclub Yarn homepage
+    const page: PageId =
+      isKnotsnclub && requestedPage === 'home' ? 'shop' : requestedPage;
+    const effectiveParam =
+      isKnotsnclub && requestedPage === 'home'
+        ? 'Yarn'
+        : isKnotsnclub && requestedPage === 'shop' && (!param || param === 'all')
+        ? 'Yarn'
+        : param;
+
+    setKnottyDashAutoStart(page === 'knotty-dash' && effectiveParam === 'play');
     cancelRestoreRef.current?.();
     cancelRestoreRef.current = null;
     isRestoringScrollRef.current = false;
@@ -327,18 +340,18 @@ function AppInner() {
       setSelectedCategory('all');
       setSelectedProductId(null);
     } else if (page === 'shop') {
-      setSelectedCategory(param || 'all');
+      setSelectedCategory(effectiveParam || 'all');
       setSelectedProductId(null);
     } else if (page === 'product') {
-      setSelectedProductId(param);
+      setSelectedProductId(effectiveParam);
     } else if (page === 'policy') {
       setSelectedProductId(null);
-      setPolicyTab(param === 'shipping' ? 'shipping' : 'returns');
+      setPolicyTab(effectiveParam === 'shipping' ? 'shipping' : 'returns');
     } else {
       setSelectedProductId(null);
     }
 
-    const nextUrl = buildRouteUrl(page, param);
+    const nextUrl = buildRouteUrl(page, effectiveParam);
     const currentFullUrl = getLocationRouteToken();
     if (nextUrl !== currentFullUrl) {
       const nextKey = createHistoryKey();
@@ -375,7 +388,7 @@ function AppInner() {
   };
 
   const activeYarn = currentPage === 'shop' ? yarnRoute(selectedCategory) : undefined;
-  const isYarnPage = Boolean(activeYarn);
+  const isYarnPage = isKnotsnclub || Boolean(activeYarn);
 
   return (
     <div className="min-h-screen w-full bg-[#FBF8CF] text-[#2D2424] antialiased flex flex-col font-body">
@@ -384,14 +397,25 @@ function AppInner() {
 
       {/* 2. Striped Header with Brand Logo, Actions, and Category Pill Nav (hidden on full-screen modes & checkout) */}
       {currentPage !== 'bouquet-builder' && currentPage !== 'knotty-dash' && currentPage !== 'checkout' && (
-        <Header
-          currentPage={currentPage}
-          activeCategory={selectedCategory}
-          onNavigate={navigateTo}
-          onSearchClick={handleSearchClick}
-          onCartClick={handleCartClick}
-          cartCount={cartCount}
-        />
+        isKnotsnclub ? (
+          <KnotsnclubHeader
+            currentPage={currentPage}
+            activeCategory={selectedCategory}
+            cartCount={cartCount}
+            onNavigate={navigateTo}
+            onSearchClick={handleSearchClick}
+            onCartClick={handleCartClick}
+          />
+        ) : (
+          <Header
+            currentPage={currentPage}
+            activeCategory={selectedCategory}
+            onNavigate={navigateTo}
+            onSearchClick={handleSearchClick}
+            onCartClick={handleCartClick}
+            cartCount={cartCount}
+          />
+        )
       )}
 
       {/* Christmas Snowflake Flurry (plays on site entry and cart add only) */}
@@ -534,6 +558,7 @@ function AppInner() {
           />
         ) : activeYarn ? (
           <YarnCollection key={activeYarn.slug} route={activeYarn}
+            isKnotsnclub={isKnotsnclub}
             onCategoryClick={category => navigateTo('shop', category)}
             onProductClick={id => navigateTo('product', id)} />
         ) : currentPage === 'shop' ? (
@@ -695,7 +720,7 @@ function AppInner() {
       {currentPage !== 'bouquet-builder' && currentPage !== 'knotty-dash' && currentPage !== 'checkout' && (
         <ScrollReveal yOffset={32}>
           <div className={cartCount > 0 && currentPage !== 'order-confirmation' ? 'pb-20 sm:pb-24' : ''}>
-            <Footer onNavigate={navigateTo} />
+            <Footer onNavigate={navigateTo} isKnotsnclub={isKnotsnclub} />
           </div>
         </ScrollReveal>
       )}
